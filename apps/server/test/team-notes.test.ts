@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { MAX_TEAM_NOTE_ITEMS } from '@bidrix/shared';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { NotesService } from '../src/game/notes.ts';
 import { TeamNotesService } from '../src/game/team-notes.ts';
 import { fakeClock, type Clock } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
@@ -178,6 +179,33 @@ describe('team notes', () => {
       ok: true,
       state: { teamId: team1, version: 3, items: [] },
     });
+  });
+
+  test('pausing and resuming during the round intro keeps private and team lists; the next round empties them', async () => {
+    const tb = await table(w, {}, ['Anna', 'Ben']);
+    await w.games.startGame(tb.roomId);
+    await tb.host({ type: 'round.intro' });
+    const gameId = (await tb.state()).id;
+    const anna = tb.players[0] ?? '';
+    const team1 = tb.teams[0] ?? '';
+    const priv = new NotesService({ db: t.db.db, games: w.games });
+    await tb.host({ type: 'game.pause' });
+    const mine = [{ id: randomUUID(), text: 'Privat', used: false }];
+    expect(await priv.update(tb.roomId, anna, mine)).toEqual({ ok: true, items: mine });
+    const a = add('Team');
+    expect(await notes.apply(gameId, team1, anna, a)).toMatchObject({ ok: true });
+    await tb.host({ type: 'game.resume' });
+    expect((await tb.state()).phase).toBe('round_intro');
+    expect(await priv.get(tb.roomId, anna)).toEqual(mine);
+    expect(await notes.get(gameId, team1, anna)).toMatchObject({
+      ok: true,
+      state: { items: [{ id: a.id }] },
+    });
+
+    for (const type of ['round.skip', 'round.intro'] as const) await tb.host({ type });
+    expect((await tb.state()).phase).toBe('round_intro');
+    expect(await priv.get(tb.roomId, anna)).toEqual([]);
+    expect(await notes.get(gameId, team1, anna)).toMatchObject({ ok: true, state: { items: [] } });
   });
 
   test('invalid operations and the 300 item limit', async () => {

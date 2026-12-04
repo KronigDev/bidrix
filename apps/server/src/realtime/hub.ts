@@ -479,7 +479,12 @@ export class RealtimeHub {
       return { ok: false, error: 'FORBIDDEN' };
     const r = await this.#d.teamNotes.apply(game.id, teamId, conn.participantId, parsed.data.op);
     if (!r.ok) return r;
-    this.io.to(ROOM.team(teamId)).except(socket.id).emit(SERVER_EVENTS.teamNotes, r.state);
+    // Versand in der Raum-Warteschlange: ein laufender Commit (und sein Team-Raum-Abgleich) ist dann abgeschlossen,
+    // ein gerade verschobener Spieler erhält die alte Liste also nicht mehr.
+    await this.#d.games.queue.run(conn.roomId, () => {
+      this.io.to(ROOM.team(teamId)).except(socket.id).emit(SERVER_EVENTS.teamNotes, r.state);
+      return Promise.resolve();
+    });
     return r;
   }
 
@@ -567,7 +572,8 @@ export class RealtimeHub {
     const { state, gameId } = c;
     if (!teamListsEnabled(state)) return;
     const teams = new Set<string>();
-    if (state.phase === 'round_intro' && c.commands.length > 0) for (const x of state.sides) teams.add(x.id);
+    // Neue Runde (Kommando `round.intro`, wie `resetNotesOnNewRound`): alle Teamlisten wurden geleert.
+    if (c.events.some((e) => e.type === 'round.intro')) for (const x of state.sides) teams.add(x.id);
     if (c.commands.some(({ command }) => command.type === 'proof.judge')) {
       for (const a of state.round?.proving?.attempts ?? [])
         if (a.noteItemId && a.playerId && (a.verdict === 'correct' || a.verdict === 'duplicate'))

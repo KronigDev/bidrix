@@ -568,7 +568,7 @@ export class GameService {
         await syncTeams(tx, roomId, steps);
         for (const st of steps) {
           await markNotesUsed(tx, game.id, st.before, st.after);
-          await resetNotesOnNewRound(tx, game.id, st.before, st.after);
+          await resetNotesOnNewRound(tx, game.id, st.events);
         }
         // Jede Absicht außer `none` ersetzt den Timer; maßgeblich ist also die letzte.
         const timer = steps.reduce<TimerIntent>((t, st) => (st.timer.kind === 'none' ? t : st.timer), {

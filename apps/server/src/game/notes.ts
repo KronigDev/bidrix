@@ -1,4 +1,4 @@
-import { notesEditable, type GameState } from '@bidrix/game-engine';
+import { notesEditable, type DomainEvent, type GameState } from '@bidrix/game-engine';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db, Executor } from '../db/pool.ts';
@@ -77,15 +77,15 @@ export async function markNotesUsed(
 
 /**
  * Neue Runde = neue Frage: private Listen und Teamlisten des Spiels werden beim Rundenstart geleert (in derselben
- * Transaktion).
+ * Transaktion). Maßgeblich ist das Kommando `round.intro` (Ereignis `round.intro`), nicht der Phasenwechsel: Ein
+ * Fortsetzen nach einer Pause oder ein Undo zurück in `round_intro` beginnt keine neue Runde.
  */
 export async function resetNotesOnNewRound(
   tx: Executor,
   gameId: string,
-  before: GameState,
-  after: GameState,
+  events: readonly DomainEvent[],
 ): Promise<void> {
-  if (after.phase !== 'round_intro' || before.phase === 'round_intro') return;
+  if (!events.some((e) => e.type === 'round.intro')) return;
   await tx.delete(privateNotes).where(eq(privateNotes.gameId, gameId));
   await resetTeamNotes(tx, gameId);
 }
