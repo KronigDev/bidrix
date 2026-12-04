@@ -22,7 +22,7 @@ export function AttributionFooter({ className }: { className?: string }) {
         className,
       )}
     >
-      <span>{t('about.copyright', { year: a.year, name: a.author })}</span>
+      <span>{t('about.copyright', { year: a.year, name: a.holder })}</span>
       <span aria-hidden>·</span>
       <LicenseDialog
         trigger={

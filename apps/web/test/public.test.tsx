@@ -206,6 +206,8 @@ describe('landing and attribution', () => {
     renderApp('/');
     const footer = await screen.findByRole('contentinfo');
     const repo = await within(footer).findByRole('link', { name: /^Quellcode/u });
+    // AUTHOR_NAME (hier „Jane Doe“) ändert die ©-Zeile nicht.
+    expect(within(footer).getByText('© 2026 Niklas Kronig')).toBeTruthy();
     expect(repo.getAttribute('href')).toBe(INSTANCE.repositoryUrl);
     expect(repo.getAttribute('rel')).toContain('noopener');
   });
@@ -234,7 +236,11 @@ describe('landing and attribution', () => {
     renderApp('/');
     await user.click(await screen.findByRole('button', { name: 'Über Bidrix' }));
     dialog = await screen.findByRole('dialog', { name: 'Über Bidrix' });
-    expect(within(dialog).getByTestId('about-copyright').textContent).toBe('© 2026 Jane Doe · MIT-Lizenz');
+    // AUTHOR_NAME füllt nur die Autor-Zeile; die ©-Zeile bleibt beim Rechteinhaber laut LICENSE.
+    expect(within(dialog).getByTestId('about-copyright').textContent).toBe(
+      '© 2026 Niklas Kronig · MIT-Lizenz',
+    );
+    expect(within(dialog).getByText('Jane Doe')).toBeTruthy();
     // Nur http(s) wird verlinkt.
     expect(within(dialog).queryByRole('link', { name: /Jane Doe/u })).toBeNull();
     expect(within(dialog).getByText('Quellcode')).toBeTruthy();

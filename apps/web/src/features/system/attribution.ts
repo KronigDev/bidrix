@@ -22,6 +22,8 @@ export function safeUrl(url: string | undefined): string | null {
 }
 
 export interface Attribution {
+  /** Rechteinhaber laut `LICENSE` – für die ©-Zeile, unabhängig von der Konfiguration. */
+  holder: string;
   /** `AUTHOR_NAME` der Instanz, sonst der Rechteinhaber aus der Lizenz. */
   author: string;
   authorUrl: string | null;
@@ -32,6 +34,7 @@ export interface Attribution {
 
 export function attributionOf(instance: Instance | undefined): Attribution {
   return {
+    holder: COPYRIGHT_HOLDER,
     author: instance?.authorName.trim() || COPYRIGHT_HOLDER,
     authorUrl: safeUrl(instance?.authorUrl),
     repositoryUrl: safeUrl(instance?.repositoryUrl),

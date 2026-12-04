@@ -52,12 +52,19 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
   const [setId, setSetId] = useState('');
   const [pin, setPin] = useState('');
   const [spectators, setSpectators] = useState(false);
-  const [config, setConfig] = useState<GameConfig>(DEFAULT_GAME_CONFIG);
+  // Unberührt (`null`) folgt die Konfiguration den Vorgaben der Instanz – auch wenn sie erst bei offenem Dialog
+  // eintreffen. Die erste Änderung im Formular hält einen eigenen Stand fest.
+  const [draft, setConfig] = useState<GameConfig | null>(null);
+  const config: GameConfig = draft ?? {
+    ...(defaults.data ?? DEFAULT_GAME_CONFIG),
+    questionIds: null,
+    shuffleQuestions: false,
+  };
   const [errors, setErrors] = useState<ConfigErrors>({});
   const setOpen = (next: boolean) => {
     // Jeder neue Raum startet mit den aktuellen Vorgaben der Instanz.
     if (next && !open) {
-      setConfig({ ...(defaults.data ?? DEFAULT_GAME_CONFIG), questionIds: null, shuffleQuestions: false });
+      setConfig(null);
       setErrors({});
     }
     setOpenState(next);

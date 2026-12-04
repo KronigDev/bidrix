@@ -123,7 +123,7 @@ export function AboutDialog() {
           {showLicense ? <LicenseText id={licenseId} /> : null}
           <div className="grid gap-1 border-t border-line pt-4 text-xs text-muted">
             <p data-testid="about-copyright">
-              {t('about.copyright', { year: a.year, name: a.author })} · {t('about.licenseValue')}
+              {t('about.copyright', { year: a.year, name: a.holder })} · {t('about.licenseValue')}
             </p>
             <p>{t('about.basedOn')}</p>
           </div>
