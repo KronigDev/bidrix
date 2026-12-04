@@ -8,6 +8,7 @@ import {
   chooseTeam,
   createRoom,
   hostApi,
+  hostSocket,
   hostKey,
   importSet,
   trackNotes,
@@ -112,6 +113,50 @@ test('laufendes Spiel übersteht einen Serverneustart: pausiert, fortsetzbar, Zu
 
   // Das Spiel läuft normal weiter.
   await nora.getByRole('button', { name: 'Passen' }).click();
+  await api.phase('proving');
+  expect((await api.state()).round?.proving).toMatchObject({ sideId: await api.sideId('Rot'), target: 2 });
+});
+
+test('Neustart im Bieten ohne Bietzeit: keine Pause, Zustand intakt, Spiel läuft weiter', async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const setId = await importSet(admin, 'E2E Neustart ohne Timer', [Q.ozeane]);
+  const room = await createRoom(admin, {
+    name: 'E2E-Neustart-ohne-Timer',
+    questionSetId: setId,
+    teamNames: ['Rot', 'Blau'],
+    config: { rounds: 1 },
+  });
+  const api = hostApi(admin, room.id);
+  const lea = await joinAs(browser, stack.origin, room, 'Lea');
+  const nora = await joinAs(browser, stack.origin, room, 'Nora');
+  await chooseTeam(lea, 'Rot');
+  await chooseTeam(nora, 'Blau');
+  const host = await hostSocket(stack, admin, room.id);
+  for (const type of ['game.start', 'round.intro', 'thinking.start', 'thinking.end'])
+    await host.run({ type });
+  await api.phase('bidding');
+  await lea.getByRole('button', { name: 'Gebot um 1 erhöhen' }).click();
+  await lea.getByRole('button', { name: '2 bieten' }).click();
+  await expect(nora.getByText('Ihr seid dran').first()).toBeVisible();
+  const before = await api.state();
+  expect((before as unknown as { timer: unknown }).timer ?? null).toBeNull();
+  host.close();
+
+  await stack.restartServer();
+
+  // Ohne laufenden Timer verliert niemand Zeit: die Wiederherstellung lässt das Bieten offen.
+  const after = await api.state();
+  expect(after.phase).toBe('bidding');
+  expect(after.paused).toBeNull();
+  expect(after.round?.bidding).toEqual(before.round?.bidding);
+  expect(after.sides).toEqual(before.sides);
+  expect(after.players.map((x) => [x.name, x.sideId])).toEqual(before.players.map((x) => [x.name, x.sideId]));
+
+  // Browser verbinden sich selbst neu und spielen weiter.
+  await expect(lea.getByText('Das Spiel ist pausiert.')).toHaveCount(0);
+  await nora.getByRole('button', { name: 'Passen' }).click({ timeout: 30_000 });
   await api.phase('proving');
   expect((await api.state()).round?.proving).toMatchObject({ sideId: await api.sideId('Rot'), target: 2 });
 });

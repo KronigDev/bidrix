@@ -82,6 +82,10 @@ test('Neuladen während des Bietens: Identität, Team und Listen bleiben', async
   const sideBefore = (await api.state()).players.find((x) => x.name === 'Lea')?.sideId;
   expect(sideBefore).toBe(await api.sideId('Rot'));
 
+  // Der Client puffert die private Liste in sessionStorage: leeren, damit sie nachweislich vom Server kommt.
+  await lea.evaluate(() => {
+    sessionStorage.clear();
+  });
   await lea.reload();
 
   // Gleiche Identität und gleiches Team, kein zweiter Teilnehmer.

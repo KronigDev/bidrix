@@ -8,13 +8,13 @@ import {
   bootStack,
   chooseTeam,
   expectAbsent,
+  expectRanking,
   hostApi,
   hostKey,
   importSet,
   joinAs,
   loginHost,
   newContext,
-  pace,
   Q,
   recordTraffic,
   setupAdmin,
@@ -135,6 +135,8 @@ test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstan
     expect(await traffic.Ben.all()).toContain(EULEN_SECRET);
   });
 
+  // Die Regie teilt sich das Browserfenster mit Spielerseiten: vor Klicks auf dem Pult nach vorn holen, sonst
+  // drosselt WebKit (beobachtet: Falsch-Klick wartete 15 s auf „stabil“) vermutlich die Animationsframes der verdeckten Seite und die Stabilitätsprüfung des Klicks wartet.
   await test.step('Runde 1: Eulen bieten 2, Füchse passen, Beweis gelingt → Eulen +2', async () => {
     await hostKey(host, 'n'); // Bieten starten
     await api.phase('bidding');
@@ -151,7 +153,7 @@ test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstan
     await p.Anna.getByRole('button', { name: 'Quorvanth einreichen' }).click();
     const verdicts = host.getByRole('group', { name: 'Urteil' });
     await expect(verdicts.getByRole('button', { name: /^Richtig: Quorvanth/u })).toBeVisible();
-    await pace(host);
+    await host.bringToFront();
     await verdicts.getByRole('button', { name: /^Richtig: Quorvanth/u }).click();
     await expect(stage.getByText('Quorvanth').first()).toBeVisible();
 
@@ -159,7 +161,7 @@ test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstan
     await p.Ben.getByRole('button', { name: 'Einreichen', exact: true }).click();
     await expect(p.Anna.getByText('Wartet auf die Regie')).toBeVisible();
     await expect(verdicts.getByRole('button', { name: /^Richtig: Belmyrask/u })).toBeVisible();
-    await pace(host);
+    await host.bringToFront();
     await verdicts.getByRole('button', { name: /^Richtig: Belmyrask/u }).click();
     await api.phase('round_resolution');
     expect(await api.scores()).toEqual({ [TEAMS.a]: 2, [TEAMS.b]: 0 });
@@ -198,7 +200,7 @@ test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstan
       await p[who].getByLabel('Begriff einreichen').fill(guess);
       await p[who].getByRole('button', { name: 'Einreichen', exact: true }).click();
       await expect(host.getByRole('listbox', { name: 'Eingang' }).getByText(guess)).toBeVisible();
-      await pace(host);
+      await host.bringToFront();
       await verdicts.getByRole('button', { name: /^Falsch/u }).click();
       if (i < 2)
         await expect(stage.getByRole('list', { name: `${String(i + 1)} von 3 Kreuzen` })).toBeVisible();
@@ -215,20 +217,19 @@ test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstan
     await nextRound(Q.gebirge.prompt);
     // Eröffnung rotiert zu den Eulen; die Regie erfasst alle Gebote und Pässe (Gebotsfeld + Enter).
     const bidField = (side: string) => host.getByLabel(`Gebot für ${side}`);
+    await host.bringToFront();
     await bidField(TEAMS.a).fill('1');
-    await pace(host);
     await bidField(TEAMS.a).press('Enter');
     await expect(bidField(TEAMS.b)).toBeVisible();
     // Ein Gebot gilt erst mit der Bestätigung als erfasst (Knopf „beschäftigt“); erst dann das nächste.
     await expect(host.locator('button[aria-busy="true"]')).toHaveCount(0);
     await bidField(TEAMS.b).fill('2');
-    await pace(host);
     await bidField(TEAMS.b).press('Enter');
     await expect(bidField(TEAMS.a)).toBeVisible();
     await expect(host.locator('button[aria-busy="true"]')).toHaveCount(0);
     // Gebote der Regie stehen als solche in der öffentlichen Leiter der Spieler.
     await expect(p.Cem.getByRole('list', { name: 'Gebote' }).getByText('Regie')).toHaveCount(2);
-    await pace(host);
+    await host.bringToFront();
     await host.getByRole('button', { name: 'Passen', exact: true }).click();
     await api.phase('proving');
     const st = await api.state();
@@ -237,7 +238,6 @@ test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstan
     const capture = host.getByRole('combobox', { name: 'Begriff erfassen' });
     for (const term of ['Haldrokamm', 'Tibbelhorn']) {
       await capture.fill(term);
-      await pace(host);
       await capture.press('Enter');
       // Das Feld leert sich erst mit der Bestätigung; erst dann ist die Erfassung frei für den nächsten Begriff.
       if (term === 'Haldrokamm') await expect(capture).toHaveValue('');
@@ -254,28 +254,21 @@ test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstan
     await hostKey(host, 'n');
     await api.phase('finished');
 
-    const hostRows = host.getByRole('region', { name: 'Ergebnis' }).getByRole('listitem');
-    await expect(hostRows).toHaveCount(2);
-    await expect(hostRows.nth(0)).toContainText(TEAMS.a);
-    await expect(hostRows.nth(0)).toContainText('5');
-    await expect(hostRows.nth(1)).toContainText(TEAMS.b);
-    await expect(hostRows.nth(1)).toContainText('2');
-
+    // Exakt: Reihenfolge und je Zeile genau diese Punktzahl am Zeilenende (nicht nur „enthält 5“).
+    const final = [
+      [TEAMS.a, 5],
+      [TEAMS.b, 2],
+    ] as const;
+    await expectRanking(host.getByRole('region', { name: 'Ergebnis' }).getByRole('list'), final, (n) =>
+      n === 1 ? '1 Punkt' : `${String(n)} Punkte`,
+    );
     for (const name of NAMES) {
-      const rows = p[name].getByRole('list', { name: 'Endstand' }).getByRole('listitem');
-      await expect(rows.nth(0)).toContainText(TEAMS.a);
-      await expect(rows.nth(0)).toContainText('5 Pkt.');
-      await expect(rows.nth(1)).toContainText(TEAMS.b);
-      await expect(rows.nth(1)).toContainText('2 Pkt.');
+      await expectRanking(p[name].getByRole('list', { name: 'Endstand' }), final, (n) => `${String(n)} Pkt.`);
     }
     await expect(p.Anna.getByText('Ihr habt gewonnen!')).toBeVisible();
     await expect(p.Cem.getByText('Platz 2 von 2')).toBeVisible();
 
-    const stageRows = stage.getByRole('list', { name: 'Endstand' }).getByRole('listitem');
-    await expect(stageRows.nth(0)).toContainText(TEAMS.a);
-    await expect(stageRows.nth(0)).toContainText('5');
-    await expect(stageRows.nth(1)).toContainText(TEAMS.b);
-    await expect(stageRows.nth(1)).toContainText('2');
+    await expectRanking(stage.getByRole('list', { name: 'Endstand' }), final, String);
   });
 
   await test.step('Präsentation sah nie Teamlisten oder ungenannte Lösungen', async () => {

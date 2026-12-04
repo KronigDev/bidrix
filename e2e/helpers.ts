@@ -3,7 +3,14 @@
  * echter Server), Einrichtung über die echte HTTP-API, ein kleines Test-Fragenset mit bekannten Lösungen,
  * Browser-Kontexte für Regie, Spieler und Präsentation sowie Mitschnitt des Netzwerkverkehrs.
  */
-import { expect, type Browser, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
+import {
+  expect,
+  type Browser,
+  type BrowserContext,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from '@playwright/test';
 import { startStack, type Stack } from '../apps/web/scripts/stack.ts';
 import { HttpClient, LiveClient } from '../scripts/load/client.ts';
 
@@ -265,39 +272,7 @@ export async function loginHost(browser: Browser, origin: string, creds = ADMIN)
   await page.getByLabel('Passwort').fill(creds.password);
   await page.getByRole('button', { name: 'Anmelden' }).click();
   await page.waitForURL('**/app');
-  trackHostCommands(page);
   return page;
-}
-
-/** Wie `SOCKET_LIMITS.commandsPer5s` in `@bidrix/shared` (e2e bündelt die Workspace-Pakete nicht). */
-const COMMANDS_PER_WINDOW = 20;
-const COMMAND_WINDOW_MS = 5_000;
-const sentCommands = new WeakMap<Page, number[]>();
-
-/**
- * Merkt sich, wann die Regie-Seite Kommandos sendet. Der Server lässt je Socket nur `commandsPer5s` (20) Kommandos
- * in 5 s zu; ein Test ist schneller als jede Moderation. `pace` wartet deshalb – nur wenn nötig – bis ein Platz im
- * Fenster frei ist (berechnete Wartezeit statt fester Pausen). Vor dem Öffnen des Regiepults aufrufen.
- */
-export function trackHostCommands(page: Page): void {
-  const times: number[] = [];
-  sentCommands.set(page, times);
-  page.on('websocket', (ws) => {
-    ws.on('framesent', (f) => {
-      if (String(f.payload).includes('"game:command"')) times.push(Date.now());
-    });
-  });
-}
-
-/** Wartet, bis die Regie ein weiteres Kommando senden darf, ohne das Ratenlimit zu reißen. */
-export async function pace(page: Page): Promise<void> {
-  const times = sentCommands.get(page);
-  if (!times) return;
-  const max = COMMANDS_PER_WINDOW - 2;
-  const recent = times.filter((t) => t > Date.now() - COMMAND_WINDOW_MS);
-  const oldest = recent.at(-max);
-  if (recent.length >= max && oldest !== undefined)
-    await page.waitForTimeout(oldest + COMMAND_WINDOW_MS + 100 - Date.now());
 }
 
 /**
@@ -305,7 +280,6 @@ export async function pace(page: Page): Promise<void> {
  * Eingabefeld (dort ruhen Kürzel).
  */
 export async function hostKey(host: Page, key: string): Promise<void> {
-  await pace(host);
   await expect(host.locator('button[aria-busy="true"]')).toHaveCount(0);
   await host.evaluate(() => {
     (document.activeElement as HTMLElement | null)?.blur();
@@ -346,9 +320,13 @@ export function recordTraffic(page: Page) {
   };
 }
 
-/** Prüft, dass keiner der Begriffe im Text vorkommt; meldet alle Treffer auf einmal. */
+/**
+ * Prüft, dass keiner der Begriffe im Text vorkommt – ohne Rücksicht auf Groß-/Kleinschreibung, damit auch
+ * normalisierte Formen (z. B. kleingeschriebene Suchschlüssel) auffallen. Meldet alle Treffer auf einmal.
+ */
 export function expectAbsent(text: string, secrets: readonly string[], where: string): void {
-  const leaked = secrets.filter((s) => text.includes(s));
+  const haystack = text.toLowerCase();
+  const leaked = secrets.filter((s) => haystack.includes(s.toLowerCase()));
   expect(leaked, `${where} enthielt geheime Begriffe`).toEqual([]);
 }
 
@@ -384,4 +362,48 @@ export function trackNotes(page: Page) {
 export async function chooseTeam(page: Page, team: string): Promise<void> {
   await page.getByRole('group', { name: 'Dein Team' }).getByText(team, { exact: true }).click();
   await expect(page.getByRole('radio', { name: new RegExp(team, 'u') })).toBeChecked();
+}
+
+/**
+ * Gesprochener Text der Einträge einer Liste: Textknoten mit Leerzeichen verbunden, ohne `aria-hidden`-Teilbäume
+ * (rollende Ziffern, dekorative Rangzahl) – so wie ein Screenreader die Zeile vorliest.
+ */
+export async function spokenRows(list: Locator): Promise<string[]> {
+  return list.getByRole('listitem').evaluateAll((items) =>
+    items.map((li) => {
+      const parts: string[] = [];
+      const walk = (n: Node) => {
+        if (n instanceof Element && n.getAttribute('aria-hidden') === 'true') return;
+        if (n.nodeType === Node.TEXT_NODE) parts.push(n.textContent ?? '');
+        n.childNodes.forEach(walk);
+      };
+      walk(li);
+      return parts.join(' ').replace(/\s+/gu, ' ').trim();
+    }),
+  );
+}
+
+/**
+ * Erwartet die Rangliste exakt: Reihenfolge der Namen und je Zeile genau diese Punktzahl am Zeilenende (`unit`
+ * formatiert sie wie die Ansicht, z. B. „5 Punkte“ oder „5“). Gleichstände: `order: 'any'`.
+ */
+export async function expectRanking(
+  list: Locator,
+  expected: readonly (readonly [name: string, score: number])[],
+  unit: (score: number) => string,
+  order: 'exact' | 'any' = 'exact',
+): Promise<void> {
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  await expect
+    .poll(async () => {
+      const rows = await spokenRows(list);
+      if (rows.length !== expected.length) return `${String(rows.length)} Zeilen: ${rows.join(' | ')}`;
+      for (const [i, [name, score]] of expected.entries()) {
+        const re = new RegExp(`(^| )${esc(name)} (.* )?${esc(unit(score))}$`, 'u');
+        const ok = order === 'exact' ? re.test(rows[i] ?? '') : rows.some((r) => re.test(r));
+        if (!ok) return `${name} ≠ ${unit(score)}: ${rows.join(' | ')}`;
+      }
+      return 'ok';
+    })
+    .toBe('ok');
 }

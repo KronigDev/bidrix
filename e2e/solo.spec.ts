@@ -2,21 +2,22 @@
  * Einzelmodus mit drei Spielern: Scheitert der Bieter, erhält jeder Gegner ⌊Gebot/2⌋ (Standard `failurePoints:
  * auto`). Gebote kommen von den Spielergeräten, die Kreuze erfasst die Regie (Shift+Enter im Erfassungsfeld).
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   bootStack,
   createRoom,
   expectAbsent,
+  expectRanking,
   hostApi,
   hostKey,
   importSet,
   joinAs,
   loginHost,
   newContext,
-  pace,
   Q,
   recordTraffic,
   setupAdmin,
+  spokenRows,
   type HttpClient,
   type Stack,
 } from './helpers.ts';
@@ -90,13 +91,11 @@ test('Einzelmodus: Bieter scheitert, jeder Gegner erhält das halbe Gebot (abger
   // Ein richtiger Begriff, dann drei falsche – mündlich genannt, von der Regie erfasst.
   const capture = host.getByRole('combobox', { name: 'Begriff erfassen' });
   await capture.fill('Quorvanth');
-  await pace(host);
   await capture.press('Enter');
   await expect(capture).toHaveValue('');
   await expect(stage.getByText('Quorvanth').first()).toBeVisible();
   for (const [i, wrong] of ['Mondlos-1', 'Mondlos-2', 'Mondlos-3'].entries()) {
     await capture.fill(wrong);
-    await pace(host);
     await capture.press('Shift+Enter');
     // Bis zur Bestätigung ist die Erfassung belegt; das dritte Kreuz beendet den Beweis.
     if (i < 2) await expect(capture).toHaveValue('');
@@ -117,26 +116,23 @@ test('Einzelmodus: Bieter scheitert, jeder Gegner erhält das halbe Gebot (abger
   await api.phase('finished');
 
   // Endstand: Jan und Kim teilen sich Platz 1, Ida ist Dritte.
-  const hostRows = host.getByRole('region', { name: /^Ergebnis/u }).getByRole('listitem');
-  await expect(hostRows).toHaveCount(3);
-  await expect(hostRows.nth(2)).toContainText('Ida');
-  await expect(hostRows.nth(2)).toContainText('0');
-  for (const i of [0, 1]) await expect(hostRows.nth(i)).toContainText(String(HALF));
-  for (const name of NAMES) {
-    const rows = p[name].getByRole('list', { name: 'Endstand' }).getByRole('listitem');
-    await expect(rows).toHaveCount(3);
-    await expect(rows.nth(2)).toContainText('Ida');
-    await expect(rows.nth(2)).toContainText('0 Pkt.');
-    await expect(rows.filter({ hasText: 'Jan' })).toContainText(`${String(HALF)} Pkt.`);
-    await expect(rows.filter({ hasText: 'Kim' })).toContainText(`${String(HALF)} Pkt.`);
-  }
+  // Exakt je Zeile; Jan und Kim teilen Platz 1 (Reihenfolge untereinander offen), Ida ist Letzte.
+  const winners = [
+    ['Jan', HALF],
+    ['Kim', HALF],
+  ] as const;
+  const check = async (list: Locator, unit: (n: number) => string) => {
+    await expectRanking(list, [...winners, ['Ida', 0]], unit, 'any');
+    expect((await spokenRows(list))[2]).toMatch(/(^| )Ida /u);
+  };
+  await check(host.getByRole('region', { name: /^Ergebnis/u }).getByRole('list'), (n) =>
+    n === 1 ? '1 Punkt' : `${String(n)} Punkte`,
+  );
+  for (const name of NAMES)
+    await check(p[name].getByRole('list', { name: 'Endstand' }), (n) => `${String(n)} Pkt.`);
   await expect(p.Jan.getByText('Geteilter Sieg!')).toBeVisible();
   await expect(p.Ida.getByText('Platz 3 von 3')).toBeVisible();
-  const stageRows = stage.getByRole('list', { name: 'Endstand' }).getByRole('listitem');
-  await expect(stageRows).toHaveCount(3);
-  await expect(stageRows.filter({ hasText: 'Jan' })).toContainText(String(HALF));
-  await expect(stageRows.filter({ hasText: 'Kim' })).toContainText(String(HALF));
-  await expect(stageRows.filter({ hasText: 'Ida' })).toContainText('0');
+  await check(stage.getByRole('list', { name: 'Endstand' }), String);
   await expect(stage.getByText('Geteilter Sieg')).toBeVisible();
   expectAbsent(await stageTraffic.all(), ['Belmyrask', 'Toskellune', 'Qvanth'], 'Präsentation');
 });
