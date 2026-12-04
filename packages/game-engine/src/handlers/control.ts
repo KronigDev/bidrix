@@ -86,8 +86,9 @@ export const controlHandlers: Handlers = {
     const roundIndex = s.round?.index ?? null;
     const currentProving = s.round?.proving ?? null;
     Object.assign(s, restored, { players, sides, undoStack: s.undoStack.slice(0, -1) });
-    // Spielereinreichungen (`proof.submit`) sind nicht reversibel und bleiben erhalten: Versuche, die nach dem
-    // Snapshot hinzukamen, können nur offene Einreichungen sein. `match` wird gegen die wiederhergestellten
+    // Spielereinreichungen (`proof.submit`) sind nicht reversibel und bleiben erhalten: Spielerversuche, die nach
+    // dem Snapshot hinzukamen, können nur offene Einreichungen sein. Einträge der Regie (`proof.record`) stammen
+    // dagegen vom rückgängig gemachten Kommando selbst und entfallen. `match` wird gegen die wiederhergestellten
     // Aufdeckungen neu berechnet.
     const restoredProving = s.round?.proving ?? null;
     if (
@@ -99,7 +100,8 @@ export const controlHandlers: Handlers = {
     ) {
       const known = new Set(restoredProving.attempts.map((a) => a.id));
       for (const a of currentProving.attempts) {
-        if (!known.has(a.id)) restoredProving.attempts.push({ ...a, match: matchFor(s, a.text) });
+        if (!known.has(a.id) && a.source === 'player')
+          restoredProving.attempts.push({ ...a, match: matchFor(s, a.text) });
       }
     }
     for (const x of s.sides) {

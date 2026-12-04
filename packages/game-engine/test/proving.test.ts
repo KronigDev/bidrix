@@ -343,6 +343,17 @@ describe('undo', () => {
     expect(proving(s).attempts[1]?.match?.exact).toEqual({ answerId: 'by', revealed: false });
   });
 
+  test('undo of proof.record removes the host entry instead of keeping it as a judged attempt', () => {
+    let s = run(teamsProving(), submit('Bayern'));
+    const x = lastAttempt(s).id;
+    s = step(s, record('Hessen', 'he'));
+    expect(proving(s).attempts.map((a) => a.verdict)).toEqual(['pending', 'correct']);
+    s = step(s, { type: 'undo' });
+    expect(proving(s).attempts.map((a) => a.id)).toEqual([x]);
+    expect(proving(s).correct).toBe(0);
+    expect(s.round?.reveals).toEqual([]);
+  });
+
   test('undo keeps current player assignments, removals and names', () => {
     let s = run(teamsProving(), { type: 'proof.strike', delta: 1 });
     s = run(
