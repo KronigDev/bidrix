@@ -1,6 +1,15 @@
 declare module 'opentype.js' {
+  export interface PathCommand {
+    type: 'M' | 'L' | 'Q' | 'C' | 'Z';
+    x?: number;
+    y?: number;
+    x1?: number;
+    y1?: number;
+    x2?: number;
+    y2?: number;
+  }
   export interface Path {
-    toPathData(decimalPlaces?: number): string;
+    commands: PathCommand[];
   }
   export interface Glyph {
     advanceWidth?: number;
@@ -9,7 +18,7 @@ declare module 'opentype.js' {
   export interface Font {
     unitsPerEm: number;
     tables: { os2?: { sCapHeight?: number } };
-    stringToGlyphs(text: string): Glyph[];
+    charToGlyph(ch: string): Glyph;
     getKerningValue(left: Glyph, right: Glyph): number;
   }
   const opentype: { parse(buffer: ArrayBuffer): Font };

@@ -82,7 +82,7 @@ export function Shell() {
       <header className="lx-on-board sticky top-0 z-30">
         <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
           <Link to="/app" className="mr-3 inline-flex h-6 items-center rounded-sm" aria-label={t('app.name')}>
-            <img src="/brand/logo-on-blue.svg" alt="" className="h-6 w-auto" />
+            <img src="/brand/logo-on-brand.svg" alt="" className="h-6 w-auto" />
           </Link>
           <nav aria-label={t('nav.main')} className="-mb-px hidden md:block">
             <ul className="flex">

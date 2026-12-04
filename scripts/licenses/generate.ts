@@ -20,10 +20,10 @@ const OUT = root('THIRD_PARTY_LICENSES.md');
 /** Nicht als Laufzeitabhängigkeit erfasst, aber in ausgelieferten Dateien enthalten. */
 const EXTRA: { name: string; from: string; reason: string }[] = [
   {
-    name: '@fontsource/unbounded',
+    name: '@fontsource/bricolage-grotesque',
     from: '.',
     reason:
-      'Unbounded Bold – Glyphen der Wortmarke sind als Pfade in die Logo-Dateien (`assets/brand/`) eingebettet',
+      'Bricolage Grotesque ExtraBold/SemiBold – Glyphen der Wortmarke und des Claims sind als Pfade in die Markenassets (`assets/brand/`) eingebettet',
   },
   {
     name: 'tailwindcss',
@@ -48,7 +48,10 @@ const FONTS: Record<string, { family: string; use: string }> = {
     family: 'JetBrains Mono',
     use: 'Raumcodes, Tokens, Zahlen in Tabellen',
   },
-  '@fontsource/unbounded': { family: 'Unbounded Bold', use: 'Wortmarke im Logo (als Pfade)' },
+  '@fontsource/bricolage-grotesque': {
+    family: 'Bricolage Grotesque',
+    use: 'Wortmarke im Logo und Claim der Vorschaubilder (als Pfade)',
+  },
 };
 
 interface PnpmEntry {

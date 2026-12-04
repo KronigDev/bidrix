@@ -58,7 +58,7 @@ export function StageCanvas({ zoom, children }: { zoom: number; children: ReactN
 function BoardLogo({ className }: { className: string }) {
   return (
     <span data-testid="stage-branding" className={cx('inline-flex', className)}>
-      <img src="/brand/logo-on-blue.svg" alt="Bidrix" className="h-full w-auto" />
+      <img src="/brand/logo-on-brand.svg" alt="Bidrix" className="h-full w-auto" />
     </span>
   );
 }

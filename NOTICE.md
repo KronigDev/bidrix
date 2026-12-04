@@ -24,8 +24,10 @@ Abhängigkeitsbaum erzeugt.
 Schriften (alle SIL Open Font License 1.1, lokal ausgeliefert):
 
 - **Inter** – The Inter Project Authors
-- **Unbounded** – The Unbounded Project Authors; Unbounded Bold ist zusätzlich als Pfade in die Wortmarke des Logos
-  eingebettet
+- **Unbounded** – The Unbounded Project Authors
+- **Bricolage Grotesque** – The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage);
+  ExtraBold (Wortmarke) und SemiBold (Claim) sind als Pfade in die Markenassets unter `assets/brand/` eingebettet,
+  die Schrift selbst wird nicht ausgeliefert
 - **JetBrains Mono** – The JetBrains Mono Project Authors
 
 Die Urheberangaben der Schriften stehen im jeweiligen Lizenztext in `THIRD_PARTY_LICENSES.md`.
