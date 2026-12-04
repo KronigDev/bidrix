@@ -1,0 +1,61 @@
+{
+  "stage": {
+    "invalidLink": "This link is invalid or the room has been closed.",
+    "loading": "Loading the stage …",
+    "round": "Round {{n}} of {{total}}",
+    "tiebreak": "Tiebreak",
+    "answers": "Answers",
+    "hiddenSlot": "Answer {{n}}, hidden",
+    "revealedCount": "{{revealed}} of {{total}} revealed",
+    "revealedOnly_one": "{{count}} answer revealed",
+    "revealedOnly_other": "{{count}} answers revealed",
+    "noneYet": "No answer revealed yet",
+    "points": "+{{points}}",
+    "foundBy": "found by {{name}}",
+    "players": "Players",
+    "playerCount_one": "{{count}} player in the room",
+    "playerCount_other": "{{count}} players in the room",
+    "active": "is up",
+    "sittingOut": "sitting out",
+    "done": "done",
+    "waiting": "Waiting for players …",
+    "timer": "Time left",
+    "secondsLeft": "{{n}} seconds left",
+    "score": "{{count}} points",
+    "source": "Source: {{source}}",
+    "asOf": "As of {{date}}",
+    "join": {
+      "title": "Join the game",
+      "code": "Room code {{code}}",
+      "qr": "QR code to join"
+    },
+    "lobbyLead": "The game starts shortly.",
+    "prep": "The next round is being prepared",
+    "thinkingDone": "Thinking time is over",
+    "attempt": {
+      "pending": "{{name}} answered – being checked",
+      "correct": "{{name}}: correct",
+      "wrong": "{{name}}: wrong",
+      "duplicate": "{{name}}: already named",
+      "pass": "{{name}} passes",
+      "timeout": "{{name}}: time's up"
+    },
+    "reason": {
+      "all_found": "All answers found",
+      "all_failed": "Nobody knows another answer",
+      "attempt_limit": "No attempts left",
+      "host": "Round over"
+    },
+    "standings": "Standings",
+    "final": "Final standings",
+    "winner": "{{name}} wins",
+    "winners": "Tie at the top",
+    "paused": "Paused",
+    "aborted": "The game was aborted.",
+    "sound": {
+      "enable": "Enable sound",
+      "disable": "Sound off"
+    },
+    "score_one": "{{count}} point"
+  }
+}

@@ -1,0 +1,68 @@
+# Abhängigkeitsüberwachung. Dependabot öffnet Pull Requests; gemergt wird erst nach grüner CI und Prüfung.
+# PRs gehen gegen `dev`; `main` wird nur per Merge aus `dev` aktualisiert (jeder Push auf `main` deployt).
+# Nach Updates von Laufzeitabhängigkeiten `pnpm run licenses` ausführen und THIRD_PARTY_LICENSES.md mitcommitten.
+version: 2
+updates:
+  # pnpm-Workspace (Dependabot erkennt pnpm über pnpm-lock.yaml im Wurzelverzeichnis).
+  - package-ecosystem: npm
+    target-branch: dev
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    versioning-strategy: increase
+    ignore:
+      # TypeScript 7: typescript-eslint verlangt <6.1 (docs/FINAL_REPORT.md, „Abweichungen“). Erst mit dessen
+      # Unterstützung anheben.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # @types/node bleibt auf der kleinsten unterstützten Node-Version (engines: >=24.11), damit keine
+      # Node-26-APIs verwendet werden, die unter Node 24 fehlen.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # Patch- und Minor-Updates gesammelt, Major-Updates einzeln.
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    target-branch: dev
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+
+  # Node-Basisimage in docker/Dockerfile. Achtung: Das Image steht dort als Standardwert von `ARG NODE_IMAGE` und
+  # wird per `FROM ${NODE_IMAGE}` verwendet; ob Dependabot diese Form erkennt, ist ungeprüft. Erscheinen keine
+  # Update-PRs, Tag und Digest wie in docs/operations.md („Image-Versionen“) beschrieben von Hand pflegen.
+  - package-ecosystem: docker
+    target-branch: dev
+    directory: /docker
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: build
+
+  # PostgreSQL-Image in compose.yaml. Major-Upgrades brauchen Dump und Restore (docs/operations.md) –
+  # daher nur Minor- und Patch-Updates.
+  - package-ecosystem: docker-compose
+    target-branch: dev
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: build
+    ignore:
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]

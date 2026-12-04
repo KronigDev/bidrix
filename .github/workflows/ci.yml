@@ -1,0 +1,93 @@
+# Prüft jeden Push und Pull Request: Typen, Lint, Tests (echtes PostgreSQL über Testcontainers), Build,
+# Docker-Image und ein echter Compose-Start inklusive Backup-Probe-Restore.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PNPM_VERSION: 12.26.0
+
+jobs:
+  check:
+    name: Check (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 24 = Mindestversion (package.json engines), 26 = Version im Container-Image.
+        node: ['24', '26']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      # Build-Skripte von Abhängigkeiten sind nicht freigegeben; pnpm 12 bricht sonst mit ERR_PNPM_IGNORED_BUILDS ab.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      # Server- und Ops-Tests starten PostgreSQL-Container über den Docker-Daemon des Runners.
+      - run: pnpm test
+      - run: pnpm build
+
+  docker:
+    name: Docker image and compose smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          load: true
+          tags: bidrix:local
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Image runs as non-root
+        run: test "$(docker run --rm bidrix:local id -u)" = "1000"
+      - name: Generate throwaway secrets
+        run: |
+          umask 077
+          cp .env.example .env
+          sed -i "s/^BIDRIX_DB_SUPERUSER_PASSWORD=$/BIDRIX_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 32)/" .env
+          sed -i "s/^BIDRIX_DB_OWNER_PASSWORD=$/BIDRIX_DB_OWNER_PASSWORD=$(openssl rand -hex 32)/" .env
+          sed -i "s/^BIDRIX_DB_APP_PASSWORD=$/BIDRIX_DB_APP_PASSWORD=$(openssl rand -hex 32)/" .env
+      - name: Start stack
+        run: docker compose up -d --wait --wait-timeout 180
+      - name: Readiness
+        run: |
+          curl --fail --silent --show-error http://localhost:8080/api/ready
+          curl --fail --silent --show-error --output /dev/null http://localhost:8080/
+      - name: Backup and probe restore
+        run: |
+          file="$(scripts/ops/backup.sh)"
+          scripts/ops/verify-backup.sh "$file"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

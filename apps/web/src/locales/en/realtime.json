@@ -1,0 +1,12 @@
+{
+  "realtime": {
+    "connecting": "Connecting …",
+    "reconnecting": "Restoring connection …",
+    "closed": "The room has been closed.",
+    "kicked": "You were removed from the room.",
+    "replaced": "This room is open in another tab or device.",
+    "denied": "No access to this room. The link is invalid or the session has expired.",
+    "reload": "Reconnect",
+    "home": "Go to start"
+  }
+}

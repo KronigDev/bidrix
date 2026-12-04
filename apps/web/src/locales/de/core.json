@@ -1,0 +1,111 @@
+{
+  "app": {
+    "name": "Bidrix",
+    "claim": "Wer bietet mehr?",
+    "skip": "Zum Inhalt springen"
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "back": "Zurück",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen …",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "create": "Erstellen",
+    "confirm": "Bestätigen",
+    "yes": "Ja",
+    "no": "Nein",
+    "optional": "optional",
+    "search": "Suchen",
+    "none": "Keine",
+    "more": "Mehr"
+  },
+  "nav": {
+    "main": "Hauptnavigation",
+    "dashboard": "Übersicht",
+    "sets": "Fragensets",
+    "history": "Verlauf",
+    "settings": "Einstellungen",
+    "admin": "Verwaltung",
+    "logout": "Abmelden",
+    "login": "Anmelden",
+    "join": "Beitreten",
+    "about": "Über Bidrix",
+    "account": "Konto von {{name}}"
+  },
+  "theme": {
+    "label": "Darstellung",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "lang": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "about": {
+    "title": "Über Bidrix",
+    "body": "Bidrix ist ein Multiplayer-Biet-Quiz. Unabhängiges Open-Source-Projekt ohne Verbindung zu anderen Quizformaten oder Marken.",
+    "version": "Version",
+    "author": "Autor",
+    "repository": "Quellcode",
+    "license": "Lizenz",
+    "licenseValue": "MIT-Lizenz"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Diese Adresse gibt es nicht oder nicht mehr. Prüfe den Link oder geh zurück zum Start.",
+    "home": "Zum Start"
+  },
+  "errorPage": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Die Ansicht konnte nicht angezeigt werden. Lade die Seite neu; laufende Spiele sind davon nicht betroffen.",
+    "reload": "Neu laden"
+  },
+  "errors": {
+    "UNKNOWN": "Unerwarteter Fehler. Bitte versuche es erneut.",
+    "NETWORK": "Keine Verbindung zum Server. Prüfe das Netzwerk.",
+    "TIMEOUT": "Der Server hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.",
+    "BAD_REQUEST": "Die Anfrage war ungültig.",
+    "VALIDATION": "Bitte prüfe die markierten Felder.",
+    "UNAUTHORIZED": "Bitte melde dich an.",
+    "FORBIDDEN": "Dafür fehlen dir die Rechte.",
+    "PASSWORD_CHANGE_REQUIRED": "Lege zuerst ein eigenes Passwort fest – das bisherige war ein Einmalpasswort.",
+    "NOT_FOUND": "Nicht gefunden.",
+    "CONFLICT": "Das wurde inzwischen geändert. Lade neu und versuche es erneut.",
+    "CSRF": "Sicherheitsprüfung fehlgeschlagen. Lade die Seite neu.",
+    "RATE_LIMITED": "Zu viele Versuche. Warte kurz und versuche es dann erneut.",
+    "UNAVAILABLE": "Der Dienst ist gerade nicht erreichbar.",
+    "INTERNAL": "Serverfehler. Bitte versuche es später erneut.",
+    "PAYLOAD_TOO_LARGE": "Die Daten sind zu groß.",
+    "UNSUPPORTED_MEDIA_TYPE": "Dieses Format wird nicht unterstützt.",
+    "LOCKED": "Gesperrt.",
+    "INVALID_CREDENTIALS": "Benutzername oder Passwort ist falsch.",
+    "INVALID_SETUP_TOKEN": "Der Einrichtungscode ist ungültig oder abgelaufen.",
+    "INSUFFICIENT_SCOPE": "Dem Token fehlt die nötige Berechtigung.",
+    "LATE_JOIN_DISABLED": "Das Spiel läuft bereits; späteres Beitreten ist ausgeschaltet.",
+    "NAME_TAKEN": "Dieser Name ist im Raum schon vergeben.",
+    "NOT_IN_LOBBY": "Das ist nur in der Lobby möglich.",
+    "ROOM_FULL": "Der Raum ist voll.",
+    "ROOM_LIMIT": "Du hast die maximale Zahl offener Räume erreicht.",
+    "ROOM_LOCKED": "Der Raum ist gesperrt.",
+    "ROOM_NOT_FOUND": "Diesen Raum gibt es nicht oder er ist geschlossen.",
+    "SET_IN_USE": "Das Set wird gerade in einem Spiel verwendet.",
+    "SET_NOT_PUBLISHED": "Das Set ist noch nicht veröffentlicht.",
+    "WRONG_PIN": "Die PIN ist falsch.",
+    "INVALID_PAYLOAD": "Ungültige Eingabe.",
+    "INVALID_TRANSITION": "Das ist in dieser Spielphase nicht möglich.",
+    "STALE_VERSION": "Der Spielstand hat sich geändert. Die Ansicht wurde aktualisiert.",
+    "ALREADY_REVEALED": "Diese Antwort ist bereits aufgedeckt.",
+    "NOT_REVEALED": "Ein Duplikat braucht eine bereits aufgedeckte Lösung.",
+    "NOTHING_TO_UNDO": "Es gibt nichts rückgängig zu machen.",
+    "NOT_ENOUGH_PLAYERS": "Es braucht mindestens zwei Spieler.",
+    "NOT_YOUR_TURN": "Du bist gerade nicht dran.",
+    "NOTES_LOCKED": "Notizen sind gerade gesperrt."
+  }
+}

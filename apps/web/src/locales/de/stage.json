@@ -1,0 +1,61 @@
+{
+  "stage": {
+    "invalidLink": "Dieser Link ist ungültig oder der Raum ist geschlossen.",
+    "loading": "Bühne wird geladen …",
+    "round": "Runde {{n}} von {{total}}",
+    "tiebreak": "Stechen",
+    "answers": "Antworten",
+    "hiddenSlot": "Antwort {{n}}, verdeckt",
+    "revealedCount": "{{revealed}} von {{total}} aufgedeckt",
+    "revealedOnly_one": "{{count}} Antwort aufgedeckt",
+    "revealedOnly_other": "{{count}} Antworten aufgedeckt",
+    "noneYet": "Noch keine Antwort aufgedeckt",
+    "points": "+{{points}}",
+    "foundBy": "gefunden von {{name}}",
+    "players": "Spieler",
+    "playerCount_one": "{{count}} Spieler im Raum",
+    "playerCount_other": "{{count}} Spieler im Raum",
+    "active": "ist dran",
+    "sittingOut": "setzt aus",
+    "done": "fertig",
+    "waiting": "Warte auf Spieler …",
+    "timer": "Verbleibende Zeit",
+    "secondsLeft": "Noch {{n}} Sekunden",
+    "score": "{{count}} Punkte",
+    "source": "Quelle: {{source}}",
+    "asOf": "Stand: {{date}}",
+    "join": {
+      "title": "Jetzt mitspielen",
+      "code": "Raumcode {{code}}",
+      "qr": "QR-Code zum Beitreten"
+    },
+    "lobbyLead": "Das Spiel beginnt gleich.",
+    "prep": "Die nächste Runde wird vorbereitet",
+    "thinkingDone": "Die Bedenkzeit ist vorbei",
+    "attempt": {
+      "pending": "{{name}} hat geantwortet – wird geprüft",
+      "correct": "{{name}}: richtig",
+      "wrong": "{{name}}: falsch",
+      "duplicate": "{{name}}: schon genannt",
+      "pass": "{{name}} passt",
+      "timeout": "{{name}}: Zeit abgelaufen"
+    },
+    "reason": {
+      "all_found": "Alle Antworten gefunden",
+      "all_failed": "Niemand weiß mehr eine Antwort",
+      "attempt_limit": "Keine Versuche mehr übrig",
+      "host": "Runde beendet"
+    },
+    "standings": "Zwischenstand",
+    "final": "Endstand",
+    "winner": "{{name}} gewinnt",
+    "winners": "Gleichstand an der Spitze",
+    "paused": "Pause",
+    "aborted": "Das Spiel wurde abgebrochen.",
+    "sound": {
+      "enable": "Ton aktivieren",
+      "disable": "Ton aus"
+    },
+    "score_one": "{{count}} Punkt"
+  }
+}

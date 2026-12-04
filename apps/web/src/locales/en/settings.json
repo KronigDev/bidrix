@@ -1,0 +1,82 @@
+{
+  "settings": {
+    "title": "Settings",
+    "lead": "Account, sign-ins and access for scripts.",
+    "mustChange": "Before you can continue, you need to set your own password. The previous one was a one-time password.",
+    "password": {
+      "title": "Password",
+      "body": "Changing it signs out all other sessions.",
+      "current": "Current password",
+      "next": "New password",
+      "repeat": "Repeat new password",
+      "hint": "{{min}} to {{max}} characters.",
+      "submit": "Change password",
+      "tooShort": "At least {{min}} characters.",
+      "tooLong": "At most {{max}} characters.",
+      "mismatch": "The passwords do not match.",
+      "same": "The new password must differ from the current one.",
+      "wrongCurrent": "The current password is wrong.",
+      "changed": "Password changed. Other sessions were signed out."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "body": "Devices you are signed in on right now. End any session you do not recognise.",
+      "device": "Device",
+      "created": "Signed in",
+      "lastSeen": "Last active",
+      "current": "This session",
+      "revoke": "End session {{name}}",
+      "revoked": "Session ended.",
+      "unknownDevice": "Unknown device",
+      "on": "{{browser}} · {{os}}",
+      "loadError": "Sessions could not be loaded."
+    },
+    "tokens": {
+      "title": "API tokens",
+      "body": "Personal tokens for scripts and assistants that read or create question sets. A token acts with your permissions.",
+      "create": "Create token",
+      "dialogTitle": "New API token",
+      "dialogBody": "Give the token a name you will recognise later.",
+      "name": "Name",
+      "namePlaceholder": "e.g. import script",
+      "scopes": "Permissions",
+      "scopesRequired": "Choose at least one permission.",
+      "scope": {
+        "setsRead": "Read question sets",
+        "setsWrite": "Write question sets"
+      },
+      "scopeHint": {
+        "setsRead": "Fetch sets and validate drafts.",
+        "setsWrite": "Create, change, publish and delete sets."
+      },
+      "expiry": "Valid for",
+      "expiryOption": {
+        "never": "No expiry",
+        "d30": "30 days",
+        "d90": "90 days",
+        "d365": "One year"
+      },
+      "createdTitle": "Token created",
+      "secretLabel": "Your new token",
+      "secretWarning": "Copy the token now. It is shown only this once and cannot be retrieved later.",
+      "done": "Done",
+      "empty": "No tokens yet",
+      "emptyBody": "Create a token when a script or assistant should access your question sets.",
+      "colName": "Name",
+      "colScopes": "Permissions",
+      "colCreated": "Created",
+      "colLastUsed": "Last used",
+      "colExpires": "Expires",
+      "never": "Never",
+      "noExpiry": "No expiry",
+      "expired": "Expired",
+      "revoke": "Revoke token “{{name}}”",
+      "revokeTitle": "Revoke token “{{name}}”?",
+      "revokeBody": "Scripts using this token lose access immediately. This cannot be undone.",
+      "revokeConfirm": "Revoke",
+      "revoked": "Token revoked.",
+      "limit": "You already have the maximum number of active tokens. Revoke an old one first.",
+      "loadError": "Tokens could not be loaded."
+    }
+  }
+}

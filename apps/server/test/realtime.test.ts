@@ -1,0 +1,434 @@
+import { randomUUID } from 'node:crypto';
+import type { HostStateView, HostView, PlayersView, PublicView } from '@bidrix/game-engine';
+import type { CatalogPayload } from '@bidrix/shared';
+import type { FastifyInstance } from 'fastify';
+import { io as connect, type Socket } from 'socket.io-client';
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { Browser, createUser, loggedIn, ORIGIN, testApp } from './helpers/app.ts';
+import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
+import { WAIT_MS } from './helpers/timing.ts';
+import { sampleFile } from './helpers/fixtures.ts';
+
+let t: TestDatabase;
+let app: FastifyInstance;
+let url: string;
+let host: Browser;
+let setId: string;
+const sockets: Socket[] = [];
+
+type StateMsg<V> = {
+  view: V;
+  serverNow: number;
+  events: { type: string; audience: string }[];
+  playerId?: string;
+};
+
+beforeAll(async () => {
+  t = await createTestDatabase();
+  app = await testApp(t, { realtime: { disconnectGraceMs: 200 } });
+  await app.listen({ port: 0, host: '127.0.0.1' });
+  const addr = app.server.address();
+  url = `http://127.0.0.1:${String(typeof addr === 'object' && addr ? addr.port : 0)}`;
+  await createUser(t, 'host', 'moderator');
+  host = await loggedIn(app, 'host');
+  setId = (await host.post('/api/question-sets/import/json', sampleFile())).json<{ id: string }>().id;
+  await host.post(`/api/question-sets/${setId}/publish`);
+});
+afterEach(() => {
+  for (const s of sockets.splice(0)) s.disconnect();
+});
+afterAll(async () => {
+  await app.close();
+  await t.drop();
+});
+
+interface Room {
+  id: string;
+  code: string;
+  spectatorToken: string;
+  displayToken: string;
+}
+
+async function room(config: Record<string, unknown> = {}): Promise<Room> {
+  const r = await host.post('/api/rooms', {
+    name: 'Live',
+    questionSetId: setId,
+    config,
+    spectatorsEnabled: true,
+  });
+  return r.json<{ room: Room }>().room;
+}
+
+let ipn = 0;
+async function join(r: Room, name: string): Promise<{ browser: Browser; id: string }> {
+  ipn++;
+  const b = new Browser(app, `10.60.0.${String(ipn)}`);
+  const res = await b.post(`/api/join/${r.code}`, { name, avatarSeed: name });
+  return { browser: b, id: res.json<{ participantId: string }>().participantId };
+}
+
+function open(
+  auth: Record<string, unknown>,
+  cookie: string | null,
+  origin = ORIGIN,
+): Promise<{ socket: Socket; first: StateMsg<unknown>; catalogs: CatalogPayload[] }> {
+  return new Promise((resolve, reject) => {
+    const catalogs: CatalogPayload[] = [];
+    const socket = connect(url, {
+      path: '/socket.io',
+      transports: ['websocket'],
+      reconnection: false,
+      auth,
+      extraHeaders: { origin, ...(cookie ? { cookie } : {}) },
+    });
+    sockets.push(socket);
+    socket.on('game:catalog', (c: CatalogPayload) => {
+      catalogs.push(c);
+    });
+    socket.once('game:state', (first: StateMsg<unknown>) => {
+      resolve({ socket, first, catalogs });
+    });
+    socket.once('connect_error', (e) => {
+      reject(e);
+    });
+  });
+}
+
+function next<T>(socket: Socket, event: string, timeout = WAIT_MS): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`timeout waiting for ${event}`));
+    }, timeout);
+    socket.once(event, (msg: T) => {
+      clearTimeout(timer);
+      resolve(msg);
+    });
+  });
+}
+
+function send<T = { ok: boolean; error?: string; version?: number }>(
+  socket: Socket,
+  event: string,
+  payload?: unknown,
+): Promise<T> {
+  return payload === undefined
+    ? socket.timeout(WAIT_MS).emitWithAck(event)
+    : socket.timeout(WAIT_MS).emitWithAck(event, payload);
+}
+
+function command(socket: Socket, cmd: Record<string, unknown>) {
+  return send(socket, 'game:command', { actionId: randomUUID(), command: cmd });
+}
+
+describe('connections and projections', () => {
+  test('each role gets its own projection', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const spec = await open({ kind: 'spectator', token: r.spectatorToken }, null);
+    const disp = await open({ kind: 'display', token: r.displayToken }, null);
+    const hv = h.first.view as HostStateView;
+    expect('questions' in hv).toBe(false);
+    expect(h.catalogs).toHaveLength(1);
+    expect(h.catalogs[0]?.key).toBe(hv.catalogKey);
+    expect(h.catalogs[0]?.gameId).toBe(hv.id);
+    expect(h.catalogs[0]?.questions[0]?.answers.length).toBeGreaterThan(0);
+    expect(h.first.events).toEqual([]);
+    const pv = p.first.view as PlayersView;
+    expect(p.first.playerId).toBe(anna.id);
+    expect(pv.notesEditable).toBe(false);
+    expect(JSON.stringify(pv)).not.toContain('Gelb');
+    expect((spec.first.view as PublicView).players).toHaveLength(2);
+    expect(JSON.stringify(disp.first.view)).not.toContain('aliases');
+    expect(typeof h.first.serverNow).toBe('number');
+  });
+
+  test('a wrong origin is refused', async () => {
+    const r = await room();
+    await expect(
+      open({ kind: 'display', token: r.displayToken }, null, 'https://evil.example'),
+    ).rejects.toBeTruthy();
+  });
+
+  test('invalid credentials are refused', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await expect(open({ kind: 'host', roomId: r.id }, anna.browser.cookieHeader())).rejects.toBeTruthy();
+    await expect(open({ kind: 'player', roomId: r.id }, null)).rejects.toBeTruthy();
+    await expect(open({ kind: 'spectator', token: 'x'.repeat(32) }, null)).rejects.toBeTruthy();
+  });
+
+  test('time sync returns the server clock', async () => {
+    const r = await room();
+    const d = await open({ kind: 'display', token: r.displayToken }, null);
+    const ack = await send<{ serverNow: number }>(d.socket, 'time:sync');
+    expect(Math.abs(ack.serverNow - Date.now())).toBeLessThan(5000);
+  });
+});
+
+describe('host question catalog', () => {
+  test('is sent once before the first state and again only when the questions change', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const d = await open({ kind: 'display', token: r.displayToken }, null);
+    const states: StateMsg<HostStateView>[] = [];
+    h.socket.on('game:state', (m: StateMsg<HostStateView>) => states.push(m));
+    let v = (h.first.view as HostStateView).version;
+    const run = async (cmd: Record<string, unknown>) => {
+      const a = await command(h.socket, { ...cmd, expectedVersion: v });
+      expect(a, JSON.stringify(cmd)).toMatchObject({ ok: true });
+      v = a.version ?? v;
+    };
+    // Ohne Mischen bleibt der Katalog beim Start derselbe.
+    await run({ type: 'game.start' });
+    await run({ type: 'round.intro' });
+    await run({ type: 'thinking.start' });
+    await new Promise((res) => setTimeout(res, 100));
+    expect(h.catalogs).toHaveLength(1);
+    expect(states.length).toBeGreaterThanOrEqual(3);
+    for (const st of states) {
+      expect('questions' in st.view).toBe(false);
+      expect(st.view.catalogKey).toBe(h.catalogs[0]?.key);
+    }
+    // Regie bekommt alle Ereignisse eines Commits in derselben Nachricht.
+    expect(states.flatMap((st) => st.events.map((e) => e.type))).toContain('round.intro');
+    expect(p.catalogs).toEqual([]);
+    expect(d.catalogs).toEqual([]);
+  });
+
+  test('a shuffled start sends the new catalog before the state that uses it', async () => {
+    const r = await room({ shuffleQuestions: true });
+    await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const order: string[] = [];
+    h.socket.on('game:catalog', (c: CatalogPayload) => order.push(`catalog:${c.key}`));
+    h.socket.on('game:state', (m: StateMsg<HostStateView>) => order.push(`state:${m.view.catalogKey}`));
+    const v = (h.first.view as HostStateView).version;
+    expect(await command(h.socket, { type: 'game.start', expectedVersion: v })).toMatchObject({ ok: true });
+    await new Promise((res) => setTimeout(res, 100));
+    const before = h.catalogs[0]?.key;
+    const last = h.catalogs.at(-1);
+    expect(order.at(-1)).toBe(`state:${String(last?.key)}`);
+    if (last?.key !== before) expect(order.at(-2)).toBe(`catalog:${String(last?.key)}`);
+  });
+});
+
+describe('player broadcasts', () => {
+  test('all players get one identical view; only the first state after connecting names the player', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const ben = await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const pa = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const pb = await open({ kind: 'player', roomId: r.id }, ben.browser.cookieHeader());
+    expect(pa.first.playerId).toBe(anna.id);
+    expect(pb.first.playerId).toBe(ben.id);
+    const aNext = next<StateMsg<PlayersView>>(pa.socket, 'game:state');
+    const bNext = next<StateMsg<PlayersView>>(pb.socket, 'game:state');
+    const v = (h.first.view as HostStateView).version;
+    expect(await command(h.socket, { type: 'game.start', expectedVersion: v })).toMatchObject({ ok: true });
+    const [a, b] = await Promise.all([aNext, bNext]);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(a.playerId).toBeUndefined();
+    expect('me' in a.view).toBe(false);
+  });
+});
+
+describe('commands', () => {
+  test('host commands broadcast new state to every role', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const d = await open({ kind: 'display', token: r.displayToken }, null);
+    const version = (h.first.view as HostView).version;
+    const pNext = next<StateMsg<PlayersView>>(p.socket, 'game:state');
+    const dNext = next<StateMsg<PublicView>>(d.socket, 'game:state');
+    const ack = await command(h.socket, { type: 'game.start', expectedVersion: version });
+    expect(ack).toEqual({ ok: true, version: version + 1 });
+    expect((await pNext).view.phase).toBe('round_prep');
+    expect((await dNext).view.phase).toBe('round_prep');
+  });
+
+  test('players cannot send host commands', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    expect(
+      await command(p.socket, {
+        type: 'answer.judge',
+        verdict: 'correct',
+        answerId: null,
+        expectedVersion: 0,
+      }),
+    ).toMatchObject({
+      ok: false,
+      error: 'FORBIDDEN',
+    });
+    const d = await open({ kind: 'display', token: r.displayToken }, null);
+    expect(await command(d.socket, { type: 'player.ready', ready: true })).toMatchObject({
+      ok: false,
+      error: 'FORBIDDEN',
+    });
+  });
+
+  test("a player cannot act for someone else's id", async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const ben = await join(r, 'Ben');
+    const p = await open({ kind: 'player', roomId: r.id }, ben.browser.cookieHeader());
+    const ack = await command(p.socket, { type: 'player.ready', ready: true, playerId: anna.id });
+    expect(ack.ok).toBe(false);
+    const ok = await command(p.socket, { type: 'player.ready', ready: true });
+    expect(ok.ok).toBe(true);
+    const detail = (await host.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>();
+    expect(detail.game.players.find((x) => x.id === anna.id)?.ready).toBe(false);
+    expect(detail.game.players.find((x) => x.id === ben.id)?.ready).toBe(true);
+  });
+
+  test('malformed payloads and missing acks are handled', async () => {
+    const r = await room();
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    expect(
+      await send(h.socket, 'game:command', { actionId: 'nope', command: { type: 'game.start' } }),
+    ).toMatchObject({
+      ok: false,
+      error: 'INVALID_PAYLOAD',
+    });
+    h.socket.emit('game:command', {
+      actionId: randomUUID(),
+      command: { type: 'game.start', expectedVersion: 0 },
+    });
+    expect(await send<{ serverNow: number }>(h.socket, 'time:sync')).toHaveProperty('serverNow');
+  });
+
+  test('commands are rate limited per socket', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const acks = await Promise.all(
+      Array.from({ length: 25 }, (_, i) => command(p.socket, { type: 'player.ready', ready: i % 2 === 0 })),
+    );
+    expect(acks.filter((a) => a.error === 'RATE_LIMITED').length).toBeGreaterThan(0);
+  });
+});
+
+describe('isolation, presence and reconnects', () => {
+  test('events of room A never reach room B', async () => {
+    const a = await room();
+    const b = await room();
+    const ha = await open({ kind: 'host', roomId: a.id }, host.cookieHeader());
+    const db = await open({ kind: 'display', token: b.displayToken }, null);
+    let leaked = false;
+    db.socket.on('game:state', () => {
+      leaked = true;
+    });
+    const changed = next<unknown>(ha.socket, 'game:state');
+    await join(a, 'Zed');
+    await changed;
+    await new Promise((res) => setTimeout(res, 200));
+    expect(leaked).toBe(false);
+  });
+
+  test('a second tab takes over', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const first = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const replaced = next<unknown>(first.socket, 'session:replaced');
+    const disconnected = next<unknown>(first.socket, 'disconnect');
+    await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    await replaced;
+    await disconnected;
+  });
+
+  test('reconnecting delivers current state and own notes; presence is broadcast', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    let v = (h.first.view as HostView).version;
+    for (const type of ['game.start', 'round.intro']) {
+      v = ((await command(h.socket, { type, expectedVersion: v })) as { version: number }).version;
+    }
+    const presence = next<{ connected: string[]; hostConnected: boolean }>(h.socket, 'room:presence');
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    expect(await presence).toEqual({ connected: [anna.id], hostConnected: true });
+    const item = { id: randomUUID(), text: 'Rot', used: false };
+    expect(await send(p.socket, 'notes:update', { items: [item] })).toEqual({ ok: true });
+    p.socket.disconnect();
+    const notesOnConnect = new Promise<{ items: unknown[] }>((resolve) => {
+      const s = connect(url, {
+        path: '/socket.io',
+        transports: ['websocket'],
+        reconnection: false,
+        auth: { kind: 'player', roomId: r.id },
+        extraHeaders: { origin: ORIGIN, cookie: anna.browser.cookieHeader() },
+      });
+      sockets.push(s);
+      s.once('notes:state', resolve);
+    });
+    expect((await notesOnConnect).items).toEqual([item]);
+  });
+
+  test('notes of one player never reach another', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const ben = await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    let v = (h.first.view as HostView).version;
+    for (const type of ['game.start', 'round.intro']) {
+      v = ((await command(h.socket, { type, expectedVersion: v })) as { version: number }).version;
+    }
+    const pa = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const pb = await open({ kind: 'player', roomId: r.id }, ben.browser.cookieHeader());
+    const seen: string[] = [];
+    for (const s of [h.socket, pb.socket])
+      s.onAny((ev: string, payload: unknown) => seen.push(`${ev}:${JSON.stringify(payload)}`));
+    await send(pa.socket, 'notes:update', {
+      items: [{ id: randomUUID(), text: 'GeheimeNotiz', used: false }],
+    });
+    await new Promise((res) => setTimeout(res, 150));
+    expect(seen.join('\n')).not.toContain('GeheimeNotiz');
+  });
+
+  test('closing a room notifies and disconnects everyone', async () => {
+    const r = await room();
+    const d = await open({ kind: 'display', token: r.displayToken }, null);
+    const closed = next<unknown>(d.socket, 'room:closed');
+    await host.post(`/api/rooms/${r.id}/close`);
+    await closed;
+  });
+
+  test('a disconnected active player is skipped after the grace period', async () => {
+    const r = await room({ disconnectBehavior: 'skip', answerSeconds: null });
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    let v = (h.first.view as HostView).version;
+    for (const cmd of [
+      { type: 'game.start' },
+      { type: 'round.intro' },
+      { type: 'thinking.start' },
+      { type: 'thinking.end' },
+      { type: 'turns.open' },
+      { type: 'turn.start', playerId: anna.id },
+    ]) {
+      v = ((await command(h.socket, { ...cmd, expectedVersion: v })) as { version: number }).version;
+    }
+    p.socket.disconnect();
+    const skipped = await new Promise<HostView>((resolve) => {
+      h.socket.on('game:state', (m: StateMsg<HostView>) => {
+        if (m.view.round?.activePlayerId !== anna.id) resolve(m.view);
+      });
+    });
+    expect(skipped.round?.activePlayerId).not.toBe(anna.id);
+  });
+});

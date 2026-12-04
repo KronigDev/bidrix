@@ -1,0 +1,84 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! **Sicherheitslücken bitte nicht hier melden**, sondern vertraulich wie in
+        SECURITY.md beschrieben. Bitte keine Passwörter, Tokens (`bxp_…`), Setup-Tokens oder Inhalte von `.env`
+        einfügen.
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe den Fehler und was du stattdessen erwartet hast.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachvollziehen
+      placeholder: |
+        1. Raum mit Modus „Reihum“ anlegen
+        2. Zwei Spieler beitreten lassen
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bereich
+      options:
+        - Regiepult
+        - Spieleransicht
+        - Präsentation / Zuschauer
+        - Fragensets (Editor, Import, Export)
+        - API / KI-Erstellung
+        - Anmeldung / Verwaltung
+        - Installation / Docker / Backup
+        - Sonstiges
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Bidrix-Version
+      description: Steht im Dialog „Über Bidrix“ oder unter `/api/instance`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installation
+      options:
+        - Docker Compose (lokal gebaut)
+        - Docker Compose (Image aus der Registry)
+        - Entwicklungsumgebung
+        - Andere
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Umgebung
+      description: Betriebssystem des Servers, Browser und Gerät, ggf. Reverse Proxy.
+      placeholder: Debian 13 amd64, Caddy; Firefox auf Android
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Relevante Ausgabe von `docker compose logs --tail=200 bidrix-app` (bzw. `bidrix-migrate`) und die
+        `requestId` aus der Fehlermeldung, falls vorhanden. Geheimnisse vorher entfernen.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Prüfungen
+      options:
+        - label: Ich habe nach bestehenden Issues zu diesem Fehler gesucht.
+          required: true
+        - label: Die Meldung enthält keine Passwörter, Tokens oder persönlichen Daten.
+          required: true

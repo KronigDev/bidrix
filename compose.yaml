@@ -1,0 +1,119 @@
+# Bidrix – Produktionsstack. Vorher .env aus .env.example anlegen (siehe docs/operations.md), dann:
+#   docker compose up -d --build
+# Die Datenbank hat keinen Host-Port und hängt nur im internen Netz `backend`.
+name: bidrix
+
+x-hardening: &hardening
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+x-app-image: &app-image
+  image: ${BIDRIX_IMAGE:-bidrix:local}
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+
+services:
+  bidrix-db:
+    <<: *hardening
+    # Offizielles Image, Version und Digest fixiert; Major-Upgrade siehe docs/operations.md.
+    image: postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    environment:
+      POSTGRES_DB: bidrix
+      # Bootstrap-Superuser des Images: nur für Initialisierung und die Betriebsskripte im Container
+      # (Backup, Restore, Probe-Restore). App und Migration verwenden ihn nie.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${BIDRIX_DB_SUPERUSER_PASSWORD:?BIDRIX_DB_SUPERUSER_PASSWORD fehlt – siehe .env.example}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      # Eigentümer der Datenbank (kein Superuser) und Runtime-Benutzer; angelegt von docker/postgres-init/10-roles.sh.
+      BIDRIX_DB_OWNER_USER: bidrix_owner
+      BIDRIX_DB_OWNER_PASSWORD: ${BIDRIX_DB_OWNER_PASSWORD:?BIDRIX_DB_OWNER_PASSWORD fehlt – siehe .env.example}
+      BIDRIX_DB_APP_PASSWORD: ${BIDRIX_DB_APP_PASSWORD:?BIDRIX_DB_APP_PASSWORD fehlt – siehe .env.example}
+    volumes:
+      - bidrix-db-data:/var/lib/postgresql
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    networks: [backend]
+    # Der Entrypoint wechselt per gosu zum Benutzer postgres und braucht dafür genau diese Capabilities.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    shm_size: 256m
+    stop_grace_period: 60s
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -h 127.0.0.1']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: ${BIDRIX_DB_MEMORY_LIMIT:-1g}
+
+  # Einmaliger Lauf vor jedem App-Start: Migrationen mit Owner-Rechten, danach DML-Rechte für die Runtime-Rolle.
+  bidrix-migrate:
+    <<: [*hardening, *app-image]
+    restart: 'no'
+    command: ['node', 'src/migrate-cli.ts']
+    environment:
+      MIGRATION_DATABASE_URL: postgres://bidrix_owner:${BIDRIX_DB_OWNER_PASSWORD:?BIDRIX_DB_OWNER_PASSWORD fehlt}@bidrix-db:5432/bidrix
+      DB_RUNTIME_ROLE: bidrix_app
+    depends_on:
+      bidrix-db:
+        condition: service_healthy
+    networks: [backend]
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      disable: true
+
+  bidrix-app:
+    <<: [*hardening, *app-image]
+    environment:
+      PUBLIC_ORIGIN: ${BIDRIX_PUBLIC_ORIGIN:?BIDRIX_PUBLIC_ORIGIN fehlt – z. B. http://192.168.1.20:8090}
+      DATABASE_URL: postgres://bidrix_app:${BIDRIX_DB_APP_PASSWORD:?BIDRIX_DB_APP_PASSWORD fehlt}@bidrix-db:5432/bidrix
+      DB_RUNTIME_ROLE: bidrix_app
+      DB_POOL_MAX: ${DB_POOL_MAX:-20}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SESSION_IDLE_HOURS: ${SESSION_IDLE_HOURS:-12}
+      SESSION_ABSOLUTE_DAYS: ${SESSION_ABSOLUTE_DAYS:-14}
+      NOTES_RETENTION_HOURS: ${NOTES_RETENTION_HOURS:-1}
+      HISTORY_RETENTION_DAYS: ${HISTORY_RETENTION_DAYS:-365}
+      EVENTS_RETENTION_DAYS: ${EVENTS_RETENTION_DAYS:-30}
+      MAX_ROOMS: ${MAX_ROOMS:-50}
+      MAX_PLAYERS_PER_ROOM: ${MAX_PLAYERS_PER_ROOM:-12}
+      AUTHOR_NAME: ${AUTHOR_NAME:-}
+      AUTHOR_URL: ${AUTHOR_URL:-}
+      REPOSITORY_URL: ${REPOSITORY_URL:-https://github.com/niklask52t/bidrix}
+      SEED_CONTENT: ${SEED_CONTENT:-true}
+    ports:
+      - '${BIDRIX_BIND:-0.0.0.0}:${BIDRIX_PORT:-8090}:8080'
+    volumes:
+      - bidrix-data:/data
+    depends_on:
+      bidrix-db:
+        condition: service_healthy
+      bidrix-migrate:
+        condition: service_completed_successfully
+    networks: [backend, frontend]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    stop_grace_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: ${BIDRIX_APP_MEMORY_LIMIT:-512m}
+
+volumes:
+  bidrix-db-data:
+  bidrix-data:
+
+networks:
+  # Kein Weg nach außen: nur App, Migration und Datenbank.
+  backend:
+    internal: true
+  frontend:

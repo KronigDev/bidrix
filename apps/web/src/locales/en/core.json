@@ -1,0 +1,111 @@
+{
+  "app": {
+    "name": "Bidrix",
+    "claim": "Wer bietet mehr?",
+    "skip": "Skip to content"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "retry": "Try again",
+    "loading": "Loading …",
+    "copy": "Copy",
+    "copied": "Copied",
+    "create": "Create",
+    "confirm": "Confirm",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "optional",
+    "search": "Search",
+    "none": "None",
+    "more": "More"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "dashboard": "Overview",
+    "sets": "Question sets",
+    "history": "History",
+    "settings": "Settings",
+    "admin": "Administration",
+    "logout": "Sign out",
+    "login": "Sign in",
+    "join": "Join",
+    "about": "About Bidrix",
+    "account": "Account of {{name}}"
+  },
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "lang": {
+    "label": "Language",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "about": {
+    "title": "About Bidrix",
+    "body": "Bidrix is a multiplayer list quiz. An independent open-source project, not affiliated with any other quiz format or brand.",
+    "version": "Version",
+    "author": "Author",
+    "repository": "Source code",
+    "license": "License",
+    "licenseValue": "MIT License"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This address doesn't exist or no longer exists. Check the link or go back to the start.",
+    "home": "Go to start"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "This view could not be displayed. Reload the page; running games are not affected.",
+    "reload": "Reload"
+  },
+  "errors": {
+    "UNKNOWN": "Unexpected error. Please try again.",
+    "NETWORK": "No connection to the server. Check your network.",
+    "TIMEOUT": "The server did not respond in time. Please try again.",
+    "BAD_REQUEST": "The request was invalid.",
+    "VALIDATION": "Please check the highlighted fields.",
+    "UNAUTHORIZED": "Please sign in.",
+    "FORBIDDEN": "You don't have permission for that.",
+    "PASSWORD_CHANGE_REQUIRED": "Set your own password first – the previous one was a one-time password.",
+    "NOT_FOUND": "Not found.",
+    "CONFLICT": "This was changed in the meantime. Reload and try again.",
+    "CSRF": "Security check failed. Reload the page.",
+    "RATE_LIMITED": "Too many attempts. Wait a moment, then try again.",
+    "UNAVAILABLE": "The service is currently unavailable.",
+    "INTERNAL": "Server error. Please try again later.",
+    "PAYLOAD_TOO_LARGE": "The data is too large.",
+    "UNSUPPORTED_MEDIA_TYPE": "This format is not supported.",
+    "LOCKED": "Locked.",
+    "INVALID_CREDENTIALS": "Username or password is incorrect.",
+    "INVALID_SETUP_TOKEN": "The setup code is invalid or has expired.",
+    "INSUFFICIENT_SCOPE": "The token lacks the required permission.",
+    "LATE_JOIN_DISABLED": "The game has already started; late joining is turned off.",
+    "NAME_TAKEN": "This name is already taken in the room.",
+    "NOT_IN_LOBBY": "This is only possible in the lobby.",
+    "ROOM_FULL": "The room is full.",
+    "ROOM_LIMIT": "You have reached the maximum number of open rooms.",
+    "ROOM_LOCKED": "The room is locked.",
+    "ROOM_NOT_FOUND": "This room doesn't exist or has been closed.",
+    "SET_IN_USE": "The set is currently used in a game.",
+    "SET_NOT_PUBLISHED": "The set hasn't been published yet.",
+    "WRONG_PIN": "The PIN is incorrect.",
+    "INVALID_PAYLOAD": "Invalid input.",
+    "INVALID_TRANSITION": "That's not possible in this game phase.",
+    "STALE_VERSION": "The game state changed. The view has been updated.",
+    "ALREADY_REVEALED": "This answer has already been revealed.",
+    "NOT_REVEALED": "A duplicate needs an answer that has already been revealed.",
+    "NOTHING_TO_UNDO": "There is nothing to undo.",
+    "NOT_ENOUGH_PLAYERS": "At least two players are needed.",
+    "NOT_YOUR_TURN": "It's not your turn.",
+    "NOTES_LOCKED": "Notes are currently locked."
+  }
+}

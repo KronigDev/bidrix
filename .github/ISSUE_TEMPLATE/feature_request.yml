@@ -1,0 +1,48 @@
+name: Funktion vorschlagen
+description: Eine Idee für eine neue Funktion oder eine Verbesserung.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Vorschlag! Bidrix läuft selbst gehostet und offline im LAN; Funktionen, die zwingend
+        externe Dienste, Konten oder Telemetrie voraussetzen, passen nicht zum Projekt.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Beschreibe die Situation, z. B. „Bei Streams mit vielen Zuschauern …“.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Vorschlag
+      description: Wie könnte es funktionieren? Wer nutzt es (Regie, Spieler, Präsentation, Administration)?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
+      description: Welche anderen Lösungen oder Umgehungen hast du in Betracht gezogen?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bereich
+      options:
+        - Spielregeln / Modi
+        - Regiepult
+        - Spieleransicht
+        - Präsentation / Zuschauer
+        - Fragensets / Import / API
+        - Verwaltung / Betrieb
+        - Sonstiges
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Mitarbeit
+      options:
+        - label: Ich würde einen Pull Request dafür beisteuern.

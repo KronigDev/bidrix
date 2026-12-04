@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../.tsbuild/e2e",
+    "types": ["node"],
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": ["*.ts", "../apps/web/scripts/stack.ts", "../scripts/load/client.ts"]
+}

@@ -1,0 +1,14 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+minimumReleaseAgeExclude:
+  - prettier@3.10.2
+  - lucide-react@1.87.0
+# Bewusste Entscheidung je Paket mit Install-Skript (pnpm 12 bricht bei unentschiedenen ab). Keines braucht sein
+# Skript: esbuild bringt das Binary als optionales Paket mit, protobufjs/ssh2/cpu-features stammen aus
+# Testcontainers (Docker-Zugriff) und haben JavaScript-Fallbacks.
+allowBuilds:
+  esbuild: false
+  protobufjs: false
+  ssh2: false
+  cpu-features: false

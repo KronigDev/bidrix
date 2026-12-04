@@ -1,0 +1,12 @@
+{
+  "realtime": {
+    "connecting": "Verbinde …",
+    "reconnecting": "Verbindung wird wiederhergestellt …",
+    "closed": "Der Raum wurde geschlossen.",
+    "kicked": "Du wurdest aus dem Raum entfernt.",
+    "replaced": "Dieser Raum ist in einem anderen Tab oder Gerät geöffnet.",
+    "denied": "Kein Zugriff auf diesen Raum. Der Link ist ungültig oder die Sitzung abgelaufen.",
+    "reload": "Neu verbinden",
+    "home": "Zum Start"
+  }
+}

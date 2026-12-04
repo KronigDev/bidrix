@@ -1,0 +1,43 @@
+{
+  "name": "bidrix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bidrix – selbst gehostete Multiplayer-Biet-Quizshow. Wer bietet mehr?",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "build": "tsc -b && pnpm --filter @bidrix/web build",
+    "dev": "pnpm --filter @bidrix/web dev",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "brand": "node scripts/brand/generate.ts",
+    "e2e": "pnpm --filter @bidrix/web build && playwright test -c e2e/playwright.config.ts",
+    "licenses": "node scripts/licenses/generate.ts",
+    "load": "node scripts/load/load-test.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@fontsource/unbounded": "5.3.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "opentype.js": "2.0.0",
+    "png-to-ico": "3.0.2",
+    "prettier": "3.10.2",
+    "sharp": "0.35.6",
+    "socket.io-client": "4.8.4",
+    "svgo": "4.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,15 @@
+export const ERROR_CODES = [
+  'INVALID_TRANSITION',
+  'FORBIDDEN',
+  'STALE_VERSION',
+  'NOT_YOUR_TURN',
+  'INVALID_PAYLOAD',
+  'NOT_FOUND',
+  'ALREADY_REVEALED',
+  'NOT_REVEALED',
+  'NOTHING_TO_UNDO',
+  'NOT_ENOUGH_PLAYERS',
+  'ROOM_FULL',
+  'LATE_JOIN_DISABLED',
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];

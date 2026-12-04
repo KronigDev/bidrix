@@ -1,0 +1,82 @@
+{
+  "settings": {
+    "title": "Einstellungen",
+    "lead": "Konto, Anmeldungen und Zugänge für Skripte.",
+    "mustChange": "Bevor du weitermachen kannst, musst du ein eigenes Passwort festlegen. Das bisherige war ein Einmalpasswort.",
+    "password": {
+      "title": "Passwort",
+      "body": "Nach der Änderung werden alle anderen Sitzungen abgemeldet.",
+      "current": "Aktuelles Passwort",
+      "next": "Neues Passwort",
+      "repeat": "Neues Passwort wiederholen",
+      "hint": "{{min}} bis {{max}} Zeichen.",
+      "submit": "Passwort ändern",
+      "tooShort": "Mindestens {{min}} Zeichen.",
+      "tooLong": "Höchstens {{max}} Zeichen.",
+      "mismatch": "Die Passwörter stimmen nicht überein.",
+      "same": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
+      "wrongCurrent": "Das aktuelle Passwort ist falsch.",
+      "changed": "Passwort geändert. Andere Sitzungen wurden abgemeldet."
+    },
+    "sessions": {
+      "title": "Sitzungen",
+      "body": "Geräte, auf denen du gerade angemeldet bist. Beende Sitzungen, die du nicht kennst.",
+      "device": "Gerät",
+      "created": "Angemeldet",
+      "lastSeen": "Zuletzt aktiv",
+      "current": "Diese Sitzung",
+      "revoke": "Sitzung {{name}} beenden",
+      "revoked": "Sitzung beendet.",
+      "unknownDevice": "Unbekanntes Gerät",
+      "on": "{{browser}} · {{os}}",
+      "loadError": "Sitzungen konnten nicht geladen werden."
+    },
+    "tokens": {
+      "title": "API-Tokens",
+      "body": "Persönliche Tokens für Skripte und Assistenten, die Fragensets lesen oder anlegen. Ein Token handelt mit deinen Rechten.",
+      "create": "Token erstellen",
+      "dialogTitle": "Neues API-Token",
+      "dialogBody": "Gib dem Token einen Namen, an dem du es später wiedererkennst.",
+      "name": "Name",
+      "namePlaceholder": "z. B. Import-Skript",
+      "scopes": "Berechtigungen",
+      "scopesRequired": "Wähle mindestens eine Berechtigung.",
+      "scope": {
+        "setsRead": "Fragensets lesen",
+        "setsWrite": "Fragensets schreiben"
+      },
+      "scopeHint": {
+        "setsRead": "Sets abrufen und Entwürfe prüfen lassen.",
+        "setsWrite": "Sets anlegen, ändern, veröffentlichen und löschen."
+      },
+      "expiry": "Gültig bis",
+      "expiryOption": {
+        "never": "Unbegrenzt",
+        "d30": "30 Tage",
+        "d90": "90 Tage",
+        "d365": "Ein Jahr"
+      },
+      "createdTitle": "Token erstellt",
+      "secretLabel": "Dein neues Token",
+      "secretWarning": "Kopiere das Token jetzt. Es wird nur dieses eine Mal angezeigt und lässt sich später nicht wieder abrufen.",
+      "done": "Fertig",
+      "empty": "Noch keine Tokens",
+      "emptyBody": "Erstelle ein Token, wenn ein Skript oder Assistent auf deine Fragensets zugreifen soll.",
+      "colName": "Name",
+      "colScopes": "Berechtigungen",
+      "colCreated": "Erstellt",
+      "colLastUsed": "Zuletzt benutzt",
+      "colExpires": "Läuft ab",
+      "never": "Nie",
+      "noExpiry": "Unbegrenzt",
+      "expired": "Abgelaufen",
+      "revoke": "Token „{{name}}“ widerrufen",
+      "revokeTitle": "Token „{{name}}“ widerrufen?",
+      "revokeBody": "Skripte, die dieses Token benutzen, verlieren sofort den Zugriff. Das lässt sich nicht rückgängig machen.",
+      "revokeConfirm": "Widerrufen",
+      "revoked": "Token widerrufen.",
+      "limit": "Du hast bereits die Höchstzahl aktiver Tokens. Widerrufe zuerst ein altes.",
+      "loadError": "Tokens konnten nicht geladen werden."
+    }
+  }
+}

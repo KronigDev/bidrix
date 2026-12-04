@@ -1,0 +1,62 @@
+{
+  "landing": {
+    "lead": "One question, one hidden list: everyone quietly collects answers, then players take turns naming them and the board is revealed plate by plate.",
+    "joinTitle": "Join a room",
+    "codeLabel": "Room code",
+    "codeHint": "6 characters, shown on the host's screen.",
+    "join": "Join",
+    "host": "Create a room",
+    "hostHint": "For hosts: pick a question set and open a room.",
+    "setupBanner": "This instance hasn't been set up yet.",
+    "setupCta": "Set up now",
+    "stepsTitle": "How a round works",
+    "step1": "Pick a question set",
+    "step1Body": "Use the bundled sets or create your own lists – also with AI via the API.",
+    "step2": "Open a room",
+    "step2Body": "Players join by code or QR, spectators and the stage by link.",
+    "step3": "Play live",
+    "step3Body": "You host from the control desk; Bidrix keeps time, turn order and scores.",
+    "footer": "Open source",
+    "demoQuestion": "The five largest cities in Germany",
+    "demoLabel": "Example of an answer list",
+    "demoHidden": "hidden"
+  },
+  "setup": {
+    "title": "Set up this instance",
+    "lead": "Create the first administrator account. You'll find the setup code in the server log or in the setup-token file in the data directory.",
+    "token": "Setup code",
+    "username": "Username",
+    "usernameHint": "3–40 characters: letters, digits, dot, hyphen and underscore.",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "passwordRepeat": "Repeat password",
+    "submit": "Set up instance",
+    "mismatch": "The passwords don't match.",
+    "tooShort": "The password needs at least 10 characters.",
+    "badUsername": "The username doesn't follow the rules."
+  },
+  "login": {
+    "title": "Sign in",
+    "lead": "For hosting and administration. You don't need an account to play.",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "joinInstead": "Just playing? Join a room"
+  },
+  "join": {
+    "title": "Join a room",
+    "lookup": "Find room",
+    "room": "Room",
+    "name": "Your name",
+    "nameHint": "This is how others see you. 1–32 characters.",
+    "avatar": "Your plate",
+    "reroll": "Shuffle",
+    "pin": "PIN",
+    "pinHint": "The host protected this room with a PIN.",
+    "submit": "Play",
+    "full": "The room is full. You can try again later.",
+    "closedForPlayers": "The game is already running and doesn't accept new players.",
+    "otherCode": "Enter a different code",
+    "nameRequired": "Please enter a name."
+  }
+}

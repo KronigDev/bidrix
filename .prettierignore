@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+docs/auftrag.md
+.superpowers/
+.tsbuild/
+dist/
+apps/server/drizzle/
+.claude/
+**/.impeccable/
+docs/superpowers/

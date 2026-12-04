@@ -1,2 +1,15 @@
 .superpowers/
 node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+*.log
+backups/
+.DS_Store
+.tsbuild/
+.claude/worktrees/
+

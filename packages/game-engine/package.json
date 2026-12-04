@@ -1,0 +1,14 @@
+{
+  "name": "@bidrix/game-engine",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bidrix/shared": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

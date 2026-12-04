@@ -1,0 +1,43 @@
+{
+  "history": {
+    "title": "Verlauf",
+    "lead": "Abgeschlossene Spiele mit Endstand. Wie lange Einträge bleiben, legt die Verwaltung fest.",
+    "scope": "Angezeigte Spiele",
+    "mine": "Meine Spiele",
+    "all": "Alle Spiele",
+    "colPlayed": "Gespielt",
+    "colRoom": "Raum",
+    "colSet": "Fragenset",
+    "colMode": "Modus",
+    "colRounds": "Runden",
+    "colWinner": "Sieg",
+    "colHost": "Moderation",
+    "points": "{{count}} Punkte",
+    "points_one": "{{count}} Punkt",
+    "noWinner": "Kein Ergebnis",
+    "tie": "{{names}} (geteilt)",
+    "details": "Ergebnis von {{name}}",
+    "place": "Platz",
+    "player": "Spieler",
+    "score": "Punkte",
+    "correct": "Richtig",
+    "wrong": "Falsch",
+    "rate": "Quote",
+    "winnerMark": "Sieg",
+    "noRanking": "Für dieses Spiel ist keine Rangliste gespeichert.",
+    "unknownHost": "Gelöschtes Konto",
+    "delete": "Eintrag {{name}} löschen",
+    "deleteTitle": "Eintrag „{{name}}“ löschen?",
+    "deleteBody": "Der Endstand dieses Spiels wird dauerhaft entfernt.",
+    "deleted": "Eintrag gelöscht.",
+    "loadMore": "Weitere laden",
+    "empty": "Noch keine Spiele",
+    "emptyBody": "Sobald ein Spiel bis zum Endstand gespielt ist, erscheint es hier.",
+    "loadError": "Der Verlauf konnte nicht geladen werden.",
+    "mode": {
+      "classic": "Klassisch",
+      "round_robin": "Reihum",
+      "ranking": "Rangliste"
+    }
+  }
+}

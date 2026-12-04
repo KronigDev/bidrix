@@ -1,0 +1,62 @@
+{
+  "landing": {
+    "lead": "Eine Frage, eine verborgene Liste: Alle sammeln still ihre Antworten, dann wird reihum genannt und Schild für Schild aufgedeckt.",
+    "joinTitle": "Raum beitreten",
+    "codeLabel": "Raumcode",
+    "codeHint": "6 Zeichen, steht auf dem Bildschirm der Moderation.",
+    "join": "Beitreten",
+    "host": "Raum erstellen",
+    "hostHint": "Für Moderation: Fragenset wählen und Raum öffnen.",
+    "setupBanner": "Diese Instanz ist noch nicht eingerichtet.",
+    "setupCta": "Jetzt einrichten",
+    "stepsTitle": "So läuft eine Runde",
+    "step1": "Fragenset wählen",
+    "step1Body": "Mitgelieferte Sets nutzen oder eigene Listen anlegen – auch per KI über die API.",
+    "step2": "Raum öffnen",
+    "step2Body": "Spieler treten per Code oder QR bei, Zuschauer und Bühne per Link.",
+    "step3": "Live spielen",
+    "step3Body": "Du moderierst vom Steuerpult, Bidrix führt Zeit, Reihenfolge und Punkte.",
+    "footer": "Open Source",
+    "demoQuestion": "Die fünf größten Städte Deutschlands",
+    "demoLabel": "Beispiel einer Antwortliste",
+    "demoHidden": "verdeckt"
+  },
+  "setup": {
+    "title": "Instanz einrichten",
+    "lead": "Lege das erste Administratorkonto an. Den Einrichtungscode findest du im Serverprotokoll bzw. in der Datei setup-token im Datenverzeichnis.",
+    "token": "Einrichtungscode",
+    "username": "Benutzername",
+    "usernameHint": "3–40 Zeichen: Buchstaben, Ziffern, Punkt, Binde- und Unterstrich.",
+    "password": "Passwort",
+    "passwordHint": "Mindestens 10 Zeichen.",
+    "passwordRepeat": "Passwort wiederholen",
+    "submit": "Instanz einrichten",
+    "mismatch": "Die Passwörter stimmen nicht überein.",
+    "tooShort": "Das Passwort braucht mindestens 10 Zeichen.",
+    "badUsername": "Der Benutzername entspricht nicht den Regeln."
+  },
+  "login": {
+    "title": "Anmelden",
+    "lead": "Für Moderation und Verwaltung. Zum Mitspielen brauchst du kein Konto.",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "joinInstead": "Nur mitspielen? Raum beitreten"
+  },
+  "join": {
+    "title": "Raum beitreten",
+    "lookup": "Raum suchen",
+    "room": "Raum",
+    "name": "Dein Name",
+    "nameHint": "So sehen dich die anderen. 1–32 Zeichen.",
+    "avatar": "Dein Schild",
+    "reroll": "Neu würfeln",
+    "pin": "PIN",
+    "pinHint": "Die Moderation hat den Raum mit einer PIN geschützt.",
+    "submit": "Mitspielen",
+    "full": "Der Raum ist voll. Du kannst es später erneut versuchen.",
+    "closedForPlayers": "Das Spiel läuft bereits und nimmt keine neuen Spieler auf.",
+    "otherCode": "Anderen Code eingeben",
+    "nameRequired": "Bitte gib einen Namen ein."
+  }
+}

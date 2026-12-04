@@ -1,0 +1,18 @@
+# Autorinnen und Autoren
+
+## Ursprünglicher Entwickler und Rechteinhaber
+
+- Niklas Kronig
+
+<!-- Platzhalter: Der Name stammt aus der lokalen Git-Konfiguration und ist vom Rechteinhaber vor der
+     Veröffentlichung zu bestätigen (gleichlautend in LICENSE und NOTICE.md). -->
+
+## Mitwirkende
+
+Alle, die Code, Dokumentation, Übersetzungen oder Fragensets beigetragen haben, sind in der Git-Historie erfasst
+(`git shortlog -sne`). Wer hier namentlich aufgeführt werden möchte, ergänzt sich in einem Pull Request.
+
+## Entstehung
+
+Ein großer Teil des ursprünglichen Codes und der Dokumentation wurde mit KI-Assistenz (Claude Code) erstellt und vom
+Rechteinhaber beauftragt. Commits mit KI-Beteiligung tragen eine `Co-Authored-By`-Zeile.

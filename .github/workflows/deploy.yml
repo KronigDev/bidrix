@@ -1,0 +1,85 @@
+# Produktiv-Deployment auf den eigenen Server über einen selbst gehosteten Runner (Label `bidrix-prod`).
+# Läuft nur, nachdem die CI für einen Push auf `main` grün war – nie für Pull Requests oder Forks.
+# Server-Einrichtung: docs/operations.md, Abschnitt „Automatisches Deployment“.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.repository == 'niklask52t/bidrix' && (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_branch == 'main')
+      )
+    runs-on: [self-hosted, linux, bidrix-prod]
+    environment:
+      name: production
+      url: https://bidrix.kronig.net
+    timeout-minutes: 30
+    env:
+      APP_DIR: /opt/bidrix/app
+      ENV_FILE: /opt/bidrix/.env
+      # Commit, den die CI geprüft hat (bei manuellem Start: der aktuelle Stand von main).
+      TESTED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      # Geholt wird immer der aktuelle Stand von main aus diesem Repository – nie ein Ref aus dem auslösenden
+      # Ereignis. Deployt wird nur, wenn er genau der geprüfte Commit ist; ein neuerer Stand hat eigene CI und
+      # einen eigenen Deploy-Lauf.
+      - name: Stand holen
+        id: fetch
+        run: |
+          set -euo pipefail
+          if [ ! -d "$APP_DIR/.git" ]; then
+            git clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" "$APP_DIR"
+          fi
+          cd "$APP_DIR"
+          git fetch --depth 1 origin refs/heads/main
+          head=$(git rev-parse FETCH_HEAD)
+          if [ "$head" != "$TESTED_SHA" ]; then
+            echo "main steht auf $head, geprüft wurde $TESTED_SHA – übersprungen (neuerer Lauf folgt)."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git checkout --force --detach FETCH_HEAD
+          git clean -ffdx
+          git log -1 --format='%h %s'
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
+      - name: Image bauen
+        if: steps.fetch.outputs.deploy == 'true'
+        working-directory: /opt/bidrix/app
+        run: docker compose --env-file "$ENV_FILE" build bidrix-app
+
+      - name: Migrieren und starten
+        if: steps.fetch.outputs.deploy == 'true'
+        working-directory: /opt/bidrix/app
+        run: docker compose --env-file "$ENV_FILE" up -d --wait --wait-timeout 300
+
+      - name: Bereitschaft prüfen
+        if: steps.fetch.outputs.deploy == 'true'
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/ready; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose --env-file "$ENV_FILE" -f "$APP_DIR/compose.yaml" logs --tail 100 bidrix-app
+          exit 1
+
+      - name: Alte Images entfernen
+        if: always()
+        run: docker image prune -f

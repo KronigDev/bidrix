@@ -1,0 +1,146 @@
+{
+  "player": {
+    "loading": "Raum wird geladen …",
+    "loadError": "Der Raum konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "waitingForState": "Warte auf den Spielstand …",
+    "round": "Runde {{n}} von {{total}}",
+    "tiebreak": "Stechen",
+    "score": "Deine Punkte",
+    "connected": "Verbunden",
+    "phase": {
+      "lobby": "Lobby",
+      "round_prep": "Vorbereitung",
+      "round_intro": "Neue Frage",
+      "thinking": "Überlegen",
+      "thinking_done": "Überlegungszeit vorbei",
+      "player_select": "Reihenfolge",
+      "answering": "Antworten",
+      "answer_submitted": "Antwort wird geprüft",
+      "answer_review": "Antwort wird geprüft",
+      "round_resolution": "Auflösung",
+      "standings": "Zwischenstand",
+      "finished": "Spielende",
+      "paused": "Pause",
+      "aborted": "Abgebrochen"
+    },
+    "timer": {
+      "thinking": "Überlegungszeit",
+      "answer": "Antwortzeit",
+      "announce": "Noch {{n}} Sekunden"
+    },
+    "leave": {
+      "button": "Raum verlassen",
+      "title": "Raum verlassen?",
+      "body": "Du spielst dann nicht mehr mit. Zum Zurückkehren brauchst du den Raumcode.",
+      "confirm": "Verlassen",
+      "cancel": "Bleiben"
+    },
+    "turn": {
+      "mine": "Du bist dran",
+      "mineHint": "Tippe eine Antwort aus deiner Liste an oder schreib sie unten hinein.",
+      "reviewing": "Deine Antwort wird geprüft.",
+      "other": "{{name}} ist dran"
+    },
+    "attempt": {
+      "pending": "{{name}} hat geantwortet – wird geprüft",
+      "correct": "{{name}}: richtig",
+      "wrong": "{{name}}: falsch",
+      "duplicate": "{{name}}: schon genannt",
+      "pass": "{{name}} hat gepasst",
+      "timeout": "{{name}}: Zeit abgelaufen",
+      "mine": {
+        "pending": "Deine Antwort wird geprüft",
+        "correct": "Deine Antwort ist richtig",
+        "wrong": "Deine Antwort ist falsch",
+        "duplicate": "Deine Antwort wurde schon genannt",
+        "pass": "Du hast gepasst",
+        "timeout": "Deine Zeit ist abgelaufen"
+      },
+      "quoted": "„{{text}}“"
+    },
+    "lobby": {
+      "title": "Gleich geht’s los",
+      "body": "Die Moderation startet das Spiel. Melde dich bereit, damit sie Bescheid weiß.",
+      "ready": "Ich bin bereit",
+      "players": "Im Raum ({{count}})",
+      "isReady": "bereit",
+      "waiting": "wartet",
+      "you": "du"
+    },
+    "prep": "Die nächste Frage wird vorbereitet.",
+    "resolution": "Runde vorbei – die übrigen Antworten werden aufgedeckt.",
+    "paused": "Das Spiel ist pausiert.",
+    "aborted": "Das Spiel wurde abgebrochen.",
+    "question": {
+      "answerCount": "{{count}} Antworten gesucht",
+      "hints": "Hinweise"
+    },
+    "board": {
+      "title": "Gefundene Antworten",
+      "hidden": "verdeckt",
+      "foundBy": "von {{name}}",
+      "duplicate": "schon genannt",
+      "empty": "Noch nichts aufgedeckt."
+    },
+    "notes": {
+      "title": "Deine Liste",
+      "count": "{{count}} Einträge",
+      "add": "Neue Antwort notieren",
+      "addPlaceholder": "Antwort tippen, Enter fügt hinzu",
+      "addButton": "Hinzufügen",
+      "pasteHint": "Mehrere Zeilen einfügen legt mehrere Einträge an.",
+      "empty": "Noch leer. Schreib alles auf, was dir einfällt – nur du siehst diese Liste.",
+      "lockedEmpty": "Du hast in dieser Runde nichts notiert.",
+      "locked": "Liste ist gesperrt – du kannst Einträge weiter nutzen und abhaken.",
+      "full": "Die Liste ist voll ({{max}} Einträge).",
+      "search": "In deiner Liste suchen",
+      "noMatch": "Kein Eintrag passt.",
+      "use": "{{text}} als Antwort übernehmen",
+      "markUsed": "{{text}} als verwendet markieren",
+      "used": "verwendet",
+      "edit": "{{text}} bearbeiten",
+      "editField": "Eintrag bearbeiten",
+      "remove": "{{text}} löschen",
+      "up": "{{text}} nach oben",
+      "down": "{{text}} nach unten",
+      "drag": "{{text}} verschieben",
+      "saving": "Speichert …",
+      "saved": "Gespeichert",
+      "private": "Nur für dich sichtbar",
+      "dnd": {
+        "instructions": "Leertaste zum Aufnehmen, Pfeiltasten zum Verschieben, Leertaste zum Ablegen, Escape zum Abbrechen. Alternativ Alt + Pfeil hoch/runter.",
+        "start": "{{text}} aufgenommen.",
+        "over": "{{text}} über Position {{pos}}.",
+        "end": "{{text}} auf Position {{pos}} abgelegt.",
+        "cancel": "Verschieben abgebrochen."
+      },
+      "saveFailed": "Deine Liste ist noch nicht gespeichert – wird erneut versucht."
+    },
+    "done": {
+      "button": "Fertig",
+      "hint": "Fertig gemeldet. Du kannst trotzdem weiter notieren."
+    },
+    "answer": {
+      "label": "Deine Antwort",
+      "placeholder": "Antwort eingeben",
+      "submit": "Abgeben",
+      "pass": "Passen",
+      "fromNote": "Aus deiner Liste",
+      "clear": "Antwort leeren"
+    },
+    "standings": {
+      "title": "Zwischenstand",
+      "final": "Endstand",
+      "you": "du",
+      "points": "{{count}} Pkt."
+    },
+    "results": {
+      "place": "Platz {{place}} von {{total}}",
+      "won": "Du hast gewonnen.",
+      "stats": "{{correct}} richtig · {{wrong}} falsch",
+      "points": "{{count}} Punkte"
+    },
+    "pointsShort": "Pkt."
+  }
+}

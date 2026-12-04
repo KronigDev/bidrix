@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/jetbrains-mono';
+@import './tokens.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-bg: var(--lx-bg);
+  --color-surface: var(--lx-surface);
+  --color-surface-2: var(--lx-surface-2);
+  --color-plate: var(--lx-plate);
+  --color-line: var(--lx-border);
+  --color-line-strong: var(--lx-border-strong);
+  --color-state: var(--lx-border-state);
+  --color-ink: var(--lx-text);
+  --color-muted: var(--lx-text-muted);
+  --color-faint: var(--lx-text-faint);
+  --color-accent: var(--lx-accent);
+  --color-accent-hover: var(--lx-accent-hover);
+  --color-accent-ink: var(--lx-accent-ink);
+  --color-accent-fg: var(--lx-accent-fg);
+  --color-accent-soft: var(--lx-accent-soft);
+  --color-board: var(--lx-board);
+  --color-board-ink: var(--lx-board-ink);
+  --color-board-muted: var(--lx-board-muted);
+  --color-success: var(--lx-success);
+  --color-success-soft: var(--lx-success-soft);
+  --color-danger: var(--lx-danger);
+  --color-danger-soft: var(--lx-danger-soft);
+  --color-warning: var(--lx-warning);
+  --color-warning-soft: var(--lx-warning-soft);
+  --color-focus: var(--lx-focus);
+  --font-sans: var(--lx-font-ui);
+  --font-display: var(--lx-font-display);
+  --font-mono: var(--lx-font-mono);
+  --radius-sm: var(--lx-radius-sm);
+  --radius-md: var(--lx-radius-md);
+  --radius-lg: var(--lx-radius-lg);
+  --ease-out: var(--lx-ease-out);
+  --ease-in-out: var(--lx-ease-in-out);
+  --shadow-plate: var(--lx-shadow);
+  --shadow-pop: var(--lx-shadow-pop);
+  --breakpoint-xs: 30rem;
+}
+
+@layer base {
+  /* Einspaltige Grids ohne eigene Spalten dürfen nicht mit langem Inhalt (Namen, Links, Tabellen) über den Viewport
+     wachsen: die implizite auto-Spalte wird wie minmax(0, 1fr) begrenzt. Ausgenommen sind nur unpräfixierte
+     `grid-cols-*` (Klassenanfang oder nach Leerzeichen); Grids, die erst ab einem Breakpoint Spalten setzen
+     (`lg:grid-cols-*`), sind darunter einspaltig und werden ebenfalls begrenzt – ab dem Breakpoint gewinnt die
+     Utility (Layer utilities > base). Spaltenfluss (`grid-flow-col`, auch präfixiert) bleibt unberührt. */
+  .grid:not([class^='grid-cols-'], [class*=' grid-cols-'], [class*='grid-flow-col']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html {
+    background: var(--lx-bg);
+    color: var(--lx-text);
+    font-family: var(--lx-font-ui);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  ::selection {
+    background: var(--lx-selection);
+    color: var(--lx-text);
+  }
+  :focus-visible {
+    outline: 2px solid var(--lx-focus);
+    outline-offset: 2px;
+  }
+  input,
+  textarea {
+    caret-color: var(--lx-accent-ink);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--lx-border-strong) transparent;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Fläche auf der Tafel (Kopfleiste): Rollen lokal umdefiniert, Kinder folgen ohne eigene Varianten. */
+  .lx-on-board {
+    --lx-text: var(--lx-board-ink);
+    --lx-text-muted: var(--lx-board-muted);
+    --lx-text-faint: var(--lx-board-muted);
+    /* Dunkle Überlagerungen: Weiß bzw. board-muted darauf bleiben ≥ 4,5:1. */
+    --lx-surface: rgb(0 0 0 / 0.14);
+    --lx-surface-2: rgb(0 0 0 / 0.3);
+    --lx-plate: rgb(0 0 0 / 0.14);
+    --lx-border: rgb(255 255 255 / 0.3);
+    --lx-border-strong: rgb(255 255 255 / 0.55);
+    --lx-accent-ink: var(--lx-board-ink);
+    --lx-focus: var(--lx-board-ink);
+    /* Eingabe-/Zustandsgrenzen ≥ 3:1 auf Tafelblau (hell 4,65:1, dunkel 5,3:1); Schild-Kanten nur dekorativ. */
+    --lx-border-state: var(--lx-board-muted);
+    --lx-plate-edge: rgb(255 255 255 / 0.18);
+    --lx-plate-shade: rgb(0 0 0 / 0.22);
+    background: var(--lx-board);
+    color: var(--lx-text);
+  }
+  /* Schild: gravierte Innenkante statt Schatten-Karte. */
+  .lx-plate {
+    background: var(--lx-plate);
+    border: 1px solid var(--lx-border);
+    border-radius: var(--lx-radius-sm);
+    box-shadow:
+      inset 0 1px 0 var(--lx-plate-edge),
+      inset 0 -1px 0 var(--lx-plate-shade);
+  }
+  /* Zustände tragen Form, nicht nur Farbe. */
+  .lx-state-pending {
+    border-style: dashed;
+    border-color: var(--lx-border-state);
+  }
+  .lx-state-conflict {
+    background-image: var(--lx-hatch);
+  }
+  .lx-num {
+    font-variant-numeric: tabular-nums;
+  }
+  .lx-press {
+    transition: transform var(--lx-dur-press) var(--lx-ease-out);
+  }
+  .lx-press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    scroll-behavior: auto !important;
+  }
+}

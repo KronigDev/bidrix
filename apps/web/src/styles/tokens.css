@@ -1,0 +1,94 @@
+/*
+ * Bidrix Design-Tokens. Welt: Anzeigetafel – Schilder in Steckplätzen auf einer gerasterten Tafel.
+ * Farbrollen je Theme über [data-theme]; Tailwind-Utilities lesen sie über @theme inline (app.css).
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --lx-bg: #f3f5f9;
+  --lx-surface: #ffffff;
+  --lx-surface-2: #e9edf4;
+  --lx-plate: #ffffff;
+  --lx-plate-edge: rgb(255 255 255 / 0.9);
+  --lx-plate-shade: rgb(17 24 39 / 0.07);
+  /* Grenzen, die Zustand oder Eingabefeld tragen (≥ 3:1, WCAG 1.4.11). */
+  --lx-border-state: #767f8f;
+  --lx-border: #d6dce6;
+  --lx-border-strong: #aeb7c5;
+  --lx-text: #111827;
+  --lx-text-muted: #4b5563;
+  --lx-text-faint: #5f6673;
+  --lx-accent: #0055ff;
+  --lx-accent-hover: #0047d6;
+  --lx-accent-ink: #0055ff;
+  --lx-accent-fg: #ffffff;
+  --lx-accent-soft: #e5edff;
+  --lx-board: #0055ff;
+  --lx-board-ink: #ffffff;
+  --lx-board-muted: #e1eaff;
+  --lx-success: #0a7b4b;
+  --lx-success-soft: #e3f5ec;
+  --lx-danger: #c81e3a;
+  --lx-danger-soft: #fde8eb;
+  --lx-warning: #9a5a00;
+  --lx-warning-soft: #fdf1dc;
+  --lx-focus: #0055ff;
+  --lx-shadow: 0 1px 2px rgb(17 24 39 / 0.06), 0 4px 12px rgb(17 24 39 / 0.06);
+  --lx-shadow-pop: 0 8px 24px rgb(17 24 39 / 0.14), 0 2px 6px rgb(17 24 39 / 0.08);
+  --lx-selection: #c7d8ff;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --lx-bg: #0b0d10;
+  --lx-surface: #15181d;
+  --lx-surface-2: #1c2027;
+  --lx-plate: #1a1e25;
+  --lx-plate-edge: rgb(255 255 255 / 0.05);
+  --lx-plate-shade: rgb(0 0 0 / 0.3);
+  --lx-border-state: #6b7483;
+  --lx-border: #272c35;
+  --lx-border-strong: #3b4350;
+  --lx-text: #f8fafc;
+  --lx-text-muted: #a3acba;
+  --lx-text-faint: #8a93a3;
+  --lx-accent: #0055ff;
+  --lx-accent-hover: #1f6bff;
+  --lx-accent-ink: #6e9bff;
+  --lx-accent-fg: #ffffff;
+  --lx-accent-soft: #10204a;
+  --lx-board: #0a3fbf;
+  --lx-board-ink: #ffffff;
+  --lx-board-muted: #b8ccff;
+  --lx-success: #3dd68c;
+  --lx-success-soft: #0f2a1e;
+  --lx-danger: #ff6b7d;
+  --lx-danger-soft: #34141a;
+  --lx-warning: #f5b544;
+  --lx-warning-soft: #2f2312;
+  --lx-focus: #6e9bff;
+  --lx-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
+  --lx-shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+  --lx-selection: #1d3a80;
+}
+
+:root {
+  --lx-font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --lx-font-display: 'Unbounded Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+  --lx-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --lx-radius-sm: 6px;
+  --lx-radius-md: 10px;
+  --lx-radius-lg: 14px;
+  --lx-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --lx-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --lx-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --lx-dur-press: 120ms;
+  --lx-dur-fast: 180ms;
+  --lx-dur-base: 260ms;
+  --lx-hatch: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, currentColor 22%, transparent) 0 2px,
+    transparent 2px 7px
+  );
+}

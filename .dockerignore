@@ -1,0 +1,20 @@
+# Nur Quellen und Lockfile gehören in den Build-Kontext – nie Geheimnisse, Abhängigkeiten oder Backups.
+**/node_modules
+**/dist
+**/.tsbuild
+**/coverage
+**/test-results
+**/playwright-report
+**/*.log
+**/.DS_Store
+.git
+.github
+.claude
+.superpowers
+.env
+.env.*
+!.env.example
+backups
+compose.yaml
+compose.*.yaml
+docker/Dockerfile
