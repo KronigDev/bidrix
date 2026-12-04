@@ -172,6 +172,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       games,
       rooms,
       notes,
+      teamNotes,
       now,
       log: app.log,
     });

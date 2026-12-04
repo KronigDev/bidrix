@@ -57,6 +57,16 @@ export const TeamNoteOpSchema = z.discriminatedUnion('kind', [
 ]);
 export type TeamNoteOp = z.infer<typeof TeamNoteOpSchema>;
 
+/**
+ * `team-notes:op`: eine Operation auf der Liste des eigenen Teams. Das Team bestimmt der Server aus dem aktuellen
+ * Spielzustand; eine mitgesendete `teamId` dient nur der Absicherung (passt sie nicht, wird abgelehnt).
+ */
+export const TeamNotesOpPayloadSchema = z.strictObject({
+  teamId: z.uuid().optional(),
+  op: TeamNoteOpSchema,
+});
+export type TeamNotesOpPayload = z.infer<typeof TeamNotesOpPayloadSchema>;
+
 export interface TeamNotesState {
   teamId: string;
   version: number;
@@ -65,6 +75,8 @@ export interface TeamNotesState {
 
 export type CommandAck = { ok: true; version: number } | { ok: false; error: string; message?: string };
 export type NotesAck = { ok: true } | { ok: false; error: string };
+/** Antwort auf `team-notes:op`: bei Erfolg der neue Gesamtzustand der eigenen Teamliste. */
+export type TeamNotesAck = { ok: true; state: TeamNotesState } | { ok: false; error: string };
 export interface TimeSyncAck {
   serverNow: number;
 }

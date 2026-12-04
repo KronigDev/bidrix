@@ -39,7 +39,7 @@ function effectivePhase(s: GameState): Phase {
 }
 
 /** Teamlisten gibt es nur im Teammodus und nicht mit `listMode: 'private_only'`. */
-function teamListsEnabled(s: GameState): boolean {
+export function teamListsEnabled(s: GameState): boolean {
   return s.config.teamMode === 'teams' && s.config.listMode !== 'private_only';
 }
 
@@ -178,6 +178,18 @@ export class TeamNotesService {
         .where(and(eq(teamNotes.teamId, teamId), eq(teamNotes.gameId, gameId)));
       return { ok: true, state: { teamId, version: row?.version ?? 0, items: parseItems(row?.items) } };
     });
+  }
+
+  /**
+   * Aktuelle Teamliste ohne Mitgliedsprüfung – nur für den Versand an den Socket-Raum `team:<teamId>`, dessen
+   * Mitglieder der Realtime-Hub aus dem Spielzustand pflegt. Nie an andere Empfänger weitergeben.
+   */
+  async read(gameId: string, teamId: string): Promise<TeamNotesState> {
+    const [row] = await this.#db
+      .select({ items: teamNotes.items, version: teamNotes.version })
+      .from(teamNotes)
+      .where(and(eq(teamNotes.teamId, teamId), eq(teamNotes.gameId, gameId)));
+    return { teamId, version: row?.version ?? 0, items: parseItems(row?.items) };
   }
 
   /** Wendet eine Operation eines Mitglieds an: Transaktion, Zeilensperre, Mitgliedschaft und Sperrzustand. */

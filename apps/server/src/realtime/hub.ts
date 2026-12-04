@@ -22,11 +22,14 @@ import {
   SERVER_EVENTS,
   SOCKET_LIMITS,
   SOCKET_PATH,
+  TeamNotesOpPayloadSchema,
   type CatalogPayload,
   type CommandAck,
   type PresencePayload,
   type Question,
   type StatePayload,
+  type TeamNotesAck,
+  type TeamNotesState,
 } from '@bidrix/shared';
 import { and, eq, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -42,6 +45,7 @@ import { rooms as roomsTable, sessions, users } from '../db/schema.ts';
 import { BoundedMap } from '../game/bounded-map.ts';
 import type { NoteItem, NotesService } from '../game/notes.ts';
 import type { Committed, GameService } from '../game/service.ts';
+import { teamListsEnabled, type TeamNotesService } from '../game/team-notes.ts';
 import { participantCookie, type RoomService } from '../rooms/service.ts';
 import { hasPollutionKeys } from './guard.ts';
 import { SlidingWindow } from './rate.ts';
@@ -55,12 +59,19 @@ interface SocketData {
   conn: Conn;
   commands: SlidingWindow;
   notes: SlidingWindow;
+  teamNotes: SlidingWindow;
+  /**
+   * Nur Spieler: Team-Raum (`team:<teamId>`), dem der Socket laut zuletzt gesehenem Spielzustand angehört; `null`
+   * ohne Team oder im Einzelmodus, `undefined` vor dem ersten Abgleich.
+   */
+  teamRoom?: string | null;
 }
 
 interface ServerToClient {
   'game:state': (m: StatePayload<unknown, DomainEvent>) => void;
   'game:catalog': (m: CatalogPayload) => void;
   'notes:state': (m: { items: NoteItem[] }) => void;
+  'team-notes:state': (m: TeamNotesState) => void;
   'room:presence': (p: PresencePayload) => void;
   'room:closed': () => void;
   'session:replaced': () => void;
@@ -70,6 +81,7 @@ interface ServerToClient {
 interface ClientToServer {
   'game:command': (payload: unknown, cb: unknown) => void;
   'notes:update': (payload: unknown, cb: unknown) => void;
+  'team-notes:op': (payload: unknown, cb: unknown) => void;
   'time:sync': (cb: unknown) => void;
 }
 
@@ -83,6 +95,7 @@ export interface RealtimeDeps {
   games: GameService;
   rooms: RoomService;
   notes: NotesService;
+  teamNotes: TeamNotesService;
   now: () => number;
   hostRevalidateMs?: number;
   log: { error(obj: unknown, msg: string): void };
@@ -101,7 +114,19 @@ const ROOM = {
   players: (id: string) => `players:${id}`,
   participant: (id: string) => `participant:${id}`,
   public: (id: string) => `public:${id}`,
+  /** Team-IDs sind global eindeutig (Zeilen-ID von `room_teams`). */
+  team: (id: string) => `team:${id}`,
 };
+
+/** Team-Raum eines Spielers laut Zustand; `null` im Einzelmodus und ohne (aktives) Team. */
+function teamRoomOf(state: GameState, participantId: string): string | null {
+  if (state.config.teamMode !== 'teams') return null;
+  const sideId = sideOfPlayer(state, participantId);
+  return sideId === null ? null : ROOM.team(sideId);
+}
+
+/** Felder, mit denen ein Spieler für eine andere Seite oder Person handeln würde; Spieler senden sie nie. */
+const ACTOR_FIELDS = ['sideId', 'playerId'] as const;
 
 /** DB- oder andere Fehler außerhalb von execute: der Client bekommt eine klare Absage. */
 function unavailable(): { ok: false; error: 'UNAVAILABLE' } {
@@ -293,6 +318,7 @@ export class RealtimeHub {
       conn,
       commands: new SlidingWindow(SOCKET_LIMITS.commandsPer5s, 5000),
       notes: new SlidingWindow(SOCKET_LIMITS.notesPerSecond, 1000),
+      teamNotes: new SlidingWindow(SOCKET_LIMITS.notesPerSecond, 1000),
     };
   }
 
@@ -320,6 +346,12 @@ export class RealtimeHub {
     socket.on(CLIENT_EVENTS.notes, (payload: unknown, cb: unknown) => {
       this.#guard(this.#onNotes(socket, payload).catch(unavailable).then(ack(cb)), 'notes ack failed');
     });
+    socket.on(CLIENT_EVENTS.teamNotes, (payload: unknown, cb: unknown) => {
+      this.#guard(
+        this.#onTeamNotes(socket, payload).catch(unavailable).then(ack(cb)),
+        'team notes ack failed',
+      );
+    });
     socket.on(CLIENT_EVENTS.timeSync, (cb: unknown) => {
       ack(cb)({ serverNow: this.#d.now() });
     });
@@ -343,9 +375,15 @@ export class RealtimeHub {
           events: [],
         });
       } else if (conn.kind === 'player') {
+        this.#syncTeamRoom(socket, game.state);
         const sideId = sideOfPlayer(game.state, conn.participantId);
         const view = projectPlayersFor(projectPublic(game.state), game.state, sideId);
         socket.emit(SERVER_EVENTS.state, { view, serverNow, events: [], playerId: conn.participantId });
+        // Teamliste des eigenen Teams; in der Warteschlange, damit kein späterer Teamwechsel überholt wird.
+        if (sideId !== null && socket.data.teamRoom && teamListsEnabled(game.state)) {
+          const list = await this.#d.teamNotes.get(game.id, sideId, conn.participantId);
+          if (list.ok) socket.emit(SERVER_EVENTS.teamNotes, list.state);
+        }
       } else {
         socket.emit(SERVER_EVENTS.state, { view: projectPublic(game.state), serverNow, events: [] });
       }
@@ -376,6 +414,8 @@ export class RealtimeHub {
       actorRef = conn.userId;
     } else if (conn.kind === 'player') {
       if (!PLAYER_ALLOWED.has(parsed.data.command.type)) return { ok: false, error: 'FORBIDDEN' };
+      // Die Seite bzw. Person bestimmt allein die Verbindung, nie der Payload.
+      if (ACTOR_FIELDS.some((k) => k in parsed.data.command)) return { ok: false, error: 'INVALID_PAYLOAD' };
       actor = { role: 'player', playerId: conn.participantId };
       actorRef = conn.participantId;
     } else {
@@ -418,6 +458,31 @@ export class RealtimeHub {
     return { ok: true };
   }
 
+  /**
+   * Operation auf der Teamliste: Das Team kommt aus dem aktuellen Spielzustand, nie aus dem Payload; eine
+   * mitgesendete, abweichende `teamId` wird abgelehnt. `TeamNotesService` prüft die Mitgliedschaft erneut in der
+   * Transaktion. Der neue Gesamtzustand geht an die übrigen Sockets des Team-Raums und als Antwort zurück.
+   */
+  async #onTeamNotes(socket: LxSocket, payload: unknown): Promise<TeamNotesAck> {
+    const { conn } = socket.data;
+    if (conn.kind !== 'player') return { ok: false, error: 'FORBIDDEN' };
+    if (!socket.data.teamNotes.hit(this.#d.now())) return { ok: false, error: 'RATE_LIMITED' };
+    if (hasPollutionKeys(payload)) return { ok: false, error: 'INVALID_PAYLOAD' };
+    const parsed = TeamNotesOpPayloadSchema.safeParse(payload);
+    if (!parsed.success) return { ok: false, error: 'INVALID_PAYLOAD' };
+    const game = await this.#d.games.active(conn.roomId);
+    if (!game) return { ok: false, error: 'NOT_FOUND' };
+    const teamId =
+      game.state.config.teamMode === 'teams' ? sideOfPlayer(game.state, conn.participantId) : null;
+    if (teamId === null) return { ok: false, error: 'FORBIDDEN' };
+    if (parsed.data.teamId !== undefined && parsed.data.teamId !== teamId)
+      return { ok: false, error: 'FORBIDDEN' };
+    const r = await this.#d.teamNotes.apply(game.id, teamId, conn.participantId, parsed.data.op);
+    if (!r.ok) return r;
+    this.io.to(ROOM.team(teamId)).except(socket.id).emit(SERVER_EVENTS.teamNotes, r.state);
+    return r;
+  }
+
   // ---- Ausgänge ----
 
   async #broadcast(c: Committed): Promise<void> {
@@ -438,9 +503,10 @@ export class RealtimeHub {
     const publicView = projectPublic(state);
     const events = c.eventGroups.flatMap((g) => eventsFor(g, 'public'));
     this.io.to(ROOM.public(roomId)).emit(SERVER_EVENTS.state, { view: publicView, serverNow, events });
-    // Spieler: je Seite eine Projektion (offene Beweisversuche nur für die eigene Seite). Team-Räume folgen in
-    // Task 11; bis dahin wird je Socket nach der Seite seines Spielers gruppiert.
-    await this.#emitPlayers(roomId, state, publicView, events, serverNow);
+    // Spieler: Team-Räume zuerst abgleichen, damit ein Wechsel den alten Team-Raum vor dem Versand verlässt; dann je
+    // Seite eine Projektion (offene Beweisversuche nur für die eigene Seite).
+    const joined = this.#syncTeamRooms(roomId, state);
+    this.#emitPlayers(roomId, state, publicView, events, serverNow);
     for (const { command: cmd } of c.commands) {
       if (cmd.type === 'player.remove' && !state.players.some((p) => p.id === cmd.playerId)) {
         const target = ROOM.participant(cmd.playerId);
@@ -450,27 +516,110 @@ export class RealtimeHub {
     }
     if (c.commands.some(({ command }) => command.type === 'proof.judge' || command.type === 'proof.record'))
       await this.#pushNotesAfterJudge(state);
+    await this.#pushTeamNotes(c, joined);
   }
 
-  async #emitPlayers(
+  /** Sockets eines Socket-Raums in diesem Prozess (eine Instanz; ohne Rundreise über den Adapter). */
+  #local(room: string): LxSocket[] {
+    const ids = this.io.sockets.adapter.rooms.get(room);
+    if (!ids) return [];
+    return [...ids].flatMap((id) => {
+      const socket = this.io.sockets.sockets.get(id);
+      return socket ? [socket] : [];
+    });
+  }
+
+  /** Gleicht den Team-Raum eines Spieler-Sockets mit dem Zustand ab; true, wenn er einem Team-Raum neu beitrat. */
+  #syncTeamRoom(socket: LxSocket, state: GameState): boolean {
+    const { conn } = socket.data;
+    if (conn.kind !== 'player') return false;
+    const want = teamRoomOf(state, conn.participantId);
+    const have = socket.data.teamRoom;
+    if (have === want) return false;
+    // Speicher-Adapter: Beitritt und Austritt wirken sofort (synchron).
+    if (have) void socket.leave(have);
+    if (want) void socket.join(want);
+    socket.data.teamRoom = want;
+    return want !== null;
+  }
+
+  /**
+   * Team-Räume aller Spieler-Sockets des Raums nach einem Commit abgleichen (Teamwahl, Zuordnung per HTTP oder
+   * Regie, Entfernen von Teams oder Spielern). Liefert Teilnehmer, die dabei einem Team-Raum beigetreten sind.
+   */
+  #syncTeamRooms(roomId: string, state: GameState): Map<string, string> {
+    const joined = new Map<string, string>();
+    for (const socket of this.#local(ROOM.players(roomId))) {
+      const { conn } = socket.data;
+      if (conn.kind !== 'player' || !this.#syncTeamRoom(socket, state)) continue;
+      const sideId = sideOfPlayer(state, conn.participantId);
+      if (sideId !== null) joined.set(conn.participantId, sideId);
+    }
+    return joined;
+  }
+
+  /**
+   * Teamlisten nach einem Commit: an den ganzen Team-Raum, wenn sich die Liste durch den Commit geändert haben kann
+   * (Beweis aus der Liste gewertet → abgehakt; neue Runde → geleert), und an Teilnehmer, die gerade einem Team
+   * beigetreten sind (deren bisherige Liste ist ab jetzt nicht mehr zugänglich).
+   */
+  async #pushTeamNotes(c: Committed, joined: Map<string, string>): Promise<void> {
+    const { state, gameId } = c;
+    if (!teamListsEnabled(state)) return;
+    const teams = new Set<string>();
+    if (state.phase === 'round_intro' && c.commands.length > 0) for (const x of state.sides) teams.add(x.id);
+    if (c.commands.some(({ command }) => command.type === 'proof.judge')) {
+      for (const a of state.round?.proving?.attempts ?? [])
+        if (a.noteItemId && a.playerId && (a.verdict === 'correct' || a.verdict === 'duplicate'))
+          teams.add(a.sideId);
+    }
+    for (const teamId of teams) {
+      const room = ROOM.team(teamId);
+      if (!this.io.sockets.adapter.rooms.has(room)) continue;
+      this.io.to(room).emit(SERVER_EVENTS.teamNotes, await this.#d.teamNotes.read(gameId, teamId));
+    }
+    for (const [participantId, teamId] of joined) {
+      if (teams.has(teamId)) continue;
+      const list = await this.#d.teamNotes.get(gameId, teamId, participantId);
+      if (list.ok) this.io.to(ROOM.participant(participantId)).emit(SERVER_EVENTS.teamNotes, list.state);
+    }
+  }
+
+  /**
+   * Eine Projektion je Team an `team:<teamId>`; Spieler ohne Team und alle Spieler im Einzelmodus (dort ist die
+   * Seite der Spieler selbst) bekommen die Projektion ihrer Seite über `participant:<pid>`.
+   */
+  #emitPlayers(
     roomId: string,
     state: GameState,
     publicView: PublicView,
     events: DomainEvent[],
     serverNow: number,
-  ): Promise<void> {
-    const sockets = await this.io.in(ROOM.players(roomId)).fetchSockets();
+  ): void {
     const views = new Map<string | null, PlayersView>();
-    for (const socket of sockets) {
-      const { conn } = socket.data;
-      if (conn.kind !== 'player') continue;
-      const sideId = sideOfPlayer(state, conn.participantId);
+    const viewFor = (sideId: string | null): PlayersView => {
       let view = views.get(sideId);
       if (!view) {
         view = projectPlayersFor(publicView, state, sideId);
         views.set(sideId, view);
       }
-      socket.emit(SERVER_EVENTS.state, { view, serverNow, events });
+      return view;
+    };
+    if (state.config.teamMode === 'teams') {
+      for (const { id } of state.sides) {
+        const room = ROOM.team(id);
+        if (this.io.sockets.adapter.rooms.has(room))
+          this.io.to(room).emit(SERVER_EVENTS.state, { view: viewFor(id), serverNow, events });
+      }
+    }
+    const individual = new Set<string>();
+    for (const socket of this.#local(ROOM.players(roomId))) {
+      const { conn } = socket.data;
+      if (conn.kind === 'player' && !socket.data.teamRoom) individual.add(conn.participantId);
+    }
+    for (const participantId of individual) {
+      const view = viewFor(sideOfPlayer(state, participantId));
+      this.io.to(ROOM.participant(participantId)).emit(SERVER_EVENTS.state, { view, serverNow, events });
     }
   }
 

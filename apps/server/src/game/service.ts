@@ -12,7 +12,7 @@ import {
   type TimerIntent,
 } from '@bidrix/game-engine';
 import type { ErrorCode, GameConfig, Question } from '@bidrix/shared';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Db, Executor, Tx } from '../db/pool.ts';
 import {
   answerAttempts,
@@ -488,11 +488,14 @@ export class GameService {
             random: this.#deps.random,
             newId: randomUUID,
           });
-          if (!r.ok) {
+          // Umbenennen: Anzeigename in `room_participants` in derselben Transaktion; vergebene Namen lehnt der Raum ab.
+          const renamed = r.ok ? await syncRename(tx, roomId, command, r.state) : undefined;
+          if (!r.ok || renamed) {
             // Fehlercodes ohne Zahlen: Die Meldung zu BID_TOO_HIGH nennt die Obergrenze und damit ggf. die
             // verdeckte Länge der Lösungsliste.
-            const message = r.error === 'BID_TOO_HIGH' ? undefined : r.message;
-            const f: ExecuteResult = { ok: false, error: r.error, ...(message ? { message } : {}) };
+            const message = r.ok || r.error === 'BID_TOO_HIGH' ? undefined : r.message;
+            const error = r.ok ? 'NAME_TAKEN' : r.error;
+            const f: ExecuteResult = { ok: false, error, ...(message ? { message } : {}) };
             results[i] = f;
             known.set(input.actionId, f);
             failed.push([`${game.id}:${input.actionId}`, f]);
@@ -811,4 +814,37 @@ async function syncTeams(tx: Executor, roomId: string, steps: Step[]): Promise<v
       .set({ teamId: p.sideId })
       .where(and(eq(roomParticipants.id, p.id), eq(roomParticipants.roomId, roomId)));
   }
+}
+
+/**
+ * `player.rename` (Regie): Anzeigenamen in `room_participants` mitführen. Ist der bereinigte Name im Raum schon
+ * vergeben (ohne Groß-/Kleinschreibung, wie der Eindeutigkeitsindex), wird das Kommando mit `NAME_TAKEN` abgelehnt.
+ */
+async function syncRename(
+  tx: Executor,
+  roomId: string,
+  command: Command,
+  after: GameState,
+): Promise<'NAME_TAKEN' | undefined> {
+  if (command.type !== 'player.rename') return undefined;
+  const name = after.players.find((p) => p.id === command.playerId)?.name;
+  if (name === undefined) return undefined;
+  const [taken] = await tx
+    .select({ id: roomParticipants.id })
+    .from(roomParticipants)
+    .where(
+      and(
+        eq(roomParticipants.roomId, roomId),
+        ne(roomParticipants.id, command.playerId),
+        isNull(roomParticipants.kickedAt),
+        sql`lower(${roomParticipants.displayName}) = lower(${name})`,
+      ),
+    )
+    .limit(1);
+  if (taken) return 'NAME_TAKEN';
+  await tx
+    .update(roomParticipants)
+    .set({ displayName: name })
+    .where(and(eq(roomParticipants.id, command.playerId), eq(roomParticipants.roomId, roomId)));
+  return undefined;
 }

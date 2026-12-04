@@ -136,6 +136,30 @@ describe('no solution leaks', () => {
       leakRecorder(sp.socket, secrets, 'spectator'),
       leakRecorder(dp.socket, secrets, 'display'),
     ];
+    /** Teamlisten und offene Beweise: nur die eigene Seite; Zuschauer und Präsentation nie. */
+    const foreign: string[] = [];
+    const sideOf = new Map<Socket, string | undefined>([
+      [pa.socket, hv.sides[0]?.id],
+      [pb.socket, hv.sides[1]?.id],
+      [sp.socket, undefined],
+      [dp.socket, undefined],
+    ]);
+    const markers = new Map<string, string>();
+    for (const [socket, own] of sideOf) {
+      socket.onAny((event: string, payload: unknown) => {
+        const text = JSON.stringify(payload);
+        for (const [marker, side] of markers) if (side !== own && text.includes(marker)) foreign.push(marker);
+        if (event === 'team-notes:state' && (payload as { teamId: string }).teamId !== own)
+          foreign.push(`team-notes:${event}`);
+        if (event === 'game:state') {
+          const pending = (payload as { view: { pendingProofsBySide?: Record<string, unknown> } }).view
+            .pendingProofsBySide;
+          if (own === undefined && pending !== undefined) foreign.push('pending proofs to public');
+          for (const key of Object.keys(pending ?? {}))
+            if (key !== own) foreign.push(`pending proofs of ${key}`);
+        }
+      });
+    }
     let v = hv.version;
     const host = async (cmd: Record<string, unknown>) => {
       const a = await command(h.socket, { ...cmd, expectedVersion: v });
@@ -168,6 +192,14 @@ describe('no solution leaks', () => {
     for (let round = 0; round < 2; round++) {
       await host({ type: 'round.intro' });
       await host({ type: 'thinking.start' });
+      for (const [i, socket] of [pa.socket, pb.socket].entries()) {
+        const marker = `Teamnotiz-${String(i)}-${String(round)}`;
+        markers.set(marker, hv.sides[i]?.id ?? '');
+        const ack: unknown = await socket
+          .timeout(WAIT_MS)
+          .emitWithAck('team-notes:op', { op: { kind: 'add', id: randomUUID(), text: marker } });
+        expect(ack).toMatchObject({ ok: true });
+      }
       await host({ type: 'thinking.end' });
       // Bieten über die Spieler-Sockets: die eröffnende Seite bietet 2, die andere passt.
       let game = await current();
@@ -201,6 +233,8 @@ describe('no solution leaks', () => {
       expect(rec.count()).toBeGreaterThan(10);
       expect(rec.leaks).toEqual([]);
     }
+    expect(markers.size).toBe(4);
+    expect(foreign).toEqual([]);
     const httpBodies = [
       (await anna.browser.get(`/api/play/${r.id}/me`)).body,
       (await new Browser(app).get(`/api/join/${r.code}`)).body,
