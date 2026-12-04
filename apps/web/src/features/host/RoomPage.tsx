@@ -22,7 +22,7 @@ function Room({ id }: { id: string }) {
     queryFn: () => api.get<{ room: RoomInfo; game: HostView | null }>(`/api/rooms/${id}`),
   });
   const socket = useGameSocket<HostView>({ kind: 'host', roomId: id }, { connect: useSocketFactory() });
-  const cmd = useCommand(socket.send);
+  const cmd = useCommand(socket.send, socket.view?.version);
   const view = socket.view ?? detail.data?.game ?? null;
 
   if (detail.error) {

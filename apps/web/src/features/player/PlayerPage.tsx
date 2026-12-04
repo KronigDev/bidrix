@@ -179,13 +179,13 @@ const norm = (s: string) => fold(s.trim());
 /**
  * Inhalt je Phase. Bleibt über Broadcasts hinweg gemountet; Eingaben (Gebot, Notizfeld, Begriff) liegen in
  * stabilen Komponenten und werden durch neue Ansichten nie zurückgesetzt. Kommandos sperren je Schlüssel bis zur
- * Bestätigung (kein doppeltes Gebot durch Doppeltippen).
+ * Bestätigung oder bis zum neuen Zustand (kein doppeltes Gebot durch Doppeltippen).
  */
 function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyProps) {
   const { t } = useTranslation();
   const phase = effectivePhase(view);
   const f = form(view);
-  const cmd = useCommand(send);
+  const cmd = useCommand(send, view.version);
   const mySide = sideOf(view, view.me.sideId);
   const notes = useNotes(roomId, {
     notesIn,
