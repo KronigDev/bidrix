@@ -164,7 +164,7 @@ paused, aborted`.
 | `bid.award {sideId, amount}`            | host                          | Zuschlag direkt setzen, Bietphase beenden                       |
 | `bidding.close`                         | host                          | Bietphase mit aktuellem Höchstgebot beenden                     |
 | `proof.submit {text}`                   | player (Mitglied der Bieterseite) | Begriff einreichen (wartet auf Wertung)                     |
-| `proof.record {text, answerId?}`        | host                          | mündlichen Begriff erfassen                                     |
+| `proof.record {text, answerId?, verdict?}` | host                       | mündlichen Begriff erfassen, optional gleich gewertet (ein Undo) |
 | `proof.judge {attemptId, verdict, answerId?}` | host                    | richtig / falsch / doppelt                                      |
 | `proof.strike {delta}`                  | host                          | Kreuz manuell setzen/entfernen                                  |
 | `proof.end {result}`                    | host                          | Beweis als Erfolg/Misserfolg beenden                            |

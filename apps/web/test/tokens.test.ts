@@ -116,6 +116,30 @@ describe.each(Object.entries(THEMES))('colour roles (%s)', (_name, vars) => {
     expect(contrast(hex(local, '--lx-text'), hex(local, '--lx-selection'))).toBeGreaterThanOrEqual(TEXT);
   });
 
+  test('board panels (.lx-board): secondary/ghost buttons, kbd and muted text on the overlays reach 4.5:1', () => {
+    const local = new Map([...vars, ...BOARD]);
+    const board = hex(vars, '--lx-board');
+    // Halbtransparente Überlagerungen (Schild, Fläche, Hover) über das Tafelorange gerechnet.
+    const over = (name: string) => {
+      const m = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/u.exec(local.get(name) ?? '');
+      if (!m) throw new Error(`${name} ist keine rgb(r g b / a)-Farbe`);
+      const a = Number(m[4]);
+      const base = channels(board).map((v) => v * 255);
+      return `#${[m[1], m[2], m[3]]
+        .map((v, i) => Math.round(Number(v) * a + (base[i] ?? 0) * (1 - a)))
+        .map((v) => v.toString(16).padStart(2, '0'))
+        .join('')}`;
+    };
+    // Sekundär = Schild (--lx-plate), Hover = --lx-surface-2, Ghost/Kbd = Tafel selbst; Kbd erbt die Textfarbe.
+    for (const bg of [board, over('--lx-plate'), over('--lx-surface'), over('--lx-surface-2')])
+      for (const fg of ['--lx-text', '--lx-text-muted', '--lx-text-faint'])
+        expect(contrast(hex(local, fg), bg), `${fg} auf ${bg}`).toBeGreaterThanOrEqual(TEXT);
+    // Primär auf der Tafel: Papier auf Tinte (auch für die Kbd darin).
+    expect(contrast(hex(local, '--lx-accent-fg'), hex(local, '--lx-accent'))).toBeGreaterThanOrEqual(TEXT);
+    // Gefahr-Knopf auf der Tafel (Falsch): Beschriftung auf Gefahrfläche.
+    expect(contrast(hex(local, '--lx-danger-fg'), hex(local, '--lx-danger'))).toBeGreaterThanOrEqual(TEXT);
+  });
+
   test('board surfaces (.lx-on-board): every redefined pair stays legible', () => {
     const local = new Map([...vars, ...ON_BOARD]);
     const board = hex(vars, '--lx-board');

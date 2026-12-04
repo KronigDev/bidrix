@@ -37,9 +37,8 @@ const eventData = (e: GameEvent) => (e.data ?? {}) as Record<string, unknown>;
 type Rung = Bid & { kind: 'bid' | 'award' | 'pass' | 'timeout' };
 
 /**
- * Gebotshistorie mit Art je Eintrag. Ein Pass durch Zeitablauf steht in der Historie wie ein Regie-Pass; erkennbar
- * ist er nur am Ereignis `bid.passed` mit `timeout` (gleiche Seite und Zeitmarke). Ohne Ereignis (z. B. nach dem
- * Neuladen) bleibt es bei „Regie: Pass“.
+ * Gebotshistorie mit Art je Eintrag. Ein Pass durch Zeitablauf trägt `timeout: true`; ältere Stände ohne das Feld
+ * erkennt das Pult noch am Ereignis `bid.passed` mit `timeout` (gleiche Seite und Zeitmarke).
  */
 export function ladderOf(v: HostView, events: GameEvent[]): Rung[] {
   const history = v.round?.bidding?.history ?? [];
@@ -51,13 +50,22 @@ export function ladderOf(v: HostView, events: GameEvent[]): Rung[] {
     if (h.amount === null)
       return {
         ...h,
-        kind: h.source === 'host' && marked('bid.passed', (d) => d.timeout === true, h) ? 'timeout' : 'pass',
+        kind:
+          h.timeout === true || (h.source === 'host' && marked('bid.passed', (d) => d.timeout === true, h))
+            ? 'timeout'
+            : 'pass',
       };
     return { ...h, kind: h.source === 'host' && marked('bid.awarded', () => true, h) ? 'award' : 'bid' };
   });
 }
 
-function BidEntry({ view, run, isBusy, entryRef }: Omit<Props, 'events'>) {
+function BidEntry({
+  view,
+  run,
+  isBusy,
+  entryRef,
+  refocusRef,
+}: Omit<Props, 'events'> & { refocusRef: RefObject<boolean> }) {
   const { t } = useTranslation();
   const b = view.round?.bidding;
   const turn = sideOf(view, b?.turnSideId);
@@ -84,6 +92,13 @@ function BidEntry({ view, run, isBusy, entryRef }: Omit<Props, 'events'>) {
     };
   }, [entryRef]);
 
+  // Nach einem Gebot aus dem Feld heraus steht der Fokus wieder im neuen Feld (nächster Zug, Wert markiert).
+  useEffect(() => {
+    if (!refocusRef.current) return;
+    refocusRef.current = false;
+    input.current?.focus();
+  }, [refocusRef]);
+
   if (!b || !turn) return null;
   const canPass = b.highBid !== null;
   const submit = () => {
@@ -93,7 +108,10 @@ function BidEntry({ view, run, isBusy, entryRef }: Omit<Props, 'events'>) {
       return;
     }
     setError(null);
-    void run({ type: 'bid.place', sideId: turn.id, amount: n }, 'bid');
+    refocusRef.current = document.activeElement === input.current;
+    void run({ type: 'bid.place', sideId: turn.id, amount: n }, 'bid').then((ok) => {
+      if (!ok) refocusRef.current = false;
+    });
   };
   return (
     <form
@@ -180,7 +198,11 @@ function AwardDialog({ view, run }: Pick<Props, 'view' | 'run'>) {
           setError(null);
         }
       }}
-      trigger={<Button size="sm">{t('control.award.open')}</Button>}
+      trigger={
+        <Button size="sm" disabled={view.phase === 'paused'}>
+          {t('control.award.open')}
+        </Button>
+      }
       title={t('control.award.title')}
       description={t('control.award.body')}
       closeLabel={t('common.close')}
@@ -326,6 +348,7 @@ function Ladder({ view, events }: Pick<Props, 'view' | 'events'>) {
 /** Bietpult: Höchstgebot, Gebot für die Seite am Zug erfassen, Pass, Zuschlag, Bieten beenden, Gebotsleiter. */
 export function BidDesk({ view, events, run, isBusy, entryRef }: Props) {
   const { t } = useTranslation();
+  const refocusRef = useRef(false);
   const b = view.round?.bidding;
   if (!b) return null;
   const high = sideOf(view, b.highSideId);
@@ -373,6 +396,7 @@ export function BidDesk({ view, events, run, isBusy, entryRef }: Props) {
             run={run}
             isBusy={isBusy}
             entryRef={entryRef}
+            refocusRef={refocusRef}
           />
         )}
       </div>

@@ -1,7 +1,7 @@
 import type { HostView, ProofAttempt } from '@bidrix/game-engine';
 import type { CommandAck } from '@bidrix/shared';
 import { Check, Copy, Minus, Plus, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useMemo, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Command } from '../../lib/socket.ts';
 import { Button, cx, Dialog, IconButton, Kbd, TeamChip } from '../../ui/index.ts';
@@ -29,6 +29,10 @@ interface Props {
   assignFor: string | null;
   onAssign: (attemptId: string | null) => void;
   captureRef: RefObject<HTMLInputElement | null>;
+  /** Versuch, auf den die Auswahl zuletzt von selbst gerückt ist (`null` nach eigener Wahl). */
+  autoMovedTo?: string | null;
+  /** Zähler der automatischen Wechsel: jede Ansage neu. */
+  autoMoveCount?: number;
 }
 
 function answerText(v: HostView, id: string | null | undefined) {
@@ -187,7 +191,7 @@ function Candidates({ view, attempt }: { view: HostView; attempt: ProofAttempt }
   );
 }
 
-function Inbox({ view, selected, onSelect, judge, onAssign }: Props) {
+function Inbox({ view, selected, onSelect, judge, onAssign, autoMovedTo = null, autoMoveCount = 0 }: Props) {
   const { t } = useTranslation();
   const pending = pendingAttempts(view);
   const name = (a: ProofAttempt) =>
@@ -205,6 +209,15 @@ function Inbox({ view, selected, onSelect, judge, onAssign }: Props) {
           {t('control.proof.open', { count: pending.length })}
         </span>
       </div>
+      <p aria-live="polite" className="sr-only">
+        {autoMoveCount > 0 ? (
+          <span key={autoMoveCount}>
+            {autoMovedTo
+              ? t('control.proof.movedTo', { text: pending.find((a) => a.id === autoMovedTo)?.text ?? '' })
+              : t('control.proof.movedEmpty')}
+          </span>
+        ) : null}
+      </p>
       {selected ? (
         <div role="group" aria-label={t('control.proof.verdicts')} className="grid grid-cols-2 gap-1.5">
           <Button
@@ -277,6 +290,7 @@ function Inbox({ view, selected, onSelect, judge, onAssign }: Props) {
           role="listbox"
           aria-label={t('control.inbox')}
           aria-activedescendant={selected ? `att-${selected.id}` : undefined}
+          data-inbox
           tabIndex={0}
           className="grid max-h-[18rem] gap-1.5 overflow-y-auto rounded-sm"
         >
@@ -296,7 +310,12 @@ function Inbox({ view, selected, onSelect, judge, onAssign }: Props) {
                   isSel
                     ? 'border-board-ink bg-surface-2'
                     : 'border-transparent bg-surface hover:bg-surface-2',
+                  // Von selbst gewählt: deutlich markieren, bis die Regie selbst wählt.
+                  isSel &&
+                    autoMovedTo === a.id &&
+                    'outline-2 outline-offset-2 outline-board-ink outline-dashed',
                 )}
+                data-auto={isSel && autoMovedTo === a.id ? '' : undefined}
               >
                 <span className="min-w-0 font-display text-lg leading-tight font-bold break-words">
                   {a.text}
@@ -312,24 +331,18 @@ function Inbox({ view, selected, onSelect, judge, onAssign }: Props) {
   );
 }
 
-interface FollowUp {
-  text: string;
-  verdict: 'wrong' | 'duplicate';
-  answerId?: string;
-  afterVersion: number;
-}
-
 /**
- * Freitext-Erfassung mit Lösungssuche. Erfassen: Enter übernimmt den obersten Treffer (`proof.record` mit Lösung;
- * aufgedeckt → „schon genannt“), ohne Treffer landet der Begriff im Eingang; Shift+Enter erfasst als falsch.
+ * Freitext-Erfassung mit Lösungssuche, je ein Kommando (`proof.record` mit Urteil): Enter übernimmt einen sicheren
+ * Treffer (exakt oder Wortanfang; aufgedeckt → „schon genannt“), sonst landet der Begriff offen im Eingang – unsichere
+ * Treffer (Teilstring, Tippfehler) erst mit ↓ wählen. Shift+Enter erfasst als falsch.
  * Zuordnen (für einen offenen Versuch ohne Kandidaten): Enter wertet mit dem gewählten Treffer, Shift+Enter falsch.
  */
 function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const [active, setActive] = useState(0);
+  /** −1 = keine Auswahl mit ↓/↑: Enter nimmt nur einen sicheren obersten Treffer. */
+  const [active, setActive] = useState(-1);
   const [busy, setBusy] = useState(false);
-  const followUp = useRef<FollowUp | null>(null);
   const q = currentQuestion(view);
   const revealed = useMemo(
     () => new Set(view.round?.reveals.map((r) => r.answerId) ?? []),
@@ -338,17 +351,8 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
   const hits = useMemo(() => searchAnswers(text, q?.answers ?? [], revealed), [text, q, revealed]);
   const target = assignFor ? pendingAttempts(view).find((a) => a.id === assignFor) : undefined;
   const assigning = target !== undefined;
-
-  // Folgeurteil für einen gerade erfassten Begriff, sobald er im Zustand angekommen ist.
-  useEffect(() => {
-    const f = followUp.current;
-    if (!f || view.version < f.afterVersion) return;
-    const attempt = view.round?.proving?.attempts
-      .filter((a) => a.source === 'host' && a.verdict === 'pending' && a.text === f.text)
-      .at(-1);
-    followUp.current = null;
-    if (attempt) judge(attempt.id, f.verdict, f.answerId);
-  }, [view, judge]);
+  const chosen = active >= 0 ? hits[Math.min(active, hits.length - 1)] : hits[0]?.sure ? hits[0] : undefined;
+  const chosenIndex = chosen ? hits.indexOf(chosen) : -1;
 
   // Neuer Zuordnungsauftrag: Suchfeld leeren (Zustand während des Renderns angleichen statt per Effekt).
   const [prevAssign, setPrevAssign] = useState(assignFor);
@@ -356,26 +360,17 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
     setPrevAssign(assignFor);
     if (assignFor) {
       setText('');
-      setActive(0);
+      setActive(-1);
     }
   }
 
-  const record = async (
-    value: string,
-    answerId: string | undefined,
-    then: FollowUp['verdict'] | null,
-    dupId?: string,
-  ) => {
+  const record = async (command: Command) => {
     setBusy(true);
-    const ack = await runAck(
-      answerId ? { type: 'proof.record', text: value, answerId } : { type: 'proof.record', text: value },
-      'record',
-    );
+    const ack = await runAck(command, 'record');
     setBusy(false);
     if (ack?.ok) {
       setText('');
-      setActive(0);
-      if (then) followUp.current = { text: value, verdict: then, answerId: dupId, afterVersion: ack.version };
+      setActive(-1);
     }
   };
 
@@ -390,10 +385,11 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
       return;
     }
     if (!value || busy) return;
-    if (wrong) void record(value, undefined, 'wrong');
-    else if (!hit) void record(value, undefined, null);
-    else if (hit.revealed) void record(value, undefined, 'duplicate', hit.answerId);
-    else void record(value, hit.answerId, null);
+    const base = { type: 'proof.record', text: value };
+    if (wrong) void record({ ...base, verdict: 'wrong' });
+    else if (!hit) void record(base);
+    else if (hit.revealed) void record({ ...base, answerId: hit.answerId, verdict: 'duplicate' });
+    else void record({ ...base, answerId: hit.answerId });
   };
 
   const label = assigning
@@ -422,7 +418,7 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={open ? `hit-${String(Math.min(active, hits.length - 1))}` : undefined}
+          aria-activedescendant={chosen ? `hit-${String(chosenIndex)}` : undefined}
           aria-describedby="ctl-capture-hint"
           autoComplete="off"
           maxLength={200}
@@ -430,18 +426,18 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
           disabled={view.phase === 'paused'}
           onChange={(e) => {
             setText(e.target.value);
-            setActive(0);
+            setActive(-1);
           }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown' && open) {
               e.preventDefault();
-              setActive((i) => Math.min(hits.length - 1, i + 1));
+              setActive(Math.min(hits.length - 1, chosenIndex + 1));
             } else if (e.key === 'ArrowUp' && open) {
               e.preventDefault();
-              setActive((i) => Math.max(0, i - 1));
+              setActive(Math.max(0, chosenIndex - 1));
             } else if (e.key === 'Enter') {
               e.preventDefault();
-              choose(hits[Math.min(active, hits.length - 1)], e.shiftKey);
+              choose(chosen, e.shiftKey);
             } else if (e.key === 'Escape') {
               if (assigning) onAssign(null);
               else setText('');
@@ -480,7 +476,7 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
             key={h.answerId}
             id={`hit-${String(i)}`}
             role="option"
-            aria-selected={i === Math.min(active, hits.length - 1)}
+            aria-selected={i === chosenIndex}
             onMouseDown={(e) => {
               e.preventDefault();
             }}
@@ -489,9 +485,7 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
             }}
             className={cx(
               'flex h-9 cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 text-sm',
-              i === Math.min(active, hits.length - 1)
-                ? 'border-accent bg-accent-soft'
-                : 'border-line hover:bg-surface-2',
+              i === chosenIndex ? 'border-accent bg-accent-soft' : 'border-line hover:bg-surface-2',
               h.revealed && 'border-dashed',
             )}
           >

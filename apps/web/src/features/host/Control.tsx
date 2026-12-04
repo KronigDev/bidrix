@@ -25,6 +25,9 @@ import { ProofDesk, type Verdict } from './ProofDesk.tsx';
 import { ShortcutHelp } from './ShortcutHelp.tsx';
 import type { useCommand } from './useCommand.ts';
 
+/** So lange schluckt das Pult P/R/F/D nach einem automatischen Wechsel von Auswahl oder Bietzug. */
+export const SHORTCUT_GUARD_MS = 300;
+
 interface Props {
   room: RoomInfo;
   view: HostView;
@@ -116,11 +119,35 @@ export function Control({ view, socket, cmd }: Props) {
   // Sperre je Versuch: solange das Urteil unterwegs ist (∞) und danach bis einschließlich der bestätigten Version.
   // Erst ein neuerer Stand mit demselben offenen Versuch (nach „Rückgängig“) gibt ihn wieder frei.
   const locks = useRef(new Map<string, number>());
+  /**
+   * Schutz vor Doppeldruck: Wechselt die Auswahl oder der Bietzug von selbst, ignorieren P/R/F/D kurz die Taste –
+   * sonst träfe der zweite Druck schon den nächsten Versuch bzw. die nächste Seite.
+   */
+  const guardUntil = useRef(0);
 
   const phase = shownPhase(view);
   const live = view.phase !== 'paused';
   const pending = pendingAttempts(view);
+  const ids = pending.map((a) => a.id);
+  // Wird der gewählte Versuch anders gewertet (Gerät, Klick, eigenes Urteil), rückt die Auswahl auf den nächsten in
+  // der bisherigen Reihenfolge – nicht an den Anfang. Zustand während des Renderns angleichen statt per Effekt.
+  const [prevIds, setPrevIds] = useState(ids);
+  const [autoMove, setAutoMove] = useState<{ n: number; to: string | null }>({ n: 0, to: null });
+  if (prevIds.join('|') !== ids.join('|')) {
+    setPrevIds(ids);
+    const before = selectedId !== null && prevIds.includes(selectedId) ? selectedId : (prevIds[0] ?? null);
+    if (before !== null && !ids.includes(before)) {
+      const next =
+        prevIds.slice(prevIds.indexOf(before) + 1).find((id) => ids.includes(id)) ?? ids.at(-1) ?? null;
+      setSelectedId(next);
+      setAutoMove((m) => ({ n: m.n + 1, to: next }));
+    }
+  }
   const selected = pending.find((a) => a.id === selectedId) ?? pending[0] ?? null;
+  const select = (id: string | null) => {
+    setSelectedId(id);
+    setAutoMove((m) => ({ ...m, to: null }));
+  };
   const { run, runAck } = cmd;
 
   // Zuordnen gilt nur, solange der Versuch noch offen ist.
@@ -144,7 +171,7 @@ export function Control({ view, socket, cmd }: Props) {
   );
 
   const openAssign = (attemptId: string) => {
-    setSelectedId(attemptId);
+    select(attemptId);
     setAssignFor(attemptId);
     captureRef.current?.focus();
   };
@@ -162,6 +189,25 @@ export function Control({ view, socket, cmd }: Props) {
     else void perform(a);
     return true;
   };
+  const turnKey = `${String(view.round?.bidding?.turnSideId)}:${String(view.round?.bidding?.history.length ?? -1)}`;
+  const lastTurn = useRef(turnKey);
+  useEffect(() => {
+    if (turnKey === lastTurn.current) return;
+    lastTurn.current = turnKey;
+    guardUntil.current = Date.now() + SHORTCUT_GUARD_MS;
+  }, [turnKey]);
+  useEffect(() => {
+    if (autoMove.n > 0) guardUntil.current = Date.now() + SHORTCUT_GUARD_MS;
+  }, [autoMove.n]);
+  /** `true`, solange der Doppeldruckschutz gilt (die Taste wird geschluckt). */
+  const guarded = () => Date.now() < guardUntil.current;
+  /** Pfeile wählen im Eingang nur, wenn der Fokus nicht in einer scrollbaren Spalte liegt (dort scrollen sie). */
+  const arrowsForInbox = () => {
+    const el = document.activeElement;
+    if (!el || el === document.body) return true;
+    if (el.closest('[role="listbox"][data-inbox]')) return true;
+    return el.closest('[data-desk-column]') === null;
+  };
   const proving = phase === 'proving' && live;
   const bidding = phase === 'bidding' && live;
 
@@ -174,11 +220,13 @@ export function Control({ view, socket, cmd }: Props) {
     P: () => {
       const b = view.round?.bidding;
       if (!bidding || !b?.turnSideId || b.highBid === null) return false;
+      if (guarded()) return true;
       void run({ type: 'bid.pass', sideId: b.turnSideId }, 'pass');
       return true;
     },
     R: () => {
       if (!proving || !selected) return false;
+      if (guarded()) return true;
       const c = judgeCandidate(view, selected.id);
       if (c) judge(selected.id, 'correct', c.answerId);
       else openAssign(selected.id);
@@ -186,26 +234,28 @@ export function Control({ view, socket, cmd }: Props) {
     },
     F: () => {
       if (!proving || !selected) return false;
+      if (guarded()) return true;
       judge(selected.id, 'wrong');
       return true;
     },
     D: () => {
       if (!proving || !selected) return false;
+      if (guarded()) return true;
       const c = duplicateCandidate(view, selected.id);
       if (c) judge(selected.id, 'duplicate', c.answerId);
       else openAssign(selected.id);
       return true;
     },
     ArrowDown: () => {
-      if (phase !== 'proving' || pending.length === 0) return false;
+      if (phase !== 'proving' || pending.length === 0 || !arrowsForInbox()) return false;
       const i = selected ? pending.indexOf(selected) : -1;
-      setSelectedId(pending[Math.min(pending.length - 1, i + 1)]?.id ?? null);
+      select(pending[Math.min(pending.length - 1, i + 1)]?.id ?? null);
       return true;
     },
     ArrowUp: () => {
-      if (phase !== 'proving' || pending.length === 0) return false;
+      if (phase !== 'proving' || pending.length === 0 || !arrowsForInbox()) return false;
       const i = selected ? pending.indexOf(selected) : 0;
-      setSelectedId(pending[Math.max(0, i - 1)]?.id ?? null);
+      select(pending[Math.max(0, i - 1)]?.id ?? null);
       return true;
     },
     Z: () => trigger(actions.find((a) => a.group === 'undo')),
@@ -249,10 +299,10 @@ export function Control({ view, socket, cmd }: Props) {
         }}
       />
       <div className="grid gap-6 lg:min-h-0 lg:grid-cols-[15rem_minmax(0,1fr)_16.5rem] lg:gap-5 xl:grid-cols-[17rem_minmax(0,1fr)_18rem] 2xl:gap-8">
-        <div className={cx(column, 'order-3 lg:order-1')}>
+        <div data-desk-column className={cx(column, 'order-3 lg:order-1')}>
           <ControlSides view={view} connected={socket.presence.connected} run={run} />
         </div>
-        <div className={cx(column, 'order-1 lg:order-2')}>
+        <div data-desk-column className={cx(column, 'order-1 lg:order-2')}>
           <QuestionHead view={view} />
           {phase === 'bidding' ? (
             <BidDesk view={view} events={socket.events} run={run} isBusy={cmd.isBusy} entryRef={entryRef} />
@@ -265,7 +315,9 @@ export function Control({ view, socket, cmd }: Props) {
               isBusy={cmd.isBusy}
               judge={judge}
               selected={selected}
-              onSelect={setSelectedId}
+              onSelect={select}
+              autoMovedTo={autoMove.to}
+              autoMoveCount={autoMove.n}
               assignFor={assignFor}
               onAssign={(id) => {
                 if (id) openAssign(id);
@@ -283,7 +335,7 @@ export function Control({ view, socket, cmd }: Props) {
             run={run}
           />
         </div>
-        <div className={cx(column, 'order-2 gap-5 lg:order-3')}>
+        <div data-desk-column className={cx(column, 'order-2 gap-5 lg:order-3')}>
           <TimerPanel view={view} serverOffsetMs={socket.serverOffsetMs} />
           <ControlActions
             actions={actions}

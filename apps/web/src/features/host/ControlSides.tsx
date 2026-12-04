@@ -64,7 +64,8 @@ export function ControlSides({ view, connected, run }: Props) {
               className={cx(
                 'lx-plate grid gap-1.5 px-3 py-2',
                 (isTurn || proving) && 'border-2 border-accent',
-                (passed || !inRound) && 'opacity-80',
+                // Gepasst/nicht dabei: Form statt Blässe (gestrichelte Kante), damit Text lesbar bleibt.
+                (passed || !inRound) && !(isTurn || proving) && 'lx-state-pending',
               )}
             >
               <div className="flex items-center gap-2">

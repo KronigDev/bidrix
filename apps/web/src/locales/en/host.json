@@ -538,7 +538,9 @@
       "empty": "No open answers. Record what the team says, or wait for submissions.",
       "byHost": "Host",
       "verdicts": "Verdict",
-      "judged": "Recently judged"
+      "judged": "Recently judged",
+      "movedTo": "Selection moved on: “{{text}}”",
+      "movedEmpty": "Inbox empty"
     },
     "match": {
       "exact": "Match: {{answer}}",
@@ -560,7 +562,7 @@
       "assignLabel": "Answer for “{{text}}”",
       "placeholder": "What does the team say?",
       "assignPlaceholder": "Search answers …",
-      "enter": "take match",
+      "enter": "take a sure match, else send to inbox",
       "enterAssign": "assign",
       "shiftEnter": "as wrong",
       "cancel": "cancel",
@@ -623,7 +625,7 @@
     "helpHint": "Shortcuts are off while a text field or dialog is active – in the bid and record fields, Enter applies there.",
     "shortcut": {
       "digits": "Type a bid for the side to bid",
-      "enter": "Record the bid or take the top match (in the field)",
+      "enter": "Record the bid or take a sure match (in the field; pick uncertain ones with ↓ first)",
       "p": "Side to bid passes",
       "r": "Judge the selected answer correct (preselected match, else answer search)",
       "f": "Judge the selected answer wrong",
@@ -631,7 +633,7 @@
       "arrows": "Select an answer in the inbox",
       "shiftEnter": "Record the answer as wrong (in the field)",
       "z": "Undo",
-      "space": "Pause/resume timer",
+      "space": "Pause/resume the phase timer (not the game)",
       "n": "Next step",
       "?": "This help",
       "esc": "Cancel answer search / close dialog"

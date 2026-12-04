@@ -538,7 +538,9 @@
       "empty": "Keine offenen Begriffe. Erfasse, was das Team sagt, oder warte auf Einreichungen.",
       "byHost": "Regie",
       "verdicts": "Urteil",
-      "judged": "Zuletzt gewertet"
+      "judged": "Zuletzt gewertet",
+      "movedTo": "Auswahl weiter: „{{text}}“",
+      "movedEmpty": "Eingang leer"
     },
     "match": {
       "exact": "Treffer: {{answer}}",
@@ -560,7 +562,7 @@
       "assignLabel": "Lösung für „{{text}}“",
       "placeholder": "Was sagt das Team?",
       "assignPlaceholder": "Lösung suchen …",
-      "enter": "Treffer übernehmen",
+      "enter": "sicheren Treffer übernehmen, sonst in den Eingang",
       "enterAssign": "zuordnen",
       "shiftEnter": "als falsch",
       "cancel": "abbrechen",
@@ -623,7 +625,7 @@
     "helpHint": "Kürzel wirken nicht, solange ein Eingabefeld oder Dialog aktiv ist – im Gebots- und Erfassungsfeld gilt dort Enter.",
     "shortcut": {
       "digits": "Gebot für die Seite am Zug eintippen",
-      "enter": "Gebot erfassen bzw. obersten Treffer übernehmen (im Feld)",
+      "enter": "Gebot erfassen bzw. sicheren Treffer übernehmen (im Feld; unsichere erst mit ↓ wählen)",
       "p": "Seite am Zug passt",
       "r": "Gewählten Begriff richtig werten (vorausgewählter Treffer, sonst Lösungssuche)",
       "f": "Gewählten Begriff falsch werten",
@@ -631,7 +633,7 @@
       "arrows": "Begriff im Eingang wählen",
       "shiftEnter": "Erfassten Begriff als falsch werten (im Feld)",
       "z": "Rückgängig",
-      "space": "Timer anhalten/fortsetzen",
+      "space": "Phasen-Timer anhalten/fortsetzen (nicht das Spiel)",
       "n": "Nächster Schritt",
       "?": "Diese Hilfe",
       "esc": "Lösungssuche abbrechen / Dialog schließen"
