@@ -77,6 +77,36 @@ export function Panel({
 }
 
 /** Rahmen der Bühne: Titel-sichere Ränder (≈ 5 % – Overscan alter Fernseher) auf der Leinwand. */
+/**
+ * Bezeichnung vorn, Name dahinter („Am Zug: Füchse“). Die Bezeichnung schrumpft und bricht nie; nur der Name wird
+ * gekürzt – einzeilig, oder mit `clamp` nach zwei Zeilen Fließtext. Namen sind Nutzereingaben und laufen deshalb
+ * nicht durch `Trans`.
+ */
+export function LabeledName({
+  label,
+  name,
+  clamp,
+  className,
+}: {
+  label: string;
+  name: string;
+  clamp?: 2 | 3;
+  className?: string;
+}) {
+  if (clamp)
+    return (
+      <span className={cx(clamp === 3 ? 'line-clamp-3' : 'line-clamp-2', 'min-w-0 break-words', className)}>
+        <span className="whitespace-nowrap">{label}</span> <span>{name}</span>
+      </span>
+    );
+  return (
+    <span className={cx('flex min-w-0 items-baseline gap-[0.3em]', className)}>
+      <span className="shrink-0 whitespace-nowrap">{label}</span>{' '}
+      <span className="min-w-0 truncate">{name}</span>
+    </span>
+  );
+}
+
 export function StageFrame({ children }: { children: ReactNode }) {
   const size = useSize();
   return (

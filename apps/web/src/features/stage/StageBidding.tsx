@@ -1,9 +1,10 @@
 import type { Bid, PublicView } from '@bidrix/game-engine';
+import { MAX_BID } from '@bidrix/shared';
 import { Clock, Gavel } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../ui/index.ts';
-import { Panel } from './StageBoard.tsx';
+import { LabeledName, Panel } from './StageBoard.tsx';
 import { RollingNumber } from './RollingNumber.tsx';
 import { useSize } from './stageEnv.ts';
 import { sideById } from './stageView.ts';
@@ -35,6 +36,14 @@ export function SideTag({
       <span className="truncate">{side.name}</span>
     </span>
   );
+}
+
+/** Zahlgröße der Bieterkarte nach Stellen: zwei Stellen füllen die Karte, mehr Stellen werden kleiner statt breiter. */
+function figureSize(value: number): [display: string, watch: string] {
+  const digits = String(value).length;
+  if (digits <= 2) return ['text-[380px]', 'text-[7rem] md:text-[10rem]'];
+  if (digits === 3) return ['text-[260px]', 'text-[5rem] md:text-[7rem]'];
+  return ['text-[196px]', 'text-[3.75rem] md:text-[5.25rem]'];
 }
 
 /**
@@ -75,11 +84,18 @@ function Paddle({ view }: { view: PublicView }) {
             <span className={cx('block rounded-full bg-board-ink/25', size('h-7 w-44', 'h-3 w-20'))} />
           </span>
         ) : (
-          <RollingNumber
-            testId="high-bid"
-            value={b.highBid}
-            className={cx('lx-figure', size('text-[380px]', 'text-[7rem] md:text-[10rem]'))}
-          />
+          // Feste Höhe: wird die Zahl bei mehr Stellen kleiner, springt die Karte nicht.
+          <span
+            data-testid="high-bid-box"
+            data-digits={String(b.highBid).length}
+            className={cx('grid items-center', size('h-[410px]', 'h-[7.5rem] md:h-[10.8rem]'))}
+          >
+            <RollingNumber
+              testId="high-bid"
+              value={b.highBid}
+              className={cx('lx-figure', size(...figureSize(b.highBid)))}
+            />
+          </span>
         )}
         {b.highSideId ? (
           <SideTag
@@ -93,7 +109,8 @@ function Paddle({ view }: { view: PublicView }) {
       </div>
       <p className={cx('lx-num font-semibold', size('text-[30px]', 'text-sm md:text-base'))}>
         {next}
-        {b.maxBid !== null ? ` · ${t('stage.bidding.max', { max: b.maxBid })}` : null}
+        {/* Bei `maxBid: 'unlimited'` meldet die Projektion `MAX_BID`: keine Grenze, die man zeigen sollte. */}
+        {b.maxBid !== null && b.maxBid < MAX_BID ? ` · ${t('stage.bidding.max', { max: b.maxBid })}` : null}
       </p>
     </section>
   );
@@ -121,18 +138,18 @@ function Ladder({ view }: { view: PublicView }) {
         aria-live="polite"
         className={cx(
           'flex items-center font-display font-bold',
-          size('min-h-14 gap-4 text-[44px]', 'gap-2 text-xl md:text-2xl'),
+          size('min-h-14 gap-4 text-[40px]', 'gap-2 text-xl md:text-2xl'),
           turn ? 'text-accent-ink' : 'text-muted',
         )}
       >
         {turn ? <Gavel aria-hidden strokeWidth={2} className="size-[0.9em] shrink-0" /> : null}
-        <span className="min-w-0 truncate">
-          {turn
-            ? t('stage.bidding.turn', { name: turn.name })
-            : b.history.length === 0
-              ? t('stage.bidding.hostPicks')
-              : t('stage.bidding.closing')}
-        </span>
+        {turn ? (
+          <LabeledName label={t('stage.bidding.turn')} name={turn.name} clamp={2} className="leading-[1.1]" />
+        ) : (
+          <span className="min-w-0 truncate">
+            {b.history.length === 0 ? t('stage.bidding.hostPicks') : t('stage.bidding.closing')}
+          </span>
+        )}
       </p>
       {rungs.length === 0 ? (
         <p className={cx('text-muted', size('text-[28px]', 'text-sm'))}>{t('stage.bidding.empty')}</p>
@@ -186,11 +203,25 @@ function Ladder({ view }: { view: PublicView }) {
                     {label}
                   </span>
                 ) : (
-                  <span
-                    className={cx('lx-figure', size('text-[52px]', 'text-2xl'), high && 'text-accent-ink')}
-                  >
-                    {bid.amount}
-                  </span>
+                  <>
+                    {bid.award ? (
+                      // Zuschlag der Regie: als Wort, nicht nur als Farbe.
+                      <span
+                        className={cx(
+                          'flex shrink-0 items-center gap-[0.35em] rounded-full border-2 border-ink/45 font-semibold [&>svg]:size-[0.9em]',
+                          size('h-11 px-4 text-[26px]', 'h-7 px-2 text-xs'),
+                        )}
+                      >
+                        <Gavel aria-hidden strokeWidth={2} />
+                        {t('stage.bidding.award')}
+                      </span>
+                    ) : null}
+                    <span
+                      className={cx('lx-figure', size('text-[52px]', 'text-2xl'), high && 'text-accent-ink')}
+                    >
+                      {bid.amount}
+                    </span>
+                  </>
                 )}
               </li>
             );

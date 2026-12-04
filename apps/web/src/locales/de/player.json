@@ -40,7 +40,7 @@
           "team": "Ihr seid dran",
           "solo": "Du bist dran"
         },
-        "other": "{{name}} ist dran",
+        "other": "Am Zug:",
         "opener": "Die Regie wählt, wer eröffnet",
         "done": "{{done}} von {{total}} fertig",
         "proving": {
@@ -121,8 +121,8 @@
       },
       "reason": {
         "turn": {
-          "team": "{{name}} ist dran – ihr wartet.",
-          "solo": "{{name}} ist dran – du wartest."
+          "team": "Am Zug: {{name}} – ihr wartet.",
+          "solo": "Am Zug: {{name}} – du wartest."
         },
         "passed": {
           "team": "Ihr habt gepasst.",

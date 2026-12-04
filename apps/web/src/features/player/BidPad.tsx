@@ -1,4 +1,5 @@
 import type { Bid, PlayerView } from '@bidrix/game-engine';
+import { MAX_BID } from '@bidrix/shared';
 import { Gavel, Minus, Plus } from 'lucide-react';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +27,8 @@ export function BidPad({ view, busy, onBid, onPass }: BidPadProps) {
   const { me } = view;
   const min = me.minBid ?? view.config.minBid;
   const max = me.maxBid;
+  // `maxBid: 'unlimited'` meldet die Schema-Grenze; die ist keine Obergrenze, die man anzeigen sollte.
+  const shownMax = max !== null && max < MAX_BID ? max : null;
   const step = view.config.bidIncrement;
 
   // Eingabe folgt dem Mindestgebot: neues Höchstgebot → Feld startet beim neuen Minimum.
@@ -69,7 +72,9 @@ export function BidPad({ view, busy, onBid, onPass }: BidPadProps) {
           {t('player.bid.title')}
         </h2>
         <p className="lx-num text-xs text-muted">
-          {max === null ? t('player.bid.rangeOpen', { min }) : t('player.bid.range', { min, max })}
+          {shownMax === null
+            ? t('player.bid.rangeOpen', { min })
+            : t('player.bid.range', { min, max: shownMax })}
         </p>
       </div>
 

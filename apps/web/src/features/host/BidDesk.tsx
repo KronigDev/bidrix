@@ -37,8 +37,9 @@ const eventData = (e: GameEvent) => (e.data ?? {}) as Record<string, unknown>;
 type Rung = Bid & { kind: 'bid' | 'award' | 'pass' | 'timeout' };
 
 /**
- * Gebotshistorie mit Art je Eintrag. Ein Pass durch Zeitablauf trägt `timeout: true`; ältere Stände ohne das Feld
- * erkennt das Pult noch am Ereignis `bid.passed` mit `timeout` (gleiche Seite und Zeitmarke).
+ * Gebotshistorie mit Art je Eintrag. Ein Pass durch Zeitablauf trägt `timeout: true`, ein Zuschlag `award: true`;
+ * ältere Stände ohne die Felder erkennt das Pult noch an den Ereignissen `bid.passed` (mit `timeout`) und
+ * `bid.awarded` (gleiche Seite und Zeitmarke).
  */
 export function ladderOf(v: HostView, events: GameEvent[]): Rung[] {
   const history = v.round?.bidding?.history ?? [];
@@ -55,7 +56,11 @@ export function ladderOf(v: HostView, events: GameEvent[]): Rung[] {
             ? 'timeout'
             : 'pass',
       };
-    return { ...h, kind: h.source === 'host' && marked('bid.awarded', () => true, h) ? 'award' : 'bid' };
+    return {
+      ...h,
+      kind:
+        h.award === true || (h.source === 'host' && marked('bid.awarded', () => true, h)) ? 'award' : 'bid',
+    };
   });
 }
 

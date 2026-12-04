@@ -1,4 +1,4 @@
-import { TEAM_COLORS } from '@bidrix/shared';
+import { MAX_BID, TEAM_COLORS } from '@bidrix/shared';
 import { z } from 'zod';
 
 /**
@@ -16,8 +16,8 @@ const cmd = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) =>
 const color = z.enum(TEAM_COLORS);
 /** Namen werden im Handler normalisiert und auf ihre Länge geprüft. */
 const name = z.string().max(200);
-/** Harte Obergrenze eines Gebots, auch bei `maxBid: 'unlimited'`; die Obergrenze je Frage prüft der Handler. */
-export const MAX_BID = 1000;
+/** Harte Obergrenze `MAX_BID` (aus `@bidrix/shared`); die Obergrenze je Frage prüft der Handler. */
+export { MAX_BID };
 const amount = z.int().min(1).max(MAX_BID);
 const proofText = z.string().max(1000);
 /** Betrag einer Punktekorrektur: ganzzahlig, ≠ 0, höchstens ±1000. */

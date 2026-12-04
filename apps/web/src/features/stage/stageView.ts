@@ -48,3 +48,17 @@ export function sideById(view: PublicView, id: string | null | undefined): Publi
 }
 
 export const isSolo = (view: PublicView) => view.config.teamMode === 'solo';
+
+/** Ab so vielen Plätzen wird die Antworttafel dicht: eigene Breite, einzeilige Schilder (Präsentation). */
+export const DENSE_FROM = 13;
+/** Mehr Schilder passen nicht lesbar (≥ 24 px) auf die Leinwand; darüber nur die aufgedeckten. */
+export const SLOT_CAPACITY = 60;
+
+/** Anzahl der Plätze der Tafel: alle Lösungen oder (bei verdeckter Anzahl) die aufgedeckten. */
+export const slotTotal = (view: PublicView) => view.slots?.length ?? view.revealed.length;
+
+/** Beweis und Auflösung mit vielen Plätzen: die Tafel bekommt die Breite, die Seitenleiste entfällt. */
+export function isDenseBoard(view: PublicView): boolean {
+  const scene = sceneOf(view);
+  return (scene === 'proving' || scene === 'resolution') && slotTotal(view) >= DENSE_FROM;
+}

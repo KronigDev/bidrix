@@ -25,10 +25,10 @@ function rowSize(n: number) {
     };
   if (n <= 9)
     return {
-      row: 'h-[76px] gap-5 px-6',
+      row: 'h-[72px] gap-5 px-6',
       rank: 'w-16 text-[48px]',
       name: 'text-[32px]',
-      sub: 'text-[22px]',
+      sub: 'text-[24px]',
       score: 'text-[52px]',
     };
   return {
@@ -59,7 +59,10 @@ export function StandingsList({
   const size = useSize();
   const s = rowSize(rows.length);
   return (
-    <ol aria-label={label} className={cx('grid content-start', size('gap-3', 'gap-2'))}>
+    <ol
+      aria-label={label}
+      className={cx('grid content-start', size(rows.length > 6 ? 'gap-2' : 'gap-3', 'gap-2'))}
+    >
       {rows.map((r, i) => {
         const first = r.rank === 1;
         return (
@@ -113,18 +116,19 @@ export function StandingsList({
 export function StageStandings({ rows }: { rows: ResultRow[] }) {
   const { t } = useTranslation();
   const size = useSize();
+  const many = rows.length > 6;
   return (
     <Panel
       as="section"
       className={cx(
         'grid content-start',
-        size('mx-auto w-full max-w-[1320px] gap-8 px-16 py-12', 'gap-4 p-4'),
+        size(cx('mx-auto w-full max-w-[1320px] px-16', many ? 'gap-6 py-10' : 'gap-8 py-12'), 'gap-4 p-4'),
       )}
     >
       <h2
         className={cx(
           'font-display font-extrabold',
-          size('text-[72px] leading-none', 'text-2xl md:text-4xl'),
+          size(many ? 'text-[56px] leading-none' : 'text-[72px] leading-none', 'text-2xl md:text-4xl'),
         )}
       >
         {t('stage.standings')}

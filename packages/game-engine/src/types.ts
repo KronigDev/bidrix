@@ -57,6 +57,8 @@ export interface Bid {
   at: number;
   /** Pass durch Ablauf der Bietzeit (sonst fehlt das Feld). */
   timeout?: true;
+  /** Zuschlag durch die Regie (`bid.award`, sonst fehlt das Feld). */
+  award?: true;
 }
 
 export interface BiddingState {

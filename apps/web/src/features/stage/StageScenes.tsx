@@ -5,13 +5,21 @@ import { Trans, useTranslation } from 'react-i18next';
 import { cx } from '../../ui/index.ts';
 import { BiddingStage, SideTag } from './StageBidding.tsx';
 import { Panel, StageClock } from './StageBoard.tsx';
-import { ProofPanel } from './StageProof.tsx';
+import { ProofPanel, ProofStrip, VerdictLine, verdictKey } from './StageProof.tsx';
 import { StageSlots } from './StageSlots.tsx';
-import { useShows, useSize } from './stageEnv.ts';
-import { isSolo } from './stageView.ts';
+import { useShows, useSize, useStageEnv } from './stageEnv.ts';
+import { isDenseBoard, isSolo } from './stageView.ts';
 
 /** Frage als Paneel: `hero` im Rundenauftakt, `focus` in der Bedenkzeit, `compact` (zwei Zeilen) beim Bieten/Beweisen. */
-function QuestionPanel({ view, size: variant }: { view: PublicView; size: 'hero' | 'focus' | 'compact' }) {
+function QuestionPanel({
+  view,
+  size: variant,
+  className,
+}: {
+  view: PublicView;
+  size: 'hero' | 'focus' | 'compact' | 'strip';
+  className?: string;
+}) {
   const { t } = useTranslation();
   const shows = useShows();
   const size = useSize();
@@ -31,7 +39,13 @@ function QuestionPanel({ view, size: variant }: { view: PublicView; size: 'hero'
       cx('line-clamp-2', long ? 'text-[36px] leading-[1.12]' : 'text-[42px] leading-[1.1]'),
       'text-xl leading-tight md:text-2xl',
     ),
+    // Neben dem Beweis-Streifen über einer dichten Tafel.
+    strip: size(
+      cx('line-clamp-3', long ? 'text-[32px] leading-[1.15]' : 'text-[38px] leading-[1.12]'),
+      'text-xl leading-tight',
+    ),
   }[variant];
+  const small = variant === 'compact' || variant === 'strip';
   const sourceParts = [
     q.source ? t('stage.source', { source: q.source }) : null,
     q.asOf ? t('stage.asOf', { date: q.asOf }) : null,
@@ -40,17 +54,19 @@ function QuestionPanel({ view, size: variant }: { view: PublicView; size: 'hero'
     <Panel
       as="section"
       className={cx(
-        'grid content-start',
-        variant === 'compact' ? size('gap-2 px-10 py-7', 'gap-1 p-4') : size('gap-6 p-12', 'gap-3 p-5'),
+        'grid',
+        variant === 'strip' ? 'content-center' : 'content-start',
+        small ? size('gap-2 px-10 py-7', 'gap-1 p-4') : size('gap-6 p-12', 'gap-3 p-5'),
+        className,
       )}
     >
       <h1 className={cx('font-display font-bold text-balance', prompt)}>{q.prompt}</h1>
-      {variant !== 'compact' && q.description ? (
+      {!small && q.description ? (
         <p className={cx('max-w-[52ch] text-muted', size('text-[32px] leading-snug', 'text-base'))}>
           {q.description}
         </p>
       ) : null}
-      {variant !== 'compact' && q.hints.length > 0 ? (
+      {!small && q.hints.length > 0 ? (
         <ul className={cx('flex flex-wrap', size('gap-3', 'gap-2'))}>
           {q.hints.map((h) => (
             <li
@@ -197,7 +213,28 @@ function Row({ children }: { children: ReactNode }) {
   );
 }
 
+/** Dichte Tafel auf der Präsentation: Frage und Beweis-Streifen oben, darunter die Tafel über die volle Breite. */
+function DenseProving({ view }: { view: PublicView }) {
+  const p = view.proving;
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-5">
+      <div className="flex min-h-0 shrink-0 gap-5">
+        <QuestionPanel view={view} size="strip" className="min-w-0 flex-1" />
+        {p ? <ProofStrip view={view} proving={p} /> : null}
+      </div>
+      <StageSlots
+        view={view}
+        fit="full"
+        className="flex-1"
+        aside={p ? <VerdictLine verdict={p.lastVerdict} keyOf={verdictKey(view, p)} compact /> : null}
+      />
+    </div>
+  );
+}
+
 export function ProvingScene({ view }: { view: PublicView }) {
+  const display = useStageEnv().variant === 'display';
+  if (display && isDenseBoard(view)) return <DenseProving view={view} />;
   return (
     <Column>
       <QuestionPanel view={view} size="compact" />
@@ -276,12 +313,13 @@ function OutcomePanel({ view, outcome }: { view: PublicView; outcome: Outcome })
 }
 
 export function ResolutionScene({ view }: { view: PublicView }) {
+  const dense = useStageEnv().variant === 'display' && isDenseBoard(view);
   return (
     <Column>
       <QuestionPanel view={view} size="compact" />
       <Row>
         {view.outcome ? <OutcomePanel view={view} outcome={view.outcome} /> : null}
-        <StageSlots view={view} className="flex-1" />
+        <StageSlots view={view} className="flex-1" fit={dense ? 'part' : 'rail'} />
       </Row>
     </Column>
   );

@@ -155,7 +155,14 @@ aus der Medienabfrage (`reducedMotion="always"`).
   den Rundenszenen die Seitenschiene (Stand; am Zug = oranger Rahmen + Hammer, gepasst = gestrichelt).
 - **Kreuze** sind Karmin-Stempel mit dickem X auf gefüllter Fläche, offene Slots gestrichelt – im Dunkeln liegen
   Karmin und Orange nah beieinander, die Form trägt die Unterscheidung (Ring = Strich, Kreuz = gefülltes Quadrat).
-- **Ohne Antwortanzahl** (`showAnswerCount: false`): keine leeren Plätze, kein „x von N“, keine Obergrenze.
+- **Ohne Antwortanzahl** (`showAnswerCount: false`): keine leeren Plätze, kein „x von N“, keine Obergrenze, keine Nummernreiter.
+- **Obergrenze:** `maxBid: 'unlimited'` meldet die Schema-Grenze `MAX_BID` (1000); Bühne und Telefon zeigen sie nicht
+  als „höchstens …“. Die Bieterkarte verkleinert die Zahl ab drei Stellen (380 → 260 → 196 px).
+- **Dichte (Präsentation, Text ≥ 24 px bei 1080p):** bis 12 Plätze neben der Seitenleiste. Ab 13 Plätzen entfällt
+  im Beweis die Leiste: Frage und Beweis-Streifen oben, letztes Urteil in der Kopfzeile, Tafel über die volle Breite
+  (13–24: 3 Spalten, 28 px; 25–40: 4 Spalten, 26 px; darüber 5 Spalten, 24 px), Schilder einzeilig gekürzt, über 24
+  ohne Farbpunkt. Über 60 Plätzen nur die aufgedeckten (+ „N weitere“). Lange Seitennamen (> 18 Zeichen) machen die
+  Leiste breiter (540 px); Bezeichnungen stehen vorn und werden nie gekürzt („Am Zug: …“, „Sieg: …“), nur der Name.
 - **Zuschauer** (`/watch/…`): dieselben Szenen responsiv (eine Spalte am Telefon, Schiene unter der Szene).
 - **Bewegung:** Höchstgebot und Punkte rollen (`RollingNumber`, 520 ms `ease-in-out`, setzt bei neuem Wert am
   aktuellen Stand an); neue Sprosse gleitet von oben (`.lx-rung-in`, 220 ms); Ring wächst (`.lx-ring-progress`);

@@ -7,6 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Providers } from '../src/app/providers.tsx';
 import { routes } from '../src/app/router.tsx';
+import { wheelStep } from '../src/features/stage/RollingNumber.tsx';
 import { cuesBetween } from '../src/features/stage/sound.ts';
 import { parseStageOptions } from '../src/features/stage/stageOptions.ts';
 import { SocketFactoryProvider } from '../src/lib/socket-context.tsx';
@@ -190,7 +191,11 @@ describe('presentation scenes', () => {
     const bid = screen.getByTestId('high-bid');
     expect(bid.textContent).toContain('4');
     expect(screen.getByTestId('high-side').textContent).toContain('Team 2');
-    expect(scene().textContent).toContain('Team 1 ist am Zug');
+    expect(scene().textContent).toContain('Am Zug: Team 1');
+    // Bezeichnung zuerst und unbrechbar; gekürzt wird nur der Name (nach zwei Zeilen).
+    const turnLabel = screen.getByText('Am Zug:');
+    expect(turnLabel.className).toContain('whitespace-nowrap');
+    expect(turnLabel.parentElement?.className).toContain('line-clamp-2');
     expect(scene().textContent).toContain('höchstens 6');
     const ladder = within(screen.getByRole('list', { name: 'Gebotsverlauf' })).getAllByRole('listitem');
     expect(ladder.map((li) => li.textContent)).toEqual([
@@ -220,6 +225,53 @@ describe('presentation scenes', () => {
     const ladder = within(screen.getByRole('list', { name: 'Gebotsverlauf' })).getAllByRole('listitem');
     expect(ladder[0]?.textContent).toContain('Zeit abgelaufen');
     expect(ladder[1]?.textContent).toMatch(/Team 1.*5/u);
+  });
+
+  test('maxBid unlimited: the schema cap (1000) is not shown, big bids get a smaller figure', async () => {
+    const steps: Step[] = [...bidding.slice(0, -2), [{ type: 'bid.place', amount: 128 }, 'p1']];
+    const v = view(steps, { maxBid: 'unlimited' });
+    expect(v.bidding?.maxBid).toBe(1000);
+    await display(v);
+    expect(scene().textContent).toContain('Nächstes Gebot ab 129');
+    expect(scene().textContent).not.toContain('höchstens');
+    expect(document.body.textContent).not.toContain('1000');
+    expect(screen.getByTestId('high-bid-box').dataset.digits).toBe('3');
+  });
+
+  test('a host award is labelled on the ladder', async () => {
+    const v = view(bidding);
+    const b = v.bidding;
+    if (!b) throw new Error('bidding fehlt');
+    await display({
+      ...v,
+      bidding: {
+        ...b,
+        history: [
+          ...b.history,
+          { sideId: T1, amount: 5, source: 'host', playerId: null, at: 3, award: true },
+        ],
+      },
+    });
+    const ladder = within(screen.getByRole('list', { name: 'Gebotsverlauf' })).getAllByRole('listitem');
+    expect(ladder[0]?.textContent).toMatch(/Team 1.*Zuschlag.*5/u);
+    expect(ladder[1]?.textContent).not.toContain('Zuschlag');
+  });
+
+  test('without time limits bidding and proving show no clock', async () => {
+    const { unmount } = await display(view(bidding, { bidSeconds: null }));
+    expect(scene().dataset.scene).toBe('bidding');
+    expect(screen.queryByRole('timer')).toBeNull();
+    unmount();
+    await display(view(proving, { proofSeconds: null }));
+    expect(scene().dataset.scene).toBe('proving');
+    expect(screen.queryByRole('timer')).toBeNull();
+  });
+
+  test('thinking without a time limit says so instead of a clock', async () => {
+    await display(view(S.thinking, { thinkingSeconds: null }));
+    expect(scene().dataset.scene).toBe('thinking');
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(scene().textContent).toContain('Ohne Zeitlimit');
   });
 
   test('before the opening bid the board says from where bidding starts', async () => {
@@ -264,6 +316,41 @@ describe('presentation scenes', () => {
     expect(document.body.textContent).not.toMatch(/von 6/u);
   });
 
+  test('hidden answer count: revealed plates carry no number tab', async () => {
+    await display(view(proving, { showAnswerCount: false }));
+    expect(screen.getByTestId('plate-0').textContent).toContain('Rot');
+    expect(screen.queryAllByTestId('plate-tab')).toHaveLength(0);
+  });
+
+  test('a dense board (30 slots) takes the width: no rail, single-line plates without side dot', async () => {
+    const v = view(proving);
+    const slots = Array.from(
+      { length: 30 },
+      (_, index) => v.slots?.[index] ?? { index, rank: null, revealed: null },
+    );
+    await display({ ...v, slots });
+    expect(screen.queryByRole('list', { name: 'Teams' })).toBeNull();
+    expect(screen.getByTestId('stage-scene').querySelector('[data-layout="strip"]')).not.toBeNull();
+    expect(scene().textContent).toContain('1 von 30 aufgedeckt');
+    const plate = screen.getByTestId('plate-0');
+    expect(within(plate).getByText('Rot').className).toContain('truncate');
+    expect(screen.queryAllByTestId('plate-dot')).toHaveLength(0);
+    // Das letzte Urteil steht in der Kopfzeile der Tafel.
+    expect(screen.getByTestId('last-verdict').textContent).toContain('Türkis');
+  });
+
+  test('a board beyond the canvas capacity shows only revealed answers and counts the rest', async () => {
+    const v = view(proving);
+    const slots = Array.from(
+      { length: 80 },
+      (_, index) => v.slots?.[index] ?? { index, rank: null, revealed: null },
+    );
+    await display({ ...v, slots });
+    const items = within(screen.getByRole('list', { name: 'Antworten' })).getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(scene().textContent).toContain('1 von 80 aufgedeckt');
+  });
+
   test('resolution: outcome and points awarded', async () => {
     await display(view(resolution));
     expect(scene().dataset.scene).toBe('resolution');
@@ -290,7 +377,8 @@ describe('presentation scenes', () => {
 
   test('a single winner is named', async () => {
     await display(view([...resolution, { type: 'game.end' }]));
-    expect(screen.getByRole('heading', { name: 'Team 1 gewinnt' })).toBeTruthy();
+    const title = screen.getByRole('heading', { name: 'Sieg: Team 1' });
+    expect(within(title).getByText('Sieg:').className).toContain('whitespace-nowrap');
   });
 
   test('tiebreak and round repeat are labelled', async () => {
@@ -448,6 +536,17 @@ describe('stage sound', () => {
     expect(screen.getByRole('button', { name: 'Ton aus' })).toBeTruthy();
   });
 
+  test('connection chip and sound toggle share the corner side by side', async () => {
+    stubDisplay();
+    renderStage(`/display/${TOKEN}?sound=1`);
+    const corner = await screen.findByTestId('stage-corner');
+    await waitFor(() => {
+      expect(within(corner).getByRole('status')).toBeTruthy();
+    });
+    expect(within(corner).getByRole('button', { name: 'Ton aktivieren' })).toBeTruthy();
+    expect(corner.className).toContain('flex');
+  });
+
   test('without the sound option the display offers no sound at all', async () => {
     await display(view(bidding));
     expect(screen.queryByRole('button', { name: 'Ton aktivieren' })).toBeNull();
@@ -506,6 +605,16 @@ describe('spectator view', () => {
     );
     const rail = await screen.findByRole('list', { name: 'Spieler' });
     expect(rail.textContent).toContain('Mia');
-    expect(scene().textContent).toContain('Mia ist am Zug');
+    expect(scene().textContent).toContain('Am Zug: Mia');
+  });
+});
+
+describe('rolling digits', () => {
+  test('rising numbers roll forward across the carry, falling ones backward', () => {
+    expect(wheelStep(9, 0, true)).toEqual({ to: 10, shift: 0 });
+    expect(wheelStep(7, 2, true)).toEqual({ to: 12, shift: 0 });
+    expect(wheelStep(2, 7, false)).toEqual({ to: 7, shift: 10 });
+    expect(wheelStep(18, 5, true)).toEqual({ to: 15, shift: -10 });
+    expect(wheelStep(4, 4, true)).toBeNull();
   });
 });

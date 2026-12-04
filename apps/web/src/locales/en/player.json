@@ -40,7 +40,7 @@
           "team": "Your turn",
           "solo": "Your turn"
         },
-        "other": "{{name}}’s turn",
+        "other": "To bid:",
         "opener": "The host picks who opens",
         "done": "{{done}} of {{total}} done",
         "proving": {
@@ -121,8 +121,8 @@
       },
       "reason": {
         "turn": {
-          "team": "It’s {{name}}’s turn – you wait.",
-          "solo": "It’s {{name}}’s turn – you wait."
+          "team": "To bid: {{name}} – you wait.",
+          "solo": "To bid: {{name}} – you wait."
         },
         "passed": {
           "team": "Your team has passed.",

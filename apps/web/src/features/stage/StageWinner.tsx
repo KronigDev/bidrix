@@ -3,7 +3,7 @@ import { Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../ui/index.ts';
-import { Panel } from './StageBoard.tsx';
+import { LabeledName, Panel } from './StageBoard.tsx';
 import { StandingsList } from './StageStandings.tsx';
 import { EASE_OUT, useSize, useStageEnv } from './stageEnv.ts';
 
@@ -17,7 +17,14 @@ export function StageWinner({ results }: { results: Results }) {
   const size = useSize();
   const winners = results.rows.filter((r) => results.winners.includes(r.sideId));
   const first = winners[0];
-  const title = !results.tie && first ? t('stage.winner', { name: first.name }) : t('stage.winners');
+  // Lange Namen (bis 40 Zeichen): kleiner und bis drei Zeilen, damit der Name statt nur sein Anfang zu lesen ist.
+  const long = !results.tie && (first?.name.length ?? 0) > 16;
+  const title =
+    !results.tie && first ? (
+      <LabeledName label={t('stage.winner')} name={first.name} clamp={long ? 3 : 2} />
+    ) : (
+      t('stage.winners')
+    );
   return (
     <div
       className={cx('grid min-h-0', size('h-full grid-cols-[minmax(0,1fr)_minmax(0,820px)] gap-8', 'gap-3'))}
@@ -37,7 +44,10 @@ export function StageWinner({ results }: { results: Results }) {
           <h2
             className={cx(
               'font-display font-extrabold text-balance',
-              size('text-[104px] leading-[1.02]', 'text-4xl leading-tight md:text-6xl'),
+              size(
+                long ? 'text-[76px] leading-[1.05]' : 'text-[104px] leading-[1.02]',
+                'text-4xl leading-tight md:text-6xl',
+              ),
             )}
           >
             {title}

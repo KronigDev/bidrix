@@ -263,7 +263,7 @@ describe('bidding flow', () => {
     expect(s.timer).toMatchObject({ kind: 'proof', durationMs: 60_000, deadlineAt: T0 + 60_100 });
   });
 
-  test('bid.award sets side and amount directly; history records source host', () => {
+  test('bid.award sets side and amount directly; history records source host and award flag', () => {
     const s = run(teams(), by('A', place(4)));
     const r = apply(s, { type: 'bid.award', sideId: 'T2', amount: 7 }, host());
     expect(r.ok).toBe(true);
@@ -276,7 +276,9 @@ describe('bidding flow', () => {
       source: 'host',
       playerId: null,
       at: T0,
+      award: true,
     });
+    expect(projectPublic(r.state).bidding?.history.at(-1)).toMatchObject({ award: true, amount: 7 });
     expect(r.events.find((e) => e.type === 'bid.awarded')).toMatchObject({
       audience: 'public',
       data: { sideId: 'T2', amount: 7 },

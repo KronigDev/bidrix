@@ -71,7 +71,7 @@ export const biddingHandlers: Handlers = {
     const sideId = roundSide(s, cmd.sideId);
     // Regie-Übersteuerung: jedes Gebot von 1 bis zum Höchstgebot, ohne `minBid`/`bidIncrement`.
     checkMax(s, cmd.amount);
-    b.history.push({ sideId, amount: cmd.amount, source: 'host', playerId: null, at: ctx.now });
+    b.history.push({ sideId, amount: cmd.amount, source: 'host', playerId: null, at: ctx.now, award: true });
     b.highBid = cmd.amount;
     b.highSideId = sideId;
     out.event('bid.awarded', { sideId, amount: cmd.amount });

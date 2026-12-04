@@ -30,6 +30,11 @@ export const PLAYER_COMMANDS = [
 export const TEAM_COLORS = ['coral', 'azure', 'lime', 'violet', 'amber', 'teal', 'rose', 'slate'] as const;
 export type TeamColor = (typeof TEAM_COLORS)[number];
 export const MAX_TEAMS = 8;
+/**
+ * Harte Obergrenze eines Gebots, auch bei `maxBid: 'unlimited'`. Die Projektion meldet dann `maxBid: MAX_BID`;
+ * Oberflächen zeigen diese Grenze nicht als Obergrenze an.
+ */
+export const MAX_BID = 1000;
 /** Höchstzahl Mitglieder je Team (Spezifikation: 1–8 Mitglieder; leere Teams sind erlaubt). */
 export const TEAM_MEMBER_LIMIT = 8;
 export const MAX_TEAM_NOTE_ITEMS = 300;

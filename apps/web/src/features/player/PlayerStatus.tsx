@@ -192,7 +192,7 @@ function TurnLine({ view }: { view: PlayerView }) {
   const { t } = useTranslation();
   const phase = effectivePhase(view);
   const f = form(view);
-  let text: string;
+  let text: ReactNode;
   let strong = false;
   if (view.phase === 'paused') text = t('player.band.turn.paused');
   else if (phase === 'lobby') text = t('player.band.turn.lobby');
@@ -205,7 +205,14 @@ function TurnLine({ view }: { view: PlayerView }) {
     if (view.me.canBid) {
       text = t(`player.band.turn.mine.${f}`);
       strong = true;
-    } else if (turn) text = t('player.band.turn.other', { name: turn.name });
+    } else if (turn)
+      text = (
+        // Bezeichnung zuerst und ungekürzt; nur der (lange) Seitenname wird abgeschnitten.
+        <>
+          <span className="shrink-0">{t('player.band.turn.other')}</span>{' '}
+          <span className="min-w-0 truncate">{turn.name}</span>
+        </>
+      );
     else text = t('player.band.turn.opener');
   } else if (phase === 'proving') {
     const side = sideOf(view, view.proving?.sideId);
@@ -222,7 +229,7 @@ function TurnLine({ view }: { view: PlayerView }) {
   return (
     <p className={cx('flex min-w-0 items-center gap-1.5', strong ? 'font-bold' : 'font-medium')}>
       {strong ? <Gavel aria-hidden strokeWidth={2} className="size-4 shrink-0" /> : null}
-      <span className="truncate">{text}</span>
+      {typeof text === 'string' ? <span className="truncate">{text}</span> : text}
     </p>
   );
 }

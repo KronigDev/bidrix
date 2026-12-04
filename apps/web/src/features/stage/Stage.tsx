@@ -28,7 +28,7 @@ import {
   type StageEnv,
 } from './stageEnv.ts';
 import type { StageOptions } from './stageOptions.ts';
-import { sceneOf, type Scene } from './stageView.ts';
+import { isDenseBoard, sceneOf, type Scene } from './stageView.ts';
 
 export interface StageProps {
   variant: 'display' | 'watch';
@@ -111,7 +111,9 @@ function Scenes({ view, room }: { view: PublicView; room: StageRoom | null }) {
 function Body({ view, room }: { view: PublicView; room: StageRoom | null }) {
   const shows = useShows();
   const size = useSize();
-  const rail = WITH_RAIL.includes(sceneOf(view)) && shows('players');
+  const display = useStageEnv().variant === 'display';
+  // Dichte Antworttafeln brauchen die Breite; wer beweist, steht im Beweis-Streifen bzw. im Ergebnis.
+  const rail = WITH_RAIL.includes(sceneOf(view)) && shows('players') && !(display && isDenseBoard(view));
   if (!rail)
     return (
       <div className={size('flex min-h-0 flex-1 flex-col', '')}>
@@ -123,7 +125,13 @@ function Body({ view, room }: { view: PublicView; room: StageRoom | null }) {
       className={cx(
         'grid min-h-0',
         size(
-          'flex-1 grid-cols-[minmax(0,1fr)_440px] gap-8',
+          cx(
+            'flex-1 gap-8',
+            // Lange Seitennamen (bis 40 Zeichen): breitere Leiste, damit mehr vom Namen lesbar bleibt.
+            Math.max(...view.sides.map((x) => x.name.length)) > 18
+              ? 'grid-cols-[minmax(0,1fr)_540px]'
+              : 'grid-cols-[minmax(0,1fr)_440px]',
+          ),
           'gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5',
         ),
       )}
@@ -169,8 +177,8 @@ function ConnectionChip({ status }: { status: ConnStatus }) {
     <p
       role="status"
       className={cx(
-        'absolute z-30 inline-flex items-center rounded-sm bg-warning-soft font-semibold text-warning',
-        size('right-24 bottom-[60px] h-14 gap-3 px-5 text-[24px]', 'top-3 right-3 h-8 gap-2 px-3 text-xs'),
+        'inline-flex items-center rounded-sm bg-warning-soft font-semibold text-warning',
+        size('h-14 gap-3 px-5 text-[24px]', 'absolute top-3 right-3 z-30 h-8 gap-2 px-3 text-xs'),
       )}
     >
       {status === 'reconnecting' ? (
@@ -195,7 +203,7 @@ function SoundToggle({ view }: { view: PublicView | null }) {
       onClick={sound.enabled ? sound.disable : sound.enable}
       className={cx(
         'lx-press lx-stage-panel inline-flex items-center font-semibold',
-        size('absolute right-24 bottom-[60px] z-30 h-14 gap-2 px-5 text-[22px]', 'h-11 gap-2 px-4 text-sm'),
+        size('h-14 gap-2 px-5 text-[24px]', 'h-11 gap-2 px-4 text-sm'),
         sound.enabled && 'opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100',
       )}
     >
@@ -253,8 +261,14 @@ export function Stage({ variant, view, status, serverOffsetMs, options, room, me
             <StageCanvas zoom={options.scale}>
               {content}
               {view?.phase === 'paused' ? <PausePlate dim={!transparent} /> : null}
-              <ConnectionChip status={status} />
-              {showSound ? <SoundToggle view={view} /> : null}
+              {/* Verbindung und Ton teilen sich die Ecke unten rechts, nebeneinander statt übereinander. */}
+              <div
+                data-testid="stage-corner"
+                className="absolute right-24 bottom-[60px] z-30 flex items-center gap-4"
+              >
+                <ConnectionChip status={status} />
+                {showSound ? <SoundToggle view={view} /> : null}
+              </div>
             </StageCanvas>
           ) : (
             <>

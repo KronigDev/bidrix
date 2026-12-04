@@ -77,15 +77,17 @@ export interface PublicBidding {
   highBid: number | null;
   highSideId: string | null;
   /**
-   * Höchstes mögliches Gebot (Länge der Lösungsliste bzw. 1000 bei `unlimited`). `null`, wenn die Obergrenze die
-   * Länge der Lösungsliste ist und diese verdeckt bleibt (`showAnswerCount: false`).
+   * Höchstes mögliches Gebot (Länge der Lösungsliste bzw. die Schema-Grenze `MAX_BID` bei `unlimited`; Oberflächen
+   * zeigen `MAX_BID` nicht als Obergrenze an). `null`, wenn die Obergrenze die Länge der Lösungsliste ist und diese
+   * verdeckt bleibt (`showAnswerCount: false`).
    */
   maxBid: number | null;
   /** Nächstes gültiges Gebot: Eröffnung `minBid`, danach Höchstgebot + `bidIncrement`. */
   minNextBid: number;
   /**
    * Öffentliche Gebotshistorie. Ein Pass durch Bietzeit-Ablauf hat `source: 'host'`, `playerId: null` und
-   * `timeout: true` (wie das Ereignis `bid.passed`).
+   * `timeout: true` (wie das Ereignis `bid.passed`). Ein Zuschlag der Regie (`bid.award`) hat `source: 'host'`,
+   * `playerId: null` und `award: true` (wie das Ereignis `bid.awarded`).
    */
   history: Bid[];
 }

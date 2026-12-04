@@ -118,7 +118,11 @@ describe('status band', () => {
     expect(within(b).getByText('Eure Punkte').parentElement?.textContent).toContain('0');
 
     push(state([...BIDDING, [{ type: 'bid.place', amount: 4 }, 'p1']], { bidSeconds: 30 }));
-    expect(within(band()).getByText('Eulen ist dran')).toBeTruthy();
+    // Bezeichnung zuerst und ungekürzt, nur der Name kürzt.
+    const turnName = within(band()).getByText('Eulen');
+    expect(turnName.className).toContain('truncate');
+    expect(turnName.parentElement?.textContent).toBe('Am Zug: Eulen');
+    expect(within(band()).getByText('Am Zug:').className).toContain('shrink-0');
     const high = within(band()).getByText('Höchstgebot').parentElement;
     expect(high?.textContent).toContain('4');
     expect(high?.textContent).toContain('Füchse');
@@ -182,7 +186,7 @@ describe('bidding', () => {
     expect((bid as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Passen' }).disabled).toBe(true);
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Gebot' }).disabled).toBe(true);
-    expect(screen.getByText('Eulen ist dran – ihr wartet.')).toBeTruthy();
+    expect(screen.getByText('Am Zug: Eulen – ihr wartet.')).toBeTruthy();
   });
 
   test('a typed bid outside the range blocks the bid with a reason', async () => {
@@ -199,6 +203,19 @@ describe('bidding', () => {
     await waitFor(() => {
       expect(commands()).toContainEqual({ type: 'bid.place', amount: 5 });
     });
+  });
+
+  test('the range label shows the cap from the answer count', async () => {
+    const { connect } = renderPlayer();
+    await connect(state(BIDDING));
+    expect(await screen.findByText('Mindestens 1 · höchstens 6')).toBeTruthy();
+  });
+
+  test('with maxBid unlimited the range label hides the schema cap', async () => {
+    const { connect } = renderPlayer();
+    await connect(state(BIDDING, { maxBid: 'unlimited' }));
+    expect(await screen.findByText('Mindestens 1')).toBeTruthy();
+    expect(screen.queryByText(/höchstens/u)).toBeNull();
   });
 
   test('a double tap sends one bid while the first is in flight', async () => {
