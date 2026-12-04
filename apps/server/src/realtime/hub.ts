@@ -316,7 +316,10 @@ export class RealtimeHub {
     }
     socket.data = {
       conn,
-      commands: new SlidingWindow(SOCKET_LIMITS.commandsPer5s, 5000),
+      commands: new SlidingWindow(
+        conn.kind === 'host' ? SOCKET_LIMITS.hostCommandsPer5s : SOCKET_LIMITS.commandsPer5s,
+        5000,
+      ),
       notes: new SlidingWindow(SOCKET_LIMITS.notesPerSecond, 1000),
       teamNotes: new SlidingWindow(SOCKET_LIMITS.notesPerSecond, 1000),
     };

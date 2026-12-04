@@ -141,6 +141,8 @@ export const CLIENT_EVENTS = {
 export const SOCKET_LIMITS = {
   maxPayloadBytes: 64 * 1024,
   commandsPer5s: 20,
+  /** Regie (angemeldeter Host-Socket): moderiert zügig, eigenes größeres Budget. */
+  hostCommandsPer5s: 100,
   notesPerSecond: 10,
   disconnectGraceMs: 15_000,
 } as const;

@@ -52,7 +52,7 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
 - Rollenprojektionen werden aus erlaubten Feldern neu aufgebaut (`projectPublic`, `projectPlayer`), nicht durch
   Weglassen. Antwort-IDs im Spiel sind serverseitig vergebene UUIDs. Antworterkennung läuft nur auf dem Server.
 - Socket.IO: Origin-Prüfung beim Handshake (Schutz vor Cross-Site-WebSocket-Hijacking), höchstens 64 KiB je
-  Nachricht, höchstens 20 Kommandos je 5 s und 10 Notiz-Updates je Sekunde pro Verbindung, Abweisung von
+  Nachricht, höchstens 20 Kommandos je 5 s (Regie: 100) und 10 Notiz-Updates je Sekunde pro Verbindung, Abweisung von
   `__proto__`/`constructor`/`prototype`-Schlüsseln. Regie-Sitzungen werden vor jedem Kommando und alle 30 s neu
   geprüft; widerrufene Sitzungen verlieren die Verbindung.
 

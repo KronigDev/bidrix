@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { HostStateView, HostView, PlayersView, PublicView } from '@bidrix/game-engine';
-import type { CatalogPayload } from '@bidrix/shared';
+import { SOCKET_LIMITS, type CatalogPayload } from '@bidrix/shared';
 import type { FastifyInstance } from 'fastify';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
@@ -395,6 +395,19 @@ describe('commands', () => {
       Array.from({ length: 25 }, (_, i) => command(p.socket, { type: 'player.ready', ready: i % 2 === 0 })),
     );
     expect(acks.filter((a) => a.error === 'RATE_LIMITED').length).toBeGreaterThan(0);
+  });
+
+  test('the host socket has its own larger command budget', async () => {
+    const r = await room();
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const burst = (n: number) =>
+      Promise.all(Array.from({ length: n }, () => command(h.socket, { type: 'round.intro' })));
+    // Weit über dem Spielerbudget (20/5 s): nichts wird gedrosselt.
+    const first = await burst(SOCKET_LIMITS.commandsPer5s * 3);
+    expect(first.filter((a) => a.error === 'RATE_LIMITED')).toHaveLength(0);
+    // Über dem Regiebudget greift die Drossel.
+    const rest = await burst(SOCKET_LIMITS.hostCommandsPer5s);
+    expect(rest.filter((a) => a.error === 'RATE_LIMITED').length).toBeGreaterThan(0);
   });
 });
 
