@@ -1,5 +1,5 @@
 {
-  "id": "4f383ad3-9fa5-49ef-bb1b-b67e7746dc31",
+  "id": "95334445-c1f2-4679-b0af-db791eea47c8",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -89,11 +89,17 @@
           "primaryKey": false,
           "notNull": true
         },
+        "side_id": {
+          "name": "side_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
         "player_id": {
           "name": "player_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "round_index": {
           "name": "round_index",
@@ -188,7 +194,7 @@
         },
         "answer_attempts_verdict_check": {
           "name": "answer_attempts_verdict_check",
-          "value": "\"bidrix\".\"answer_attempts\".\"verdict\" in ('pending', 'correct', 'wrong', 'duplicate', 'pass', 'timeout')"
+          "value": "\"bidrix\".\"answer_attempts\".\"verdict\" in ('pending', 'correct', 'wrong', 'duplicate')"
         }
       },
       "isRLSEnabled": false
@@ -482,6 +488,114 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "bidrix.bids": {
+      "name": "bids",
+      "schema": "bidrix",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "round_index": {
+          "name": "round_index",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "side_id": {
+          "name": "side_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "bids_game_round_idx": {
+          "name": "bids_game_round_idx",
+          "columns": [
+            {
+              "expression": "game_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "round_index",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "bids_game_id_game_sessions_id_fk": {
+          "name": "bids_game_id_game_sessions_id_fk",
+          "tableFrom": "bids",
+          "tableTo": "game_sessions",
+          "schemaTo": "bidrix",
+          "columnsFrom": [
+            "game_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "bids_amount_check": {
+          "name": "bids_amount_check",
+          "value": "\"bidrix\".\"bids\".\"amount\" is null or \"bidrix\".\"bids\".\"amount\" between 1 and 1000"
+        },
+        "bids_source_check": {
+          "name": "bids_source_check",
+          "value": "\"bidrix\".\"bids\".\"source\" in ('player', 'host')"
+        }
+      },
       "isRLSEnabled": false
     },
     "bidrix.game_events": {
@@ -1427,6 +1541,19 @@
           "primaryKey": false,
           "notNull": true
         },
+        "team_id": {
+          "name": "team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'device'"
+        },
         "display_name": {
           "name": "display_name",
           "type": "varchar(32)",
@@ -1443,7 +1570,7 @@
           "name": "token_hash",
           "type": "bytea",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "joined_at": {
           "name": "joined_at",
@@ -1518,6 +1645,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "room_participants_team_idx": {
+          "name": "room_participants_team_idx",
+          "columns": [
+            {
+              "expression": "team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -1534,12 +1676,149 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "room_participants_team_id_room_teams_id_fk": {
+          "name": "room_participants_team_id_room_teams_id_fk",
+          "tableFrom": "room_participants",
+          "tableTo": "room_teams",
+          "schemaTo": "bidrix",
+          "columnsFrom": [
+            "team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "room_participants_kind_check": {
+          "name": "room_participants_kind_check",
+          "value": "\"bidrix\".\"room_participants\".\"kind\" in ('device', 'host_managed')"
+        },
+        "room_participants_token_check": {
+          "name": "room_participants_token_check",
+          "value": "(\"bidrix\".\"room_participants\".\"kind\" = 'host_managed') = (\"bidrix\".\"room_participants\".\"token_hash\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "bidrix.room_teams": {
+      "name": "room_teams",
+      "schema": "bidrix",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "room_id": {
+          "name": "room_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "room_teams_name_key": {
+          "name": "room_teams_name_key",
+          "columns": [
+            {
+              "expression": "room_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "room_teams_position_key": {
+          "name": "room_teams_position_key",
+          "columns": [
+            {
+              "expression": "room_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "room_teams_room_id_rooms_id_fk": {
+          "name": "room_teams_room_id_rooms_id_fk",
+          "tableFrom": "room_teams",
+          "tableTo": "rooms",
+          "schemaTo": "bidrix",
+          "columnsFrom": [
+            "room_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "room_teams_color_check": {
+          "name": "room_teams_color_check",
+          "value": "\"bidrix\".\"room_teams\".\"color\" in ('coral', 'azure', 'lime', 'violet', 'amber', 'teal', 'rose', 'slate')"
+        }
+      },
       "isRLSEnabled": false
     },
     "bidrix.rooms": {
@@ -1763,8 +2042,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "player_id": {
-          "name": "player_id",
+        "side_id": {
+          "name": "side_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1808,8 +2087,8 @@
         }
       },
       "indexes": {
-        "score_transactions_game_player_idx": {
-          "name": "score_transactions_game_player_idx",
+        "score_transactions_game_side_idx": {
+          "name": "score_transactions_game_side_idx",
           "columns": [
             {
               "expression": "game_id",
@@ -1818,7 +2097,7 @@
               "nulls": "last"
             },
             {
-              "expression": "player_id",
+              "expression": "side_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1870,7 +2149,7 @@
         },
         "score_transactions_reason_check": {
           "name": "score_transactions_reason_check",
-          "value": "\"bidrix\".\"score_transactions\".\"reason\" in ('correct', 'penalty', 'adjust', 'undo', 'round_repeat')"
+          "value": "\"bidrix\".\"score_transactions\".\"reason\" in ('bid_success', 'bid_failure', 'adjust', 'undo', 'round_repeat')"
         }
       },
       "isRLSEnabled": false
@@ -2062,6 +2341,114 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "bidrix.team_notes": {
+      "name": "team_notes",
+      "schema": "bidrix",
+      "columns": {
+        "team_id": {
+          "name": "team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "items": {
+          "name": "items",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "team_notes_game_idx": {
+          "name": "team_notes_game_idx",
+          "columns": [
+            {
+              "expression": "game_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "team_notes_team_id_room_teams_id_fk": {
+          "name": "team_notes_team_id_room_teams_id_fk",
+          "tableFrom": "team_notes",
+          "tableTo": "room_teams",
+          "schemaTo": "bidrix",
+          "columnsFrom": [
+            "team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "team_notes_game_id_game_sessions_id_fk": {
+          "name": "team_notes_game_id_game_sessions_id_fk",
+          "tableFrom": "team_notes",
+          "tableTo": "game_sessions",
+          "schemaTo": "bidrix",
+          "columnsFrom": [
+            "game_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "team_notes_team_id_game_id_pk": {
+          "name": "team_notes_team_id_game_id_pk",
+          "columns": [
+            "team_id",
+            "game_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "team_notes_items_check": {
+          "name": "team_notes_items_check",
+          "value": "case when jsonb_typeof(\"bidrix\".\"team_notes\".\"items\") = 'array' then jsonb_array_length(\"bidrix\".\"team_notes\".\"items\") <= 300 else false end"
+        },
+        "team_notes_version_check": {
+          "name": "team_notes_version_check",
+          "value": "\"bidrix\".\"team_notes\".\"version\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "bidrix.users": {

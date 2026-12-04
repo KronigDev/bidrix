@@ -1,3 +1,4 @@
+import { MAX_TEAM_NOTE_ITEMS, TEAM_COLORS } from '@bidrix/shared';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -28,6 +29,9 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () =>
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 const created = () => ts('created_at').notNull().defaultNow();
 const id = () => uuid('id').primaryKey().defaultRandom();
+/** SQL-Literal-Liste aus festen Konstanten (keine Benutzereingaben), z. B. `'a', 'b'`. */
+const literals = (values: readonly string[]) =>
+  sql.raw(values.map((v) => `'${v.replaceAll("'", "''")}'`).join(', '));
 
 export const users = bidrix.table(
   'users',
@@ -251,6 +255,26 @@ export const rooms = bidrix.table(
   ],
 );
 
+/** Teams leben am Raum, damit die Lobby sie vor Spielstart verwaltet. */
+export const roomTeams = bidrix.table(
+  'room_teams',
+  {
+    id: id(),
+    roomId: uuid('room_id')
+      .notNull()
+      .references(() => rooms.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 40 }).notNull(),
+    color: text('color').notNull(),
+    position: integer('position').notNull(),
+    createdAt: created(),
+  },
+  (t) => [
+    uniqueIndex('room_teams_name_key').on(t.roomId, sql`lower(${t.name})`),
+    uniqueIndex('room_teams_position_key').on(t.roomId, t.position),
+    check('room_teams_color_check', sql`${t.color} in (${literals(TEAM_COLORS)})`),
+  ],
+);
+
 export const roomParticipants = bidrix.table(
   'room_participants',
   {
@@ -258,9 +282,12 @@ export const roomParticipants = bidrix.table(
     roomId: uuid('room_id')
       .notNull()
       .references(() => rooms.id, { onDelete: 'cascade' }),
+    teamId: uuid('team_id').references(() => roomTeams.id, { onDelete: 'set null' }),
+    /** `device`: Spieler mit eigenem Gerät und Token; `host_managed`: Gastspieler ohne Token, nur über die Regie. */
+    kind: text('kind').notNull().default('device'),
     displayName: varchar('display_name', { length: 32 }).notNull(),
     avatarSeed: varchar('avatar_seed', { length: 64 }).notNull(),
-    tokenHash: bytea('token_hash').notNull(),
+    tokenHash: bytea('token_hash'),
     joinedAt: ts('joined_at').notNull().defaultNow(),
     lastSeenAt: ts('last_seen_at').notNull().defaultNow(),
     kickedAt: ts('kicked_at'),
@@ -271,6 +298,9 @@ export const roomParticipants = bidrix.table(
       .on(t.roomId, sql`lower(${t.displayName})`)
       .where(sql`${t.kickedAt} is null`),
     index('room_participants_room_idx').on(t.roomId),
+    index('room_participants_team_idx').on(t.teamId),
+    check('room_participants_kind_check', sql`${t.kind} in ('device', 'host_managed')`),
+    check('room_participants_token_check', sql`(${t.kind} = 'host_managed') = (${t.tokenHash} is null)`),
   ],
 );
 
@@ -331,7 +361,7 @@ export const scoreTransactions = bidrix.table(
     gameId: uuid('game_id')
       .notNull()
       .references(() => gameSessions.id, { onDelete: 'cascade' }),
-    playerId: uuid('player_id').notNull(),
+    sideId: uuid('side_id').notNull(),
     delta: integer('delta').notNull(),
     reason: text('reason').notNull(),
     roundIndex: integer('round_index'),
@@ -340,11 +370,11 @@ export const scoreTransactions = bidrix.table(
     createdAt: created(),
   },
   (t) => [
-    index('score_transactions_game_player_idx').on(t.gameId, t.playerId),
+    index('score_transactions_game_side_idx').on(t.gameId, t.sideId),
     check('score_transactions_delta_check', sql`${t.delta} <> 0`),
     check(
       'score_transactions_reason_check',
-      sql`${t.reason} in ('correct', 'penalty', 'adjust', 'undo', 'round_repeat')`,
+      sql`${t.reason} in ('bid_success', 'bid_failure', 'adjust', 'undo', 'round_repeat')`,
     ),
   ],
 );
@@ -356,7 +386,9 @@ export const answerAttempts = bidrix.table(
     gameId: uuid('game_id')
       .notNull()
       .references(() => gameSessions.id, { onDelete: 'cascade' }),
-    playerId: uuid('player_id').notNull(),
+    sideId: uuid('side_id').notNull(),
+    /** Einreichender Spieler; `null` bei Einträgen der Regie. */
+    playerId: uuid('player_id'),
     roundIndex: integer('round_index').notNull(),
     text: varchar('text', { length: 200 }).notNull(),
     source: text('source').notNull(),
@@ -368,10 +400,56 @@ export const answerAttempts = bidrix.table(
   (t) => [
     index('answer_attempts_game_idx').on(t.gameId, t.roundIndex),
     check('answer_attempts_source_check', sql`${t.source} in ('player', 'host')`),
+    check('answer_attempts_verdict_check', sql`${t.verdict} in ('pending', 'correct', 'wrong', 'duplicate')`),
+  ],
+);
+
+/** Gebotshistorie für Spielhistorie und Auswertung; `amount` NULL = Pass. */
+export const bids = bidrix.table(
+  'bids',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    gameId: uuid('game_id')
+      .notNull()
+      .references(() => gameSessions.id, { onDelete: 'cascade' }),
+    roundIndex: integer('round_index').notNull(),
+    sideId: uuid('side_id').notNull(),
+    amount: integer('amount'),
+    source: text('source').notNull(),
+    playerId: uuid('player_id'),
+    createdAt: created(),
+  },
+  (t) => [
+    index('bids_game_round_idx').on(t.gameId, t.roundIndex),
+    check('bids_amount_check', sql`${t.amount} is null or ${t.amount} between 1 and 1000`),
+    check('bids_source_check', sql`${t.source} in ('player', 'host')`),
+  ],
+);
+
+/** Gemeinsame Antwortliste eines Teams; nur für Mitglieder des Teams lesbar. */
+export const teamNotes = bidrix.table(
+  'team_notes',
+  {
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => roomTeams.id, { onDelete: 'cascade' }),
+    gameId: uuid('game_id')
+      .notNull()
+      .references(() => gameSessions.id, { onDelete: 'cascade' }),
+    items: jsonb('items')
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    version: integer('version').notNull().default(0),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.teamId, t.gameId] }),
+    index('team_notes_game_idx').on(t.gameId),
     check(
-      'answer_attempts_verdict_check',
-      sql`${t.verdict} in ('pending', 'correct', 'wrong', 'duplicate', 'pass', 'timeout')`,
+      'team_notes_items_check',
+      sql`case when jsonb_typeof(${t.items}) = 'array' then jsonb_array_length(${t.items}) <= ${sql.raw(String(MAX_TEAM_NOTE_ITEMS))} else false end`,
     ),
+    check('team_notes_version_check', sql`${t.version} >= 0`),
   ],
 );
 

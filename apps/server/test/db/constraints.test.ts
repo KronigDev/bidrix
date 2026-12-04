@@ -95,7 +95,7 @@ describe('constraints', () => {
     expect(
       await code(
         q(
-          "INSERT INTO bidrix.score_transactions (game_id, player_id, delta, reason) VALUES ($1, gen_random_uuid(), 0, 'adjust')",
+          "INSERT INTO bidrix.score_transactions (game_id, side_id, delta, reason) VALUES ($1, gen_random_uuid(), 0, 'adjust')",
           [g],
         ),
       ),

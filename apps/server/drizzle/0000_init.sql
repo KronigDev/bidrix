@@ -9,7 +9,8 @@ CREATE TABLE "bidrix"."answer_aliases" (
 CREATE TABLE "bidrix"."answer_attempts" (
 	"id" varchar(64) PRIMARY KEY NOT NULL,
 	"game_id" uuid NOT NULL,
-	"player_id" uuid NOT NULL,
+	"side_id" uuid NOT NULL,
+	"player_id" uuid,
 	"round_index" integer NOT NULL,
 	"text" varchar(200) NOT NULL,
 	"source" text NOT NULL,
@@ -18,7 +19,7 @@ CREATE TABLE "bidrix"."answer_attempts" (
 	"points" integer DEFAULT 0 NOT NULL,
 	"at" timestamp with time zone NOT NULL,
 	CONSTRAINT "answer_attempts_source_check" CHECK ("bidrix"."answer_attempts"."source" in ('player', 'host')),
-	CONSTRAINT "answer_attempts_verdict_check" CHECK ("bidrix"."answer_attempts"."verdict" in ('pending', 'correct', 'wrong', 'duplicate', 'pass', 'timeout'))
+	CONSTRAINT "answer_attempts_verdict_check" CHECK ("bidrix"."answer_attempts"."verdict" in ('pending', 'correct', 'wrong', 'duplicate'))
 );
 --> statement-breakpoint
 CREATE TABLE "bidrix"."answers" (
@@ -51,6 +52,19 @@ CREATE TABLE "bidrix"."audit_log" (
 	"action" varchar(80) NOT NULL,
 	"target" varchar(200),
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "bidrix"."bids" (
+	"id" bigserial PRIMARY KEY NOT NULL,
+	"game_id" uuid NOT NULL,
+	"round_index" integer NOT NULL,
+	"side_id" uuid NOT NULL,
+	"amount" integer,
+	"source" text NOT NULL,
+	"player_id" uuid,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "bids_amount_check" CHECK ("bidrix"."bids"."amount" is null or "bidrix"."bids"."amount" between 1 and 1000),
+	CONSTRAINT "bids_source_check" CHECK ("bidrix"."bids"."source" in ('player', 'host'))
 );
 --> statement-breakpoint
 CREATE TABLE "bidrix"."game_events" (
@@ -161,12 +175,26 @@ CREATE TABLE "bidrix"."questions" (
 CREATE TABLE "bidrix"."room_participants" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"room_id" uuid NOT NULL,
+	"team_id" uuid,
+	"kind" text DEFAULT 'device' NOT NULL,
 	"display_name" varchar(32) NOT NULL,
 	"avatar_seed" varchar(64) NOT NULL,
-	"token_hash" "bytea" NOT NULL,
+	"token_hash" "bytea",
 	"joined_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"kicked_at" timestamp with time zone
+	"kicked_at" timestamp with time zone,
+	CONSTRAINT "room_participants_kind_check" CHECK ("bidrix"."room_participants"."kind" in ('device', 'host_managed')),
+	CONSTRAINT "room_participants_token_check" CHECK (("bidrix"."room_participants"."kind" = 'host_managed') = ("bidrix"."room_participants"."token_hash" is null))
+);
+--> statement-breakpoint
+CREATE TABLE "bidrix"."room_teams" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"room_id" uuid NOT NULL,
+	"name" varchar(40) NOT NULL,
+	"color" text NOT NULL,
+	"position" integer NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "room_teams_color_check" CHECK ("bidrix"."room_teams"."color" in ('coral', 'azure', 'lime', 'violet', 'amber', 'teal', 'rose', 'slate'))
 );
 --> statement-breakpoint
 CREATE TABLE "bidrix"."rooms" (
@@ -191,7 +219,7 @@ CREATE TABLE "bidrix"."rooms" (
 CREATE TABLE "bidrix"."score_transactions" (
 	"id" bigserial PRIMARY KEY NOT NULL,
 	"game_id" uuid NOT NULL,
-	"player_id" uuid NOT NULL,
+	"side_id" uuid NOT NULL,
 	"delta" integer NOT NULL,
 	"reason" text NOT NULL,
 	"round_index" integer,
@@ -199,7 +227,7 @@ CREATE TABLE "bidrix"."score_transactions" (
 	"event_id" bigint,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "score_transactions_delta_check" CHECK ("bidrix"."score_transactions"."delta" <> 0),
-	CONSTRAINT "score_transactions_reason_check" CHECK ("bidrix"."score_transactions"."reason" in ('correct', 'penalty', 'adjust', 'undo', 'round_repeat'))
+	CONSTRAINT "score_transactions_reason_check" CHECK ("bidrix"."score_transactions"."reason" in ('bid_success', 'bid_failure', 'adjust', 'undo', 'round_repeat'))
 );
 --> statement-breakpoint
 CREATE TABLE "bidrix"."seed_tombstones" (
@@ -225,6 +253,17 @@ CREATE TABLE "bidrix"."setup_tokens" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "bidrix"."team_notes" (
+	"team_id" uuid NOT NULL,
+	"game_id" uuid NOT NULL,
+	"items" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"version" integer DEFAULT 0 NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "team_notes_team_id_game_id_pk" PRIMARY KEY("team_id","game_id"),
+	CONSTRAINT "team_notes_items_check" CHECK (case when jsonb_typeof("bidrix"."team_notes"."items") = 'array' then jsonb_array_length("bidrix"."team_notes"."items") <= 300 else false end),
+	CONSTRAINT "team_notes_version_check" CHECK ("bidrix"."team_notes"."version" >= 0)
+);
+--> statement-breakpoint
 CREATE TABLE "bidrix"."users" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"username" varchar(40) NOT NULL,
@@ -244,6 +283,7 @@ ALTER TABLE "bidrix"."answer_attempts" ADD CONSTRAINT "answer_attempts_game_id_g
 ALTER TABLE "bidrix"."answers" ADD CONSTRAINT "answers_question_id_questions_id_fk" FOREIGN KEY ("question_id") REFERENCES "bidrix"."questions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."api_tokens" ADD CONSTRAINT "api_tokens_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "bidrix"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."audit_log" ADD CONSTRAINT "audit_log_actor_user_id_users_id_fk" FOREIGN KEY ("actor_user_id") REFERENCES "bidrix"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "bidrix"."bids" ADD CONSTRAINT "bids_game_id_game_sessions_id_fk" FOREIGN KEY ("game_id") REFERENCES "bidrix"."game_sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."game_events" ADD CONSTRAINT "game_events_game_id_game_sessions_id_fk" FOREIGN KEY ("game_id") REFERENCES "bidrix"."game_sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."game_history" ADD CONSTRAINT "game_history_host_user_id_users_id_fk" FOREIGN KEY ("host_user_id") REFERENCES "bidrix"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."game_sessions" ADD CONSTRAINT "game_sessions_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "bidrix"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -254,17 +294,22 @@ ALTER TABLE "bidrix"."question_set_versions" ADD CONSTRAINT "question_set_versio
 ALTER TABLE "bidrix"."question_sets" ADD CONSTRAINT "question_sets_owner_id_users_id_fk" FOREIGN KEY ("owner_id") REFERENCES "bidrix"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."questions" ADD CONSTRAINT "questions_set_id_question_sets_id_fk" FOREIGN KEY ("set_id") REFERENCES "bidrix"."question_sets"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."room_participants" ADD CONSTRAINT "room_participants_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "bidrix"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "bidrix"."room_participants" ADD CONSTRAINT "room_participants_team_id_room_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "bidrix"."room_teams"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "bidrix"."room_teams" ADD CONSTRAINT "room_teams_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "bidrix"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."rooms" ADD CONSTRAINT "rooms_host_user_id_users_id_fk" FOREIGN KEY ("host_user_id") REFERENCES "bidrix"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."rooms" ADD CONSTRAINT "rooms_question_set_id_question_sets_id_fk" FOREIGN KEY ("question_set_id") REFERENCES "bidrix"."question_sets"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."score_transactions" ADD CONSTRAINT "score_transactions_game_id_game_sessions_id_fk" FOREIGN KEY ("game_id") REFERENCES "bidrix"."game_sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."score_transactions" ADD CONSTRAINT "score_transactions_event_id_game_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "bidrix"."game_events"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bidrix"."sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "bidrix"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "bidrix"."team_notes" ADD CONSTRAINT "team_notes_team_id_room_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "bidrix"."room_teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "bidrix"."team_notes" ADD CONSTRAINT "team_notes_game_id_game_sessions_id_fk" FOREIGN KEY ("game_id") REFERENCES "bidrix"."game_sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "answer_aliases_answer_alias_key" ON "bidrix"."answer_aliases" USING btree ("answer_id",lower("alias"));--> statement-breakpoint
 CREATE INDEX "answer_attempts_game_idx" ON "bidrix"."answer_attempts" USING btree ("game_id","round_index");--> statement-breakpoint
 CREATE UNIQUE INDEX "answers_question_position_key" ON "bidrix"."answers" USING btree ("question_id","position");--> statement-breakpoint
 CREATE UNIQUE INDEX "api_tokens_hash_key" ON "bidrix"."api_tokens" USING btree ("token_hash");--> statement-breakpoint
 CREATE INDEX "api_tokens_user_idx" ON "bidrix"."api_tokens" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "audit_log_created_idx" ON "bidrix"."audit_log" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "bids_game_round_idx" ON "bidrix"."bids" USING btree ("game_id","round_index");--> statement-breakpoint
 CREATE UNIQUE INDEX "game_events_action_key" ON "bidrix"."game_events" USING btree ("game_id","action_id");--> statement-breakpoint
 CREATE INDEX "game_events_created_idx" ON "bidrix"."game_events" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX "game_history_host_idx" ON "bidrix"."game_history" USING btree ("host_user_id");--> statement-breakpoint
@@ -279,12 +324,16 @@ CREATE UNIQUE INDEX "questions_set_position_key" ON "bidrix"."questions" USING b
 CREATE UNIQUE INDEX "room_participants_token_key" ON "bidrix"."room_participants" USING btree ("token_hash");--> statement-breakpoint
 CREATE UNIQUE INDEX "room_participants_name_key" ON "bidrix"."room_participants" USING btree ("room_id",lower("display_name")) WHERE "bidrix"."room_participants"."kicked_at" is null;--> statement-breakpoint
 CREATE INDEX "room_participants_room_idx" ON "bidrix"."room_participants" USING btree ("room_id");--> statement-breakpoint
+CREATE INDEX "room_participants_team_idx" ON "bidrix"."room_participants" USING btree ("team_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "room_teams_name_key" ON "bidrix"."room_teams" USING btree ("room_id",lower("name"));--> statement-breakpoint
+CREATE UNIQUE INDEX "room_teams_position_key" ON "bidrix"."room_teams" USING btree ("room_id","position");--> statement-breakpoint
 CREATE UNIQUE INDEX "rooms_active_code_key" ON "bidrix"."rooms" USING btree ("code") WHERE "bidrix"."rooms"."status" <> 'closed';--> statement-breakpoint
 CREATE UNIQUE INDEX "rooms_spectator_token_key" ON "bidrix"."rooms" USING btree ("spectator_token");--> statement-breakpoint
 CREATE UNIQUE INDEX "rooms_display_token_key" ON "bidrix"."rooms" USING btree ("display_token");--> statement-breakpoint
 CREATE INDEX "rooms_host_idx" ON "bidrix"."rooms" USING btree ("host_user_id");--> statement-breakpoint
-CREATE INDEX "score_transactions_game_player_idx" ON "bidrix"."score_transactions" USING btree ("game_id","player_id");--> statement-breakpoint
+CREATE INDEX "score_transactions_game_side_idx" ON "bidrix"."score_transactions" USING btree ("game_id","side_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "sessions_id_key" ON "bidrix"."sessions" USING btree ("id");--> statement-breakpoint
 CREATE INDEX "sessions_user_idx" ON "bidrix"."sessions" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "sessions_expires_idx" ON "bidrix"."sessions" USING btree ("expires_at");--> statement-breakpoint
+CREATE INDEX "team_notes_game_idx" ON "bidrix"."team_notes" USING btree ("game_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "users_username_lower_key" ON "bidrix"."users" USING btree ("username_lower");
