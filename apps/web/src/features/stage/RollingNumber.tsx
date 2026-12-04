@@ -3,7 +3,7 @@ import { cx } from '../../ui/index.ts';
 import { EASE_OUT, useStageEnv } from './stageEnv.ts';
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-/** Zeilenhöhe einer Ziffer in em – etwas Luft, damit Unbounded nicht beschnitten wird. */
+/** Zeilenhöhe einer Ziffer in em – etwas Luft, damit Bricolage Grotesque nicht beschnitten wird. */
 const STEP = 1.15;
 
 function Digit({ value, reduced }: { value: number; reduced: boolean }) {

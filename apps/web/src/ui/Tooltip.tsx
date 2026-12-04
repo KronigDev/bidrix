@@ -23,7 +23,7 @@ export function Tooltip({
         <RTooltip.Content
           side={side}
           sideOffset={6}
-          className="z-[70] origin-(--radix-tooltip-content-transform-origin) rounded-sm bg-ink px-2 py-1 text-xs font-medium text-bg shadow-pop transition-[opacity,scale] duration-125 ease-out starting:scale-[0.97] starting:opacity-0"
+          className="z-[70] origin-(--radix-tooltip-content-transform-origin) rounded-sm bg-ink px-2 py-1 text-xs font-medium text-bg shadow-pop transition-[opacity,scale] duration-(--lx-dur-fast) ease-out starting:scale-[0.97] starting:opacity-0"
         >
           {content}
         </RTooltip.Content>

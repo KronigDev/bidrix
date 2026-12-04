@@ -49,7 +49,7 @@ export function ConfirmDialog({
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={overlayClass} />
         <AlertDialog.Content className={panelClass}>
-          <AlertDialog.Title className="text-lg font-semibold text-ink">{title}</AlertDialog.Title>
+          <AlertDialog.Title className="font-display text-xl font-bold text-ink">{title}</AlertDialog.Title>
           <AlertDialog.Description className="text-sm text-muted">{body}</AlertDialog.Description>
           <div className="flex flex-wrap justify-end gap-2 pt-2">
             <AlertDialog.Cancel className={buttonClass('secondary', 'md')}>{cancelLabel}</AlertDialog.Cancel>

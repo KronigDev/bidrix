@@ -97,8 +97,8 @@ CDNs, Telemetrie oder Lizenzserver. Der Quellcode steht unter der [MIT-Lizenz](L
 
 Logo, Icons und Farben liegen unter [`assets/brand/`](assets/brand/) und werden mit `pnpm brand` deterministisch
 erzeugt (Kopie für die Web-App unter `apps/web/public/brand/`). Regeln für Einsatz, Farben und Schutzzonen:
-[BRAND.md](BRAND.md). Das Designsystem der Oberfläche: [DESIGN.md](DESIGN.md). Die Wortmarke verwendet Unbounded Bold
-(SIL Open Font License 1.1).
+[BRAND.md](BRAND.md). Das Designsystem der Oberfläche: [DESIGN.md](DESIGN.md). Die Wortmarke verwendet Bricolage Grotesque
+ExtraBold (SIL Open Font License 1.1).
 
 Bidrix ist ein unabhängiges Projekt und verwendet keine Logos, Assets oder Inhalte anderer Quizshows.
 

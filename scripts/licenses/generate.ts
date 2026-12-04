@@ -39,10 +39,13 @@ const EXTRA: { name: string; from: string; reason: string }[] = [
 
 /** Schriften: Paketname → angezeigter Name und Verwendung. */
 const FONTS: Record<string, { family: string; use: string }> = {
-  '@fontsource-variable/inter': { family: 'Inter', use: 'Fließtext und Bedienelemente' },
-  '@fontsource-variable/unbounded': {
-    family: 'Unbounded',
-    use: 'Überschriften, Bühnenansicht, große Zahlen',
+  '@fontsource-variable/instrument-sans': {
+    family: 'Instrument Sans',
+    use: 'Fließtext und Bedienelemente',
+  },
+  '@fontsource-variable/bricolage-grotesque': {
+    family: 'Bricolage Grotesque',
+    use: 'Überschriften, Bühnenansicht, Gebote und große Zahlen',
   },
   '@fontsource-variable/jetbrains-mono': {
     family: 'JetBrains Mono',

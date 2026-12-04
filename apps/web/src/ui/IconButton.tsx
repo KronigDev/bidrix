@@ -25,7 +25,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        'lx-press inline-grid shrink-0 place-items-center rounded-sm text-muted transition-[background-color,color,transform] duration-150',
+        'lx-press inline-grid shrink-0 place-items-center rounded-sm text-muted transition-[background-color,color,transform] duration-(--lx-dur-fast) ease-out',
         'hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50',
         tone === 'danger' && 'hover:text-danger',
         size === 'sm' ? 'size-8 [&>svg]:size-4' : 'size-10 [&>svg]:size-5',

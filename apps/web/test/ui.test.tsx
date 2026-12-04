@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 import { ConnectionBar } from '../src/features/system/Reconnect.tsx';
 import { i18n } from '../src/lib/i18n.ts';
-import { Avatar, Button, ConfirmDialog, Timer } from '../src/ui/index.ts';
+import { Avatar, Button, ConfirmDialog, Dialog, IconButton, TeamChip, Timer } from '../src/ui/index.ts';
 
 describe('base components', () => {
   test('busy button is disabled and announces', () => {
@@ -86,6 +86,78 @@ describe('base components', () => {
     };
     render(<Timer timer={timer} serverOffsetMs={0} label="Überlegungszeit" />);
     expect(screen.getByRole('timer').textContent).toContain('0:43');
+  });
+});
+
+describe('design system states', () => {
+  test('buttons are reachable by keyboard and never suppress the focus ring', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Button variant="primary">Bieten</Button>
+        <IconButton label="Mehr" icon={<span />} />
+      </>,
+    );
+    await user.tab();
+    const bid = screen.getByRole('button', { name: 'Bieten' });
+    expect(document.activeElement).toBe(bid);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Mehr' }));
+    for (const b of screen.getAllByRole('button')) expect(b.className).not.toMatch(/outline-none|outline-0/u);
+  });
+
+  test('disabled button ignores clicks and is skipped by Tab', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <>
+        <Button disabled onClick={onClick}>
+          Passen
+        </Button>
+        <Button>Weiter</Button>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Passen' }));
+    expect(onClick).not.toHaveBeenCalled();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Weiter' }));
+  });
+
+  test('busy button keeps its label for assistive tech and its width', () => {
+    render(
+      <Button variant="primary" size="xl" busy>
+        Gebot abgeben
+      </Button>,
+    );
+    const b = screen.getByRole('button', { name: /Gebot abgeben/u });
+    expect(b.getAttribute('aria-busy')).toBe('true');
+    expect(b.querySelector('.invisible')?.textContent).toBe('Gebot abgeben');
+  });
+
+  test('dialog traps focus, closes on Escape and returns focus to the trigger', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog trigger={<Button>Regeln</Button>} title="Regeln" closeLabel="Schließen">
+        <Button>Verstanden</Button>
+      </Dialog>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Regeln' });
+    await user.click(trigger);
+    const dialog = screen.getByRole('dialog');
+    for (let i = 0; i < 4; i++) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  test('team chip carries its colour as data and its name as text', () => {
+    render(<TeamChip color="coral" name="Die Bieter" />);
+    const chip = screen.getByText('Die Bieter').closest('[data-team]');
+    expect(chip?.getAttribute('data-team')).toBe('coral');
+    expect(chip?.className).toMatch(/bg-team/u);
   });
 });
 

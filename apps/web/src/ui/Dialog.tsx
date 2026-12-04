@@ -4,11 +4,11 @@ import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
 
 export const overlayClass =
-  'fixed inset-0 z-40 bg-[rgb(11_13_16/0.55)] transition-opacity duration-200 data-[state=closed]:opacity-0 starting:opacity-0';
+  'fixed inset-0 z-40 bg-overlay transition-opacity duration-(--lx-dur-base) ease-out data-[state=closed]:opacity-0 data-[state=closed]:duration-(--lx-dur-fast) starting:opacity-0';
 export const panelClass = cx(
   'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto',
   'rounded-lg border border-line bg-surface p-6 shadow-pop',
-  'transition-[opacity,scale] duration-200 ease-out data-[state=closed]:scale-[0.97] data-[state=closed]:opacity-0 starting:scale-[0.97] starting:opacity-0',
+  'transition-[opacity,scale] duration-(--lx-dur-base) ease-out data-[state=closed]:scale-[0.97] data-[state=closed]:opacity-0 data-[state=closed]:duration-(--lx-dur-fast) starting:scale-[0.97] starting:opacity-0',
 );
 
 interface DialogProps {
@@ -45,7 +45,7 @@ export function Dialog({
         >
           <div className="flex items-start justify-between gap-4">
             <div className="grid gap-1">
-              <RDialog.Title className="text-lg font-semibold text-ink">{title}</RDialog.Title>
+              <RDialog.Title className="font-display text-xl font-bold text-ink">{title}</RDialog.Title>
               {description ? (
                 <RDialog.Description className="text-sm text-muted">{description}</RDialog.Description>
               ) : null}

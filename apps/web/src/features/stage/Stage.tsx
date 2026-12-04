@@ -248,7 +248,7 @@ export function Stage({ variant, view, status, serverOffsetMs, options, room, me
           className={cx(
             'text-ink',
             display ? 'fixed inset-0' : 'min-h-dvh p-3',
-            display && options.transparent ? 'bg-transparent' : 'bg-[#0B0D10]',
+            display && options.transparent ? 'bg-transparent' : 'bg-[#14110F]',
           )}
         >
           {display ? (

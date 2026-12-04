@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/instrument-sans/wdth.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
 @import '@fontsource-variable/jetbrains-mono';
 @import './tokens.css';
 
@@ -28,10 +28,17 @@
   --color-success: var(--lx-success);
   --color-success-soft: var(--lx-success-soft);
   --color-danger: var(--lx-danger);
+  --color-danger-hover: var(--lx-danger-hover);
+  --color-danger-fg: var(--lx-danger-fg);
   --color-danger-soft: var(--lx-danger-soft);
   --color-warning: var(--lx-warning);
   --color-warning-soft: var(--lx-warning-soft);
   --color-focus: var(--lx-focus);
+  --color-overlay: var(--lx-overlay);
+  /* Teamfarbe des nächsten [data-team]-Vorfahren (siehe .lx-team unten). */
+  --color-team: var(--lx-team);
+  --color-team-on: var(--lx-team-on);
+  --color-team-ink: var(--lx-team-ink);
   --font-sans: var(--lx-font-ui);
   --font-display: var(--lx-font-display);
   --font-mono: var(--lx-font-mono);
@@ -40,6 +47,10 @@
   --radius-lg: var(--lx-radius-lg);
   --ease-out: var(--lx-ease-out);
   --ease-in-out: var(--lx-ease-in-out);
+  --ease-drawer: var(--lx-ease-drawer);
+  --text-figure-md: var(--lx-figure-md);
+  --text-figure-lg: var(--lx-figure-lg);
+  --text-figure-stage: var(--lx-figure-stage);
   --shadow-plate: var(--lx-shadow);
   --shadow-pop: var(--lx-shadow-pop);
   --breakpoint-xs: 30rem;
@@ -59,14 +70,14 @@
     background: var(--lx-bg);
     color: var(--lx-text);
     font-family: var(--lx-font-ui);
-    font-feature-settings: 'cv11', 'ss01';
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
   }
   body {
     min-height: 100dvh;
-    font-size: 0.9375rem;
+    font-size: var(--lx-text-base);
     line-height: 1.5;
   }
   ::selection {
@@ -93,6 +104,10 @@
   h3 {
     text-wrap: balance;
   }
+  /* Bricolage auf großen Graden: etwas enger, ab 18 px mit optischer Größe der Schrift. */
+  .font-display {
+    letter-spacing: -0.015em;
+  }
 }
 
 @layer components {
@@ -101,18 +116,23 @@
     --lx-text: var(--lx-board-ink);
     --lx-text-muted: var(--lx-board-muted);
     --lx-text-faint: var(--lx-board-muted);
-    /* Dunkle Überlagerungen: Weiß bzw. board-muted darauf bleiben ≥ 4,5:1. */
-    --lx-surface: rgb(0 0 0 / 0.14);
-    --lx-surface-2: rgb(0 0 0 / 0.3);
-    --lx-plate: rgb(0 0 0 / 0.14);
-    --lx-border: rgb(255 255 255 / 0.3);
-    --lx-border-strong: rgb(255 255 255 / 0.55);
+    /* Helle Überlagerungen: Tinte bzw. board-muted darauf bleiben ≥ 4,5:1 (heller als die Tafel = mehr Kontrast). */
+    --lx-surface: rgb(255 255 255 / 0.2);
+    --lx-surface-2: rgb(255 255 255 / 0.32);
+    --lx-plate: rgb(255 255 255 / 0.2);
+    --lx-border: rgb(20 17 15 / 0.22);
+    --lx-border-strong: rgb(20 17 15 / 0.45);
+    /* Aktion auf Orange: Tinte als Fläche, Papier darauf. */
+    --lx-accent: var(--lx-board-ink);
+    --lx-accent-hover: #2a2420;
+    --lx-accent-fg: #fbf7f2;
     --lx-accent-ink: var(--lx-board-ink);
     --lx-focus: var(--lx-board-ink);
-    /* Eingabe-/Zustandsgrenzen ≥ 3:1 auf Tafelblau (hell 4,65:1, dunkel 5,3:1); Schild-Kanten nur dekorativ. */
+    /* Eingabe-/Zustandsgrenzen ≥ 3:1 auf Gebotsorange; Schild-Kanten nur dekorativ. */
     --lx-border-state: var(--lx-board-muted);
-    --lx-plate-edge: rgb(255 255 255 / 0.18);
-    --lx-plate-shade: rgb(0 0 0 / 0.22);
+    --lx-plate-edge: rgb(255 255 255 / 0.28);
+    --lx-plate-shade: rgb(20 17 15 / 0.16);
+    --lx-selection: #fbf7f2;
     background: var(--lx-board);
     color: var(--lx-text);
   }
@@ -134,7 +154,56 @@
     background-image: var(--lx-hatch);
   }
   .lx-num {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  /* Gebots- und Punktzahlen: Bricolage, schwer, tabellarisch, eng gesetzt. Größe über text-figure-* setzen. */
+  .lx-figure {
+    font-family: var(--lx-font-display);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+  /* Teamfarbe: data-team="coral" setzt --lx-team/-on/-ink; Kinder nutzen bg-team, text-team-on, text-team-ink. */
+  [data-team='coral'] {
+    --lx-team: var(--lx-team-coral);
+    --lx-team-on: var(--lx-team-coral-on);
+    --lx-team-ink: var(--lx-team-coral-ink);
+  }
+  [data-team='azure'] {
+    --lx-team: var(--lx-team-azure);
+    --lx-team-on: var(--lx-team-azure-on);
+    --lx-team-ink: var(--lx-team-azure-ink);
+  }
+  [data-team='lime'] {
+    --lx-team: var(--lx-team-lime);
+    --lx-team-on: var(--lx-team-lime-on);
+    --lx-team-ink: var(--lx-team-lime-ink);
+  }
+  [data-team='violet'] {
+    --lx-team: var(--lx-team-violet);
+    --lx-team-on: var(--lx-team-violet-on);
+    --lx-team-ink: var(--lx-team-violet-ink);
+  }
+  [data-team='amber'] {
+    --lx-team: var(--lx-team-amber);
+    --lx-team-on: var(--lx-team-amber-on);
+    --lx-team-ink: var(--lx-team-amber-ink);
+  }
+  [data-team='teal'] {
+    --lx-team: var(--lx-team-teal);
+    --lx-team-on: var(--lx-team-teal-on);
+    --lx-team-ink: var(--lx-team-teal-ink);
+  }
+  [data-team='rose'] {
+    --lx-team: var(--lx-team-rose);
+    --lx-team-on: var(--lx-team-rose-on);
+    --lx-team-ink: var(--lx-team-rose-ink);
+  }
+  [data-team='slate'] {
+    --lx-team: var(--lx-team-slate);
+    --lx-team-on: var(--lx-team-slate-on);
+    --lx-team-ink: var(--lx-team-slate-ink);
   }
   .lx-press {
     transition: transform var(--lx-dur-press) var(--lx-ease-out);

@@ -40,7 +40,7 @@ function DemoBoard() {
             <span
               className={
                 row.shown
-                  ? 'lx-num grid h-full w-10 place-items-center border-r border-black/10 font-mono text-sm font-semibold text-[#0055FF]'
+                  ? 'lx-num grid h-full w-10 place-items-center border-r border-black/10 font-mono text-sm font-semibold text-[#B93A0A]'
                   : 'lx-num grid h-full w-10 place-items-center border-r border-white/25 font-mono text-sm'
               }
             >

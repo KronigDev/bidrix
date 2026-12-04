@@ -24,9 +24,9 @@ export function Switch({ checked, onCheckedChange, label, hint, disabled }: Swit
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        className="relative h-6 w-10 shrink-0 rounded-full border border-line-strong bg-surface-2 transition-colors duration-150 data-[state=checked]:border-accent data-[state=checked]:bg-accent disabled:opacity-50"
+        className="relative h-6 w-10 shrink-0 rounded-full border border-line-strong bg-surface-2 transition-colors duration-(--lx-dur-fast) data-[state=checked]:border-accent data-[state=checked]:bg-accent disabled:opacity-50"
       >
-        <RSwitch.Thumb className="block size-4.5 translate-x-0.5 rounded-full bg-white shadow-plate transition-transform duration-180 ease-out data-[state=checked]:translate-x-[1.125rem]" />
+        <RSwitch.Thumb className="block size-4.5 translate-x-0.5 rounded-full bg-white shadow-plate transition-transform duration-(--lx-dur-fast) ease-out data-[state=checked]:translate-x-[1.125rem]" />
       </RSwitch.Root>
     </div>
   );

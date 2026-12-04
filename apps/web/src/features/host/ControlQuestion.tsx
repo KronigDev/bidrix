@@ -138,7 +138,7 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
                   status === 'open' && 'lx-state-pending',
                   status === 'revealed' && 'border-board bg-board text-board-ink',
                   (status === 'exact' || status === 'assigned') && 'border-2 border-accent',
-                  // Auswahlrahmen: auf Tafelblau in Textfarbe (≥ 3:1 gegen Blau und Seite), sonst Fokusfarbe.
+                  // Auswahlrahmen: auf der Tafel in Textfarbe (≥ 3:1 gegen Tafel und Seite), sonst Fokusfarbe.
                   isSelected && 'outline-2 outline-offset-1',
                   isSelected && (status === 'revealed' ? 'outline-ink' : 'outline-focus'),
                 )}
@@ -159,7 +159,7 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
                   }}
                   className={cx(
                     'grid min-w-0 flex-1 rounded-sm text-left',
-                    // Fokusring liegt auf der blauen Zeile: board-ink statt Fokusblau.
+                    // Fokusring liegt auf der Tafelzeile: board-ink statt Fokusfarbe.
                     status === 'revealed' && '[--lx-focus:var(--lx-board-ink)]',
                   )}
                 >

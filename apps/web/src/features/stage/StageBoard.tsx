@@ -54,7 +54,7 @@ export function StageCanvas({ zoom, children }: { zoom: number; children: ReactN
   );
 }
 
-/** Weiße Wortmarke auf der blauen Tafel (Markenregel: auf Blau Marke und Wortmarke in Weiß). */
+/** Logo auf der Tafel in Gebotsorange: Marke und Wortmarke in Tinte (BRAND.md, logo-on-brand.svg, 5,2:1). */
 function BoardLogo({ className }: { className: string }) {
   return (
     <span data-testid="stage-branding" className={cx('inline-flex', className)}>
@@ -116,7 +116,7 @@ export function StageHeader({ view, roomName }: { view: PublicView | null; roomN
   );
 }
 
-/** Die blaue Tafel: deckend, auch im transparenten OBS-Modus. */
+/** Die Tafel in Gebotsorange: deckend, auch im transparenten OBS-Modus. */
 export function StageBoard({ children }: { children: ReactNode }) {
   const { variant } = useStageEnv();
   const display = variant === 'display';
@@ -130,7 +130,7 @@ export function StageBoard({ children }: { children: ReactNode }) {
             'absolute inset-0 gap-10 px-24 pt-14 pb-16'
           : cx(
               'relative min-h-[calc(100dvh-1.5rem)] gap-5 rounded-lg p-4 md:gap-8 md:p-8',
-              'shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_0_0_1px_rgb(255_255_255/0.08)]',
+              'shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_0_0_1px_rgb(20_17_15/0.08)]',
             ),
       )}
     >

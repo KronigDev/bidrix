@@ -1,94 +1,184 @@
 /*
- * Bidrix Design-Tokens. Welt: Anzeigetafel – Schilder in Steckplätzen auf einer gerasterten Tafel.
- * Farbrollen je Theme über [data-theme]; Tailwind-Utilities lesen sie über @theme inline (app.css).
+ * Bidrix Design-Tokens. Welt: Auktionssaal – warmes Papier bzw. warmes Schwarz, Gebotsorange als Tafel und Aktion,
+ * Tinte für Text. Rot ist ausschließlich „falsch/Kreuz“. Farbrollen je Theme über [data-theme]; Tailwind-Utilities
+ * lesen sie über @theme inline (app.css). Alle Text/Fläche-Paare prüft test/tokens.test.ts (WCAG 2.2 AA).
+ * Das Präfix `lx-` ist aus Listrix übernommen und bleibt, damit Feature-Code stabil bleibt.
  */
 
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --lx-bg: #f3f5f9;
-  --lx-surface: #ffffff;
-  --lx-surface-2: #e9edf4;
-  --lx-plate: #ffffff;
+  /* Flächen */
+  --lx-bg: #fbf7f2;
+  --lx-surface: #fffdfa;
+  --lx-surface-2: #f3ece3;
+  --lx-plate: #fffdfa;
   --lx-plate-edge: rgb(255 255 255 / 0.9);
-  --lx-plate-shade: rgb(17 24 39 / 0.07);
-  /* Grenzen, die Zustand oder Eingabefeld tragen (≥ 3:1, WCAG 1.4.11). */
-  --lx-border-state: #767f8f;
-  --lx-border: #d6dce6;
-  --lx-border-strong: #aeb7c5;
-  --lx-text: #111827;
-  --lx-text-muted: #4b5563;
-  --lx-text-faint: #5f6673;
-  --lx-accent: #0055ff;
-  --lx-accent-hover: #0047d6;
-  --lx-accent-ink: #0055ff;
-  --lx-accent-fg: #ffffff;
-  --lx-accent-soft: #e5edff;
-  --lx-board: #0055ff;
-  --lx-board-ink: #ffffff;
-  --lx-board-muted: #e1eaff;
-  --lx-success: #0a7b4b;
-  --lx-success-soft: #e3f5ec;
-  --lx-danger: #c81e3a;
-  --lx-danger-soft: #fde8eb;
-  --lx-warning: #9a5a00;
-  --lx-warning-soft: #fdf1dc;
-  --lx-focus: #0055ff;
-  --lx-shadow: 0 1px 2px rgb(17 24 39 / 0.06), 0 4px 12px rgb(17 24 39 / 0.06);
-  --lx-shadow-pop: 0 8px 24px rgb(17 24 39 / 0.14), 0 2px 6px rgb(17 24 39 / 0.08);
-  --lx-selection: #c7d8ff;
+  --lx-plate-shade: rgb(20 17 15 / 0.07);
+  /* Linien. border-state trägt Eingabefelder und Zustände (≥ 3:1, WCAG 1.4.11); die anderen sind dekorativ. */
+  --lx-border-state: #8f7e70;
+  --lx-border: #e6dccf;
+  --lx-border-strong: #cdbfae;
+  /* Text */
+  --lx-text: #14110f;
+  --lx-text-muted: #5e524a;
+  --lx-text-faint: #6b5e55;
+  /* Aktion: Gebotsorange als Fläche (Tinte darauf), dunkles Orange als Text/Linie. */
+  --lx-accent: #f04e12;
+  --lx-accent-hover: #ff6a33;
+  --lx-accent-ink: #b93a0a;
+  --lx-accent-fg: #14110f;
+  --lx-accent-soft: #fde7dc;
+  /* Tafel: Kopfleiste, Bühne, Eingang, aufgedeckte Antworten. logo-on-brand.svg (Tinte) gehört hierher. */
+  --lx-board: #f04e12;
+  --lx-board-ink: #14110f;
+  --lx-board-muted: #2e1004;
+  /* Status. danger = falsch/Kreuz/destruktiv, bewusst karmin (nicht orange). */
+  --lx-success: #17703f;
+  --lx-success-soft: #e1f1e6;
+  --lx-danger: #b0103f;
+  --lx-danger-hover: #960d36;
+  --lx-danger-fg: #ffffff;
+  --lx-danger-soft: #fbe3ea;
+  --lx-warning: #845a00;
+  --lx-warning-soft: #faefd5;
+  --lx-focus: #b93a0a;
+  --lx-selection: #fbd3bf;
+  --lx-overlay: rgb(20 17 15 / 0.5);
+  --lx-shadow: 0 1px 2px rgb(20 17 15 / 0.06), 0 4px 12px rgb(20 17 15 / 0.06);
+  --lx-shadow-pop: 0 10px 28px rgb(20 17 15 / 0.14), 0 2px 6px rgb(20 17 15 / 0.08);
+
+  /* Teamfarben (TEAM_COLORS). solid = Chip-Fläche, on = Text darauf, ink = Farbe als Text/Linie auf Flächen. */
+  --lx-team-coral: #f59a8a;
+  --lx-team-coral-on: #14110f;
+  --lx-team-coral-ink: #8a2e2a;
+  --lx-team-azure: #5aa9f5;
+  --lx-team-azure-on: #14110f;
+  --lx-team-azure-ink: #1f64b0;
+  --lx-team-lime: #9ccf3c;
+  --lx-team-lime-on: #14110f;
+  --lx-team-lime-ink: #4c6e10;
+  --lx-team-violet: #b396fa;
+  --lx-team-violet-on: #14110f;
+  --lx-team-violet-ink: #6b47c9;
+  --lx-team-amber: #f5b93b;
+  --lx-team-amber-on: #14110f;
+  --lx-team-amber-ink: #855c00;
+  --lx-team-teal: #3ec1b0;
+  --lx-team-teal-on: #14110f;
+  --lx-team-teal-ink: #0f6e63;
+  --lx-team-rose: #f58bc0;
+  --lx-team-rose-on: #14110f;
+  --lx-team-rose-ink: #ad2d72;
+  --lx-team-slate: #a3afbb;
+  --lx-team-slate-on: #14110f;
+  --lx-team-slate-ink: #4e5a66;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --lx-bg: #0b0d10;
-  --lx-surface: #15181d;
-  --lx-surface-2: #1c2027;
-  --lx-plate: #1a1e25;
+  --lx-bg: #14110f;
+  --lx-surface: #1e1a17;
+  --lx-surface-2: #2a2420;
+  --lx-plate: #221d1a;
   --lx-plate-edge: rgb(255 255 255 / 0.05);
   --lx-plate-shade: rgb(0 0 0 / 0.3);
-  --lx-border-state: #6b7483;
-  --lx-border: #272c35;
-  --lx-border-strong: #3b4350;
-  --lx-text: #f8fafc;
-  --lx-text-muted: #a3acba;
-  --lx-text-faint: #8a93a3;
-  --lx-accent: #0055ff;
-  --lx-accent-hover: #1f6bff;
-  --lx-accent-ink: #6e9bff;
-  --lx-accent-fg: #ffffff;
-  --lx-accent-soft: #10204a;
-  --lx-board: #0a3fbf;
-  --lx-board-ink: #ffffff;
-  --lx-board-muted: #b8ccff;
-  --lx-success: #3dd68c;
-  --lx-success-soft: #0f2a1e;
-  --lx-danger: #ff6b7d;
-  --lx-danger-soft: #34141a;
-  --lx-warning: #f5b544;
-  --lx-warning-soft: #2f2312;
-  --lx-focus: #6e9bff;
+  --lx-border-state: #857668;
+  --lx-border: #3a322c;
+  --lx-border-strong: #554a41;
+  --lx-text: #fbf7f2;
+  --lx-text-muted: #c4b8ac;
+  --lx-text-faint: #a89a8d;
+  --lx-accent: #ff6a33;
+  --lx-accent-hover: #ff8752;
+  --lx-accent-ink: #ff6a33;
+  --lx-accent-fg: #14110f;
+  --lx-accent-soft: #3a1d12;
+  --lx-board: #f04e12;
+  --lx-board-ink: #14110f;
+  --lx-board-muted: #2e1004;
+  --lx-success: #4cc97a;
+  --lx-success-soft: #132a1c;
+  --lx-danger: #ff5c7a;
+  --lx-danger-hover: #ff7a92;
+  --lx-danger-fg: #14110f;
+  --lx-danger-soft: #3a1520;
+  --lx-warning: #f2b33d;
+  --lx-warning-soft: #33270f;
+  --lx-focus: #ff6a33;
+  --lx-selection: #6a2a10;
+  --lx-overlay: rgb(0 0 0 / 0.62);
   --lx-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
   --lx-shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
-  --lx-selection: #1d3a80;
+
+  --lx-team-coral: #f59a8a;
+  --lx-team-coral-on: #14110f;
+  --lx-team-coral-ink: #fdae94;
+  --lx-team-azure: #5aa9f5;
+  --lx-team-azure-on: #14110f;
+  --lx-team-azure-ink: #7dbbfa;
+  --lx-team-lime: #9ccf3c;
+  --lx-team-lime-on: #14110f;
+  --lx-team-lime-ink: #a9d85a;
+  --lx-team-violet: #b396fa;
+  --lx-team-violet-on: #14110f;
+  --lx-team-violet-ink: #c3adff;
+  --lx-team-amber: #f5b93b;
+  --lx-team-amber-on: #14110f;
+  --lx-team-amber-ink: #f5c25a;
+  --lx-team-teal: #3ec1b0;
+  --lx-team-teal-on: #14110f;
+  --lx-team-teal-ink: #5ed0c0;
+  --lx-team-rose: #f58bc0;
+  --lx-team-rose-on: #14110f;
+  --lx-team-rose-ink: #ff9fcf;
+  --lx-team-slate: #a3afbb;
+  --lx-team-slate-on: #14110f;
+  --lx-team-slate-ink: #b4bec8;
 }
 
 :root {
-  --lx-font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --lx-font-display: 'Unbounded Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+  /* Schrift */
+  --lx-font-ui: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --lx-font-display: 'Bricolage Grotesque Variable', 'Instrument Sans Variable', ui-sans-serif, sans-serif;
   --lx-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --lx-radius-sm: 6px;
-  --lx-radius-md: 10px;
-  --lx-radius-lg: 14px;
+  /* Typo-Skala (rem). figure-* sind Gebots- und Punktzahlen; stage skaliert mit der Bühne. */
+  --lx-text-2xs: 0.6875rem;
+  --lx-text-xs: 0.75rem;
+  --lx-text-sm: 0.875rem;
+  --lx-text-base: 1rem;
+  --lx-text-lg: 1.125rem;
+  --lx-text-xl: 1.375rem;
+  --lx-text-2xl: 1.75rem;
+  --lx-text-3xl: 2.25rem;
+  --lx-text-4xl: 3rem;
+  --lx-figure-md: 3.5rem;
+  --lx-figure-lg: 5rem;
+  --lx-figure-stage: clamp(6rem, 16vw, 14rem);
+  /* Radien: Steuerelemente, Karten/Toasts, Dialoge und Tafeln. Chips sind rund (Pille). */
+  --lx-radius-sm: 8px;
+  --lx-radius-md: 12px;
+  --lx-radius-lg: 18px;
+  /* Bewegung. Kurven aus der Emil-Kowalski-Skala; Dauern nach Häufigkeit. */
   --lx-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --lx-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --lx-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --lx-dur-press: 120ms;
-  --lx-dur-fast: 180ms;
-  --lx-dur-base: 260ms;
+  --lx-dur-fast: 160ms;
+  --lx-dur-base: 220ms;
+  --lx-dur-slow: 320ms;
+  --lx-dur-stage: 520ms;
   --lx-hatch: repeating-linear-gradient(
     135deg,
     color-mix(in srgb, currentColor 22%, transparent) 0 2px,
     transparent 2px 7px
   );
+}
+
+/* Ohne Bewegungswunsch: Bewegungsdauern entfallen; Farbe und Deckkraft wechseln weiter kurz. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lx-dur-press: 0ms;
+    --lx-dur-stage: 0ms;
+  }
 }

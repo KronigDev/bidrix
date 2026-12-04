@@ -3,7 +3,7 @@ import { cx } from './cx.ts';
 import { Spinner } from './Spinner.tsx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -15,16 +15,19 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-fg hover:bg-accent-hover border-transparent',
-  secondary: 'lx-plate text-ink hover:border-line-strong',
+  // Gebotsorange mit Tinte (5,2:1); Hover wird heller, nicht dunkler – Tinte gewinnt dabei Kontrast.
+  primary: 'border-transparent bg-accent text-accent-fg hover:bg-accent-hover',
+  secondary: 'lx-plate text-ink hover:border-line-strong hover:bg-surface-2',
   ghost: 'border-transparent text-ink hover:bg-surface-2',
-  danger: 'bg-danger text-white border-transparent hover:brightness-110 dark:text-[#1a0508]',
+  danger: 'border-transparent bg-danger text-danger-fg hover:bg-danger-hover',
 };
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-8 px-3 text-[0.8125rem] gap-1.5',
   md: 'h-10 px-4 text-sm gap-2',
   lg: 'h-12 px-5 text-base gap-2.5',
+  // Spieleransicht: Bieten, Passen, Gebot abgeben – große Daumenziele.
+  xl: 'h-14 px-6 text-lg gap-3 rounded-md',
 };
 
 export function buttonClass(
@@ -33,9 +36,9 @@ export function buttonClass(
   extra?: string,
 ): string {
   return cx(
-    'lx-press relative inline-flex select-none items-center justify-center whitespace-nowrap rounded-sm border font-medium',
-    'transition-[background-color,border-color,color,transform] duration-150',
-    'disabled:cursor-not-allowed disabled:opacity-55',
+    'lx-press relative inline-flex select-none items-center justify-center whitespace-nowrap rounded-sm border font-semibold',
+    'transition-[background-color,border-color,color,transform] duration-(--lx-dur-fast) ease-out',
+    'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],
     extra,

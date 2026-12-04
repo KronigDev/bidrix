@@ -56,7 +56,7 @@ export function Timer({ timer, serverOffsetMs, label, className, announce }: Tim
         aria-label={label}
         aria-live="off"
         className={cx(
-          'lx-num font-display font-semibold',
+          'lx-num font-display font-bold',
           urgent && 'text-danger',
           !timer.running && 'opacity-70',
         )}

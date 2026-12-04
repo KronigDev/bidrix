@@ -10,17 +10,18 @@ export function hashSeed(seed: string): number {
   return h;
 }
 
-/** Schildfarben: alle mit weißer Schrift ≥ 4,5:1. */
-const FIELDS = [
-  '#0055FF',
-  '#0A6B5B',
-  '#7A3FC4',
-  '#B4235A',
-  '#8A5A00',
-  '#2F5D8C',
-  '#3F6212',
-  '#9F3A16',
+/** Plakettenfarben: die dunklen Teamtöne (ink, hell) – alle mit weißer Schrift ≥ 5,9:1. Kein Gebotsorange. */
+export const AVATAR_FIELDS = [
+  '#8A2E2A',
+  '#1F64B0',
+  '#4C6E10',
+  '#6B47C9',
+  '#855C00',
+  '#0F6E63',
+  '#AD2D72',
+  '#4E5A66',
 ] as const;
+const FIELDS = AVATAR_FIELDS;
 
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/u).filter(Boolean);

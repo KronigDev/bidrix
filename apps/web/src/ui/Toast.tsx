@@ -58,7 +58,7 @@ export function Toaster({ closeLabel }: { closeLabel: string }) {
             key={t.id}
             className={cx(
               'pointer-events-auto flex max-w-md items-start gap-3 rounded-md border border-line bg-surface py-2.5 pl-3 pr-2 text-sm text-ink shadow-pop',
-              'transition-[opacity,translate] duration-300 ease-out starting:translate-y-2 starting:opacity-0',
+              'transition-[opacity,translate] duration-(--lx-dur-slow) ease-out starting:translate-y-2 starting:opacity-0',
             )}
           >
             <Icon
