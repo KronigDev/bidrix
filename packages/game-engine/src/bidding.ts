@@ -118,7 +118,13 @@ export function recordPass(s: GameState, src: BidSource, ctx: Ctx, out: Out, tim
   if (sideId === null) fail('NOT_YOUR_TURN');
   if (b.highBid === null) fail('MUST_OPEN', 'Die eröffnende Seite muss bieten');
   b.passed.push(sideId);
-  b.history.push({ sideId, amount: null, ...src, at: ctx.now });
+  b.history.push({
+    sideId,
+    amount: null,
+    ...src,
+    at: ctx.now,
+    ...(timeout ? { timeout: true as const } : {}),
+  });
   out.event('bid.passed', timeout ? { sideId, amount: null, timeout } : { sideId, amount: null });
   advance(s, ctx, out);
 }

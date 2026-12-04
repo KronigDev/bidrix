@@ -127,6 +127,52 @@ describe('proof.record', () => {
     expect(r.state.round?.reveals).toEqual([{ answerId: 'he', bySideId: 'T1', at: T0 + 5 }]);
   });
 
+  test('verdict wrong judges in the same command: one strike, one undo step', () => {
+    const s0 = teamsProving();
+    const s = step(s0, { type: 'proof.record', text: 'Atlantis', verdict: 'wrong' });
+    expect(lastAttempt(s)).toMatchObject({ verdict: 'wrong', answerId: null, source: 'host' });
+    expect(proving(s).strikes).toBe(1);
+    expect(proving(s).lastJudgedAttemptId).toBe(lastAttempt(s).id);
+    expect(s.undoStack.length).toBe(s0.undoStack.length + 1);
+    const back = step(s, { type: 'undo' });
+    expect(proving(back).attempts).toHaveLength(0);
+    expect(proving(back).strikes).toBe(0);
+  });
+
+  test('verdict duplicate needs a revealed answer; correct/duplicate without answerId are rejected', () => {
+    const s = step(teamsProving(), record('Hessen', 'he'));
+    const d = step(s, { type: 'proof.record', text: 'hessen', answerId: 'he', verdict: 'duplicate' });
+    expect(lastAttempt(d)).toMatchObject({ verdict: 'duplicate', answerId: 'he' });
+    expect(proving(d).correct).toBe(1);
+    expectError(
+      apply(s, { type: 'proof.record', text: 'x', answerId: 'by', verdict: 'duplicate' }, host()),
+      'NOT_REVEALED',
+    );
+    expectError(
+      apply(s, { type: 'proof.record', text: 'x', verdict: 'duplicate' }, host()),
+      'INVALID_PAYLOAD',
+    );
+    expectError(apply(s, { type: 'proof.record', text: 'x', verdict: 'correct' }, host()), 'INVALID_PAYLOAD');
+    expectError(
+      apply(s, { type: 'proof.record', text: 'x', answerId: 'by', verdict: 'wrong' }, host()),
+      'INVALID_PAYLOAD',
+    );
+    // Abgelehnt heißt: kein Versuch bleibt zurück.
+    const r = apply(s, { type: 'proof.record', text: 'x', verdict: 'correct' }, host());
+    expect(r.ok).toBe(false);
+    expect(proving(s).attempts).toHaveLength(1);
+  });
+
+  test('explicit verdict correct equals the answerId default', () => {
+    const s = step(teamsProving(), {
+      type: 'proof.record',
+      text: 'Hessen',
+      answerId: 'he',
+      verdict: 'correct',
+    });
+    expect(lastAttempt(s)).toMatchObject({ verdict: 'correct', answerId: 'he' });
+  });
+
   test('with answerId: unknown → NOT_FOUND, revealed → ALREADY_REVEALED', () => {
     const s = step(teamsProving(), record('Hessen', 'he'));
     expectError(apply(s, record('Hessen', 'he'), host()), 'ALREADY_REVEALED');

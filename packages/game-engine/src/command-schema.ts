@@ -59,7 +59,13 @@ export const CommandSchema = z.discriminatedUnion('type', [
   cmd('bidding.close', {}),
   // Antworttext: der Handler trimmt und prüft 1–200 Zeichen. Spieler senden nie Seite oder Spieler-ID.
   cmd('proof.submit', { text: proofText, noteItemId: id.optional() }),
-  cmd('proof.record', { text: proofText, answerId: id.optional() }),
+  // Regie erfasst einen Begriff, optional gleich mit Urteil (ein Kommando, ein Undo-Schritt): `verdict` fehlt →
+  // richtig mit `answerId`, sonst offen. Richtig/doppelt brauchen `answerId`; der Handler prüft das.
+  cmd('proof.record', {
+    text: proofText,
+    answerId: id.optional(),
+    verdict: z.enum(['correct', 'wrong', 'duplicate']).optional(),
+  }),
   cmd('proof.judge', {
     attemptId: id,
     verdict: z.enum(['correct', 'wrong', 'duplicate']),

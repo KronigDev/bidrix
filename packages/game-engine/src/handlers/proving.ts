@@ -29,9 +29,13 @@ export const provingHandlers: Handlers = {
   },
 
   'proof.record'(s, cmd, ctx, out) {
+    const verdict = cmd.verdict ?? (cmd.answerId !== undefined ? 'correct' : null);
+    // Falsch trägt keine Lösung; richtig/doppelt ohne Lösung lehnt judgeAttempt ab (INVALID_PAYLOAD).
+    if (verdict === 'wrong' && cmd.answerId !== undefined)
+      fail('INVALID_PAYLOAD', 'Ein falscher Begriff trägt keine Lösung');
     const a = addAttempt(s, cmd.text, { source: 'host', playerId: null, noteItemId: null }, ctx);
     out.event('proof.submitted', { attempt: structuredClone(a) }, 'host');
-    if (cmd.answerId !== undefined) judgeAttempt(s, a, 'correct', cmd.answerId, ctx, out);
+    if (verdict !== null) judgeAttempt(s, a, verdict, cmd.answerId, ctx, out);
   },
 
   'proof.judge'(s, cmd, ctx, out) {

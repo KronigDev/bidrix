@@ -84,8 +84,8 @@ export interface PublicBidding {
   /** Nächstes gültiges Gebot: Eröffnung `minBid`, danach Höchstgebot + `bidIncrement`. */
   minNextBid: number;
   /**
-   * Öffentliche Gebotshistorie. Ein Pass durch Bietzeit-Ablauf steht hier wie ein Regie-Pass (`source: 'host'`,
-   * `playerId: null`); unterscheidbar ist er nur über das Ereignis `bid.passed` mit `timeout: true`.
+   * Öffentliche Gebotshistorie. Ein Pass durch Bietzeit-Ablauf hat `source: 'host'`, `playerId: null` und
+   * `timeout: true` (wie das Ereignis `bid.passed`).
    */
   history: Bid[];
 }

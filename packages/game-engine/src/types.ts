@@ -55,6 +55,8 @@ export interface Bid {
   source: 'player' | 'host';
   playerId: string | null;
   at: number;
+  /** Pass durch Ablauf der Bietzeit (sonst fehlt das Feld). */
+  timeout?: true;
 }
 
 export interface BiddingState {

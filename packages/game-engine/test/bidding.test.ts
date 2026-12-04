@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import type { GameConfig, Question } from '@bidrix/shared';
-import { apply, type Command, type GameState, type RoundState } from '../src/index.ts';
+import {
+  apply,
+  projectHost,
+  projectPublic,
+  type Command,
+  type GameState,
+  type RoundState,
+} from '../src/index.ts';
 import { chooseOpener, maxBidFor, nextBidder } from '../src/bidding.ts';
 import {
   addPlayer,
@@ -339,9 +346,21 @@ describe('bid timer', () => {
       sideId: 'B',
       amount: null,
       playerId: null,
+      timeout: true,
     });
     expect(r.state.timer).toMatchObject({ kind: 'bid', deadlineAt: T0 + 21_000, running: true });
     expect(r.events.find((e) => e.type === 'bid.passed')?.data).toMatchObject({ sideId: 'B', amount: null });
+  });
+
+  test('a host pass carries no timeout flag; the flag reaches the public projection', () => {
+    let s = solo({ bidSeconds: 10 });
+    s = step(s, place(3), as('A', T0 + 1000));
+    const hostPass = step(s, { type: 'bid.pass', sideId: 'B' }, host());
+    expect(hostPass.round?.bidding?.history.at(-1)).not.toHaveProperty('timeout');
+    const r = expire(s, T0 + 11_000);
+    if (!r.ok) throw new Error('expire');
+    expect(projectPublic(r.state).bidding?.history.at(-1)).toMatchObject({ amount: null, timeout: true });
+    expect(projectHost(r.state).round?.bidding?.history.at(-1)).toMatchObject({ timeout: true });
   });
 
   test('timeout on the opening bid only marks the timer expired; the host decides', () => {
