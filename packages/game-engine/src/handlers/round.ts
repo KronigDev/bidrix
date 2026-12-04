@@ -1,6 +1,7 @@
 import type { Handlers } from './registry.ts';
 import { enterBidding } from '../bidding.ts';
 import { prepareRound } from '../rounds.ts';
+import { membersOf } from '../sides.ts';
 import { clearTimer, startTimer, thinkingSeconds } from '../timer.ts';
 import type { Ctx, GameState } from '../types.ts';
 import { actorPlayerId, fail, player, round, side, type Out } from '../util.ts';
@@ -16,7 +17,8 @@ export function endThinking(s: GameState, ctx: Ctx, out: Out): void {
 /** Mit `autoEndThinking` endet die Überlegungszeit, sobald alle Seiten der Runde fertig gemeldet haben. */
 export function maybeAutoEndThinking(s: GameState, ctx: Ctx, out: Out): void {
   if (s.phase !== 'thinking' || !s.config.autoEndThinking) return;
-  const ids = round(s).sideIds;
+  // Seiten ohne (nicht entfernte) Mitglieder können nie „fertig“ melden und blockieren daher nicht.
+  const ids = round(s).sideIds.filter((id) => membersOf(s, id).length > 0);
   if (ids.length > 0 && ids.every((id) => s.sides.find((x) => x.id === id)?.thinkingDone === true))
     endThinking(s, ctx, out);
 }

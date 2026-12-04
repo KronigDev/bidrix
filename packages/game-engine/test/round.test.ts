@@ -5,6 +5,7 @@ import {
   addPlayer,
   as,
   BUNDESLAENDER,
+  createTeam,
   expectError,
   FARBEN,
   host,
@@ -164,13 +165,28 @@ describe('thinking phase', () => {
     expect(r.state.phase).toBe('bidding');
     expect(r.state.timer).toBeNull();
     expect(r.timer).toEqual({ kind: 'clear' });
+    expect(r.state.round?.openerSideId).toBe('T1');
     expect(r.state.round?.bidding).toEqual({
-      turnSideId: null,
+      turnSideId: 'T1',
       highBid: null,
       highSideId: null,
       passed: [],
       history: [],
     });
+  });
+
+  test('autoEndThinking ignores sides without (non-removed) members', () => {
+    let s = run(
+      lobby(['A', 'B', 'C'], { autoEndThinking: true }, [BUNDESLAENDER, FARBEN]),
+      createTeam('T3', 'Team Leer', 'lime'),
+      { type: 'game.start' },
+      { type: 'round.intro' },
+      { type: 'thinking.start' },
+    );
+    expect(s.round?.sideIds).toEqual(['T1', 'T2', 'T3']);
+    s = step(s, { type: 'player.remove', playerId: 'B' });
+    s = step(s, { type: 'thinking.done', done: true }, as('A'));
+    expect(s.phase).toBe('bidding');
   });
 
   test('thinking.end moves to bidding and is reversible', () => {
