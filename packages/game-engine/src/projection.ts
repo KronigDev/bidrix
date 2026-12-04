@@ -121,6 +121,7 @@ export type PublicConfig = Pick<
   | 'bidIncrement'
   | 'showAnswerCount'
   | 'listMode'
+  | 'teamSelection'
 >;
 
 export interface PublicView {
@@ -306,6 +307,7 @@ export function projectPublic(s: GameState): PublicView {
       bidIncrement: s.config.bidIncrement,
       showAnswerCount: s.config.showAnswerCount,
       listMode: s.config.listMode,
+      teamSelection: s.config.teamSelection,
     },
     roundNumber: s.round ? s.round.index + 1 : null,
     roundRepeat: s.round?.repeats ?? 0,

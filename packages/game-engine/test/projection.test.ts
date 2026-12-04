@@ -103,9 +103,12 @@ describe('public projection', () => {
         'rounds',
         'showAnswerCount',
         'teamMode',
+        'teamSelection',
         'thinkingSeconds',
       ].sort(),
     );
+    // Spieler sehen, ob sie ihr Team selbst wählen dürfen.
+    expect(projectPublic(lobby()).config.teamSelection).toBe('players');
   });
 
   test('players and sides have exactly the public fields', () => {

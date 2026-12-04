@@ -461,7 +461,7 @@ export class RealtimeHub {
   /**
    * Operation auf der Teamliste: Das Team kommt aus dem aktuellen Spielzustand, nie aus dem Payload; eine
    * mitgesendete, abweichende `teamId` wird abgelehnt. `TeamNotesService` prüft die Mitgliedschaft erneut in der
-   * Transaktion. Der neue Gesamtzustand geht an die übrigen Sockets des Team-Raums und als Antwort zurück.
+   * Transaktion. Der neue Gesamtzustand geht an alle Sockets des Team-Raums (auch den Absender) und als Antwort zurück.
    */
   async #onTeamNotes(socket: LxSocket, payload: unknown): Promise<TeamNotesAck> {
     const { conn } = socket.data;
@@ -482,7 +482,9 @@ export class RealtimeHub {
     // Versand in der Raum-Warteschlange: ein laufender Commit (und sein Team-Raum-Abgleich) ist dann abgeschlossen,
     // ein gerade verschobener Spieler erhält die alte Liste also nicht mehr.
     await this.#d.games.queue.run(conn.roomId, () => {
-      this.io.to(ROOM.team(teamId)).except(socket.id).emit(SERVER_EVENTS.teamNotes, r.state);
+      // Auch an den Absender: der Client verwirft bekannte Versionen; nach einer verlorenen Bestätigung (Zeitüberschreitung)
+      // kennt er so trotzdem den neuen Stand.
+      this.io.to(ROOM.team(teamId)).emit(SERVER_EVENTS.teamNotes, r.state);
       return Promise.resolve();
     });
     return r;
