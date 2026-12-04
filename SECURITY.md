@@ -3,9 +3,9 @@
 ## Sicherheitslücken melden
 
 Bitte melde Sicherheitslücken **vertraulich** und nicht als öffentliches Issue, Pull Request oder in einer
-Diskussion. Nutze dafür die private Meldefunktion von GitHub (Security Advisories) des Repositorys:
-
-<https://github.com/niklask52t/bidrix/security/advisories/new>
+Diskussion. Nutze dafür die private Meldefunktion von GitHub des Repositorys, aus dem du Bidrix beziehst:
+Reiter **Security** → **Report a vulnerability** (Adresse `<repository-url>/security/advisories/new`). Die
+Maintainer schalten diese Funktion bei der Veröffentlichung ein ([docs/publishing.md](docs/publishing.md)).
 
 Hilfreich sind:
 
@@ -20,8 +20,8 @@ Veröffentlichung mit dir ab und nennen dich auf Wunsch im Advisory.
 
 ## Unterstützte Versionen
 
-Bidrix ist in Version 0.x. Sicherheitskorrekturen erscheinen für die jeweils neueste veröffentlichte Version; ältere
-Versionen erhalten keine Backports. Updates: [README.md](README.md#updates).
+Bidrix ist in Version 0.x; 0.1.0 ist noch nicht veröffentlicht. Sicherheitskorrekturen erscheinen für die jeweils
+neueste veröffentlichte Version; ältere Versionen erhalten keine Backports. Updates: [README.md](README.md#updates).
 
 | Version | Unterstützt |
 | ------- | ----------- |
@@ -37,6 +37,10 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
 
 - Unaufgedeckte Lösungen und Aliasse verlassen den Server nur zum Regiepult des Raums.
 - Private Antwortlisten sind nur für ihre Eigentümer lesbar – auch nicht für Regie, Zuschauer oder Präsentation.
+- Teamlisten sind nur für die aktuellen Mitglieder des Teams lesbar; wer das Team wechselt, verliert den Zugriff sofort.
+- Ungewertete Begriffe im Beweis sehen nur die Regie und die Mitglieder der Beweisseite.
+- Eine verdeckte Länge der Lösungsliste (`showAnswerCount` aus) wird auch über Gebotsgrenzen und Fehlermeldungen nicht
+  verraten.
 - Kein Client kann Aktionen einer anderen Rolle, eines anderen Spielers oder eines anderen Raums auslösen.
 - Doppelt gesendete Aktionen werten nie doppelt; Spielzustände bleiben nach Fehlern und Neustarts konsistent.
 
@@ -48,11 +52,15 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
   `SELECT … FOR UPDATE` → Versions- und Idempotenzprüfung (`actionId`, eindeutig je Spiel) → COMMIT → erst dann
   Broadcast und Bestätigung.
 - Den Akteur bestimmt die Verbindung, nie der Payload. Spieler-Verbindungen dürfen nur `player.ready`,
-  `thinking.done`, `answer.submit` und `answer.pass` senden; eine fremde `playerId` im Payload wird abgewiesen.
+  `player.chooseTeam`, `thinking.done`, `bid.place`, `bid.pass` und `proof.submit` senden; Payloads mit `sideId` oder
+  `playerId` werden abgewiesen, die Seite leitet der Server aus Verbindung und Spielzustand ab.
 - Rollenprojektionen werden aus erlaubten Feldern neu aufgebaut (`projectPublic`, `projectPlayer`), nicht durch
-  Weglassen. Antwort-IDs im Spiel sind serverseitig vergebene UUIDs. Antworterkennung läuft nur auf dem Server.
+  Weglassen; Spieler erhalten eine Ansicht je Seite, Teamlisten gehen nur an den Socket-Raum des Teams, der vor jedem
+  Versand mit dem Spielzustand abgeglichen wird. Antwort-IDs im Spiel sind serverseitig vergebene UUIDs.
+  Antworterkennung läuft nur auf dem Server.
 - Socket.IO: Origin-Prüfung beim Handshake (Schutz vor Cross-Site-WebSocket-Hijacking), höchstens 64 KiB je
-  Nachricht, höchstens 20 Kommandos je 5 s (Regie: 100) und 10 Notiz-Updates je Sekunde pro Verbindung, Abweisung von
+  Nachricht, höchstens 20 Kommandos je 5 s (Regie: 100), 10 Änderungen der privaten Liste und 10 Teamlisten-Operationen
+  je Sekunde pro Verbindung, Abweisung von
   `__proto__`/`constructor`/`prototype`-Schlüsseln. Regie-Sitzungen werden vor jedem Kommando und alle 30 s neu
   geprüft; widerrufene Sitzungen verlieren die Verbindung.
 
@@ -69,8 +77,12 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
 - Spieler: raumgebundenes 256-bit-Token im HttpOnly-Cookie `bx_p_<roomId>`, in der Datenbank nur als Hash. Raum-PINs
   werden mit Argon2id gespeichert.
 - Zuschauer- und Präsentationslinks: 192-bit-Tokens, jederzeit neu erzeugbar (der alte Link wird sofort ungültig).
-- Setup: Solange kein Administrator existiert, erzeugt der Server beim Start ein einmaliges Setup-Token (60 Minuten
-  gültig, Klartext nur im Log und in `DATA_DIR/setup-token.txt` mit Rechten 0600).
+- Setup: Solange kein Administrator existiert, erzeugt der Server bei jedem Start ein neues Setup-Token (60 Minuten
+  gültig, ältere Tokens werden verworfen). Der Klartext steht **im Log** (`Setup-Token: …`) und in
+  `DATA_DIR/setup-token.txt` (Rechte 0600), in der Datenbank nur der Hash. Wer bis zum Setup Container-Logs lesen
+  kann, kann den ersten Administrator anlegen. Nach dem Setup ist das Token verbraucht, die Datei wird gelöscht und
+  es entstehen keine neuen Tokens mehr; alte Log-Zeilen sind dann wertlos. Rotation ohne Neustart:
+  `node src/cli.ts setup-token` (nur solange kein Administrator existiert).
 - Persönliche API-Tokens (`bxp_…`): Scopes `question-sets:read`/`question-sets:write`, optionales Ablaufdatum,
   höchstens 20 aktive je Benutzer, nur SHA-256 gespeichert, widerrufbar. Sie gelten ausschließlich für `/api/v1`.
 
@@ -94,7 +106,7 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
 - PostgreSQL ohne Host-Port im internen Netz, SCRAM-SHA-256; die App läuft mit einer Rolle ohne DDL-Rechte,
   Migrationen mit einer getrennten Owner-Rolle in einem eigenen kurzlebigen Container.
 - Images per Tag und Digest fixiert; Release-Images mit SBOM und Provenance-Attestierung.
-- Datensparsamkeit: private Notizen, Ereignisprotokolle, Spielergebnisse, abgelaufene Sitzungen und Tokens werden
+- Datensparsamkeit: private Listen, Teamlisten, Ereignisprotokolle, Spielergebnisse, abgelaufene Sitzungen und Tokens werden
   nach festen bzw. konfigurierbaren Fristen gelöscht.
 
 Details zum Betrieb und zur Verantwortung der Betreiber: [docs/operations.md](docs/operations.md#sicherheit).
@@ -109,6 +121,8 @@ Details zum Betrieb und zur Verantwortung der Betreiber: [docs/operations.md](do
   `bidrix_app` (Laufzeit) sind keine Superuser.
 - Datenbankpasswörter stehen als Umgebungsvariablen in den Containern und sind für jeden sichtbar, der den
   Docker-Daemon steuern darf.
-- Administratoren können alle Räume und Fragensets einsehen und steuern, auch die Lösungen. Private Spielerlisten
-  sehen auch sie nicht.
+- Administratoren können alle Räume und Fragensets einsehen und steuern, auch die Lösungen. Private Spielerlisten und
+  Teamlisten sehen auch sie nicht über die Anwendung; wer direkten Datenbankzugriff hat, kann sie lesen
+  (`private_notes`, `team_notes`), bis die Löschfrist greift.
+- Das Setup-Token steht bis zum ersten Setup im Klartext im Container-Log (siehe oben).
 - Backups enthalten Passwort-, Sitzungs- und Token-Hashes und müssen entsprechend geschützt werden.

@@ -55,21 +55,25 @@ gelten aber nur unter `/api/v1`; umgekehrt gelten Cookie-Sitzungen dort nicht.
 Authentifizierung: `Authorization: Bearer bxp_…` (Token unter **Einstellungen → API-Tokens**). Rate-Limit 60
 Anfragen je Minute und Token. Lesen braucht den Scope `question-sets:read`, Schreiben `question-sets:write`.
 
-| Methode  | Pfad                                   | Scope   | Wirkung                                                                                                 |
-| -------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/v1/openapi.json`                 | –       | OpenAPI-Beschreibung                                                                                    |
-| `GET`    | `/api/v1/schema/question-set.json`     | –       | JSON Schema des Formats                                                                                 |
-| `GET`    | `/api/v1/question-sets`                | `read`  | Sichtbare Sets; Filter `q`, `category`, `status` (`draft`, `published`, `archived`), `tag` → `{ sets }` |
-| `POST`   | `/api/v1/question-sets/validate`       | `read`  | Trockenlauf → `{ valid, errors: [{ path, message }], questionCount }`; speichert nichts                 |
-| `POST`   | `/api/v1/question-sets`                | `write` | Neues Set als privater Entwurf → `201 { id, status: "draft" }`                                          |
-| `GET`    | `/api/v1/question-sets/{id}`           | `read`  | → `{ id, status, visibility, latestVersion, set }` (`set` im Austauschformat)                           |
-| `PUT`    | `/api/v1/question-sets/{id}`           | `write` | Inhalt vollständig ersetzen → `{ ok, questionCount }`                                                   |
-| `DELETE` | `/api/v1/question-sets/{id}`           | `write` | Löschen → `204` (`409 SET_IN_USE`, solange ein offener Raum das Set nutzt)                              |
-| `POST`   | `/api/v1/question-sets/{id}/questions` | `write` | Fragen anhängen, Body `{ "questions": [...] }` → `{ questionCount }`                                    |
-| `POST`   | `/api/v1/question-sets/{id}/publish`   | `write` | Veröffentlichen, optional `{ "visibility": "private" \| "instance" }` → `{ version, created }`          |
+| Methode  | Pfad                                   | Scope   | Wirkung                                                                                                    |
+| -------- | -------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/v1/openapi.json`                 | –       | OpenAPI-Beschreibung                                                                                       |
+| `GET`    | `/api/v1/schema/question-set.json`     | –       | JSON Schema des Formats                                                                                    |
+| `GET`    | `/api/v1/question-sets`                | `read`  | Sichtbare Sets; Filter `q`, `category`, `status` (`draft`, `published`, `archived`), `tag` → `{ sets }`    |
+| `POST`   | `/api/v1/question-sets/validate`       | `read`  | Trockenlauf → `{ valid, errors: [{ path, message }], warnings: [{ path, code, message }], questionCount }` |
+| `POST`   | `/api/v1/question-sets`                | `write` | Neues Set als privater Entwurf → `201 { id, status: "draft", warnings }`                                   |
+| `GET`    | `/api/v1/question-sets/{id}`           | `read`  | → `{ id, status, visibility, latestVersion, set }` (`set` im Austauschformat)                              |
+| `PUT`    | `/api/v1/question-sets/{id}`           | `write` | Inhalt vollständig ersetzen → `{ ok, questionCount }`                                                      |
+| `DELETE` | `/api/v1/question-sets/{id}`           | `write` | Löschen → `204` (`409 SET_IN_USE`, solange ein offener Raum das Set nutzt)                                 |
+| `POST`   | `/api/v1/question-sets/{id}/questions` | `write` | Fragen anhängen, Body `{ "questions": [...] }` → `{ questionCount }`                                       |
+| `POST`   | `/api/v1/question-sets/{id}/publish`   | `write` | Veröffentlichen, optional `{ "visibility": "private" \| "instance" }` → `{ version, created }`             |
 
 Fehlercodes dieser API: `UNAUTHORIZED` (401, kein oder ungültiges Token), `INSUFFICIENT_SCOPE` (403), `FORBIDDEN`
 (403, Set gehört jemand anderem), `NOT_FOUND` (404), `VALIDATION` (400), `RATE_LIMITED` (429).
+
+`warnings` blockieren nichts; derzeit gibt es nur `TOO_FEW_ANSWERS` (Frage mit weniger als 10 Antworten, siehe
+[question-set-format.md](question-set-format.md)). Dateien im älteren Format `listrix.question-set` werden ebenfalls
+angenommen und in das Bidrix-Format umgewandelt.
 
 ## Interne API `/api`
 
@@ -91,18 +95,18 @@ Administrator, **Spieler** = Teilnehmer-Cookie des Raums.
 
 ### Konto
 
-| Methode  | Pfad                        | Zugriff    | Wirkung                                                                 |
-| -------- | --------------------------- | ---------- | ----------------------------------------------------------------------- |
-| `POST`   | `/api/auth/login`           | öffentlich | Anmelden (10 Versuche je 15 min pro IP und Benutzername)                |
-| `POST`   | `/api/auth/logout`          | –          | Sitzung beenden                                                         |
-| `GET`    | `/api/auth/me`              | Konto      | Eigenes Konto                                                           |
-| `POST`   | `/api/auth/password`        | Konto      | `{ current, next }`; beendet alle Sitzungen und startet eine neue       |
-| `GET`    | `/api/auth/sessions`        | Konto      | Eigene Sitzungen                                                        |
-| `DELETE` | `/api/auth/sessions/{id}`   | Konto      | Eine eigene Sitzung beenden                                             |
-| `GET`    | `/api/auth/api-tokens`      | Konto      | Eigene API-Tokens (ohne Klartext)                                       |
-| `POST`   | `/api/auth/api-tokens`      | Konto      | `{ name, scopes, expiresAt? }` → `201 { id, token }`; Klartext nur hier |
-| `DELETE` | `/api/auth/api-tokens/{id}` | Konto      | Token widerrufen                                                        |
-| `GET`    | `/api/history`              | Konto      | Eigene Spielhistorie (`limit`, `offset`)                                |
+| Methode  | Pfad                        | Zugriff    | Wirkung                                                                   |
+| -------- | --------------------------- | ---------- | ------------------------------------------------------------------------- |
+| `POST`   | `/api/auth/login`           | öffentlich | Anmelden (10 Versuche je 15 min pro IP und Benutzername)                  |
+| `POST`   | `/api/auth/logout`          | –          | Sitzung beenden                                                           |
+| `GET`    | `/api/auth/me`              | Konto      | Eigenes Konto                                                             |
+| `POST`   | `/api/auth/password`        | Konto      | `{ current, next }`; beendet alle Sitzungen und startet eine neue         |
+| `GET`    | `/api/auth/sessions`        | Konto      | Eigene Sitzungen                                                          |
+| `DELETE` | `/api/auth/sessions/{id}`   | Konto      | Eine eigene Sitzung beenden                                               |
+| `GET`    | `/api/auth/api-tokens`      | Konto      | Eigene API-Tokens (ohne Klartext)                                         |
+| `POST`   | `/api/auth/api-tokens`      | Konto      | `{ name, scopes, expiresAt? }` → `201 { id, token }`; Klartext nur hier   |
+| `DELETE` | `/api/auth/api-tokens/{id}` | Konto      | Token widerrufen                                                          |
+| `GET`    | `/api/history`              | Konto      | Eigene Spielhistorie (`limit` 1–200, Standard 50; `offset`) → `{ items }` |
 
 ### Fragensets
 
@@ -122,7 +126,7 @@ Eigentümer und Administratoren.
 | `POST`   | `/api/question-sets/{id}/publish`             | Konto   | Neue Version veröffentlichen → `{ version, created }`            |
 | `POST`   | `/api/question-sets/{id}/archive`             | Konto   | Archivieren                                                      |
 | `GET`    | `/api/question-sets/{id}/export?format=json`  | Konto   | Download als `.bidrix.json` (`format=csv` für CSV)               |
-| `POST`   | `/api/question-sets/import/json`              | Konto   | Datei im Austauschformat importieren → `201 { id }`              |
+| `POST`   | `/api/question-sets/import/json`              | Konto   | Datei im Austauschformat importieren → `201 { id, warnings }`    |
 | `POST`   | `/api/question-sets/import/csv/preview`       | Konto   | `{ text }` → `{ questions, errors: [{ line, message }] }`        |
 | `POST`   | `/api/question-sets/import/csv`               | Konto   | `{ meta, text }` → `201 { id }`; bei Fehlern `400` mit `details` |
 
@@ -133,16 +137,35 @@ ohne IDs) gleich der letzten Version, antwortet der Server mit deren Nummer und 
 
 Räume sieht und steuert nur, wer sie angelegt hat, sowie Administratoren.
 
-| Methode | Pfad                                | Zugriff | Wirkung                                                                       |
-| ------- | ----------------------------------- | ------- | ----------------------------------------------------------------------------- |
-| `GET`   | `/api/rooms`                        | Konto   | Eigene Räume                                                                  |
-| `POST`  | `/api/rooms`                        | Konto   | `{ name, questionSetId, config?, pin?, spectatorsEnabled? }` → `201 { room }` |
-| `GET`   | `/api/rooms/{id}`                   | Konto   | Raumdetails inklusive Code und Links                                          |
-| `PATCH` | `/api/rooms/{id}`                   | Konto   | Name, Fragenset, Konfiguration, PIN (`null` entfernt sie), Zuschauer          |
-| `POST`  | `/api/rooms/{id}/invitation/rotate` | Konto   | Neuen Raumcode erzeugen                                                       |
-| `POST`  | `/api/rooms/{id}/links/rotate`      | Konto   | `{ kind: "spectate" \| "display" }`: neuen Link erzeugen, alter wird ungültig |
-| `POST`  | `/api/rooms/{id}/lock`              | Konto   | `{ locked }`: Beitritte sperren oder freigeben                                |
-| `POST`  | `/api/rooms/{id}/restart`           | Konto   | Neues Spiel im selben Raum, optional mit `{ questionSetId }`                  |
+| Methode  | Pfad                                 | Zugriff | Wirkung                                                                                               |
+| -------- | ------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/game-defaults`                 | Konto   | Spielvorgaben der Instanz für neue Räume → `{ config }`                                               |
+| `GET`    | `/api/rooms`                         | Konto   | Eigene Räume → `{ rooms }`                                                                            |
+| `POST`   | `/api/rooms`                         | Konto   | `{ name, questionSetId, config?, pin?, spectatorsEnabled?, teamNames? }` → `201 { room }`             |
+| `GET`    | `/api/rooms/{id}`                    | Konto   | Raumdetails inklusive Code, Links und Regie-Ansicht des Spiels                                        |
+| `PATCH`  | `/api/rooms/{id}`                    | Konto   | Name, Fragenset, Konfiguration, PIN (`null` entfernt sie), Zuschauer                                  |
+| `POST`   | `/api/rooms/{id}/invitation/rotate`  | Konto   | Neuen Raumcode erzeugen → `{ code }`                                                                  |
+| `POST`   | `/api/rooms/{id}/links/rotate`       | Konto   | `{ kind: "spectate" \| "display" }`: neuen Link erzeugen, alter wird ungültig → `{ token }`           |
+| `POST`   | `/api/rooms/{id}/lock`               | Konto   | `{ locked }`: Beitritte sperren oder freigeben                                                        |
+| `POST`   | `/api/rooms/{id}/restart`            | Konto   | Neues Spiel im selben Raum, optional mit `{ questionSetId }`                                          |
+| `POST`   | `/api/rooms/{id}/close`              | Konto   | Raum schließen (trennt alle Verbindungen) → `204`                                                     |
+| `GET`    | `/api/rooms/{id}/qr.svg`             | Konto   | QR-Code des Beitrittslinks                                                                            |
+| `POST`   | `/api/rooms/{id}/teams`              | Konto   | `{ name, color, expectedVersion? }` → `201 { version, team: { id } }` (nur in der Lobby)              |
+| `PATCH`  | `/api/rooms/{id}/teams/{teamId}`     | Konto   | `{ name?, color?, expectedVersion? }` → `{ version }`                                                 |
+| `DELETE` | `/api/rooms/{id}/teams/{teamId}`     | Konto   | `{ expectedVersion? }` → `{ version }` (nur in der Lobby)                                             |
+| `POST`   | `/api/rooms/{id}/participants`       | Konto   | Gastspieler: `{ name, avatarSeed?, expectedVersion? }` → `201 { version, participant: { id, name } }` |
+| `PATCH`  | `/api/rooms/{id}/participants/{pid}` | Konto   | Team zuordnen: `{ teamId \| null, expectedVersion? }` → `{ version }`                                 |
+
+`teamNames` ist ein Paar `[Name 1, Name 2]` für die beiden Standardteams eines neuen Raums im Teammodus (die
+Oberfläche schickt lokalisierte Namen; ohne Angabe „Team 1“/„Team 2“). Farben: `coral`, `azure`, `lime`, `violet`,
+`amber`, `teal`, `rose`, `slate`. Teamnamen haben 1–40, Spielernamen 1–32 Zeichen (nach Normalisierung).
+
+Team- und Gastspieler-Routen führen ein Engine-Kommando (`team.create`, `team.update`, `team.remove`, `player.add`,
+`team.assign`) zusammen mit der Datenbankänderung in einer Transaktion aus und senden danach den neuen Zustand über den
+Socket. Fehler: `STALE_VERSION` (409, `expectedVersion` veraltet), `SIDES_FROZEN` (409, Team anlegen/entfernen nach
+Spielstart), `TEAM_LIMIT` (409, mehr als 8 Teams oder Mitglieder), `NAME_TAKEN` (409), `ROOM_FULL` (409),
+`LATE_JOIN_DISABLED` (409), `INVALID_TRANSITION` (409, z. B. Teams im Einzelmodus), `VALIDATION` (400),
+`NOT_FOUND` (404), `FORBIDDEN` (403); sonst `UNAVAILABLE` (503).
 
 Fragenauswahl: `config.questionIds` (geordnete Fragen-IDs aus `published-questions`, `null` = alle in Set-Reihenfolge,
 eindeutig, mindestens `config.rounds` Einträge) und `config.shuffleQuestions` (mischt beim Spielstart mit
@@ -150,8 +173,7 @@ gespeichertem Seed). Unbekannte IDs → `400 VALIDATION` mit `details[].path = "
 ohne neue Auswahl setzt `questionIds` auf `null`; Start-Aktualisierung und Neustart verwenden die neueste Version, die
 alle gewählten Fragen enthält. Antwort von `published-questions`:
 `{ versionNo, questions: [{ id, prompt, category, answerCount }] }` (`409 SET_NOT_PUBLISHED` ohne Version).
-| `POST` | `/api/rooms/{id}/close` | Konto | Raum schließen (trennt alle Verbindungen) |
-| `GET` | `/api/rooms/{id}/qr.svg` | Konto | QR-Code des Beitrittslinks |
+`config.maxPlayers` wird auf `MAX_PLAYERS_PER_ROOM` der Instanz begrenzt.
 
 ### Beitritt, Spieler, Zuschauer, Präsentation
 
@@ -180,10 +202,56 @@ Mögliche Fehler beim Beitritt: `WRONG_PIN` (403), `RATE_LIMITED` (429, nach 10 
 | `GET`    | `/api/admin/rooms`                     | Alle Räume                                                                                       |
 | `POST`   | `/api/admin/rooms/{id}/close`          | Raum schließen                                                                                   |
 | `GET`    | `/api/admin/settings`                  | Wirksame Instanzeinstellungen                                                                    |
-| `PUT`    | `/api/admin/settings`                  | Fristen, Limits und Standardsprache überschreiben                                                |
+| `PUT`    | `/api/admin/settings`                  | Fristen, Limits, Standardsprache und Spielvorgaben (`gameDefaults`) überschreiben                |
 | `GET`    | `/api/admin/system`                    | Version, Laufzeit, Datenbankgröße, Zeilenzahlen, offene Räume, Verbindungen, Heartbeat           |
 | `GET`    | `/api/admin/history`                   | Historie aller Spiele                                                                            |
 | `DELETE` | `/api/admin/history/{id}`              | Historieneintrag löschen                                                                         |
+
+Hinweis zu `PUT /api/admin/settings`: Der Server speichert nicht nur die geänderten Felder, sondern den vollständigen
+wirksamen Stand (Umgebungsvariablen + bisher gespeicherte Werte + Änderung), einschließlich aller `gameDefaults`.
+Nach dem ersten Speichern wirken spätere Änderungen an `NOTES_RETENTION_HOURS`, `HISTORY_RETENTION_DAYS`,
+`EVENTS_RETENTION_DAYS`, `MAX_ROOMS` oder `MAX_PLAYERS_PER_ROOM` in der Umgebung daher nicht mehr; ebenso übernehmen
+gespeicherte Spielvorgaben keine neuen Standardwerte späterer Versionen. Ändern lässt sich das in der Verwaltung oder
+durch Löschen der Zeile (`UPDATE bidrix.instance_settings SET settings = '{}' WHERE id = 1;`).
+
+## Spielhistorie
+
+`GET /api/history` (eigene Spiele) und `GET /api/admin/history` (alle) liefern `{ items }`. Ein Eintrag entsteht nur
+für Spiele, die regulär enden (`finished`), nicht für abgebrochene:
+
+```ts
+{
+  id: string;
+  roomName: string;
+  questionSetTitle: string;
+  playedAt: string;           // ISO-Zeitpunkt
+  mode: 'teams' | 'solo';     // config.teamMode
+  rounds: number;             // gezählte Runden (roundsPlayed), kann 0 sein
+  results: { rows: [{ sideId, name, color, score, rank, memberNames }], winners: string[], tie: boolean };
+  payload: {
+    teamMode: 'teams' | 'solo';
+    maxStrikes: number;
+    sides: [{ name, color, score, members: string[] }];
+    rounds: [{
+      prompt: string;
+      bid: number | null;
+      bidderName: string | null;
+      result: 'success' | 'failure' | null;  // null: Runde ohne Beweis beendet
+      tiebreak: boolean;
+      correct: number | null;
+      strikes: number | null;
+      reason: 'target' | 'strikes' | 'timeout' | 'host' | null;
+      bids: [{ name: string; amount: number | null; timeout?: true; award?: true }]; // amount null = Pass
+      awards: [{ name: string; points: number }];                                    // nur Buchungen ≠ 0
+    }];
+  };
+  host: string | null;        // Benutzername der Regie (null, wenn das Konto gelöscht ist)
+}
+```
+
+`payload.rounds` enthält nur Runden, deren Stand gezählt wurde (`roundScores`), je Rundenindex mit der letzten
+Zusammenfassung aus `standings.show` – eine wiederholte Runde erscheint also einmal, mit dem Ergebnis des letzten
+Durchgangs. Die Historie enthält keine privaten Listen und keine eingereichten Begriffe.
 
 Die Schemas der Anfragen stehen jeweils neben den Routen (`apps/server/src/**/routes.ts`, `…/service.ts`,
 `…/schemas.ts`).

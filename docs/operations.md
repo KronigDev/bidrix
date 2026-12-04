@@ -63,13 +63,24 @@ docker compose logs bidrix-app | grep Setup-Token
 docker compose exec bidrix-app cat /data/setup-token.txt
 ```
 
+Das Token steht im Klartext im Log (`Setup-Token: <token> (60 Minuten gültig, auch in /data/setup-token.txt)`) und
+in der Datei (Rechte `0600`); die Datenbank speichert nur den Hash. Wer die Container-Logs lesen kann, kann also bis
+zum Setup den ersten Administrator anlegen – Logs vor dem Setup nicht weitergeben und das Setup direkt nach dem ersten
+Start erledigen.
+
+- **Rotation:** Jeder Neustart ohne Administrator verwirft alle alten Tokens und erzeugt ein neues;
+  `node src/cli.ts setup-token` tut dasselbe ohne Neustart. Ein abgelaufenes Token (60 min) ist so jederzeit ersetzbar.
+- **Nach dem Setup:** Das Token ist verbraucht, die Datei wird gelöscht (auch bei jedem späteren Start), und es wird
+  kein neues Token mehr erzeugt; `setup-token` verweigert dann den Dienst. `/api/setup` ist auf 5 Versuche je 15
+  Minuten begrenzt. Ältere Log-Zeilen mit dem verbrauchten Token sind danach wertlos.
+
 Damit unter `<PUBLIC_ORIGIN>/setup` den ersten Administrator anlegen. Alternativ direkt per CLI (Passwort wird ohne
 Echo abgefragt):
 
 ```sh
 docker compose exec bidrix-app node src/cli.ts create-admin --username admin
 docker compose exec bidrix-app node src/cli.ts reset-password --username admin   # beendet alle Sitzungen
-docker compose exec bidrix-app node src/cli.ts setup-token                       # neues Setup-Token
+docker compose exec bidrix-app node src/cli.ts setup-token                       # neues Setup-Token (nur ohne Admin)
 ```
 
 ## Konfiguration
@@ -119,7 +130,7 @@ Ungültige Werte verhindern den Start; die Fehlermeldung nennt nur den Variablen
 | `MAX_PLAYERS_PER_ROOM`   | `12`                                 | Höchstzahl Spieler je Raum (2–64).                                                                                                                                         |
 | `AUTHOR_NAME`            | leer                                 | Betreiberangabe, wird über `/api/instance` an die Oberfläche geliefert.                                                                                                    |
 | `AUTHOR_URL`             | leer                                 | Link zur Betreiberangabe.                                                                                                                                                  |
-| `REPOSITORY_URL`         | leer                                 | Link zum Quellcode.                                                                                                                                                        |
+| `REPOSITORY_URL`         | leer                                 | Link zum Quellcode; leer = kein Link in der Oberfläche (siehe [publishing.md](publishing.md)).                                                                             |
 
 Die Aufbewahrung (`*_RETENTION_*`) erledigt die App selbst in regelmäßigen Abständen; ein externer Cronjob ist nicht
 nötig.
@@ -153,6 +164,10 @@ Mitgelieferte Fragensets nach einem Update: Der Seed beim Start legt neue Sets a
 bestehenden Datenbanken erhalten (samt Historie, die darauf verweist); bei Bedarf in der Verwaltung archivieren oder
 löschen. Ein von Administratoren gelöschtes mitgeliefertes Set wird nicht erneut angelegt, ein von Hand bearbeitetes
 nicht überschrieben.
+
+Beispiel: Frühe Entwicklungsstände enthielten ein Platzhalter-Set `deutschland-bundeslaender`. Datenbanken, die mit
+einem solchen Stand angelegt wurden, behalten es nach dem Update; es lässt sich in der Oberfläche archivieren oder
+löschen (ein gelöschtes Seed-Set kommt nicht zurück, siehe [database.md](database.md#fragensets)).
 
 Statt lokal zu bauen kann ein Release-Image verwendet werden: `BIDRIX_IMAGE=ghcr.io/<owner>/bidrix:<version>` in
 `.env`, dann `docker compose pull bidrix-app && docker compose up -d --no-build`.
@@ -236,8 +251,10 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-Für Restore und Probe-Restore gilt dasselbe (`BIDRIX_COMPOSE` wird von allen Skripten ausgewertet). Unter Windows (Docker Desktop) laufen die `.sh`-Skripte in Git Bash;
-alternativ `backup.ps1`/`restore.ps1`.
+Für Restore und Probe-Restore gilt dasselbe: `backup.sh`, `restore.sh` und `verify-backup.sh` werten
+`BIDRIX_COMPOSE` aus (über `scripts/ops/lib.sh`). **Nicht** ausgewertet wird es von `backup.ps1` und `restore.ps1`; sie
+rufen immer `docker compose` im aktuellen Verzeichnis auf – dort also im Verzeichnis mit `compose.yaml` und `.env`
+starten. Unter Windows (Docker Desktop) laufen die `.sh`-Skripte in Git Bash; alternativ `backup.ps1`/`restore.ps1`.
 
 Sichere Aufbewahrung:
 
@@ -299,7 +316,8 @@ gesamte Datenbank. Für normales Stoppen und Updates immer `docker compose down`
 
 1. Alter Server: `scripts/ops/backup.sh`, dann Dump, `.sha256` und `.env` sicher übertragen (z. B. `scp`).
 2. Neuer Server: Repository auschecken, `.env` übernehmen (bei geänderter Adresse `BIDRIX_PUBLIC_ORIGIN` anpassen),
-   `docker compose up -d bidrix-db`, dann `scripts/ops/restore.sh <dump> --no-safety-backup`.
+   `docker compose up -d --wait bidrix-db` (neue, leere Datenbank), dann
+   `scripts/ops/restore.sh <dump> --confirm bidrix --no-safety-backup` (migriert und startet die App).
 3. `curl -fsS http://localhost:8090/api/ready`, anmelden, Fragensets prüfen; alten Server erst danach abschalten.
 
 ## Netzwerk und Reverse Proxy
@@ -444,8 +462,8 @@ eigene Subdomain verwenden (z. B. `bieten.example.org` → `127.0.0.1:8090`, `li
 Ist 8090 belegt, `BIDRIX_PORT` ändern und `BIDRIX_PUBLIC_ORIGIN` anpassen.
 
 Je Host läuft **eine** Bidrix-Instanz: Projektname, Containernamen und Volumes (`bidrix-db-data`, `bidrix-data`) sind
-fest vergeben. Eine zweite Instanz mit anderem `-p` würde dieselben Volumes verwenden und ist nicht vorgesehen. Der Parallelbetrieb ist im Ops-Drill
-vom 2026-12-04 nachgewiesen (`docs/STATUS.md`).
+fest vergeben. Eine zweite Instanz mit anderem `-p` würde dieselben Volumes verwenden und ist nicht vorgesehen. Der
+Parallelbetrieb ist im Ops-Drill vom 2026-12-04 nachgewiesen (`docs/STATUS.md`).
 
 ## Offline-Betrieb
 
@@ -519,8 +537,11 @@ Einrichtung auf dem Server (Debian, Docker installiert):
    `sudo ./svc.sh start`).
 4. Im Repository unter _Settings → Actions → General_ „Require approval for all external contributors“ wählen,
    damit Workflows aus Forks nie ohne Freigabe laufen.
+5. Unter _Settings → Secrets and variables → Actions → Variables_ die Repository-Variable `BIDRIX_DEPLOY` mit dem
+   Wert `true` anlegen. Ohne diese Variable läuft der Workflow nie (so deployen Forks und Repositorys ohne eigenen
+   Server nicht versehentlich).
 
 Ein Lauf holt den aktuellen Stand von `main` und deployt nur, wenn das genau der Commit ist, für den die CI grün
-war (sonst wird er übersprungen; der neuere Commit hat einen eigenen Lauf). Dann baut er das Image, startet den Stack (`bidrix-migrate` läuft
-vor der App), wartet auf `healthy` und prüft `/api/ready`. Schlägt etwas fehl, bleibt der Lauf rot und die Logs
+war (sonst wird er übersprungen; der neuere Commit hat einen eigenen Lauf). Dann baut er das Image, startet den Stack
+(`bidrix-migrate` läuft vor der App), wartet auf `healthy` und prüft `/api/ready`. Schlägt etwas fehl, bleibt der Lauf rot und die Logs
 der App stehen im Lauf. Manuell lässt er sich über _Actions → Deploy → Run workflow_ auf `main` starten.

@@ -9,16 +9,19 @@
 
 # Bidrix
 
-Bidrix ist eine selbst gehostete Listen-Quizshow für Spieleabende, Discord-Runden und Streams. Eine Moderatorin
-oder ein Moderator führt die Show über ein Regiepult; die Spieler sammeln in einer Überlegungsphase privat Antworten
-und nennen sie dann reihum. Eine Präsentationsansicht für Beamer oder OBS zeigt nur, was bereits aufgedeckt ist.
+Bidrix ist eine selbst gehostete Multiplayer-Quizshow im Bietformat „Wer bietet mehr?“ – für Spieleabende,
+Discord-Runden und Streams. Zu jeder Frage gibt es eine geheime Lösungsliste. Die Teams sammeln zuerst Begriffe,
+bieten dann gegeneinander, wie viele sie nennen können, und wer am höchsten bietet, muss liefern: Drei falsche
+Begriffe, und die Gegner kassieren die Punkte. Eine Moderatorin oder ein Moderator führt die Show über ein Regiepult;
+eine Präsentationsansicht für Beamer oder OBS zeigt nur, was bereits öffentlich ist.
 
 Bidrix läuft vollständig im eigenen Netz: ein Docker-Compose-Stack aus App und PostgreSQL, ohne externe Dienste,
-CDNs, Telemetrie oder Lizenzserver. Der Quellcode steht unter der [MIT-Lizenz](LICENSE).
+CDNs, Telemetrie oder Lizenzserver. Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Das Format ist von der
+PietSmiet-Spielidee inspiriert; Bidrix ist ein unabhängiges Projekt ohne Verbindung zu PietSmiet (siehe
+[NOTICE.md](NOTICE.md)).
 
 ## Inhalt
 
-- [Screenshots](#screenshots)
 - [Funktionen](#funktionen)
 - [Branding](#branding)
 - [Architektur](#architektur)
@@ -32,66 +35,59 @@ CDNs, Telemetrie oder Lizenzserver. Der Quellcode steht unter der [MIT-Lizenz](L
 - [Updates](#updates)
 - [Fehlerbehebung](#fehlerbehebung)
 - [Sicherheitskonzept](#sicherheitskonzept)
+- [Bekannte Einschränkungen](#bekannte-einschränkungen)
 - [Entwicklung](#entwicklung)
 - [Weitere Dokumentation](#weitere-dokumentation)
 - [Lizenz](#lizenz)
 
-## Screenshots
-
-<!-- Die Bilder werden mit `node apps/web/scripts/screens.ts` aus der laufenden Anwendung erzeugt
-     (nach `pnpm --filter @bidrix/web build`) und von dort nach docs/screenshots/ kopiert. -->
-
-| Regiepult                                                                | Spieler am Zug (Smartphone)                                            |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| ![Regiepult während der Antwortphase](docs/screenshots/host-control.png) | ![Spieleransicht mit privater Liste](docs/screenshots/player-turn.png) |
-
-| Präsentation (16:9)                                                             | Siegerehrung                                                    |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| ![Präsentation mit aufgedeckten Antworten](docs/screenshots/stage-revealed.png) | ![Präsentation mit Endstand](docs/screenshots/stage-winner.png) |
-
-| Startseite                                             | Fragenset-Editor                                                 |
-| ------------------------------------------------------ | ---------------------------------------------------------------- |
-| ![Startseite von Bidrix](docs/screenshots/landing.png) | ![Editor für eigene Fragensets](docs/screenshots/set-editor.png) |
+Screenshots liegen noch nicht im Repository; `node apps/web/scripts/screens.ts` erzeugt sie aus einer laufenden
+Instanz (nach `pnpm --filter @bidrix/web build`).
 
 ## Funktionen
 
 **Spiel**
 
-- Drei Modi: **Klassisch** (wer richtig liegt, bleibt am Zug), **Reihum** (nach jeder Antwort ist der Nächste dran)
-  und **Ranking** (geordnete Listen, Punkte nach Platz). Regeln: [docs/rules.md](docs/rules.md).
-- Ablauf je Runde: Vorbereitung → Einführung → Überlegungsphase mit privater Liste → Antwortphase reihum →
-  Auflösung → Zwischenstand. Timer für Überlegen (10–600 s) und Antworten (5–300 s), jeweils auch unbegrenzt.
-- Einstellbar: Punkte je Antwort, Strafpunkte, Fehlversuche je Zug, Verhalten bei Duplikaten und Zeitablauf,
-  Reihenfolge (manuell, zufällig, Beitritt, rotierend, nach Punktestand), Versuchslimit, Stechrunde bei Gleichstand,
-  späte Beitritte, Verhalten bei Verbindungsabbruch.
+- **Teammodus** (Standard; 2–8 Teams mit je bis zu 8 Mitgliedern, Spieler wählen ihr Team oder die Regie ordnet zu)
+  oder **jeder für sich**. Teams dürfen leer sein: Die Regie kann ein ganzes Spiel ohne Spielergeräte führen, etwa
+  mündlich auf Discord; im Einzelmodus gibt es dafür Gastspieler ohne Gerät.
+- Ablauf je Runde: Vorbereitung → Einführung (Frage und Länge der Lösungsliste) → Überlegungszeit (Standard 300 s)
+  mit privater Liste und gemeinsamer Teamliste → **Bieten** reihum (erhöhen oder passen) → **Beweisen** durch die
+  Höchstbietenden → Auflösung → Zwischenstand. Regeln: [docs/rules.md](docs/rules.md).
+- Wertung: Erfolg bringt dem Bieter sein Gebot; bei Misserfolg (standardmäßig drei Kreuze) erhalten die Gegner das
+  Gebot (Einzelmodus: die Hälfte). Varianten für Eröffnung, Mindestgebot, Schrittweite, Obergrenze, Bietzeit,
+  Beweiszeit, Kreuze, Doppelnennungen und Punkteverteilung; Stechrunde bei Gleichstand.
+- Die Regie kann Gebote und Begriffe stellvertretend erfassen, einen Zuschlag erteilen („Team A zu 12“), Kreuze
+  setzen und den Beweis jederzeit entscheiden.
 - Fragen auswählen, ordnen und mischen beim Anlegen des Raums (mindestens eine Frage je Runde; gemischt wird beim
   Spielstart mit gespeichertem Seed). Details: [docs/rules.md](docs/rules.md#fragen-auswählen-und-mischen).
 - Antworterkennung auf dem Server: Normalisierung, Umlaut-Faltung, Aliasse und unscharfe Vorschläge. Es wird nie
-  automatisch gewertet – das Regiepult bestätigt jede Antwort.
-- Rückgängig machen (bis zu 50 Schritte; Grenzen in der [Zustandsmaschine](docs/game-state-machine.md#undo)), Pause, manuelle Punktekorrektur mit Begründung,
-  Runde überspringen oder wiederholen.
-- Nach einem Neustart des Servers werden laufende Spiele pausiert wiederhergestellt – mit Punkten, aufgedeckten
-  Antworten, privaten Listen und Restzeit.
+  automatisch gewertet – das Regiepult bestätigt jeden Begriff.
+- Rückgängig machen (bis zu 50 Schritte; Grenzen in der [Zustandsmaschine](docs/game-state-machine.md#undo)), Pause,
+  manuelle Punktekorrektur mit Begründung, Runde beenden, überspringen oder wiederholen.
+- Nach einem Neustart des Servers werden laufende Spiele pausiert wiederhergestellt – mit Punkten, Geboten,
+  aufgedeckten Antworten, Listen und Restzeit.
 
 **Ansichten**
 
-- **Regiepult** mit Spielerliste, Frage und Lösungen, Antworteingang, Timer, Aktionen, Protokoll und Tastenkürzeln.
-- **Spieler** (mobil zuerst): Beitritt per Raumcode, QR-Code oder Link, optional mit PIN; private Antwortliste mit
-  Sofort-Eingabe, Mehrfach-Einfügen und Drag-and-drop.
-- **Präsentation** für Beamer und OBS (16:9), mit URL-Optionen wie `?transparent=1`, `hide=players,timer`,
-  `sound=1` und `scale=0.9`.
+- **Regiepult** mit Teams und Spielern, Frage und Lösungen, Bietpult, Beweispult mit Eingang und Lösungssuche, Timer,
+  Protokoll und Tastenkürzeln (`?` zeigt alle).
+- **Spieler** (mobil zuerst): Beitritt per Raumcode, QR-Code oder Link, optional mit PIN; Teamwahl; private Liste und
+  live synchronisierte Teamliste; bieten, passen und im Beweis Begriffe aus den Listen einreichen.
+- **Präsentation** für Beamer und OBS (16:9) mit Gebotsleiter, Beweisstand und Kreuzen, mit URL-Optionen wie
+  `?transparent=1`, `hide=players,timer`, `sound=1` und `scale=0.9`.
 - **Zuschauer** über einen eigenen, widerrufbaren Link (pro Raum zuschaltbar).
 - Oberfläche auf Deutsch und Englisch, helles und dunkles Theme, vollständig per Tastatur bedienbar.
 
 **Inhalte und Verwaltung**
 
-- Fünf mitgelieferte Fragensets (Deutschland, Geografie der Welt, Geschichte, Sport & Spiele, Wissenschaft & Natur).
+- 15 mitgelieferte Fragensets mit 124 Fragen und 15–58 Lösungen je Frage (Quellen:
+  [docs/question-sources.md](docs/question-sources.md)).
 - Eigene Fragensets mit Editor, Entwurf/Veröffentlichung, Versionen, Duplizieren, Archivieren, Import und Export
   als JSON oder CSV ([Format](docs/question-set-format.md)).
 - **Mit KI erstellen:** kopierfertiger Prompt für einen Assistenten deiner Wahl und eine versionierte API mit
   persönlichen Tokens. Bidrix selbst ruft keine KI auf. Siehe [docs/ai-lists.md](docs/ai-lists.md).
 - Spielhistorie, Benutzerverwaltung (Administrator, Moderator), Instanzeinstellungen, Systemübersicht.
-- Automatische Löschfristen für private Notizen, Ereignisprotokolle, Spielergebnisse und abgelaufene Sitzungen.
+- Automatische Löschfristen für private Listen und Teamlisten, Ereignisprotokolle, Spielergebnisse und abgelaufene Sitzungen.
 
 ## Branding
 
@@ -100,7 +96,8 @@ erzeugt (Kopie für die Web-App unter `apps/web/public/brand/`). Regeln für Ein
 [BRAND.md](BRAND.md). Das Designsystem der Oberfläche: [DESIGN.md](DESIGN.md). Die Wortmarke verwendet Bricolage Grotesque
 ExtraBold (SIL Open Font License 1.1).
 
-Bidrix ist ein unabhängiges Projekt und verwendet keine Logos, Assets oder Inhalte anderer Quizshows.
+Bidrix ist ein unabhängiges Projekt und verwendet keine Logos, Assets oder Inhalte von PietSmiet oder anderen
+Quizshows; „Wer bietet mehr?“ bezeichnet nur das Spielprinzip.
 
 ## Architektur
 
@@ -112,11 +109,11 @@ Browser (React-SPA)  ──HTTP /api──▶  bidrix-app (Node.js, Fastify + So
 - **`apps/web`** – React-Single-Page-App (Vite, Tailwind CSS, Radix UI). Erhält Spielzustände nur über den Socket.
 - **`apps/server`** – Fastify-HTTP-API, Socket.IO, Drizzle ORM, CLI. Liefert auch das gebaute Frontend aus.
 - **`packages/game-engine`** – reine, deterministische Zustandsmaschine (`apply(state, command, ctx)`), ohne IO.
-- **`packages/shared`** – Zod-Schemas, Protokoll, Fehlercodes, Antwortnormalisierung.
+- **`packages/shared`** – Zod-Schemas, Protokoll, `TRANSITIONS`, Fehlercodes, Antwortnormalisierung.
 
 Der Server ist autoritativ: Jede Spielaktion wird validiert, in einer Transaktion mit Zeilensperre angewendet und erst
-nach dem COMMIT verteilt. Jede Rolle erhält nur ihre eigene Projektion des Spielzustands; ungelöste Antworten
-verlassen den Server nur zum Regiepult. Details: [ARCHITECTURE.md](ARCHITECTURE.md),
+nach dem COMMIT verteilt. Jede Rolle erhält nur ihre eigene Projektion des Spielzustands; verdeckte Lösungen
+verlassen den Server nur zum Regiepult, Teamlisten nur zu den Mitgliedern des Teams. Details: [ARCHITECTURE.md](ARCHITECTURE.md),
 [docs/game-state-machine.md](docs/game-state-machine.md), [docs/roles.md](docs/roles.md).
 
 ## Voraussetzungen
@@ -131,7 +128,7 @@ Docker für PostgreSQL in Tests.
 ## Installation mit Docker
 
 ```sh
-git clone https://github.com/niklask52t/bidrix.git bidrix && cd bidrix
+git clone <repository-url> bidrix && cd bidrix   # Adresse des Repositorys, aus dem du Bidrix beziehst
 cp .env.example .env && chmod 600 .env
 # Datenbankpasswörter erzeugen (nur Hex-Zeichen, sie stehen in Datenbank-URLs):
 sed -i "s/^BIDRIX_DB_SUPERUSER_PASSWORD=$/BIDRIX_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 32)/" .env
@@ -154,9 +151,10 @@ Der Stack besteht aus drei Diensten: `bidrix-db` (PostgreSQL ohne Host-Port im i
 Ausführlich, inklusive Härtung und Datenbankrollen: [docs/operations.md](docs/operations.md).
 
 Statt lokal zu bauen kann ein veröffentlichtes Image verwendet werden: in `.env`
-`BIDRIX_IMAGE=ghcr.io/kronigdev/bidrix:<version>` setzen, dann `docker compose pull bidrix-app` und
+`BIDRIX_IMAGE=ghcr.io/<owner>/bidrix:<version>` setzen, dann `docker compose pull bidrix-app` und
 `docker compose up -d --no-build`. Der Release-Workflow (`.github/workflows/release.yml`) baut bei einem Tag
-`v*.*.*` ein Multi-Arch-Image (amd64, arm64) mit SBOM und Provenance-Attestierung.
+`v*.*.*` ein Multi-Arch-Image (amd64, arm64) mit SBOM und Provenance-Attestierung. Bisher wurde kein Release
+veröffentlicht; `<owner>` ist das GitHub-Konto, unter dem das Repository liegt.
 
 ## Konfiguration
 
@@ -204,17 +202,19 @@ Ungültige Werte verhindern den Start; die Fehlermeldung nennt nur den Variablen
 | `SEED_CONTENT`           | `true`                                           | Mitgelieferte Fragensets beim Start importieren (vorhandene werden nicht dupliziert, gelöschte nicht erneut angelegt).                                 |
 | `SESSION_IDLE_HOURS`     | `12`                                             | Sitzung endet nach so vielen Stunden Inaktivität (1–720).                                                                                              |
 | `SESSION_ABSOLUTE_DAYS`  | `14`                                             | Maximale Sitzungsdauer in Tagen (1–365).                                                                                                               |
-| `NOTES_RETENTION_HOURS`  | `1`                                              | Private Spielernotizen werden so viele Stunden nach Spielende gelöscht (0–8760, 0 = beim nächsten Lauf).                                               |
+| `NOTES_RETENTION_HOURS`  | `1`                                              | Private Listen und Teamlisten werden so viele Stunden nach Spielende gelöscht (0–8760, 0 = beim nächsten Lauf).                                        |
 | `HISTORY_RETENTION_DAYS` | `365`                                            | Spielergebnisse in der Historie werden danach gelöscht (1–3650).                                                                                       |
 | `EVENTS_RETENTION_DAYS`  | `30`                                             | Spiel-Ereignisprotokolle und geschlossene Räume samt Spieldaten werden danach gelöscht (1–3650).                                                       |
 | `MAX_ROOMS`              | `50`                                             | Höchstzahl gleichzeitig offener Räume (1–10000).                                                                                                       |
-| `MAX_PLAYERS_PER_ROOM`   | `12`                                             | Höchstzahl Spieler je Raum (2–64).                                                                                                                     |
+| `MAX_PLAYERS_PER_ROOM`   | `12`                                             | Höchstzahl Spieler je Raum (2–64); begrenzt `maxPlayers` der Räume (Spielvorgabe 16).                                                                  |
 | `AUTHOR_NAME`            | leer                                             | Autorangabe im Dialog „Über Bidrix“.                                                                                                                   |
 | `AUTHOR_URL`             | leer                                             | Link der Autorangabe.                                                                                                                                  |
-| `REPOSITORY_URL`         | leer                                             | Link zum Quellcode im Dialog „Über Bidrix“.                                                                                                            |
+| `REPOSITORY_URL`         | leer                                             | Link zum Quellcode im Dialog „Über Bidrix“; leer = kein Link.                                                                                          |
 
-Fristen und Limits lassen sich zur Laufzeit zusätzlich unter **Verwaltung → Instanz** überschreiben; die
-Umgebungsvariablen sind die Standardwerte.
+Fristen, Limits und Spielvorgaben lassen sich zur Laufzeit unter **Verwaltung → Instanz** überschreiben; die
+Umgebungsvariablen sind die Standardwerte. Achtung: Das erste Speichern dort schreibt den vollständigen wirksamen Stand
+in die Datenbank – spätere Änderungen dieser Umgebungsvariablen wirken danach nicht mehr (siehe
+[docs/api.md](docs/api.md#verwaltung-admin)).
 
 ## Erster Administrator
 
@@ -227,7 +227,8 @@ docker compose exec bidrix-app cat /data/setup-token.txt
 ```
 
 Damit unter `<PUBLIC_ORIGIN>/setup` den ersten Administrator anlegen. Danach ist `/setup` gesperrt und die
-Token-Datei wird gelöscht. Alternativ per CLI (das Passwort wird ohne Echo abgefragt, 10–200 Zeichen):
+Token-Datei wird gelöscht. Weil das Token im Log steht, Logs vor dem Setup nicht weitergeben; jeder Neustart ohne
+Administrator ersetzt das Token ([Details](docs/operations.md#erster-administrator)). Alternativ per CLI (das Passwort wird ohne Echo abgefragt, 10–200 Zeichen):
 
 ```sh
 docker compose exec bidrix-app node src/cli.ts create-admin --username admin
@@ -381,7 +382,8 @@ Kurzfassung; vollständig in [SECURITY.md](SECURITY.md) und [docs/roles.md](docs
   Teilnehmerprüfung, eine Transaktion mit `SELECT … FOR UPDATE`, Versions- und Idempotenzprüfung (`actionId`) und
   wird erst nach dem COMMIT verteilt.
 - **Rollenprojektionen:** Lösungen und Aliasse sind nur im Regiepult sichtbar. Spieler, Zuschauer und Präsentation
-  erhalten ausschließlich aufgedeckte Antworten. Private Antwortlisten liest nur ihr Eigentümer.
+  erhalten ausschließlich aufgedeckte Antworten. Private Listen liest nur ihr Eigentümer, Teamlisten nur das Team;
+  ungewertete Begriffe im Beweis sehen nur Regie und Beweisteam.
 - **Anmeldung:** Argon2id (m = 19 MiB, t = 2, p = 1), opake 256-bit-Sitzungstokens im HttpOnly-Cookie, in der
   Datenbank nur als SHA-256-Hash, mit Leerlauf- und absoluter Ablaufzeit. Spieler erhalten ein raumgebundenes Token.
 - **CSRF und Origin:** zustandsändernde Anfragen brauchen die exakte Origin und ein Double-Submit-Token; der
@@ -392,6 +394,15 @@ Kurzfassung; vollständig in [SECURITY.md](SECURITY.md) und [docs/roles.md](docs
   im internen Netz, getrennte Datenbankrollen für Migration und Laufzeit, keine Standardpasswörter.
 
 Sicherheitslücken bitte vertraulich melden, wie in [SECURITY.md](SECURITY.md) beschrieben.
+
+## Bekannte Einschränkungen
+
+- Version 0.1.0 ist unveröffentlicht: Es gibt noch kein Release-Image, und der abschließende Lasttest sowie die
+  Schlussprüfungen stehen aus (Stand: [docs/STATUS.md](docs/STATUS.md)).
+- Eine Instanz ist ein Node-Prozess; horizontale Skalierung ist nicht vorgesehen.
+- Präsentation und Zuschauer-Ansicht kündigen in der Auflösung aufgedeckte Lösungen nicht für Screenreader an.
+- `points` je Antwort im Fragenset-Format wird gespeichert und exportiert, vom Spiel aber nicht verwendet.
+- Weitere technische Grenzen: [ARCHITECTURE.md](ARCHITECTURE.md#bekannte-grenzen).
 
 ## Entwicklung
 
@@ -442,7 +453,7 @@ Schema-Änderungen: `apps/server/src/db/schema.ts` anpassen, Migration erzeugen 
 | `pnpm lint`                        | ESLint (typgeprüft, strikt).                                                                                                                                                                                                                                                                                            |
 | `pnpm format:check`                | Prettier-Prüfung (`pnpm format` formatiert).                                                                                                                                                                                                                                                                            |
 | `pnpm e2e`                         | Baut das Frontend und startet Playwright gegen einen echten Stack (PostgreSQL-Container, Migrationen, Server): komplettes Spiel, Sicherheit, Neustart, Barrierefreiheit (axe); Spiel und Barrierefreiheit zusätzlich in Firefox und WebKit (einmalig `npx playwright install chromium firefox webkit`). Braucht Docker. |
-| `pnpm load`                        | Reproduzierbarer Lasttest, Ergebnisse siehe [docs/performance.md](docs/performance.md). Braucht Docker.                                                                                                                                                                                                                 |
+| `pnpm load`                        | Lasttest gegen einen echten Stack (`scripts/load/`). Braucht Docker. Die Messung für 0.1.0 steht noch aus.                                                                                                                                                                                                              |
 | `pnpm build`                       | Typprüfung und Produktions-Build des Frontends.                                                                                                                                                                                                                                                                         |
 | `pnpm run licenses`                | Erzeugt `THIRD_PARTY_LICENSES.md` aus dem installierten Abhängigkeitsbaum neu.                                                                                                                                                                                                                                          |
 | `pnpm brand`                       | Erzeugt alle Markenassets neu.                                                                                                                                                                                                                                                                                          |
@@ -457,7 +468,7 @@ Beitragsregeln: [CONTRIBUTING.md](CONTRIBUTING.md), verbindliche Projektstandard
 | Thema                                | Dokument                                                   |
 | ------------------------------------ | ---------------------------------------------------------- |
 | Architektur                          | [ARCHITECTURE.md](ARCHITECTURE.md)                         |
-| Spielregeln und Modi                 | [docs/rules.md](docs/rules.md)                             |
+| Spielregeln und Einstellungen        | [docs/rules.md](docs/rules.md)                             |
 | Zustandsmaschine des Spiels          | [docs/game-state-machine.md](docs/game-state-machine.md)   |
 | Rollen und Berechtigungen            | [docs/roles.md](docs/roles.md)                             |
 | HTTP-API                             | [docs/api.md](docs/api.md)                                 |
@@ -467,6 +478,10 @@ Beitragsregeln: [CONTRIBUTING.md](CONTRIBUTING.md), verbindliche Projektstandard
 | Listen mit KI erstellen              | [docs/ai-lists.md](docs/ai-lists.md)                       |
 | Betrieb, Backup, Restore, Deployment | [docs/operations.md](docs/operations.md)                   |
 | Architekturentscheidungen            | [docs/decisions/README.md](docs/decisions/README.md)       |
+| Herkunft der Fragensets              | [docs/question-sources.md](docs/question-sources.md)       |
+| Projektstand und Testläufe           | [docs/STATUS.md](docs/STATUS.md)                           |
+| Veröffentlichung auf GitHub          | [docs/publishing.md](docs/publishing.md)                   |
+| Änderungen                           | [CHANGELOG.md](CHANGELOG.md)                               |
 | Sicherheit                           | [SECURITY.md](SECURITY.md)                                 |
 | Marke und Design                     | [BRAND.md](BRAND.md), [DESIGN.md](DESIGN.md)               |
 
@@ -474,7 +489,7 @@ Beitragsregeln: [CONTRIBUTING.md](CONTRIBUTING.md), verbindliche Projektstandard
 
 Bidrix steht unter der [MIT-Lizenz](LICENSE). Du darfst Bidrix kostenlos nutzen, selbst hosten, verändern, forken,
 kommerziell verwenden und weitergeben – auch in geschlossenen Weiterentwicklungen –, solange der Copyright-Hinweis und
-der Lizenztext erhalten bleiben. Eine sichtbare Namensnennung in der Oberfläche verlangt die Lizenz nicht; der
+der Lizenztext erhalten bleiben. Eine sichtbare Namensnennung in der Oberfläche verlangt die Lizenz nicht; die
 Autorangabe im Dialog „Über Bidrix“ ist freiwillig und lässt sich über `AUTHOR_NAME` setzen oder leer lassen.
 
 Komponenten Dritter und ihre Lizenzen: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) und [NOTICE.md](NOTICE.md).

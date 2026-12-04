@@ -48,11 +48,10 @@ offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders
-responsible for enforcement by contacting the maintainers of the
-[niklask52t on GitHub](https://github.com/niklask52t) privately, or through GitHub's
+responsible for enforcement by contacting the maintainers listed in [AUTHORS.md](AUTHORS.md) privately via the
+repository's hosting platform, or through GitHub's
 ["Report abuse" function](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
-All complaints will be reviewed and investigated promptly and
-fairly.
+All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

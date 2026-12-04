@@ -91,7 +91,7 @@ services:
       MAX_PLAYERS_PER_ROOM: ${MAX_PLAYERS_PER_ROOM:-12}
       AUTHOR_NAME: ${AUTHOR_NAME:-}
       AUTHOR_URL: ${AUTHOR_URL:-}
-      REPOSITORY_URL: ${REPOSITORY_URL:-https://github.com/niklask52t/bidrix}
+      REPOSITORY_URL: ${REPOSITORY_URL:-}
       SEED_CONTENT: ${SEED_CONTENT:-true}
     ports:
       - '${BIDRIX_BIND:-0.0.0.0}:${BIDRIX_PORT:-8090}:8080'

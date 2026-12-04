@@ -16,7 +16,8 @@
 
 - [ ] Commits im Stil Conventional Commits
 - [ ] Tests für neues Verhalten (Engine deterministisch, Server gegen echtes PostgreSQL)
-- [ ] Keine Lösungen, Aliasse oder fremden Notizen in Spieler-, Zuschauer- oder Präsentations-Payloads
+- [ ] Keine Lösungen, Aliasse, fremden privaten Listen oder fremden Teamlisten in Spieler-, Zuschauer- oder
+      Präsentations-Payloads
 - [ ] Neue UI-Texte in Deutsch und Englisch, per Tastatur bedienbar, `prefers-reduced-motion` beachtet
 - [ ] Schemaänderung mit neuer Migration (bestehende Migrationen unverändert)
 - [ ] Neue oder aktualisierte Laufzeitabhängigkeit: `pnpm run licenses` ausgeführt

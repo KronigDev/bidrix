@@ -1,8 +1,3 @@
 blank_issues_enabled: false
-contact_links:
-  - name: Sicherheitslücke melden
-    url: https://github.com/niklask52t/bidrix/security/advisories/new
-    about: Sicherheitslücken bitte vertraulich über GitHub Security Advisories melden, nicht als öffentliches Issue.
-  - name: Dokumentation
-    url: https://github.com/niklask52t/bidrix#readme
-    about: Installation, Konfiguration, Backup, Fehlerbehebung und Spielregeln.
+# Kontakt-Links (Sicherheitsmeldungen, Dokumentation) brauchen die endgültige Repository-Adresse und werden erst nach
+# der Veröffentlichung ergänzt – Anleitung: docs/publishing.md, Abschnitt „Issue-Vorlagen und Sicherheitsmeldungen“.

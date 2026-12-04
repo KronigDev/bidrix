@@ -33,7 +33,7 @@ Einen lokalen Server mit Datenbank und Vite-Dev-Server startest du wie in
 - **Server ist autoritativ.** Neue Spielaktionen folgen dem Muster: Zod-Validierung → Rollen-/Raum-/Teilnehmerprüfung
   → Transaktion mit Zeilensperre → Versions- und Idempotenzprüfung → COMMIT → Broadcast.
 - **Nichts Geheimes beim Client.** Lösungen und Aliasse nur in `projectHost`; private Antwortlisten nur für ihre
-  Eigentümer. Neue Felder in öffentlichen Projektionen brauchen einen Test, der das Leck ausschließt.
+  Eigentümer, Teamlisten nur für das eigene Team. Neue Felder in öffentlichen Projektionen brauchen einen Test, der das Leck ausschließt.
 - **PostgreSQL ist die einzige Datenbank**, auch in Tests. Kein SQLite, keine Mocks der Datenbank in
   Integrationstests.
 - **Keine Pflicht-Abhängigkeiten von externen Diensten**, CDNs oder Telemetrie. Schriften und Assets bleiben lokal.
@@ -43,6 +43,14 @@ Einen lokalen Server mit Datenbank und Vite-Dev-Server startest du wie in
 - **Keine Geheimnisse** im Repository, im Frontend-Bundle oder in Logs.
 - **Tests zuerst:** erst ein fehlschlagender Test, dann die Implementierung. Engine-Tests deterministisch (Fake-Zeit,
   Seeds). Nichts deaktivieren, um grün zu werden.
+
+### Neue oder geänderte Kommandos
+
+Erlaubte Phasen, Rollen und Undo-Verhalten stehen in `TRANSITIONS` (`packages/shared/src/transitions.ts`). Wer dort
+etwas ändert, aktualisiert [docs/game-state-machine.md](docs/game-state-machine.md) (Tabelle:
+`node scripts/print-transitions.ts`); `packages/game-engine/test/docs-sync.test.ts` schlägt fehl, wenn ein Kommando
+oder eine Phase dort fehlt. Neue Ereignisse mit Regie- und öffentlicher Variante: Grenzen von `eventsFor` beachten
+([ARCHITECTURE.md](ARCHITECTURE.md#bekannte-grenzen)).
 
 ### Datenbankänderungen
 

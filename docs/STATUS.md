@@ -3,6 +3,40 @@
 Fortlaufender Stand, Entscheidungen und Testresultate (siehe `AGENTS.md`). Es steht hier nur, was tatsächlich
 ausgeführt wurde.
 
+## Aktueller Stand (2026-12-05)
+
+Version 0.1.0, unveröffentlicht. Kein Remote, nichts gepusht, kein Release-Image. Umgesetzt sind Bietformat, Team- und
+Einzelmodus, Teamlisten, neue Oberfläche, 15 Fragensets und die Dokumentation (Tasks 1–23 des Plans
+`docs/superpowers/plans/2026-12-04-bidrix.md`).
+
+### Zuletzt ausgeführte Prüfungen
+
+| Prüfung                                      | Datum         | Ergebnis                                                          |
+| -------------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| `pnpm typecheck`                             | 2026-12-05    | grün                                                              |
+| `pnpm lint`                                  | 2026-12-05    | grün                                                              |
+| `pnpm test` (alle Vitest-Projekte, Docker)   | 2026-12-05    | 72 Testdateien, 963 Tests grün (85 s)                             |
+| `pnpm e2e` Lauf D                            | 2026-12-04/05 | 17 von 17 grün (Chromium 11, Firefox 1, WebKit 5), 10,8 min       |
+| `pnpm e2e` Lauf E                            | 2026-12-04/05 | 17 von 17 grün, 10,7 min, direkt nach Lauf D, ohne Wiederholungen |
+| Ops-Drill (Parallelbetrieb, Backup, Restore) | 2026-12-04    | bestanden, siehe unten                                            |
+
+Die E2E-Läufe D und E stammen aus Task 22 (Lauf C davor: 16 grün, 1 WebKit-Flake, danach behoben). Für diese
+Dokumentation wurde E2E nicht erneut ausgeführt.
+
+### Offen
+
+- **Task 24:** Lasttest (`pnpm load`) und Schlussprüfungen (Sicherheit, Barrierefreiheit, Gesamt-Review) stehen aus.
+  Es gibt deshalb noch keine Leistungszahlen für Bidrix.
+- Marken- und Namensprüfung für „Bidrix“ (Eigentümer, siehe [publishing.md](publishing.md)).
+- Bekannte Einschränkungen: Präsentation und Zuschauer-Ansicht kündigen in der Auflösung aufgedeckte Lösungen nicht
+  für Screenreader an; `points` je Antwort ist ohne Wirkung; die Grenzen von `eventsFor`
+  ([ARCHITECTURE.md](../ARCHITECTURE.md#bekannte-grenzen)). Laut Review von Task 18 zurückgestellt und seither nicht
+  erneut geprüft: die Reihenfolge im Raster der Zuschauer-Ansicht.
+- Behoben in Task 23: Die Zeitansage der Bühne („Noch 1 Sekunde/n“) ist jetzt pluralisiert (Test in
+  `apps/web/test/i18n.test.ts`).
+- Die Beobachtung aus dem Ops-Drill (`game_history.rounds` = 0, wenn das Spiel aus dem Zwischenstand der ersten Runde
+  beendet wird) ist dokumentiert ([api.md](api.md#spielhistorie)); `rounds` zählt `roundsPlayed`.
+
 ## Ops-Drill 2026-12-04
 
 Host: Windows 11 mit Docker Desktop, Skripte in Git Bash. Geheimnisse: Wegwerfwerte aus `openssl rand -hex 32`, nur als

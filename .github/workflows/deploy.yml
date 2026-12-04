@@ -1,5 +1,6 @@
 # Produktiv-Deployment auf den eigenen Server über einen selbst gehosteten Runner (Label `bidrix-prod`).
-# Läuft nur, nachdem die CI für einen Push auf `main` grün war – nie für Pull Requests oder Forks.
+# Läuft nur, nachdem die CI für einen Push auf `main` grün war – nie für Pull Requests oder Forks – und nur, wenn die
+# Repository-Variable `BIDRIX_DEPLOY` auf `true` steht (Settings → Secrets and variables → Actions → Variables).
 # Server-Einrichtung: docs/operations.md, Abschnitt „Automatisches Deployment“.
 name: Deploy
 
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   deploy:
     if: >-
-      github.repository == 'niklask52t/bidrix' && (
+      vars.BIDRIX_DEPLOY == 'true' && (
         (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
         (github.event.workflow_run.conclusion == 'success' &&
          github.event.workflow_run.event == 'push' &&
@@ -29,7 +30,6 @@ jobs:
     runs-on: [self-hosted, linux, bidrix-prod]
     environment:
       name: production
-      url: https://bidrix.kronig.net
     timeout-minutes: 30
     env:
       APP_DIR: /opt/bidrix/app

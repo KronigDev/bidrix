@@ -4,8 +4,9 @@ Gilt für alle Menschen und Agenten, die an diesem Repository arbeiten.
 
 ## Quellen der Wahrheit
 
-- Auftrag: `docs/auftrag.md` (verbindlich). Architektur: `docs/superpowers/specs/2026-12-03-bidrix-design.md`.
-- Pläne: `docs/superpowers/plans/`. Fortlaufender Stand, Entscheidungen und Testresultate: `docs/STATUS.md`.
+- Auftrag: `docs/auftrag.md` (verbindlich). Architektur und Spezifikation:
+  `docs/superpowers/specs/2026-12-04-bidrix-design.md` (Stand 2026-12-04).
+- Pläne: `docs/superpowers/plans/` (aktuell `2026-12-04-bidrix.md`). Entscheidungen: `docs/decisions/`. Fortlaufender Stand, Entscheidungen und Testresultate: `docs/STATUS.md`.
 
 ## Nicht verhandelbar
 
@@ -14,10 +15,18 @@ Gilt für alle Menschen und Agenten, die an diesem Repository arbeiten.
 - Der Server ist autoritativ. Clients erhalten nur die Projektion ihrer Rolle (`projectHost`, `projectPlayer`,
   `projectPublic`). Unaufgedeckte Lösungen und Aliasse verlassen den Server nur in Host-Payloads.
 - Private Antwortlisten sind nur für ihre Eigentümer lesbar – auch nicht für Moderator, Zuschauer oder Präsentation.
+  Teamlisten sind nur für die aktuellen Mitglieder des Teams lesbar.
 - Jede Spielaktion: Zod-Validierung → Rollen-/Raum-/Teilnehmerprüfung → Transaktion mit Zeilensperre →
   Versions- und Idempotenzprüfung (`actionId`) → COMMIT → erst dann Broadcast/Bestätigung.
 - Keine Geheimnisse im Repo, im Frontend-Bundle oder in Logs. Keine Standardpasswörter.
 - MIT-Lizenz; Copyright- und Lizenzhinweise bleiben erhalten. Keine PietSmiet-Assets oder -Inhalte.
+- Listrix (Ursprungsprojekt) wird nur gelesen, nie verändert; seine Container und Volumes bleiben unberührt.
+
+## Dokumentation
+
+- `TRANSITIONS` und `docs/game-state-machine.md` synchron halten (Test `docs-sync`); Beispiele in
+  `docs/question-set-format.md` werden von `scripts/docs/examples.test.ts` geprüft.
+- Nutzerrelevante Änderungen in `CHANGELOG.md` unter `[Unreleased]` eintragen; Testläufe in `docs/STATUS.md`.
 
 ## Code
 

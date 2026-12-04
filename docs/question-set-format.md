@@ -34,8 +34,7 @@ Die Beispiele auf dieser Seite werden automatisch geprüft (`scripts/docs/exampl
 | `hints`           | Liste von Texten               | höchstens 5, je höchstens 300 Zeichen                                     |
 | `source`          | Text oder `null`               | höchstens 500 Zeichen; Quelle der Liste                                   |
 | `asOf`            | Datum `JJJJ-MM-TT` oder `null` | Datenstand bei Listen, die sich ändern können                             |
-| `thinkingSeconds` | Zahl, `null` oder weglassen    | optional: 10–600, `null` = unbegrenzt, weglassen = Raumeinstellung        |
-| `answerSeconds`   | Zahl, `null` oder weglassen    | optional: 5–300, `null` = unbegrenzt, weglassen = Raumeinstellung         |
+| `thinkingSeconds` | Zahl, `null` oder weglassen    | optional: 30–1800, `null` = unbegrenzt, weglassen = Raumeinstellung       |
 | `ordered`         | `true`/`false`                 | `true` = Rangfolge; dann braucht jede Antwort einen eindeutigen `rank`    |
 | `mediaRef`        | Text oder `null`               | höchstens 500 Zeichen; nur eine Referenz, der Server lädt nichts herunter |
 | `answers`         | Liste von Antworten            | 1–200                                                                     |
@@ -47,7 +46,7 @@ Die Beispiele auf dieser Seite werden automatisch geprüft (`scripts/docs/exampl
 | `id`      | Text             | 1–64 Zeichen, eindeutig innerhalb der Frage                                              |
 | `text`    | Text             | 1–200 Zeichen, die angezeigte Lösung                                                     |
 | `aliases` | Liste von Texten | höchstens 30, je 1–200 Zeichen: weitere akzeptierte Schreibweisen, Abkürzungen, Synonyme |
-| `points`  | Zahl oder `null` | 1–100; `null` = `pointsPerAnswer` des Raums                                              |
+| `points`  | Zahl oder `null` | 1–100 oder `null`; wird gespeichert und exportiert, aber vom Spiel nicht verwendet       |
 | `rank`    | Zahl oder `null` | 1–500; Platz in der Rangfolge, Pflicht bei `ordered: true`                               |
 
 ### Regeln über Felder hinweg
@@ -58,6 +57,8 @@ Die Beispiele auf dieser Seite werden automatisch geprüft (`scripts/docs/exampl
   Unicode-NFKC, Kleinschreibung, Satzzeichen und Symbole werden zu Leerzeichen, mehrfache Leerzeichen
   zusammengefasst. „St. Gallen“ und „st gallen“ gelten also als gleich.
 - Bei `ordered: true` braucht jede Antwort einen `rank`, und alle Ränge müssen verschieden sein.
+- Fragen mit weniger als 10 Antworten werden angenommen, Import und API melden aber eine Warnung
+  `TOO_FEW_ANSWERS` („Zu wenige Antworten zum Bieten“): Ohne genug Lösungen gibt es kaum etwas zu bieten.
 - Beim Spielen erkennt der Server zusätzlich Schreibweisen mit gefalteten Umlauten (ä → ae, ß → ss), ohne Akzente
   und ohne Leerzeichen als exakten Treffer; dafür sind keine Aliasse nötig. Gewertet wird trotzdem nur durch die Regie.
 
@@ -84,7 +85,7 @@ Die Beispiele auf dieser Seite werden automatisch geprüft (`scripts/docs/exampl
       "hints": ["Es sind fünf Staaten."],
       "source": "Wikipedia: Schweiz",
       "asOf": null,
-      "answerSeconds": 20,
+      "thinkingSeconds": 120,
       "ordered": false,
       "mediaRef": null,
       "answers": [
@@ -127,6 +128,23 @@ Weitere vollständige Beispiele sind die mitgelieferten Sets in `content/questio
 - **API für Skripte und KI:** `POST /api/v1/question-sets/validate` (Trockenlauf) und `POST /api/v1/question-sets`,
   siehe [ai-lists.md](ai-lists.md).
 
+**Punkte je Antwort.** `points` stammt aus dem Austauschformat und bleibt aus Kompatibilitätsgründen erhalten: Der
+Wert wird gespeichert, im Editor nicht angezeigt und beim Export wieder ausgegeben. Die Wertung in Bidrix richtet sich
+ausschließlich nach Geboten (siehe [rules.md](rules.md#wertung)); `points` hat keinen Einfluss auf das Spiel.
+
+### Import älterer Listrix-Dateien
+
+Bidrix ist aus dem Projekt Listrix hervorgegangen (siehe [NOTICE.md](../NOTICE.md)). Dateien im Format
+`listrix.question-set`, Version 1, werden beim Import (Oberfläche und `/api/v1`) weiterhin angenommen und in das
+Bidrix-Format umgewandelt:
+
+- unbekannte Felder (z. B. `answerSeconds` oder alte Modusfelder) werden verworfen statt abgelehnt,
+- `points` wird auf `null` gesetzt,
+- `thinkingSeconds` wird auf 30–1800 begrenzt (`null` bleibt „Raumeinstellung“).
+
+Kollisions- und Rangprüfung sind dieselben wie beim Bidrix-Format. Export und JSON Schema kennen nur
+`bidrix.question-set`.
+
 Importierte Sets sind private Entwürfe. Die `id`-Werte der Datei werden beim Import durch Datenbank-IDs ersetzt; der
 Export enthält die aktuellen IDs.
 
@@ -141,7 +159,7 @@ Kopfzeile; Spalten werden über ihren Namen gefunden, die Reihenfolge ist egal.
 | `answer`   | ja      | Lösung                                                                                                              |
 | `category` | nein    | Kategorie der Frage (aus der ersten Zeile der Frage); leer = „Allgemein“                                            |
 | `aliases`  | nein    | Weitere Schreibweisen, getrennt durch `\|`                                                                          |
-| `points`   | nein    | Ganze Zahl 1–100; leer = Raumeinstellung                                                                            |
+| `points`   | nein    | Ganze Zahl 1–100; wird gespeichert und exportiert, vom Spiel aber nicht verwendet                                   |
 | `rank`     | nein    | Ganze Zahl; hat irgendeine Zeile einer Frage einen Rang, ist die Frage geordnet und alle ihre Zeilen brauchen einen |
 | `hint`     | nein    | Hinweis; die verschiedenen Hinweise aller Zeilen einer Frage werden gesammelt (höchstens 5)                         |
 | `source`   | nein    | Quelle (aus der ersten Zeile der Frage)                                                                             |
@@ -154,7 +172,7 @@ Format-Details:
   verdoppeln (RFC 4180). Eine UTF-8-BOM am Anfang wird ignoriert, leere Zeilen werden übersprungen.
 - CSV kennt keine Set-Metadaten: Titel, Beschreibung, Kategorie, Schwierigkeit, Schlagwörter, Sprache und
   Sichtbarkeit werden beim Import in der Oberfläche eingegeben.
-- Nicht in CSV abbildbar: `description`, `mediaRef` und eigene Zeiten je Frage. Für alles davon JSON verwenden.
+- Nicht in CSV abbildbar: `description`, `mediaRef` und eine eigene Überlegungszeit je Frage. Für alles davon JSON verwenden.
 - Die Vorschau (`POST /api/question-sets/import/csv/preview`) meldet Fehler mit Zeilennummer; importiert wird nur
   eine fehlerfreie Datei.
 - Beim Export (`?format=csv`) schreibt Bidrix `;` als Trennzeichen, CRLF-Zeilenenden und eine BOM (damit

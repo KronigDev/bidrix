@@ -3,9 +3,12 @@
 Bidrix
 Copyright (c) 2026 Niklas Kronig
 
-Bidrix basiert auf Listrix (MIT, Copyright (c) 2026 Niklas Kronig).
+Bidrix ist aus dem Projekt Listrix hervorgegangen (MIT, Copyright (c) 2026 Niklas Kronig): Der Code wurde als Fork
+übernommen und für das Bietformat umgebaut. Infrastruktur, Konten, Fragenset-Verwaltung und große Teile der Oberfläche
+stammen von dort; Bidrix liest Fragensets im Format `listrix.question-set` weiterhin ein.
 
-<!-- Platzhalter: Rechteinhaber vor der Veröffentlichung bestätigen (siehe LICENSE und AUTHORS.md). -->
+<!-- Platzhalter: Rechteinhaber vor der Veröffentlichung bestätigen (siehe LICENSE, AUTHORS.md und
+     docs/publishing.md). -->
 
 Dieses Projekt steht unter der MIT-Lizenz (siehe [LICENSE](LICENSE)). Wer Bidrix oder wesentliche Teile davon
 weitergibt – auch verändert, als Fork oder in einem anderen Produkt –, muss den Copyright-Hinweis und den
@@ -49,7 +52,11 @@ Die Release-Images enthalten eine Software-Stückliste (SBOM) als Attestierung, 
 
 - Logo, Bildmarke und Icons wurden für Bidrix neu gestaltet und unterliegen der MIT-Lizenz des Projekts
   (Regeln für den Einsatz: [BRAND.md](BRAND.md)).
-- Bidrix ist ein unabhängiges Projekt. Es verwendet keine Logos, Assets, Namen oder Inhalte anderer Quizshows oder
-  Marken und steht mit keiner in Verbindung.
+- **Spielprinzip:** Bidrix setzt das Bietformat „Wer bietet mehr?“ um, das als Spielidee von PietSmiet bekannt ist.
+  Die Regeln wurden nach der öffentlichen Beschreibung des Formats nachgebaut. Bidrix ist ein unabhängiges
+  Fanprojekt, steht mit PietSmiet in keiner Verbindung und wird von PietSmiet weder unterstützt noch geprüft. Es
+  verwendet keine Logos, Assets, Grafiken, Sounds, Videos oder Fragen von PietSmiet oder anderen Quizshows.
+- **Name:** „Bidrix“ ist eine Eigenschöpfung. Eine Marken- und Namensrecherche wurde **noch nicht** durchgeführt; sie
+  steht vor einer öffentlichen Veröffentlichung aus (siehe [docs/publishing.md](docs/publishing.md)).
 - Die mitgelieferten Fragensets (`content/question-sets/`) wurden für dieses Projekt zusammengestellt. Sie enthalten
   Faktenlisten mit Quellenangabe je Frage und stehen unter der MIT-Lizenz des Projekts.

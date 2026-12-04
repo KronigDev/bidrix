@@ -20,8 +20,8 @@ body:
     attributes:
       label: Schritte zum Nachvollziehen
       placeholder: |
-        1. Raum mit Modus „Reihum“ anlegen
-        2. Zwei Spieler beitreten lassen
+        1. Raum im Teammodus mit zwei Teams anlegen
+        2. Je einen Spieler pro Team beitreten lassen
         3. …
     validations:
       required: true

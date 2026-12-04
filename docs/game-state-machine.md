@@ -7,196 +7,294 @@ apply(state, command, { now, actor, random, newId }) → { ok, state, events, sc
 ```
 
 Der Server ist die einzige Instanz, die `apply` aufruft. Clients senden Kommandos und erhalten ausschließlich die
-Projektion ihrer Rolle (`projectHost`, `projectPlayer`, `projectPublic`).
+Projektion ihrer Rolle (`projectHost`, `projectPlayer`, `projectPublic`, siehe [roles.md](roles.md)). Die Regeln aus
+Spielersicht stehen in [rules.md](rules.md).
+
+Quelle der Wahrheit für die Tabelle unten ist `TRANSITIONS` in `packages/shared/src/transitions.ts` (reine Daten, damit
+auch das Web erlaubte Regie-Aktionen ableiten kann); `node scripts/print-transitions.ts` gibt sie als Markdown aus. Der
+Test `packages/game-engine/test/docs-sync.test.ts` prüft, dass diese Seite jedes Kommando und jede Phase nennt.
+
+## Seiten
+
+Die Engine kennt **Seiten** (`sides`). Im Teammodus (`teamMode: 'teams'`) ist eine Seite ein Team (bis zu 8 Teams mit
+je bis zu 8 Mitgliedern; leere Teams sind erlaubt), im Einzelmodus (`'solo'`) ist jeder Spieler eine eigene Seite (die
+Seiten-ID ist die Spieler-ID). Punkte gehören der Seite. Ein Spiel braucht mindestens zwei Seiten.
+
+Mit `game.start` werden die Seiten **eingefroren** (`sidesFrozen`): Teams lassen sich danach nicht mehr anlegen oder
+entfernen (`SIDES_FROZEN`), wohl aber umbenennen und umfärben. Spieler können weiterhin zwischen Teams verschoben werden
+oder später beitreten (Teammodus, wenn `allowLateJoin`); im Einzelmodus ist ein Beitritt nach dem Start nicht möglich
+(`LATE_JOIN_DISABLED`). Entfernte Spieler bleiben mit `removed: true` im Zustand, ihre Seite bleibt bestehen.
 
 ## Phasen
 
-| Phase              | Bedeutung                                                                         |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `lobby`            | Raum offen, Spieler treten bei und melden Bereitschaft                            |
-| `round_prep`       | Rundenvorbereitung: Moderator sieht die nächste Frage, Spieler noch nicht         |
-| `round_intro`      | Rundeneinführung: Frage, Kategorie, Hinweise sichtbar; Listen bereits bearbeitbar |
-| `thinking`         | Überlegungsphase mit (optional unbegrenztem) Timer, private Listen bearbeitbar    |
-| `thinking_done`    | Überlegungsphase beendet, Listen standardmäßig gesperrt                           |
-| `player_select`    | Spielerreihenfolge steht, Moderator bestätigt den Startspieler                    |
-| `answering`        | Ein Spieler ist am Zug, Antwort-Timer läuft                                       |
-| `answer_submitted` | Antwort eingereicht, wartet auf Bewertung                                         |
-| `answer_review`    | Moderator hat eine Antwort erfasst oder einer Lösung zugeordnet und bewertet      |
-| `round_resolution` | Rundenauflösung: Restantworten aufdecken (0 Punkte)                               |
-| `standings`        | Zwischenstand                                                                     |
-| `finished`         | Spielende mit Ergebnis                                                            |
-| `paused`           | Pausiert; `resumePhase` und Timer-Restzeit bleiben erhalten                       |
-| `aborted`          | Abgebrochen                                                                       |
+| Phase              | Bedeutung                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `lobby`            | Raum offen: Spieler treten bei, Teams werden angelegt und zugeordnet                            |
+| `round_prep`       | Rundenvorbereitung: Regie sieht die nächste Frage samt Lösungen, Spieler noch nicht             |
+| `round_intro`      | Frage, Kategorie, Hinweise und (mit `showAnswerCount`) die Länge der Lösungsliste sind sichtbar |
+| `thinking`         | Überlegungszeit (Timer oder unbegrenzt); private Listen und Teamlisten bearbeitbar              |
+| `bidding`          | Bietphase: die Seite am Zug erhöht oder passt                                                   |
+| `proving`          | Beweisphase der höchstbietenden Seite: Begriffe werden eingereicht und von der Regie gewertet   |
+| `round_resolution` | Ergebnis der Runde steht fest; die Regie deckt übrige Lösungen auf                              |
+| `standings`        | Zwischenstand                                                                                   |
+| `finished`         | Spielende mit Rangliste                                                                         |
+| `paused`           | Pausiert; `paused.resumePhase` und die Timer-Restzeit bleiben erhalten                          |
+| `aborted`          | Abgebrochen                                                                                     |
 
-```mermaid
-stateDiagram-v2
-  [*] --> lobby
-  lobby --> round_prep: game.start
-  round_prep --> round_intro: round.intro
-  round_prep --> round_prep: round.skip
-  round_intro --> thinking: thinking.start
-  thinking --> thinking_done: thinking.end / Timer / alle fertig
-  thinking_done --> player_select: turns.open
-  player_select --> answering: turn.start
-  answering --> answer_submitted: answer.submit (Spieler)
-  answering --> answer_review: answer.record (Moderator)
-  answer_submitted --> answer_review: answer.assign
-  answer_submitted --> answering: answer.judge
-  answer_review --> answering: answer.judge
-  answering --> answering: answer.pass / Zeit / turn.switch / turn.skip
-  answering --> round_resolution: Rundenende
-  answer_submitted --> round_resolution: Rundenende
-  answer_review --> round_resolution: Rundenende
-  round_resolution --> standings: standings.show
-  standings --> round_prep: round.next
-  standings --> finished: round.next (letzte Runde)
-  round_resolution --> round_prep: round.repeat
-  standings --> round_prep: round.repeat
-  round_prep --> finished: round.skip (keine Frage mehr)
-  finished --> [*]
+`finished` und `aborted` sind Endzustände: dort liefert jedes Kommando außer `score.adjust` und `undo` (nur in
+`finished`) `INVALID_TRANSITION`.
+
+Typischer Ablauf einer Runde:
+
 ```
-
-Von jeder laufenden Phase führt `game.pause` nach `paused` und `game.resume` zurück; `game.end` führt nach
-`finished`, `game.abort` nach `aborted`. Ein per `standings.show` gewerteter, noch nicht per `round.next` gezählter Rundenstand wird bei `game.end` mitgezählt (`roundsPlayed`); eine offene Runde nicht.
+lobby ─game.start─▶ round_prep ─round.intro─▶ round_intro ─thinking.start─▶ thinking
+thinking ─thinking.end / Timer / alle fertig─▶ bidding ─(nur Höchstbietende übrig | Obergrenze | bidding.close | bid.award)─▶ proving
+proving ─(Gebot erreicht | maxStrikes Kreuze | Timer | proof.end)─▶ round_resolution ─standings.show─▶ standings
+standings ─round.next─▶ round_prep  (oder finished; bei Gleichstand und tieBreak 'tiebreak_round' eine Stechrunde)
+```
 
 ## Kommandos
 
-Jedes Kommando kann `expectedVersion` tragen. Die Prüfreihenfolge ist: Rolle → Version → Phase → fachliche Regeln.
-Erfolgreiche Kommandos erhöhen `version` um genau 1. Fehlgeschlagene Kommandos verändern nichts.
+| Kommando            | Erlaubte Phasen                                                                                                   | Rolle        | Undo |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------ | ---- |
+| `player.add`        | `lobby`, `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`, `paused` | system, host | nein |
+| `player.remove`     | wie `player.add`                                                                                                  | host, system | nein |
+| `player.rename`     | wie `player.add`                                                                                                  | host         | nein |
+| `player.ready`      | `lobby`                                                                                                           | player       | nein |
+| `player.chooseTeam` | wie `player.add`                                                                                                  | player       | nein |
+| `team.create`       | `lobby`                                                                                                           | host         | nein |
+| `team.update`       | wie `player.add`                                                                                                  | host         | nein |
+| `team.remove`       | `lobby`                                                                                                           | host         | nein |
+| `team.assign`       | wie `player.add`                                                                                                  | host         | nein |
+| `game.start`        | `lobby`                                                                                                           | host         | nein |
+| `round.intro`       | `round_prep`                                                                                                      | host         | nein |
+| `round.skip`        | `round_prep`, `round_intro`                                                                                       | host         | nein |
+| `thinking.start`    | `round_intro`                                                                                                     | host         | nein |
+| `thinking.done`     | `thinking`                                                                                                        | player       | nein |
+| `thinking.end`      | `thinking`                                                                                                        | host         | ja   |
+| `timer.pause`       | `thinking`, `bidding`, `proving`                                                                                  | host         | nein |
+| `timer.resume`      | `thinking`, `bidding`, `proving`                                                                                  | host         | nein |
+| `timer.adjust`      | `thinking`, `bidding`, `proving`, `paused`                                                                        | host         | nein |
+| `timer.reset`       | `thinking`, `bidding`, `proving`                                                                                  | host         | nein |
+| `timer.expire`      | `thinking`, `bidding`, `proving`                                                                                  | system       | nein |
+| `bidding.setOpener` | `bidding`                                                                                                         | host         | ja   |
+| `bid.place`         | `bidding`                                                                                                         | player, host | ja   |
+| `bid.pass`          | `bidding`                                                                                                         | player, host | ja   |
+| `bid.award`         | `bidding`                                                                                                         | host         | ja   |
+| `bidding.close`     | `bidding`                                                                                                         | host         | ja   |
+| `proof.submit`      | `proving`                                                                                                         | player       | nein |
+| `proof.record`      | `proving`                                                                                                         | host         | ja   |
+| `proof.judge`       | `proving`                                                                                                         | host         | ja   |
+| `proof.strike`      | `proving`                                                                                                         | host         | ja   |
+| `proof.end`         | `proving`                                                                                                         | host         | ja   |
+| `round.end`         | `round_intro`, `thinking`, `bidding`                                                                              | host         | ja   |
+| `reveal.one`        | `round_resolution`                                                                                                | host         | ja   |
+| `reveal.all`        | `round_resolution`                                                                                                | host         | ja   |
+| `standings.show`    | `round_resolution`                                                                                                | host         | ja   |
+| `round.next`        | `standings`                                                                                                       | host         | nein |
+| `round.repeat`      | `round_resolution`, `standings`                                                                                   | host         | nein |
+| `score.adjust`      | alle außer `lobby` und `aborted`                                                                                  | host         | ja   |
+| `game.pause`        | `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`                    | host, system | nein |
+| `game.resume`       | `paused`                                                                                                          | host         | nein |
+| `game.end`          | `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`, `paused`          | host         | nein |
+| `game.abort`        | alle außer `finished` und `aborted`                                                                               | host         | nein |
+| `undo`              | `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`, `finished`        | host         | nein |
 
-| Kommando         | Erlaubte Phasen                                                                                                                                                                    | Rolle        | Undo |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---- |
-| `player.add`     | `lobby`, `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`    | system       | nein |
-| `player.remove`  | `lobby`, `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`    | host, system | nein |
-| `player.rename`  | `lobby`, `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`    | host         | nein |
-| `player.reorder` | `lobby`, `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`    | host         | nein |
-| `player.sitOut`  | `lobby`, `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`    | host         | ja   |
-| `player.ready`   | `lobby`                                                                                                                                                                            | player       | nein |
-| `game.start`     | `lobby`                                                                                                                                                                            | host         | nein |
-| `round.intro`    | `round_prep`                                                                                                                                                                       | host         | nein |
-| `round.skip`     | `round_prep`, `round_intro`                                                                                                                                                        | host         | nein |
-| `thinking.start` | `round_intro`                                                                                                                                                                      | host         | nein |
-| `thinking.done`  | `thinking`                                                                                                                                                                         | player       | nein |
-| `thinking.end`   | `thinking`                                                                                                                                                                         | host         | ja   |
-| `timer.pause`    | `thinking`, `answering`                                                                                                                                                            | host         | nein |
-| `timer.resume`   | `thinking`, `answering`                                                                                                                                                            | host         | nein |
-| `timer.adjust`   | `thinking`, `answering`, `paused`                                                                                                                                                  | host         | nein |
-| `timer.reset`    | `thinking`, `answering`                                                                                                                                                            | host         | nein |
-| `timer.expire`   | `thinking`, `answering`                                                                                                                                                            | system       | nein |
-| `turns.open`     | `thinking_done`                                                                                                                                                                    | host         | ja   |
-| `turn.start`     | `player_select`                                                                                                                                                                    | host         | ja   |
-| `turn.switch`    | `answering`, `answer_submitted`, `answer_review`                                                                                                                                   | host         | ja   |
-| `turn.skip`      | `answering`, `answer_submitted`, `answer_review`                                                                                                                                   | host, system | ja   |
-| `answer.submit`  | `answering`                                                                                                                                                                        | player       | nein |
-| `answer.record`  | `answering`                                                                                                                                                                        | host         | ja   |
-| `answer.assign`  | `answer_submitted`, `answer_review`                                                                                                                                                | host         | ja   |
-| `answer.judge`   | `answer_submitted`, `answer_review`                                                                                                                                                | host         | ja   |
-| `answer.pass`    | `answering`                                                                                                                                                                        | player, host | ja   |
-| `round.end`      | `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`                                                                      | host         | ja   |
-| `reveal.one`     | `round_resolution`                                                                                                                                                                 | host         | ja   |
-| `reveal.all`     | `round_resolution`                                                                                                                                                                 | host         | ja   |
-| `standings.show` | `round_resolution`                                                                                                                                                                 | host         | ja   |
-| `round.next`     | `standings`                                                                                                                                                                        | host         | nein |
-| `round.repeat`   | `round_resolution`, `standings`                                                                                                                                                    | host         | nein |
-| `score.adjust`   | `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`, `finished` | host         | ja   |
-| `game.pause`     | `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`                       | host, system | nein |
-| `game.resume`    | `paused`                                                                                                                                                                           | host         | nein |
-| `game.end`       | `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`             | host         | nein |
-| `game.abort`     | `lobby`, `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `paused`    | host         | nein |
-| `undo`           | `round_prep`, `round_intro`, `thinking`, `thinking_done`, `player_select`, `answering`, `answer_submitted`, `answer_review`, `round_resolution`, `standings`, `finished`           | host         | nein |
+„Undo: ja“ heißt: Das Kommando legt einen Undo-Snapshot an. Jedes Kommando kann `expectedVersion` tragen; passt sie
+nicht zur aktuellen Version, scheitert es mit `STALE_VERSION`. Der Server verlangt `expectedVersion` bei jedem
+Regie-Kommando.
 
-`system` sind serverinterne Auslöser (Beitritt nach geprüfter Einladung, Timer-Ablauf). Spieler können keine
-Moderator- oder Systemkommandos auslösen.
+### Lobby, Spieler und Teams
 
-## Fehlercodes
+| Kommando            | Felder                                         | Wirkung                                                                                                                                                                                  |
+| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `player.add`        | `player { id, name, avatarSeed, hostManaged }` | `system` fügt beigetretene Spieler mit Gerät hinzu, `host` nur Gastspieler (`hostManaged: true`). Nach dem Start nur im Teammodus mit `allowLateJoin`; `maxPlayers` begrenzt.            |
+| `player.remove`     | `playerId`                                     | In der Lobby wird der Spieler gelöscht, danach als `removed` markiert (seine Seite bleibt).                                                                                              |
+| `player.rename`     | `playerId`, `name`                             | Name 1–32 Zeichen (NFKC, Leerraum zusammengefasst). Im Einzelmodus trägt die Seite den Spielernamen.                                                                                     |
+| `player.ready`      | `ready`                                        | Bereitschaft in der Lobby (nur Anzeige).                                                                                                                                                 |
+| `player.chooseTeam` | `teamId`                                       | Teamwahl durch den Spieler; nur im Teammodus und mit `teamSelection: 'players'`. Nach Spielstart nur, solange der Spieler noch kein Team hat (Spätbeitritt); Wechsel macht die Regie.    |
+| `team.create`       | `team { id, name, color }`                     | Höchstens 8 Teams, Namen eindeutig (ohne Groß-/Kleinschreibung), 1–40 Zeichen.                                                                                                           |
+| `team.update`       | `teamId`, `name?`, `color?`                    | Umbenennen oder Farbe ändern, auch im laufenden Spiel.                                                                                                                                   |
+| `team.remove`       | `teamId`                                       | Nur in der Lobby; Mitglieder verlieren ihre Zuordnung.                                                                                                                                   |
+| `team.assign`       | `playerId`, `teamId` (oder `null`)             | Regie ordnet zu oder verschiebt; höchstens 8 Mitglieder je Team (`TEAM_LIMIT`). Punkte wandern nicht mit.                                                                                |
+| `game.start`        | –                                              | Einzelmodus: legt je aktivem Spieler eine Seite an (Beitrittsreihenfolge, Farben reihum). Braucht ≥ 2 Seiten (`NOT_ENOUGH_SIDES`). Mischt bei `shuffleQuestions` mit gespeichertem Seed. |
 
-| Code                 | Bedeutung                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `FORBIDDEN`          | Rolle darf das Kommando nicht auslösen                                               |
-| `STALE_VERSION`      | `expectedVersion` passt nicht zur aktuellen Version (veralteter Client, Doppelklick) |
-| `INVALID_TRANSITION` | Kommando in dieser Phase nicht erlaubt oder fachlich nicht möglich                   |
-| `NOT_YOUR_TURN`      | Spieler ist nicht am Zug                                                             |
-| `INVALID_PAYLOAD`    | Ungültige Daten (Längen, Zahlenbereiche, Reihenfolgen)                               |
-| `NOT_FOUND`          | Spieler oder Lösung existiert nicht                                                  |
-| `ALREADY_REVEALED`   | Lösung ist bereits aufgedeckt                                                        |
-| `NOT_REVEALED`       | Urteil „Duplikat“ auf eine noch nicht aufgedeckte Lösung                             |
-| `NOTHING_TO_UNDO`    | Kein rückgängig machbarer Schritt                                                    |
-| `NOT_ENOUGH_PLAYERS` | Weniger als `minPlayers`                                                             |
-| `ROOM_FULL`          | `maxPlayers` erreicht                                                                |
-| `LATE_JOIN_DISABLED` | Beitritt nach Spielstart nicht erlaubt                                               |
+`team.create`, `team.update`, `team.remove` und `player.add` (Gastspieler) sendet die Regie nicht über den Socket,
+sondern über HTTP (`/api/rooms/{id}/teams`, `/api/rooms/{id}/participants`), weil dabei auch Datenbankzeilen entstehen;
+der Server führt Engine-Kommando und Datenbankänderung in einer Transaktion aus.
 
-## Regeln der Antwortphase
+### Rundenablauf und Timer
 
-- **Richtig:** Lösung wird aufgedeckt, Punkte laut Modus, Fehlversuchsserie wird zurückgesetzt. Klassisch bleibt der
-  Spieler mit frischem Timer am Zug; Reihum und Ranking wechseln.
-- **Falsch:** optionale Strafpunkte; nach `maxWrongPerTurn` Fehlern wechselt der Zug, der Spieler zählt als erfolglos.
-- **Spielstart:** mit `shuffleQuestions` mischt `game.start` die Fragen mit einem Seed aus `ctx.random` und speichert
-  ihn als `questionSeed` (Ereignis `questions.shuffled`, nur Regie).
-- **Duplikat:** keine Punkte; `duplicateBehavior` `next` (Wechsel) oder `retry` (erneuter Versuch). Verlangt eine
-  Lösung (`answerId` oder zugeordnet), die bereits aufgedeckt ist – sonst `INVALID_PAYLOAD` bzw. `NOT_REVEALED`.
-- **Passen / Zeitablauf:** Wechsel, Spieler zählt als erfolglos. Bei `timeoutBehavior: manual` wird der Timer nur als
-  abgelaufen markiert und der Moderator entscheidet.
-- **Rundenende** automatisch, wenn alle Lösungen gefunden sind (`all_found`), alle berechtigten Spieler seit der
-  letzten richtigen Antwort erfolglos waren oder niemand mehr antworten kann (`all_failed`) oder
-  `maxAttemptsPerRound` erreicht ist (`attempt_limit`); manuell über `round.end` (`host`).
-- **Punkte im Ranking-Modus:** bei geordneten Fragen und `rankScoring` `ascending` = Rang, `descending` =
-  Anzahl − Rang + 1; sonst individueller Punktwert oder `pointsPerAnswer`.
-- **Stechen:** bei `tieBreak: tiebreak_round`, Gleichstand auf Platz 1 und einer unbenutzten Reservefrage folgt eine
-  Stechrunde nur für die Führenden; ohne Reservefrage wird der Sieg geteilt.
+| Kommando         | Felder    | Wirkung                                                                                                                                                      |
+| ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `round.intro`    | –         | Macht die vorbereitete Frage öffentlich.                                                                                                                     |
+| `round.skip`     | –         | Frage gilt als verbraucht; nächste Frage wird vorbereitet, ohne Frage endet das Spiel.                                                                       |
+| `thinking.start` | –         | Startet die Überlegungszeit (Fragenwert `thinkingSeconds` vor Spielkonfiguration; `null` = unbegrenzt, dann kein Timer).                                     |
+| `thinking.done`  | `done`    | Spieler meldet für seine Seite „fertig“ (Seitenflag). Mit `autoEndThinking` endet die Phase, wenn alle Seiten fertig sind, die ein Mitglied mit Gerät haben. |
+| `thinking.end`   | –         | Beendet die Überlegungszeit und eröffnet die Bietphase.                                                                                                      |
+| `timer.pause`    | –         | Hält den Phasen-Timer an (Restzeit eingefroren), nicht das Spiel.                                                                                            |
+| `timer.resume`   | –         | Setzt ihn fort.                                                                                                                                              |
+| `timer.adjust`   | `deltaMs` | ± bis zu 1 h; erreicht die Restzeit 0, läuft der Timer sofort ab (in `paused` erst nach `game.resume`).                                                      |
+| `timer.reset`    | –         | Startet den Timer mit voller Dauer neu.                                                                                                                      |
+| `timer.expire`   | –         | Nur `system` (Timer-Callback des Servers), braucht `expectedVersion`; wirkt erst ab 50 ms vor der Deadline.                                                  |
 
-## Timer
+Timer sind absolute Serverzeitpunkte (`deadlineAt`) bzw. eingefrorene Restzeiten (`remainingMs`); es gibt höchstens
+einen Timer (`kind`: `thinking`, `bid` oder `proof`). Die Engine liefert je Kommando eine `TimerIntent`; der Server plant
+daraus genau einen Callback pro Raum, der `timer.expire` mit der erwarteten Version sendet. Ablauf je Phase:
 
-Timer speichern absolute Serverzeit (`deadlineAt`) oder bei Pause die Restzeit (`remainingMs`). Nach jedem
-erfolgreichen Kommando liefert die Engine einen `TimerIntent`: `set` mit Deadline und neuer Version, solange ein
-Timer läuft, sonst `clear` oder `none`. Der Server plant genau einen Callback pro Raum und sendet bei Ablauf
-`timer.expire` mit der Version, für die er geplant wurde. Veraltete Abläufe scheitern mit `STALE_VERSION` und werden
-verworfen; verfrühte (mehr als 50 ms vor der Deadline) mit `INVALID_TRANSITION`. Clients zeigen den Countdown aus
-`deadlineAt` und ihrem gemessenen Offset zur Serverzeit – es gibt keine Nachricht pro Sekunde.
+- `thinking` → Bietphase beginnt.
+- `bidding` → bei `bidTimeoutBehavior: 'pass'` passt die Seite am Zug (Eintrag mit `timeout: true`); beim
+  Eröffnungsgebot und bei `'manual'` entscheidet die Regie.
+- `proving` → bei `proofTimeoutBehavior: 'fail'` ist der Beweis gescheitert (`reason: 'timeout'`); bei `'manual'`
+  entscheidet die Regie.
 
-## Pause und Serverneustart
+### Bieten
 
-`game.pause` speichert `resumePhase` und ob der Timer lief; die Restzeit wird eingefroren. Während der Pause sind nur
-`game.resume`, `game.end`, `game.abort`, `score.adjust`, `timer.adjust` und Teilnehmerverwaltung erlaubt.
+| Kommando            | Felder              | Wirkung                                                                                                                                     |
+| ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bidding.setOpener` | `sideId`            | Nur solange noch kein Gebot vorliegt; nötig bei `openerRule: 'host'`. Startet die Bietzeit der Eröffnung.                                   |
+| `bid.place`         | `amount`, `sideId?` | Gebot der Seite am Zug. Spieler senden nie `sideId` (sonst `INVALID_PAYLOAD`), die Regie muss sie angeben.                                  |
+| `bid.pass`          | `sideId?`           | Pass der Seite am Zug; die Eröffnung kann nicht gepasst werden (`MUST_OPEN`).                                                               |
+| `bid.award`         | `sideId`, `amount`  | Zuschlag durch die Regie: jede Seite der Runde, jedes Gebot von 1 bis zur Obergrenze (ohne `minBid`/`bidIncrement`), beendet die Bietphase. |
+| `bidding.close`     | –                   | Beendet die Bietphase mit dem aktuellen Höchstgebot.                                                                                        |
 
-Beim Serverstart werden Spiele in laufenden Phasen mit Timer automatisch pausiert; die Restzeit wird aus der letzten
-Heartbeat-Zeit berechnet (siehe Server-Dokumentation). Punkte, Aufdeckungen und private Listen bleiben erhalten.
+Prüfungen bei `bid.place`: Phase, Seite am Zug (`NOT_YOUR_TURN`), Mitgliedschaft (`NOT_ON_SIDE`), Gebot ≥ `minBid` und
+\> Höchstgebot (`BID_TOO_LOW`), Mindestschritt `bidIncrement` (`BID_STEP`), Obergrenze (`BID_TOO_HIGH`). Die
+Obergrenze ist bei `maxBid: 'answer_count'` die Länge der Lösungsliste; bei `'unlimited'` gilt nur die harte Grenze
+`MAX_BID = 1000` des Schemas.
+
+Die eröffnende Seite bestimmt `openerRule`: `rotate` (Rundenindex modulo Anzahl Seiten), `lowest_score` (niedrigster
+Stand, bei Gleichstand die vordere Position), `random` (über `ctx.random`) oder `host` (die Regie wählt per
+`bidding.setOpener`; bis dahin läuft keine Bietzeit). Nach jedem Gebot oder Pass ist die nächste Seite in
+Positionsreihenfolge am Zug, die nicht gepasst hat und nicht das Höchstgebot hält. Die Bietphase endet, wenn keine
+solche Seite mehr übrig ist, wenn ein Gebot die Obergrenze erreicht, mit `bidding.close` oder `bid.award`.
+
+### Beweisen
+
+| Kommando       | Felder                              | Wirkung                                                                                                                                                                       |
+| -------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `proof.submit` | `text`, `noteItemId?`               | Mitglied der Beweisseite reicht einen Begriff ein (1–200 Zeichen, höchstens 20 offene je Beweis). Wartet auf Wertung; der Server legt einen Abgleichshinweis (`match`) an.    |
+| `proof.record` | `text`, `answerId?`, `verdict?`     | Regie erfasst einen mündlich genannten Begriff, optional gleich gewertet – ein Kommando, ein Undo-Schritt. Ohne `verdict` mit `answerId` gilt „richtig“, ohne beides „offen“. |
+| `proof.judge`  | `attemptId`, `verdict`, `answerId?` | Wertet einen offenen Versuch: `correct` und `duplicate` brauchen `answerId`, `wrong` darf keine tragen.                                                                       |
+| `proof.strike` | `delta` (`1` oder `-1`)             | Kreuz manuell setzen oder entfernen (nie unter 0).                                                                                                                            |
+| `proof.end`    | `result` (`success` / `failure`)    | Beendet den Beweis durch die Regie (`reason: 'host'`); ein Erfolg bucht das Gebot auch, wenn noch Begriffe fehlen.                                                            |
+
+Urteile:
+
+- **richtig** (`correct`): Die Lösung wird aufgedeckt (`bySideId` = Beweisseite), Fortschritt +1. Ist die Lösung
+  bereits aufgedeckt → `ALREADY_REVEALED`. Mit `endProofAtTarget` (Standard) endet der Beweis beim Erreichen des
+  Gebots als Erfolg (`reason: 'target'`); ohne geht es weiter, bis die Regie beendet.
+- **falsch** (`wrong`): ein Kreuz.
+- **doppelt** (`duplicate`): Die Lösung muss bereits aufgedeckt sein (sonst `NOT_REVEALED`); ohne Wirkung, mit
+  `duplicateIsStrike` ein Kreuz.
+
+Bei `maxStrikes` Kreuzen ist der Beweis gescheitert (`reason: 'strikes'`). Der Server schlägt Treffer vor, wertet aber
+nie automatisch. Offene Versuche bleiben nach Ende des Beweises mit `verdict: 'pending'` im Protokoll.
+
+### Ergebnis, Auflösung und Stand
+
+`endProof` hält `round.outcome = { result, sideId, bid, correct, strikes, reason, awards }` fest und bucht die Punkte
+(`computeAwards`):
+
+| Ergebnis   | Einstellung                       | Punkte                                                           |
+| ---------- | --------------------------------- | ---------------------------------------------------------------- |
+| Erfolg     | `successPoints: 'bid'`            | Bieterseite + Gebot                                              |
+| Erfolg     | `successPoints: 'bid_plus_extra'` | Bieterseite + Gebot + richtige Begriffe über dem Gebot           |
+| Misserfolg | `failurePoints: 'auto'`           | Teammodus wie `opponents_full`, Einzelmodus wie `opponents_half` |
+| Misserfolg | `opponents_full`                  | jede andere Seite der Runde + Gebot                              |
+| Misserfolg | `opponents_half`                  | jede andere Seite der Runde + ⌊Gebot / 2⌋                        |
+| Misserfolg | `bidder_minus`                    | Bieterseite − Gebot                                              |
+| Misserfolg | `none`                            | keine Punkte                                                     |
+
+| Kommando         | Wirkung                                                                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `round.end`      | Regie beendet die Runde vor dem Beweis (aus `round_intro`, `thinking` oder `bidding`): keine Wertung, `outcome` bleibt `null`.                                                                                 |
+| `reveal.one`     | `answerId`: eine Lösung aufdecken (`bySideId: null`).                                                                                                                                                          |
+| `reveal.all`     | alle übrigen Lösungen aufdecken.                                                                                                                                                                               |
+| `standings.show` | hält den Punktestand nach der Runde in `roundScores` fest und zeigt den Zwischenstand.                                                                                                                         |
+| `round.next`     | Frage gilt als verbraucht, `roundsPlayed` +1. Sind die regulären Runden gespielt (`min(rounds, Fragen)`) oder keine Frage übrig: Stechrunde (siehe unten) oder Spielende; sonst nächste Runde in `round_prep`. |
+| `round.repeat`   | Dieselbe Frage noch einmal: die Punkte der Runde werden als `round_repeat` zurückgebucht, `repeats` +1, zurück in `round_prep`.                                                                                |
+| `score.adjust`   | `sideId`, `delta` (ganzzahlig, ≠ 0, höchstens ±1000), `reason` (1–200 Zeichen). Die Begründung erhält nur die Regie.                                                                                           |
+
+**Gleichstand.** Mit `tieBreak: 'shared'` (Standard) teilen sich alle Seiten auf Platz 1 den Sieg. Mit
+`'tiebreak_round'` und mehreren Seiten auf Platz 1 folgt – solange eine Frage übrig ist – eine Stechrunde nur für diese
+Seiten (`tiebreakSideIds`). Besteht der Gleichstand danach weiter, folgt die nächste Stechrunde, solange Fragen übrig
+sind; gehen sie aus, endet das Spiel mit geteiltem Sieg. Die Führenden werden nach jeder Runde neu aus
+**allen** Seiten nach Punkten bestimmt, auch aus Seiten ohne (verbundene oder nicht entfernte) Mitglieder, denn Punkte
+gehören der Seite: Ein leeres Team oder die Seite eines entfernten Einzelspielers kann also in die Stechrunde kommen;
+die Regie bietet und beweist dann stellvertretend für sie oder legt den Ausgang per `bid.award`/`proof.end` fest.
+
+### Steuerung
+
+| Kommando      | Wirkung                                                                                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game.pause`  | Friert einen laufenden Timer ein, merkt `resumePhase`. `system` pausiert nach einem Serverneustart.                                                                   |
+| `game.resume` | Zurück in `resumePhase`; ein vorher laufender Timer läuft mit der Restzeit weiter.                                                                                    |
+| `game.end`    | Spielende. Eine Runde, deren Stand per `standings.show` festgehalten, aber noch nicht per `round.next` gezählt ist, zählt mit; eine offene Runde wird nicht gewertet. |
+| `game.abort`  | Abbruch ohne Ergebnis.                                                                                                                                                |
+| `undo`        | Stellt den letzten Snapshot wieder her (siehe unten).                                                                                                                 |
 
 ## Undo
 
-Reversible Kommandos (Spalte „Undo“) legen vor ihrer Ausführung einen Snapshot des Spielzustands an (höchstens 50;
-ohne die unveränderlichen Felder `questions` und `config`). `undo` stellt den letzten Snapshot wieder her, bucht
-die Punktedifferenz je Spieler als kompensierende `undo`-Buchungen und plant laufende Timer mit der Restzeit vom
-Zeitpunkt des Snapshots neu.
+Reversible Kommandos (Spalte „Undo“) legen vor ihrer Wirkung einen Snapshot ab; höchstens **50** Snapshots
+(`UNDO_LIMIT`). `undo` stellt den letzten wieder her und bucht die Punktedifferenz je Seite als `undo`-Buchung.
 
-Was ein Undo zurücknimmt: alles, was seit dem Snapshot im Spielzustand passiert ist – also die reversible Aktion
-selbst und alle späteren nicht reversiblen Aktionen derselben Phase (z. B. eine danach eingereichte Antwort).
+- **Undo-Grenzen:** `game.start`, `round.intro`, `round.skip`, `thinking.start`, `round.next`, `round.repeat`,
+  `game.end` und `game.abort` leeren den Stapel. Phasenfortschritt über diese Grenzen und Rundenwechsel werden also
+  nicht rückgängig gemacht; nach Spielende gibt es nur noch Snapshots späterer `score.adjust`.
+- **Nicht Teil von Undo:** Teilnehmerschaft (Seitenzuordnung, Entfernen, Namen, später Beigetretene), Teamnamen und
+  -farben. Sie bleiben beim Undo so, wie sie aktuell sind.
+- **Spielereinreichungen** (`proof.submit`) sind nicht reversibel und bleiben erhalten, wenn ein späteres Urteil
+  zurückgenommen wird; von der Regie erfasste Begriffe (`proof.record`) entfallen mit ihrem Kommando.
+- **Timer:** Ein laufender Timer behält die Restzeit vom Zeitpunkt des Snapshots. `timer.*`, `game.pause` und
+  `game.resume` sind nicht reversibel; ein Snapshot aus einer inzwischen beendeten Pause wird ohne Pause
+  wiederhergestellt.
+- **Nach einem Timerablauf:** `timer.expire` legt keinen Snapshot an. Ein `undo` danach stellt den Stand vor dem
+  letzten reversiblen Kommando wieder her – macht also den Ablauf **und** dieses Kommando (z. B. das letzte Urteil)
+  rückgängig.
 
-Undo-Grenzen – sie leeren den Stapel, davor liegende Aktionen sind nicht mehr rückgängig zu machen:
-`game.start`, `round.intro`, `round.skip`, `thinking.start`, `round.next`, `round.repeat`, `game.end`,
-`game.abort`. Phasenfortschritt bis zur Überlegungsphase und Rundenwechsel sind damit nie Gegenstand eines Undo.
+## Fehlercodes
 
-Was ein Undo immer beibehält:
-
-- die Teilnehmerschaft: später beigetretene Spieler bleiben, entfernte Spieler bleiben entfernt, Umbenennungen
-  bleiben. War ein inzwischen entfernter Spieler im Snapshot am Zug, geht der Zug wie beim Entfernen weiter;
-- eine inzwischen beendete Pause: ein während der Pause angelegter Snapshot wird ohne Pause wiederhergestellt.
-
-Weitere Regeln: Während einer Pause ist kein Undo möglich. Nach dem Rückgängigmachen einer Bewertung ist die Antwort
-wieder offen und kann neu bewertet werden. Es gibt kein Redo.
+| Code                 | Bedeutung                                                                        |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `INVALID_TRANSITION` | Kommando in dieser Phase oder diesem Zustand nicht möglich                       |
+| `FORBIDDEN`          | Rolle darf das Kommando nicht senden                                             |
+| `STALE_VERSION`      | `expectedVersion` passt nicht zur aktuellen Version                              |
+| `NOT_YOUR_TURN`      | Gebot oder Pass einer Seite, die nicht am Zug ist                                |
+| `INVALID_PAYLOAD`    | Schema- oder Wertfehler (z. B. Name zu lang, Spieler sendet `sideId`)            |
+| `NOT_FOUND`          | Spieler, Seite, Lösung oder Versuch unbekannt                                    |
+| `ALREADY_REVEALED`   | Lösung ist schon aufgedeckt                                                      |
+| `NOT_REVEALED`       | „doppelt“ für eine noch verdeckte Lösung                                         |
+| `NOTHING_TO_UNDO`    | Undo-Stapel leer                                                                 |
+| `NOT_ENOUGH_SIDES`   | Spielstart mit weniger als zwei Seiten                                           |
+| `BID_TOO_LOW`        | Gebot unter `minBid` oder nicht über dem Höchstgebot                             |
+| `BID_TOO_HIGH`       | Gebot über der Obergrenze (die Meldung des Servers nennt die Zahl nicht)         |
+| `BID_STEP`           | Erhöhung kleiner als `bidIncrement`                                              |
+| `MUST_OPEN`          | Die eröffnende Seite will passen                                                 |
+| `NOT_ON_SIDE`        | Spieler gehört zu keiner (bzw. nicht zur berechtigten) Seite der Runde           |
+| `TEAM_LIMIT`         | Mehr als 8 Teams oder mehr als 8 Mitglieder                                      |
+| `SIDES_FROZEN`       | Team anlegen/entfernen nach Spielstart                                           |
+| `LATE_JOIN_DISABLED` | Beitritt nach Spielstart nicht möglich (Einzelmodus oder `allowLateJoin: false`) |
+| `ROOM_FULL`          | `maxPlayers` erreicht                                                            |
 
 ## Ereignisse
 
-Jedes Kommando liefert Domänenereignisse mit `audience`: `public` darf an alle Rollen gehen, `host` nur an die
-Regie (z. B. `answer.assigned` und `answer.duplicate`, die auf noch verdeckte Lösungen verweisen können, sowie
-`score.adjusted` mit dem Freitext-Grund). Antwort-IDs in Spiel-Snapshots sind opake UUIDs, die der Server beim
-Erzeugen des Snapshots vergibt; IDs aus Importdateien erreichen nie einen Client.
+Jedes erfolgreiche Kommando liefert Domänenereignisse (`{ type, audience, at, data }`) für Animationen, Ansagen und das
+Protokoll der Regie. `audience: 'host'` geht nur an die Regie; gibt es zu einem Typ eine Regie- und eine öffentliche
+Variante, erhält die Regie nur ihre (`eventsFor`, siehe [ARCHITECTURE.md](../ARCHITECTURE.md#bekannte-grenzen)).
 
-## Eingaben
-
-`apply` validiert jedes Kommando zuerst gegen `CommandSchema` (strikte Zod-Objekte, Längenlimits). Unbekannte
-Kommandos, fehlende oder zusätzliche Felder und falsche Typen ergeben `INVALID_PAYLOAD`.
-
-## Hinweise zu Zeitüberschreitungen
-
-Mit `timeoutBehavior: manual` wird bei Ablauf nur `timer.expired` gesetzt. Der Spieler kann weiterhin eine Antwort
-einreichen; der Moderator entscheidet, ob er sie wertet, oder beendet den Zug mit `answer.pass`/`turn.skip`.
+| Ereignis                                                                                                                | Zielgruppe                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `player.added`, `player.removed`, `player.renamed`, `player.ready`, `player.teamChanged`                                | öffentlich                                                                                                |
+| `team.created`, `team.updated`, `team.removed`                                                                          | öffentlich                                                                                                |
+| `game.started`, `questions.shuffled`                                                                                    | öffentlich bzw. nur Regie (Seed)                                                                          |
+| `round.intro`, `round.skipped`, `round.prepared`, `round.repeated`, `round.ended`, `tiebreak.started`                   | öffentlich                                                                                                |
+| `thinking.started`, `thinking.done`, `thinking.ended`                                                                   | öffentlich                                                                                                |
+| `timer.paused`, `timer.resumed`, `timer.adjusted`, `timer.reset`, `timer.expired`                                       | öffentlich                                                                                                |
+| `bidding.started`, `bidding.opener`, `bid.placed`, `bid.passed` (ggf. `timeout: true`), `bid.awarded`, `bidding.closed` | öffentlich                                                                                                |
+| `proving.started`, `proof.strike`, `round.outcome`                                                                      | öffentlich                                                                                                |
+| `proof.submitted`                                                                                                       | nur Regie (enthält Abgleichshinweis)                                                                      |
+| `proof.judged`                                                                                                          | Regie mit Text; öffentlich ohne Text bei „richtig“, bei falsch/doppelt nur mit `showWrongAnswersPublicly` |
+| `answer.revealed`, `answers.revealedAll`, `standings.shown`                                                             | öffentlich                                                                                                |
+| `score.adjusted`                                                                                                        | Regie mit Begründung, öffentlich ohne                                                                     |
+| `game.paused`, `game.resumed`, `game.finished`, `game.aborted`, `action.undone`                                         | öffentlich                                                                                                |

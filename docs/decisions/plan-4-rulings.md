@@ -1,5 +1,10 @@
 # Plan 4 (Betrieb) – Entscheidungen
 
+> **Herkunft:** Diese Datei stammt aus Listrix und wurde beim Fork unverändert übernommen. Die Rulings gelten für die
+> gemeinsame Infrastruktur (Konten, Sitzungen, Fragensets, Datenbankrollen, Betrieb) weiter; Aussagen zu Spielmodi,
+> Antwortzeiten, Antwortpunkten oder der Antwortphase sind durch Bidrix überholt – maßgeblich sind
+> [bidrix-rulings.md](bidrix-rulings.md) und die Spezifikation vom 2026-12-04.
+
 Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
 
 - Node `26.14.0-alpine3.24`, PostgreSQL `19.0-alpine3.24`, per Tag+Digest gepinnt — geprüft mit `docker pull`/`imagetools inspect` — je eine Zeile zu ändern (`docs/operations.md`).
