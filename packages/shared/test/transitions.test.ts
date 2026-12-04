@@ -46,6 +46,9 @@ describe('isAllowed', () => {
     expect(isAllowed('team.create', 'thinking', 'host')).toBe(false);
     expect(isAllowed('team.assign', 'thinking', 'host')).toBe(true);
     expect(isAllowed('player.chooseTeam', 'lobby', 'player')).toBe(true);
+    expect(isAllowed('player.chooseTeam', 'round_prep', 'player')).toBe(true);
+    expect(TRANSITIONS['team.create'].outsidePhaseError).toBe('SIDES_FROZEN');
+    expect(TRANSITIONS['team.remove'].outsidePhaseError).toBe('SIDES_FROZEN');
   });
   test('Listrix turn commands are gone', () => {
     expect(isAllowed('turn.start', 'bidding', 'host')).toBe(false);

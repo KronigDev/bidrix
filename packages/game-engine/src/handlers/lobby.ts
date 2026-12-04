@@ -12,10 +12,6 @@ function requireTeamMode(s: GameState): void {
   if (s.config.teamMode !== 'teams') fail('INVALID_TRANSITION', 'Nur im Teammodus');
 }
 
-function requireUnfrozen(s: GameState): void {
-  if (s.sidesFrozen) fail('SIDES_FROZEN', 'Teams sind seit Spielstart festgelegt');
-}
-
 function requireUniqueTeamName(s: GameState, name: string, exceptId: string | null): void {
   const key = name.toLowerCase();
   if (s.sides.some((t) => t.id !== exceptId && t.name.toLowerCase() === key))
@@ -100,13 +96,15 @@ export const lobbyHandlers: Handlers = {
     requireTeamMode(s);
     if (s.config.teamSelection !== 'players') fail('FORBIDDEN', 'Teams werden von der Regie zugeordnet');
     const p = player(s, actorPlayerId(ctx));
+    // Nach Spielstart wählt nur, wer noch kein Team hat (Spätbeitritt); Wechsel verschiebt nur die Regie.
+    if (s.sidesFrozen && p.sideId !== null)
+      fail('INVALID_TRANSITION', 'Teamwechsel im laufenden Spiel nur durch die Regie');
     assignToTeam(s, p, cmd.teamId);
     out.event('player.teamChanged', { playerId: p.id, sideId: cmd.teamId });
   },
 
   'team.create'(s, cmd, _ctx, out) {
     requireTeamMode(s);
-    requireUnfrozen(s);
     const { id, color } = cmd.team;
     if (s.sides.length >= MAX_TEAMS) fail('TEAM_LIMIT', `Höchstens ${String(MAX_TEAMS)} Teams`);
     if (s.sides.some((t) => t.id === id)) fail('INVALID_PAYLOAD', 'Team existiert bereits');
@@ -130,7 +128,6 @@ export const lobbyHandlers: Handlers = {
 
   'team.remove'(s, cmd, _ctx, out) {
     requireTeamMode(s);
-    requireUnfrozen(s);
     const t = side(s, cmd.teamId);
     s.sides = s.sides.filter((x) => x.id !== t.id);
     renumber(s.sides);

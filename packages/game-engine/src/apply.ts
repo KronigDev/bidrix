@@ -26,11 +26,8 @@ const UNDO_BARRIERS: ReadonlySet<string> = new Set([
   'game.abort',
 ]);
 
-/**
- * Kommandos, die die Menge der Seiten ändern. Die Übergangstabelle erlaubt sie nur in der Lobby (die Oberfläche
- * blendet sie danach aus); kommen sie trotzdem, erklärt `SIDES_FROZEN` den Grund genauer als `INVALID_TRANSITION`.
- */
-const SIDE_SET_COMMANDS = new Set<string>(['team.create', 'team.remove']);
+/** Endzustände: hier gibt es nur `INVALID_TRANSITION`, nie einen regelspezifischen Fehler. */
+const TERMINAL: ReadonlySet<string> = new Set(['finished', 'aborted']);
 
 export function apply(state: GameState, input: Command, ctx: Ctx): ApplyResult {
   const parsed = CommandSchema.safeParse(input);
@@ -44,8 +41,8 @@ export function apply(state: GameState, input: Command, ctx: Ctx): ApplyResult {
     return { ok: false, error: 'STALE_VERSION' };
   }
   if (!rule.phases.includes(state.phase)) {
-    if (state.sidesFrozen && SIDE_SET_COMMANDS.has(cmd.type)) return { ok: false, error: 'SIDES_FROZEN' };
-    return { ok: false, error: 'INVALID_TRANSITION' };
+    const error = TERMINAL.has(state.phase) ? undefined : rule.outsidePhaseError;
+    return { ok: false, error: error ?? 'INVALID_TRANSITION' };
   }
   const handler = HANDLERS[cmd.type] as Handler<typeof cmd.type> | undefined;
   if (!handler) return { ok: false, error: 'INVALID_TRANSITION' };

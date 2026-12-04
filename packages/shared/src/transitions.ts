@@ -1,3 +1,4 @@
+import type { ErrorCode } from './errors.ts';
 import type { ActorRole, Phase } from './phases.ts';
 
 export interface TransitionRule {
@@ -5,6 +6,11 @@ export interface TransitionRule {
   roles: readonly ActorRole[];
   /** Reversible Kommandos legen einen Undo-Snapshot an. */
   reversible: boolean;
+  /**
+   * Fehler, wenn das Kommando in einer nicht-terminalen Phase außerhalb von `phases` kommt (Standard:
+   * `INVALID_TRANSITION`). Terminale Phasen liefern immer `INVALID_TRANSITION`.
+   */
+  outsidePhaseError?: ErrorCode;
 }
 
 const ROUND_LIVE: Phase[] = ['round_intro', 'thinking', 'bidding', 'proving'];
@@ -18,6 +24,8 @@ const rule = (phases: Phase[], roles: ActorRole[], reversible = false): Transiti
   reversible,
 });
 const HOST: ActorRole[] = ['host'];
+/** Ändert die Menge der Seiten – nur in der Lobby; danach sind die Seiten eingefroren. */
+const sideSet = (): TransitionRule => ({ ...rule(['lobby'], HOST), outsidePhaseError: 'SIDES_FROZEN' });
 
 /**
  * Übergangstabelle: welches Kommando in welcher Phase von welcher Rolle ausgelöst werden darf.
@@ -29,10 +37,11 @@ export const TRANSITIONS = {
   'player.remove': rule(NOT_TERMINAL, [...HOST, 'system']),
   'player.rename': rule(NOT_TERMINAL, HOST),
   'player.ready': rule(['lobby'], ['player']),
-  'player.chooseTeam': rule(['lobby'], ['player']),
-  'team.create': rule(['lobby'], HOST),
+  // Nach Spielstart nur für Spieler ohne Team (Spätbeitritt); die Engine prüft das.
+  'player.chooseTeam': rule(NOT_TERMINAL, ['player']),
+  'team.create': sideSet(),
   'team.update': rule(NOT_TERMINAL, HOST),
-  'team.remove': rule(['lobby'], HOST),
+  'team.remove': sideSet(),
   'team.assign': rule(NOT_TERMINAL, HOST),
   'game.start': rule(['lobby'], HOST),
   'round.intro': rule(['round_prep'], HOST),

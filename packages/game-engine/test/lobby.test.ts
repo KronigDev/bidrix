@@ -303,6 +303,23 @@ describe('after game.start', () => {
     );
   });
 
+  test('a late joiner without a team may choose one in round_prep (teamSelection players)', () => {
+    const s0 = step(step(lobby(['A', 'B'], { teamSelection: 'players' }), start), addPlayer('Z'), sys());
+    expect(s0.phase).toBe('round_prep');
+    const s = step(s0, { type: 'player.chooseTeam', teamId: 'T2' }, as('Z'));
+    expect(pl(s, 'Z')?.sideId).toBe('T2');
+  });
+
+  test('a player with a team cannot switch themselves after start', () => {
+    const s = step(lobby(['A', 'B'], { teamSelection: 'players' }), start);
+    expectError(apply(s, { type: 'player.chooseTeam', teamId: 'T2' }, as('A')), 'INVALID_TRANSITION');
+  });
+
+  test('team.create after the game finished/aborted stays INVALID_TRANSITION', () => {
+    const s = { ...step(lobby(), start), phase: 'aborted' as const };
+    expectError(apply(s, createTeam('T3', 'Grün', 'lime'), host()), 'INVALID_TRANSITION');
+  });
+
   test('removing a player after start marks them removed', () => {
     const s = step(step(lobby(['A', 'B', 'C']), start), { type: 'player.remove', playerId: 'C' });
     expect(pl(s, 'C')?.removed).toBe(true);
