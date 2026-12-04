@@ -69,7 +69,7 @@ export const biddingHandlers: Handlers = {
   'bid.award'(s, cmd, ctx, out) {
     const b = bidding(s);
     const sideId = roundSide(s, cmd.sideId);
-    if (cmd.amount < s.config.minBid) fail('BID_TOO_LOW', `Mindestgebot ist ${String(s.config.minBid)}`);
+    // Regie-Übersteuerung: jedes Gebot von 1 bis zum Höchstgebot, ohne `minBid`/`bidIncrement`.
     checkMax(s, cmd.amount);
     b.history.push({ sideId, amount: cmd.amount, source: 'host', playerId: null, at: ctx.now });
     b.highBid = cmd.amount;

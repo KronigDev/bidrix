@@ -269,9 +269,11 @@ describe('bidding flow', () => {
     });
   });
 
-  test('bid.award validates amount and side', () => {
+  test('bid.award validates amount and side; minBid does not apply (host override)', () => {
     const s = teams({ minBid: 2 });
-    expectError(apply(s, { type: 'bid.award', sideId: 'T1', amount: 1 }, host()), 'BID_TOO_LOW');
+    expect(step(s, { type: 'bid.award', sideId: 'T1', amount: 1 }).round?.proving).toMatchObject({
+      target: 1,
+    });
     expectError(apply(s, { type: 'bid.award', sideId: 'T1', amount: 17 }, host()), 'BID_TOO_HIGH');
     expectError(apply(s, { type: 'bid.award', sideId: 'XX', amount: 5 }, host()), 'NOT_ON_SIDE');
     expectError(apply(s, { type: 'bid.award', sideId: 'T1', amount: 5 }, as('A')), 'FORBIDDEN');

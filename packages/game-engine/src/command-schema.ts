@@ -5,8 +5,8 @@ import { z } from 'zod';
  * Laufzeitschema aller Kommandos. `apply` validiert jedes Kommando hiermit, bevor ein Handler läuft;
  * damit sind Typfehler in Payloads von Clients ein `INVALID_PAYLOAD` und kein Absturz.
  *
- * Task 3: Lobby, Spieler, Teams; Task 4: Rundenablauf, Timer, Pause/Ende; Task 5: Bieten.
- * Beweis- und Korrekturkommandos folgen in Task 6–7.
+ * Task 3: Lobby, Spieler, Teams; Task 4: Rundenablauf, Timer, Pause/Ende; Task 5: Bieten; Task 6: Beweis, Undo.
+ * Korrekturkommandos folgen in Task 7.
  */
 const id = z.string().min(1).max(64);
 const base = { expectedVersion: z.int().min(0).optional() };
@@ -16,8 +16,10 @@ const cmd = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) =>
 const color = z.enum(TEAM_COLORS);
 /** Namen werden im Handler normalisiert und auf ihre Länge geprüft. */
 const name = z.string().max(200);
-/** Gebote: Obergrenze je Frage prüft der Handler; 1000 ist die harte Grenze (auch bei `maxBid: 'unlimited'`). */
-const amount = z.int().min(1).max(1000);
+/** Harte Obergrenze eines Gebots, auch bei `maxBid: 'unlimited'`; die Obergrenze je Frage prüft der Handler. */
+export const MAX_BID = 1000;
+const amount = z.int().min(1).max(MAX_BID);
+const proofText = z.string().max(1000);
 
 export const CommandSchema = z.discriminatedUnion('type', [
   cmd('player.add', {
@@ -48,6 +50,17 @@ export const CommandSchema = z.discriminatedUnion('type', [
   cmd('bid.pass', { sideId: id.optional() }),
   cmd('bid.award', { sideId: id, amount }),
   cmd('bidding.close', {}),
+  // Antworttext: der Handler trimmt und prüft 1–200 Zeichen. Spieler senden nie Seite oder Spieler-ID.
+  cmd('proof.submit', { text: proofText, noteItemId: id.optional() }),
+  cmd('proof.record', { text: proofText, answerId: id.optional() }),
+  cmd('proof.judge', {
+    attemptId: id,
+    verdict: z.enum(['correct', 'wrong', 'duplicate']),
+    answerId: id.optional(),
+  }),
+  cmd('proof.strike', { delta: z.union([z.literal(-1), z.literal(1)]) }),
+  cmd('proof.end', { result: z.enum(['success', 'failure']) }),
+  cmd('undo', {}),
   cmd('game.pause', {}),
   cmd('game.resume', {}),
   cmd('game.end', {}),

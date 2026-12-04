@@ -175,3 +175,41 @@ export function lobby(
   }
   return s;
 }
+
+/** Spiel gestartet, Bietphase der ersten Runde (Bundesländer). */
+export function toBidding(
+  names: string[],
+  over: Partial<GameConfig>,
+  questions: Question[] = [BUNDESLAENDER, FARBEN],
+): GameState {
+  return run(
+    lobby(names, over, questions),
+    { type: 'game.start' },
+    { type: 'round.intro' },
+    { type: 'thinking.start' },
+    { type: 'thinking.end' },
+  );
+}
+
+/** Teams T1 (A, C) und T2 (B); T1 bietet `bid`, T2 passt → Beweisphase für T1. */
+export function teamsProving(
+  bid = 4,
+  over: Partial<GameConfig> = {},
+  questions: Question[] = [BUNDESLAENDER, FARBEN],
+): GameState {
+  return run(
+    toBidding(['A', 'B', 'C'], over, questions),
+    [{ type: 'bid.place', amount: bid }, as('A')],
+    [{ type: 'bid.pass' }, as('B')],
+  );
+}
+
+/** Einzelmodus A, B, C; A bietet `bid`, B und C passen → Beweisphase für A. */
+export function soloProving(bid = 5, over: Partial<GameConfig> = {}): GameState {
+  return run(
+    toBidding(['A', 'B', 'C'], { teamMode: 'solo', ...over }),
+    [{ type: 'bid.place', amount: bid }, as('A')],
+    [{ type: 'bid.pass' }, as('B')],
+    [{ type: 'bid.pass' }, as('C')],
+  );
+}

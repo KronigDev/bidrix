@@ -1,3 +1,4 @@
+import { MAX_BID } from './command-schema.ts';
 import { enterProving } from './proving.ts';
 import { clearTimer, startTimer } from './timer.ts';
 import type { Bid, BiddingState, Ctx, GameState } from './types.ts';
@@ -34,6 +35,11 @@ export function maxBidFor(s: GameState): number | null {
   if (s.config.maxBid !== 'answer_count') return null;
   const q = s.questions[round(s).questionIndex];
   return q ? q.answers.length : null;
+}
+
+/** Höchstes mögliche Gebot: Länge der Lösungsliste bzw. die Schema-Grenze `MAX_BID`. */
+export function effectiveMaxBid(s: GameState): number {
+  return maxBidFor(s) ?? MAX_BID;
 }
 
 export function bidding(s: GameState): BiddingState {
@@ -101,8 +107,7 @@ export function recordBid(s: GameState, amount: number, src: BidSource, ctx: Ctx
   b.highBid = amount;
   b.highSideId = sideId;
   out.event('bid.placed', { sideId, amount });
-  const max = maxBidFor(s);
-  if (max !== null && amount >= max) endBidding(s, ctx, out);
+  if (amount >= effectiveMaxBid(s)) endBidding(s, ctx, out);
   else advance(s, ctx, out);
 }
 

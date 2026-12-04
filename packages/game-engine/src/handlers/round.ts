@@ -17,8 +17,8 @@ export function endThinking(s: GameState, ctx: Ctx, out: Out): void {
 /** Mit `autoEndThinking` endet die Überlegungszeit, sobald alle Seiten der Runde fertig gemeldet haben. */
 export function maybeAutoEndThinking(s: GameState, ctx: Ctx, out: Out): void {
   if (s.phase !== 'thinking' || !s.config.autoEndThinking) return;
-  // Seiten ohne (nicht entfernte) Mitglieder können nie „fertig“ melden und blockieren daher nicht.
-  const ids = round(s).sideIds.filter((id) => membersOf(s, id).length > 0);
+  // Seiten ohne (nicht entfernte) Mitglieder mit eigenem Gerät können nie „fertig“ melden und blockieren nicht.
+  const ids = round(s).sideIds.filter((id) => membersOf(s, id).some((p) => !p.hostManaged));
   if (ids.length > 0 && ids.every((id) => s.sides.find((x) => x.id === id)?.thinkingDone === true))
     endThinking(s, ctx, out);
 }
