@@ -112,7 +112,16 @@ export const controlHandlers: Handlers = {
     out.event('action.undone', { command: entry.command });
   },
 
+  /**
+   * Eine Runde, deren Stand per `standings.show` festgehalten wurde (`roundScores`), aber noch nicht per `round.next`
+   * gezählt ist, zählt beim Beenden mit (`roundsPlayed`, verbrauchte Frage); eine offene Runde nicht.
+   */
   'game.end'(s, _cmd, ctx, out) {
+    const r = s.round;
+    if (r && r.index === s.roundsPlayed && s.roundScores.some((x) => x.roundIndex === r.index)) {
+      if (!s.usedQuestions.includes(r.questionIndex)) s.usedQuestions.push(r.questionIndex);
+      s.roundsPlayed++;
+    }
     finishGame(s, ctx, out);
   },
 

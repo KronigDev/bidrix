@@ -728,6 +728,22 @@ describe('failure handling', () => {
     expect(await w.games.active(tb.roomId)).toBeNull();
   });
 
+  test('ending from standings after one played round counts it in the history', async () => {
+    const tb = await table(w, { rounds: 3 });
+    await toProving(w, tb, 1);
+    await expectOk(tb.host({ type: 'proof.end', result: 'failure' }));
+    await expectOk(tb.host({ type: 'standings.show' }));
+    expect(await tb.host({ type: 'game.end' })).toMatchObject({ ok: true });
+    const s = await tb.state();
+    expect(s.roundsPlayed).toBe(1);
+    const [history] = await rows<{ rounds: number; payload: { rounds: unknown[] } }>(
+      'SELECT rounds, payload FROM bidrix.game_history WHERE game_id = $1',
+      [s.id],
+    );
+    expect(history?.rounds).toBe(1);
+    expect(history?.payload.rounds).toHaveLength(1);
+  });
+
   test('the game keeps its snapshot when the set is edited later', async () => {
     const tb = await table(w);
     await w.games.startGame(tb.roomId);

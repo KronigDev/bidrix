@@ -57,7 +57,7 @@ stateDiagram-v2
 ```
 
 Von jeder laufenden Phase führt `game.pause` nach `paused` und `game.resume` zurück; `game.end` führt nach
-`finished`, `game.abort` nach `aborted`.
+`finished`, `game.abort` nach `aborted`. Ein per `standings.show` gewerteter, noch nicht per `round.next` gezählter Rundenstand wird bei `game.end` mitgezählt (`roundsPlayed`); eine offene Runde nicht.
 
 ## Kommandos
 

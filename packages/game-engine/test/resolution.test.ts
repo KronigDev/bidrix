@@ -280,6 +280,55 @@ describe('game.end / game.abort', () => {
     expect(computeResults(r.state).tie).toBe(true);
   });
 
+  test('game.end from standings counts the recorded round and consumes its question', () => {
+    const st = step(resolved(), { type: 'standings.show' });
+    const qi = st.round?.questionIndex as number;
+    expect(st.roundsPlayed).toBe(0);
+    const fin = step(st, { type: 'game.end' });
+    expect(fin.phase).toBe('finished');
+    expect(fin.roundsPlayed).toBe(1);
+    expect(fin.usedQuestions).toEqual([qi]);
+    expect(fin.roundScores).toHaveLength(1);
+    expect(fin.roundScores.length).toBe(fin.roundsPlayed);
+    expect(fin.undoStack).toEqual([]);
+  });
+
+  test('game.end while paused on standings counts the recorded round once', () => {
+    const paused = step(step(resolved(), { type: 'standings.show' }), { type: 'game.pause' });
+    const fin = step(paused, { type: 'game.end' });
+    expect(fin.roundsPlayed).toBe(1);
+    expect(fin.usedQuestions).toHaveLength(1);
+  });
+
+  test('game.end before standings.show does not count the unscored round', () => {
+    const fin = step(resolved(), { type: 'game.end' });
+    expect(fin.roundsPlayed).toBe(0);
+    expect(fin.usedQuestions).toEqual([]);
+    expect(fin.roundScores).toEqual([]);
+    expect(step(teamsProving(), { type: 'game.end' }).roundsPlayed).toBe(0);
+  });
+
+  test('game.end mid-round after a counted round does not count the new round', () => {
+    const next = step(step(resolved(), { type: 'standings.show' }), { type: 'round.next' });
+    expect(next.roundsPlayed).toBe(1);
+    const fin = step(next, { type: 'game.end' });
+    expect(fin.roundsPlayed).toBe(1);
+    expect(fin.usedQuestions).toHaveLength(1);
+  });
+
+  test('game.end is a barrier: it is not undoable and roundsPlayed stays', () => {
+    const st = step(step(resolved(), { type: 'standings.show' }), {
+      type: 'score.adjust',
+      sideId: 'T1',
+      delta: 1,
+      reason: 'Test',
+    });
+    const fin = step(st, { type: 'game.end' });
+    expect(fin.roundsPlayed).toBe(1);
+    expectError(apply(fin, { type: 'undo' }, host()), 'NOTHING_TO_UNDO');
+    expect(st.roundsPlayed).toBe(0);
+  });
+
   test('game.abort marks the game as aborted; nothing is allowed afterwards', () => {
     const s = step(resolved(), { type: 'game.abort' });
     expect(s.phase).toBe('aborted');
