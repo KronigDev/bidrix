@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { fold } from '../matching.ts';
-import { AnswerSecondsSchema, ThinkingSecondsSchema } from './game-config.ts';
+import { ThinkingSecondsSchema } from './game-config.ts';
 
 const id = z.string().min(1).max(64);
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -24,7 +24,6 @@ export const QuestionSchema = z
     source: z.string().max(500).nullable(),
     asOf: z.iso.date().nullable(),
     thinkingSeconds: ThinkingSecondsSchema.optional(),
-    answerSeconds: AnswerSecondsSchema.optional(),
     ordered: z.boolean(),
     mediaRef: z.string().max(500).nullable(),
     answers: z.array(AnswerSchema).min(1).max(200),

@@ -7,17 +7,8 @@ export interface TransitionRule {
   reversible: boolean;
 }
 
-const ROUND_LIVE: Phase[] = [
-  'round_intro',
-  'thinking',
-  'thinking_done',
-  'player_select',
-  'answering',
-  'answer_submitted',
-  'answer_review',
-];
-const TURN: Phase[] = ['answering', 'answer_submitted', 'answer_review'];
-const TIMED: Phase[] = ['thinking', 'answering'];
+const ROUND_LIVE: Phase[] = ['round_intro', 'thinking', 'bidding', 'proving'];
+const TIMED: Phase[] = ['thinking', 'bidding', 'proving'];
 const RUNNING: Phase[] = ['round_prep', ...ROUND_LIVE, 'round_resolution', 'standings'];
 const NOT_TERMINAL: Phase[] = ['lobby', ...RUNNING, 'paused'];
 
@@ -34,12 +25,15 @@ const HOST: ActorRole[] = ['host'];
  * bündeln. Die Engine prüft die Schlüssel typseitig gegen ihre Kommandotypen.
  */
 export const TRANSITIONS = {
-  'player.add': rule(NOT_TERMINAL, ['system']),
+  'player.add': rule(NOT_TERMINAL, ['system', ...HOST]),
   'player.remove': rule(NOT_TERMINAL, [...HOST, 'system']),
   'player.rename': rule(NOT_TERMINAL, HOST),
-  'player.reorder': rule(NOT_TERMINAL, HOST),
-  'player.sitOut': rule(NOT_TERMINAL, HOST, true),
   'player.ready': rule(['lobby'], ['player']),
+  'player.chooseTeam': rule(['lobby'], ['player']),
+  'team.create': rule(['lobby'], HOST),
+  'team.update': rule(NOT_TERMINAL, HOST),
+  'team.remove': rule(['lobby'], HOST),
+  'team.assign': rule(NOT_TERMINAL, HOST),
   'game.start': rule(['lobby'], HOST),
   'round.intro': rule(['round_prep'], HOST),
   'round.skip': rule(['round_prep', 'round_intro'], HOST),
@@ -51,16 +45,17 @@ export const TRANSITIONS = {
   'timer.adjust': rule([...TIMED, 'paused'], HOST),
   'timer.reset': rule(TIMED, HOST),
   'timer.expire': rule(TIMED, ['system']),
-  'turns.open': rule(['thinking_done'], HOST, true),
-  'turn.start': rule(['player_select'], HOST, true),
-  'turn.switch': rule(TURN, HOST, true),
-  'turn.skip': rule(TURN, [...HOST, 'system'], true),
-  'answer.submit': rule(['answering'], ['player']),
-  'answer.record': rule(['answering'], HOST, true),
-  'answer.assign': rule(['answer_submitted', 'answer_review'], HOST, true),
-  'answer.judge': rule(['answer_submitted', 'answer_review'], HOST, true),
-  'answer.pass': rule(['answering'], ['player', 'host'], true),
-  'round.end': rule(ROUND_LIVE, HOST, true),
+  'bidding.setOpener': rule(['bidding'], HOST, true),
+  'bid.place': rule(['bidding'], ['player', ...HOST], true),
+  'bid.pass': rule(['bidding'], ['player', ...HOST], true),
+  'bid.award': rule(['bidding'], HOST, true),
+  'bidding.close': rule(['bidding'], HOST, true),
+  'proof.submit': rule(['proving'], ['player']),
+  'proof.record': rule(['proving'], HOST, true),
+  'proof.judge': rule(['proving'], HOST, true),
+  'proof.strike': rule(['proving'], HOST, true),
+  'proof.end': rule(['proving'], HOST, true),
+  'round.end': rule(['round_intro', 'thinking', 'bidding'], HOST, true),
   'reveal.one': rule(['round_resolution'], HOST, true),
   'reveal.all': rule(['round_resolution'], HOST, true),
   'standings.show': rule(['round_resolution'], HOST, true),

@@ -1,4 +1,15 @@
 import { describe, expect, test } from 'vitest';
+import { ERROR_CODES } from '../src/errors.ts';
+import {
+  CLIENT_EVENTS,
+  MAX_PRIVATE_NOTE_ITEMS,
+  MAX_TEAM_NOTE_ITEMS,
+  MAX_TEAMS,
+  PLAYER_COMMANDS,
+  SERVER_EVENTS,
+  TEAM_COLORS,
+  TeamNoteOpSchema,
+} from '../src/protocol.ts';
 import { DEFAULT_GAME_CONFIG, GameConfigSchema } from '../src/schemas/game-config.ts';
 import { selectQuestions, unknownQuestionIds } from '../src/schemas/question-selection.ts';
 import { QuestionSchema, QuestionSetFileSchema, type Question } from '../src/schemas/question.ts';
@@ -21,28 +32,57 @@ const question = (over: Partial<Question> = {}): unknown => ({
 });
 
 describe('GameConfigSchema', () => {
-  test('fills defaults from an empty object', () => {
+  test('fills the bidding defaults from an empty object', () => {
     expect(GameConfigSchema.parse({})).toEqual(DEFAULT_GAME_CONFIG);
-    expect(DEFAULT_GAME_CONFIG).toMatchObject({
-      mode: 'classic',
-      thinkingSeconds: 60,
-      answerSeconds: 30,
-      pointsPerAnswer: 1,
-      wrongPenalty: 0,
-      minPlayers: 2,
-      maxPlayers: 12,
+    expect(DEFAULT_GAME_CONFIG).toEqual({
+      teamMode: 'teams',
+      rounds: 3,
+      thinkingSeconds: 300,
+      bidSeconds: null,
+      bidTimeoutBehavior: 'pass',
+      proofSeconds: null,
+      proofTimeoutBehavior: 'fail',
+      openerRule: 'rotate',
+      minBid: 1,
+      bidIncrement: 1,
+      maxBid: 'answer_count',
+      maxStrikes: 3,
+      duplicateIsStrike: false,
+      endProofAtTarget: true,
+      successPoints: 'bid',
+      failurePoints: 'auto',
+      listMode: 'private_and_team',
+      teamSelection: 'players',
+      autoEndThinking: false,
+      lockNotesAfterThinking: true,
+      showAnswerCount: true,
+      showWrongAnswersPublicly: true,
+      tieBreak: 'shared',
+      maxPlayers: 16,
+      allowLateJoin: true,
       fuzzyThreshold: 0.8,
+      questionIds: null,
+      shuffleQuestions: false,
     });
   });
   test('accepts unlimited timers', () => {
-    expect(GameConfigSchema.parse({ thinkingSeconds: null, answerSeconds: null }).thinkingSeconds).toBeNull();
+    const c = GameConfigSchema.parse({ thinkingSeconds: null, bidSeconds: null, proofSeconds: null });
+    expect(c.thinkingSeconds).toBeNull();
   });
-  test('rejects thinking time below 10 s and above 600 s', () => {
-    expect(GameConfigSchema.safeParse({ thinkingSeconds: 5 }).success).toBe(false);
-    expect(GameConfigSchema.safeParse({ thinkingSeconds: 601 }).success).toBe(false);
+  test('rejects rounds above 30', () => {
+    expect(GameConfigSchema.safeParse({ rounds: 30 }).success).toBe(true);
+    expect(GameConfigSchema.safeParse({ rounds: 31 }).success).toBe(false);
   });
-  test('rejects minPlayers greater than maxPlayers', () => {
-    expect(GameConfigSchema.safeParse({ minPlayers: 5, maxPlayers: 3 }).success).toBe(false);
+  test('rejects thinking time below 30 s and above 1800 s', () => {
+    expect(GameConfigSchema.safeParse({ thinkingSeconds: 20 }).success).toBe(false);
+    expect(GameConfigSchema.safeParse({ thinkingSeconds: 1801 }).success).toBe(false);
+    expect(GameConfigSchema.safeParse({ thinkingSeconds: 30 }).success).toBe(true);
+  });
+  test('rejects out-of-range bid and strike settings', () => {
+    expect(GameConfigSchema.safeParse({ bidSeconds: 4 }).success).toBe(false);
+    expect(GameConfigSchema.safeParse({ bidIncrement: 11 }).success).toBe(false);
+    expect(GameConfigSchema.safeParse({ maxStrikes: 0 }).success).toBe(false);
+    expect(GameConfigSchema.safeParse({ maxPlayers: 65 }).success).toBe(false);
   });
   test('rejects unknown keys', () => {
     expect(GameConfigSchema.safeParse({ cheat: true }).success).toBe(false);
@@ -168,5 +208,59 @@ describe('QuestionSetFileSchema', () => {
     };
     expect(QuestionSetFileSchema.safeParse(file).success).toBe(true);
     expect(QuestionSetFileSchema.safeParse({ ...file, format: 'other' }).success).toBe(false);
+  });
+});
+
+describe('team notes protocol', () => {
+  const uuid = '3f2b8c1e-6a4d-4e2b-9c1a-7d5e8f9a0b1c';
+  test('accepts every op kind', () => {
+    for (const op of [
+      { kind: 'add', id: uuid, text: 'Bayern' },
+      { kind: 'add', id: uuid, text: 'Bayern', afterId: uuid },
+      { kind: 'edit', id: uuid, text: 'Berlin' },
+      { kind: 'remove', id: uuid },
+      { kind: 'move', id: uuid, toIndex: 2 },
+      { kind: 'toggleUsed', id: uuid },
+    ])
+      expect(TeamNoteOpSchema.safeParse(op).success).toBe(true);
+  });
+  test('rejects text over 120 chars, empty text and foreign fields', () => {
+    expect(TeamNoteOpSchema.safeParse({ kind: 'add', id: uuid, text: 'x'.repeat(121) }).success).toBe(false);
+    expect(TeamNoteOpSchema.safeParse({ kind: 'add', id: uuid, text: '' }).success).toBe(false);
+    expect(TeamNoteOpSchema.safeParse({ kind: 'remove', id: uuid, extra: 1 }).success).toBe(false);
+    expect(TeamNoteOpSchema.safeParse({ kind: 'remove', id: 'nope' }).success).toBe(false);
+  });
+  test('exposes event names, limits and player commands', () => {
+    expect(SERVER_EVENTS.teamNotes).toBe('team-notes:state');
+    expect(CLIENT_EVENTS.teamNotes).toBe('team-notes:op');
+    expect(PLAYER_COMMANDS).toEqual([
+      'player.ready',
+      'player.chooseTeam',
+      'thinking.done',
+      'bid.place',
+      'bid.pass',
+      'proof.submit',
+    ]);
+    expect(MAX_TEAMS).toBe(8);
+    expect(TEAM_COLORS).toHaveLength(8);
+    expect(MAX_TEAM_NOTE_ITEMS).toBe(300);
+    expect(MAX_PRIVATE_NOTE_ITEMS).toBe(200);
+  });
+  test('error codes list NOT_YOUR_TURN once and the bidding codes', () => {
+    expect(ERROR_CODES.filter((c) => c === 'NOT_YOUR_TURN')).toHaveLength(1);
+    for (const c of [
+      'NOT_ENOUGH_SIDES',
+      'BID_TOO_LOW',
+      'BID_TOO_HIGH',
+      'BID_STEP',
+      'MUST_OPEN',
+      'NOT_ON_SIDE',
+      'TEAM_LIMIT',
+      'SIDES_FROZEN',
+      'LATE_JOIN_DISABLED',
+      'ROOM_FULL',
+    ])
+      expect(ERROR_CODES).toContain(c);
+    expect(ERROR_CODES).not.toContain('NOT_ENOUGH_PLAYERS');
   });
 });

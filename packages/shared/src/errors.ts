@@ -8,8 +8,15 @@ export const ERROR_CODES = [
   'ALREADY_REVEALED',
   'NOT_REVEALED',
   'NOTHING_TO_UNDO',
-  'NOT_ENOUGH_PLAYERS',
-  'ROOM_FULL',
+  'NOT_ENOUGH_SIDES',
+  'BID_TOO_LOW',
+  'BID_TOO_HIGH',
+  'BID_STEP',
+  'MUST_OPEN',
+  'NOT_ON_SIDE',
+  'TEAM_LIMIT',
+  'SIDES_FROZEN',
   'LATE_JOIN_DISABLED',
+  'ROOM_FULL',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];

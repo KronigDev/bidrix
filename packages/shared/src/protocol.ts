@@ -18,7 +18,20 @@ export const HandshakeAuthSchema = z.strictObject({
 export type HandshakeAuth = z.infer<typeof HandshakeAuthSchema>;
 
 /** Kommandos, die Spieler selbst senden dürfen. */
-export const PLAYER_COMMANDS = ['player.ready', 'thinking.done', 'answer.submit', 'answer.pass'] as const;
+export const PLAYER_COMMANDS = [
+  'player.ready',
+  'player.chooseTeam',
+  'thinking.done',
+  'bid.place',
+  'bid.pass',
+  'proof.submit',
+] as const;
+
+export const TEAM_COLORS = ['coral', 'azure', 'lime', 'violet', 'amber', 'teal', 'rose', 'slate'] as const;
+export type TeamColor = (typeof TEAM_COLORS)[number];
+export const MAX_TEAMS = 8;
+export const MAX_TEAM_NOTE_ITEMS = 300;
+export const MAX_PRIVATE_NOTE_ITEMS = 200;
 
 export const GameCommandPayloadSchema = z.strictObject({
   actionId: z.uuid(),
@@ -28,8 +41,27 @@ export const GameCommandPayloadSchema = z.strictObject({
 export type GameCommandPayload = z.infer<typeof GameCommandPayloadSchema>;
 
 export const NotesUpdatePayloadSchema = z.strictObject({
-  items: z.array(z.unknown()).max(200),
+  items: z.array(z.unknown()).max(MAX_PRIVATE_NOTE_ITEMS),
 });
+
+const noteId = z.uuid();
+const noteText = z.string().trim().min(1).max(120);
+
+/** Operationen auf der gemeinsamen Teamliste; der Server wendet sie serialisiert an. */
+export const TeamNoteOpSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('add'), id: noteId, text: noteText, afterId: noteId.optional() }),
+  z.strictObject({ kind: z.literal('edit'), id: noteId, text: noteText }),
+  z.strictObject({ kind: z.literal('remove'), id: noteId }),
+  z.strictObject({ kind: z.literal('move'), id: noteId, toIndex: z.int().min(0).max(MAX_TEAM_NOTE_ITEMS) }),
+  z.strictObject({ kind: z.literal('toggleUsed'), id: noteId }),
+]);
+export type TeamNoteOp = z.infer<typeof TeamNoteOpSchema>;
+
+export interface TeamNotesState {
+  teamId: string;
+  version: number;
+  items: { id: string; text: string; used: boolean; byPlayerId: string }[];
+}
 
 export type CommandAck = { ok: true; version: number } | { ok: false; error: string; message?: string };
 export type NotesAck = { ok: true } | { ok: false; error: string };
@@ -72,6 +104,7 @@ export const SERVER_EVENTS = {
   state: 'game:state',
   catalog: 'game:catalog',
   notes: 'notes:state',
+  teamNotes: 'team-notes:state',
   presence: 'room:presence',
   closed: 'room:closed',
   replaced: 'session:replaced',
@@ -82,6 +115,7 @@ export const SERVER_EVENTS = {
 export const CLIENT_EVENTS = {
   command: 'game:command',
   notes: 'notes:update',
+  teamNotes: 'team-notes:op',
   timeSync: 'time:sync',
 } as const;
 
