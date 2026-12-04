@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { err, INSTANCE, renderApp, stubFetch, UNAUTH } from './render.tsx';
@@ -160,11 +160,83 @@ describe('public flows', () => {
 });
 
 describe('landing privacy', () => {
-  test('example board reveals no answers', async () => {
+  test('example round shows bids, never answers', async () => {
     stubFetch({ 'GET /api/instance': [200, INSTANCE] });
-    const { container } = renderApp('/');
-    const board = await screen.findByRole('figure');
-    expect(board.textContent).not.toMatch(/Berlin|Hamburg|München|Köln|Frankfurt/u);
-    expect(container.textContent).toContain('Die fünf größten Städte Deutschlands');
+    renderApp('/');
+    const board = await screen.findByRole('figure', { name: 'Beispiel einer Bietrunde' });
+    expect(board.textContent).toContain('Nenne Hauptstädte der EU-Staaten');
+    expect(board.textContent).not.toMatch(/Berlin|Paris|Rom|Madrid|Wien/u);
+    expect(within(board).getByRole('list', { name: 'Gebote, neuestes oben' }).children).toHaveLength(5);
+  });
+});
+
+describe('landing and attribution', () => {
+  test('landing explains the four steps and offers join and host entry', async () => {
+    stubFetch({ 'GET /api/instance': [200, INSTANCE] });
+    renderApp('/');
+    const steps = await screen.findByRole('heading', { name: "So funktioniert's" });
+    const list = steps.parentElement?.querySelector('ol');
+    expect(
+      [...(list?.querySelectorAll('li') ?? [])].map((li) => li.querySelector('span + span')?.textContent),
+    ).toEqual(['Liste notieren', 'Bieten', 'Beweisen', 'Punkte']);
+    expect(screen.getByLabelText('Raumcode')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Zur Moderation' }).getAttribute('href')).toBe('/app');
+    expect(document.body.textContent).not.toMatch(/listrix/iu);
+  });
+
+  test('footer credits the licence holder and opens the bundled licence text', async () => {
+    const user = userEvent.setup();
+    stubFetch({
+      'GET /api/instance': [200, { ...INSTANCE, authorName: '', authorUrl: '', repositoryUrl: '' }],
+    });
+    renderApp('/');
+    const footer = await screen.findByRole('contentinfo');
+    expect(await within(footer).findByText('© 2026 Niklas Kronig')).toBeTruthy();
+    // Ohne REPOSITORY_URL gibt es keinen Quellcode-Link – Bidrix erfindet keine Adresse.
+    expect(within(footer).queryByRole('link')).toBeNull();
+    await user.click(within(footer).getByRole('button', { name: 'MIT-Lizenz' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Lizenz' });
+    expect(within(dialog).getByLabelText('Lizenztext').textContent).toContain(
+      'Permission is hereby granted, free of charge',
+    );
+  });
+
+  test('footer links the repository only when it is configured', async () => {
+    stubFetch({ 'GET /api/instance': [200, INSTANCE] });
+    renderApp('/');
+    const footer = await screen.findByRole('contentinfo');
+    const repo = await within(footer).findByRole('link', { name: /^Quellcode/u });
+    expect(repo.getAttribute('href')).toBe(INSTANCE.repositoryUrl);
+    expect(repo.getAttribute('rel')).toContain('noopener');
+  });
+
+  test('about dialog: author from the licence, AUTHOR_NAME overrides, Listrix credit, licence text', async () => {
+    const user = userEvent.setup();
+    stubFetch({
+      'GET /api/instance': [200, { ...INSTANCE, authorName: '', authorUrl: '', repositoryUrl: '' }],
+    });
+    const first = renderApp('/');
+    await user.click(await screen.findByRole('button', { name: 'Über Bidrix' }));
+    let dialog = await screen.findByRole('dialog', { name: 'Über Bidrix' });
+    expect(within(dialog).getByTestId('about-copyright').textContent).toBe(
+      '© 2026 Niklas Kronig · MIT-Lizenz',
+    );
+    expect(within(dialog).getByText('Bidrix basiert auf Listrix (MIT-Lizenz).')).toBeTruthy();
+    expect(within(dialog).queryByText('Quellcode')).toBeNull();
+    const license = within(dialog).getByRole('button', { name: 'MIT-Lizenz' });
+    expect(license.getAttribute('aria-expanded')).toBe('false');
+    await user.click(license);
+    expect(license.getAttribute('aria-expanded')).toBe('true');
+    expect(within(dialog).getByLabelText('Lizenztext').textContent).toContain('MIT License');
+    first.unmount();
+
+    stubFetch({ 'GET /api/instance': [200, { ...INSTANCE, authorUrl: 'javascript:alert(1)' }] });
+    renderApp('/');
+    await user.click(await screen.findByRole('button', { name: 'Über Bidrix' }));
+    dialog = await screen.findByRole('dialog', { name: 'Über Bidrix' });
+    expect(within(dialog).getByTestId('about-copyright').textContent).toBe('© 2026 Jane Doe · MIT-Lizenz');
+    // Nur http(s) wird verlinkt.
+    expect(within(dialog).queryByRole('link', { name: /Jane Doe/u })).toBeNull();
+    expect(within(dialog).getByText('Quellcode')).toBeTruthy();
   });
 });

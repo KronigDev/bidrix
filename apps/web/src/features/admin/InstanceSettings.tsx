@@ -1,9 +1,11 @@
+import { DEFAULT_GAME_CONFIG, type GameConfig } from '@bidrix/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { Button, Field, Input, Select, Skeleton, toast } from '../../ui/index.ts';
+import { ConfigForm, ModeChoice, validateConfig, type ConfigErrors } from '../host/ConfigForm.tsx';
 import { FormAlert } from '../public/AuthPanel.tsx';
 import { formatNumber } from '../settings/format.ts';
 import { Section } from '../settings/Section.tsx';
@@ -15,8 +17,10 @@ export interface InstanceSettingsValues {
   maxRooms: number;
   maxPlayersPerRoom: number;
   defaultLanguage: 'de' | 'en';
+  /** Spielvorgaben für neue Räume (ältere Server liefern sie nicht). */
+  gameDefaults?: GameConfig;
 }
-type NumericKey = Exclude<keyof InstanceSettingsValues, 'defaultLanguage'>;
+type NumericKey = Exclude<keyof InstanceSettingsValues, 'defaultLanguage' | 'gameDefaults'>;
 
 /** Grenzen wie `InstanceSettingsSchema` im Server (`apps/server/src/admin/settings.ts`). */
 export const SETTING_LIMITS: Record<NumericKey, { min: number; max: number }> = {
@@ -66,6 +70,8 @@ function SettingsForm({ initial }: { initial: InstanceSettingsValues }) {
     >;
   const [draft, setDraft] = useState(() => toDraft(initial));
   const [language, setLanguage] = useState(initial.defaultLanguage);
+  const [game, setGame] = useState<GameConfig>(initial.gameDefaults ?? DEFAULT_GAME_CONFIG);
+  const [gameErrors, setGameErrors] = useState<ConfigErrors>({});
   const [errors, setErrors] = useState<Partial<Record<NumericKey, string>>>({});
   const save = useMutation({
     mutationFn: (body: InstanceSettingsValues) =>
@@ -73,6 +79,7 @@ function SettingsForm({ initial }: { initial: InstanceSettingsValues }) {
     onSuccess: (res) => {
       client.setQueryData(KEY, res.settings);
       setDraft(toDraft(res.settings));
+      if (res.settings.gameDefaults) setGame(res.settings.gameDefaults);
       toast(t('admin.instance.saved'), 'success');
     },
   });
@@ -89,12 +96,17 @@ function SettingsForm({ initial }: { initial: InstanceSettingsValues }) {
       else values[k] = n;
     }
     setErrors(found);
-    if (Object.keys(found).length === 0) save.mutate({ ...values, defaultLanguage: language });
+    const checked = validateConfig({ ...game, questionIds: null, shuffleQuestions: false });
+    setGameErrors(checked.ok ? {} : checked.errors);
+    if (Object.keys(found).length === 0 && checked.ok)
+      save.mutate({ ...values, defaultLanguage: language, gameDefaults: checked.config });
   };
 
   const reset = () => {
     setDraft(toDraft(initial));
     setLanguage(initial.defaultLanguage);
+    setGame(initial.gameDefaults ?? DEFAULT_GAME_CONFIG);
+    setGameErrors({});
     setErrors({});
   };
 
@@ -154,7 +166,30 @@ function SettingsForm({ initial }: { initial: InstanceSettingsValues }) {
           </Field>
         </div>
       </Section>
-      <div className="flex justify-end gap-2 border-t border-line pt-4">
+      <Section title={t('admin.instance.game')} body={t('admin.instance.gameBody')}>
+        <div className="grid max-w-3xl gap-7">
+          <ModeChoice
+            value={game.teamMode}
+            onChange={(m) => {
+              setGame({ ...game, teamMode: m });
+            }}
+          />
+          <ConfigForm value={game} onChange={setGame} errors={gameErrors} />
+          <div>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setGame(DEFAULT_GAME_CONFIG);
+                setGameErrors({});
+              }}
+            >
+              {t('admin.instance.gameReset')}
+            </Button>
+          </div>
+        </div>
+      </Section>
+      <div className="sticky bottom-0 z-10 -mx-1 flex justify-end gap-2 border-t border-line bg-bg px-1 py-4">
         <Button onClick={reset}>{t('admin.instance.reset')}</Button>
         <Button type="submit" variant="primary" busy={save.isPending}>
           {t('common.save')}

@@ -1,3 +1,4 @@
+import { DEFAULT_GAME_CONFIG } from '@bidrix/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
@@ -289,6 +290,40 @@ describe('administration', () => {
       expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({
         ...SETTINGS.settings,
         maxPlayersPerRoom: 16,
+        gameDefaults: DEFAULT_GAME_CONFIG,
+      });
+    });
+  });
+
+  test('admins set Bidrix game defaults for new rooms; Listrix-only options are gone', async () => {
+    const user = userEvent.setup();
+    const calls = adminApi({
+      'GET /api/admin/settings': [
+        200,
+        { settings: { ...SETTINGS.settings, gameDefaults: DEFAULT_GAME_CONFIG } },
+      ],
+      'PUT /api/admin/settings': (body) => [200, { settings: body }],
+    });
+    renderApp('/app/admin?tab=instance');
+    const section = (await screen.findByRole('heading', { name: 'Spielvorgaben' })).closest('section');
+    if (!section) throw new Error('section missing');
+    const s = within(section);
+    for (const label of ['Mindestgebot', 'Erhöhen um mindestens', 'Höchstgebot', 'Kreuze bis zum Scheitern'])
+      expect(s.getByLabelText(label)).toBeTruthy();
+    expect(s.getByRole('switch', { name: /Länge der Lösungsliste zeigen/u })).toBeTruthy();
+    expect(section.textContent).not.toMatch(/Antwortzeit|Rangliste|Klassisch|Spielerwahl/u);
+    const strikes = s.getByLabelText('Kreuze bis zum Scheitern');
+    await user.clear(strikes);
+    await user.type(strikes, '0');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+    await user.clear(strikes);
+    await user.type(strikes, '2');
+    await user.selectOptions(s.getByLabelText('Höchstgebot'), 'unlimited');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.method === 'PUT')?.body).toMatchObject({
+        gameDefaults: { ...DEFAULT_GAME_CONFIG, maxStrikes: 2, maxBid: 'unlimited' },
       });
     });
   });
@@ -345,37 +380,56 @@ const HISTORY_ITEM = {
   roomName: 'Spieleabend',
   questionSetTitle: 'Hauptstädte',
   playedAt: '2026-12-02T19:30:00.000Z',
-  mode: 'classic',
-  rounds: 3,
+  mode: 'teams',
+  rounds: 2,
   host: 'ben',
   results: {
-    ranking: [
+    rows: [
+      { sideId: 's1', name: 'Eulen', color: 'violet', score: 9, rank: 1, memberNames: ['Mara', 'Tom'] },
+      { sideId: 's2', name: 'Füchse', color: 'teal', score: 9, rank: 1, memberNames: ['Lea'] },
+      { sideId: 's3', name: 'Dachse', color: 'amber', score: 4, rank: 3, memberNames: ['Ole'] },
+    ],
+    winners: ['s1', 's2'],
+    tie: true,
+  },
+  payload: {
+    teamMode: 'teams',
+    maxStrikes: 3,
+    sides: [],
+    rounds: [
       {
-        playerId: 'p1',
-        name: 'Mara',
-        avatarSeed: 'a',
-        score: 12,
-        place: 1,
-        correct: 6,
-        wrong: 1,
-        successRate: 0.86,
-        perRound: [4, 4, 4],
-        adjustments: 0,
+        prompt: 'Nenne Hauptstädte der EU',
+        bid: 9,
+        bidderName: 'Eulen',
+        result: 'success',
+        tiebreak: false,
+        correct: 9,
+        strikes: 1,
+        reason: 'target',
+        bids: [
+          { name: 'Füchse', amount: 5 },
+          { name: 'Eulen', amount: 9 },
+          { name: 'Dachse', amount: null, timeout: true },
+          { name: 'Füchse', amount: null },
+        ],
+        awards: [{ name: 'Eulen', points: 9 }],
       },
       {
-        playerId: 'p2',
-        name: 'Tom',
-        avatarSeed: 'b',
-        score: 9,
-        place: 2,
-        correct: 5,
-        wrong: 2,
-        successRate: 0.71,
-        perRound: [3, 3, 3],
-        adjustments: 0,
+        prompt: 'Nenne Flüsse in Europa',
+        bid: 6,
+        bidderName: 'Füchse',
+        result: 'failure',
+        tiebreak: false,
+        correct: 2,
+        strikes: 3,
+        reason: 'strikes',
+        bids: [{ name: 'Füchse', amount: 6, award: true }],
+        awards: [
+          { name: 'Eulen', points: 6 },
+          { name: 'Dachse', points: 4 },
+        ],
       },
     ],
-    winners: ['p1'],
   },
 };
 
@@ -390,10 +444,67 @@ describe('history', () => {
     renderApp('/app/history');
     expect(await screen.findByText('Spieleabend')).toBeTruthy();
     expect(screen.getByText('Hauptstädte')).toBeTruthy();
-    expect(screen.getByText('Mara')).toBeTruthy();
+    expect(screen.getByText('Eulen, Füchse (geteilt)')).toBeTruthy();
     expect(screen.queryByRole('radio', { name: 'Alle Spiele' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Ergebnis von Spieleabend' }));
-    expect(await screen.findByText('Tom')).toBeTruthy();
+    const toggle = screen.getByRole('button', { name: 'Details zu Spieleabend' });
+    await user.click(toggle);
+    const details = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+    if (!details) throw new Error('details missing');
+    const d = within(details);
+    // Endstand mit geteilten Rängen.
+    const final = d.getByRole('heading', { name: 'Endstand – geteilter Sieg' }).parentElement;
+    const ranks = [...(final?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
+    expect(ranks[0]).toMatch(/^1\.Eulen.*Mara, Tom9$/u);
+    expect(ranks[1]).toMatch(/^1\.Füchse.*Lea9$/u);
+    expect(ranks[2]).toMatch(/^3\.Dachse/u);
+    expect(d.getAllByRole('img', { name: 'Sieg' })).toHaveLength(2);
+    // Runden: Frage, Ergebnis, Beweis, Punkte, Gebotsleiter mit Pass, Zeitablauf und Zuschlag.
+    const rounds = d.getByRole('heading', { name: 'Runden' }).parentElement?.querySelector('ol');
+    const [r1, r2] = [...(rounds?.children ?? [])] as HTMLElement[];
+    if (!r1 || !r2) throw new Error('rounds missing');
+    expect(r1.textContent).toContain('Runde 1');
+    expect(r1.textContent).toContain('Nenne Hauptstädte der EU');
+    expect(r1.textContent).toContain('Geschafft');
+    expect(r1.textContent).toContain('9 von 9 richtig · 1 von 3 Kreuzen');
+    expect(r1.textContent).toContain('+9Eulen');
+    const ladder = within(r1).getByRole('list', { name: 'Gebote in Reihenfolge' });
+    expect([...ladder.children].map((li) => li.textContent)).toEqual([
+      'Füchse5',
+      'Eulen9',
+      'DachsepasstZeit',
+      'Füchsepasst',
+    ]);
+    expect(r2.textContent).toContain('Gescheitert');
+    expect(r2.textContent).toContain('2 von 6 richtig · 3 von 3 Kreuzen');
+    expect(r2.textContent).toContain('+6Eulen');
+    expect(r2.textContent).toContain('+4Dachse');
+    expect(within(r2).getByRole('list', { name: 'Gebote in Reihenfolge' }).textContent).toContain('Zuschlag');
+  });
+
+  test('older entries without round details still show the final score', async () => {
+    const user = userEvent.setup();
+    stubFetch({
+      'GET /api/instance': [200, INSTANCE],
+      'GET /api/auth/me': [200, { user: MOD }],
+      'GET /api/history?limit=25&offset=0': [
+        200,
+        {
+          items: [
+            {
+              ...HISTORY_ITEM,
+              payload: {
+                rounds: [{ prompt: 'Alt', bid: 3, bidderName: 'Eulen', result: 'success', awards: [] }],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    renderApp('/app/history');
+    await user.click(await screen.findByRole('button', { name: 'Details zu Spieleabend' }));
+    expect(await screen.findByText('Alt')).toBeTruthy();
+    expect(screen.getByText('Keine Punkte vergeben')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Gebote in Reihenfolge' })).toBeNull();
   });
 
   test('empty history explains where games appear', async () => {

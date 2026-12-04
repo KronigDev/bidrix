@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Bidrix",
-    "claim": "Wer bietet mehr?",
+    "claim": "Who bids more?",
     "skip": "Skip to content"
   },
   "common": {
@@ -50,12 +50,18 @@
   },
   "about": {
     "title": "About Bidrix",
-    "body": "Bidrix is a multiplayer list quiz. An independent open-source project, not affiliated with any other quiz format or brand.",
+    "body": "Bidrix is a bidding quiz for teams and solo players. It runs on your own server, without tracking or external services. An independent open-source project, not affiliated with any other quiz format or brand.",
     "version": "Version",
     "author": "Author",
     "repository": "Source code",
     "license": "License",
-    "licenseValue": "MIT License"
+    "licenseValue": "MIT License",
+    "sourceShort": "Source code",
+    "licenseTitle": "License",
+    "licenseText": "License text",
+    "copyright": "© {{year}} {{name}}",
+    "newTab": "(opens in a new tab)",
+    "basedOn": "Bidrix is based on Listrix (MIT License)."
   },
   "notFound": {
     "title": "Page not found",

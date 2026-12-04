@@ -111,6 +111,8 @@
     "sound": {
       "enable": "Enable sound",
       "disable": "Sound off"
-    }
+    },
+    "hiddenLeft_one": "{{count}} more still hidden",
+    "hiddenLeft_other": "{{count}} more still hidden"
   }
 }

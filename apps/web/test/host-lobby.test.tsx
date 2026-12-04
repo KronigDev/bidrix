@@ -1,4 +1,4 @@
-import { CLIENT_EVENTS, SERVER_EVENTS } from '@bidrix/shared';
+import { CLIENT_EVENTS, DEFAULT_GAME_CONFIG, SERVER_EVENTS } from '@bidrix/shared';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
@@ -81,6 +81,33 @@ describe('create room', () => {
     await user.type(d.getByLabelText('Raumname'), 'Spieleabend');
     return { user, calls, d, router: app.router };
   }
+
+  test('a new room starts with the instance game defaults', async () => {
+    const user = userEvent.setup();
+    const calls = stubFetch({
+      ...base,
+      'GET /api/game-defaults': [
+        200,
+        { config: { ...DEFAULT_GAME_CONFIG, teamMode: 'solo', maxStrikes: 2, rounds: 1 } },
+      ],
+    });
+    renderApp('/app');
+    await waitFor(() => {
+      expect(calls.some((c) => c.url === '/api/game-defaults')).toBe(true);
+    });
+    await user.click((await screen.findAllByRole('button', { name: 'Raum erstellen' }))[0] as HTMLElement);
+    const d = within(await screen.findByRole('dialog'));
+    expect(
+      within(d.getByRole('radiogroup', { name: 'Spielweise' })).getByRole('radio', { name: /Einzeln/u }),
+    ).toHaveProperty('checked', true);
+    await user.type(d.getByLabelText('Raumname'), 'Spieleabend');
+    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.method === 'POST' && c.url === '/api/rooms')?.body).toMatchObject({
+        config: { teamMode: 'solo', maxStrikes: 2, rounds: 1 },
+      });
+    });
+  });
 
   test('switching between teams and solo shows the matching fields', async () => {
     const { user, calls, d, router } = await openDialog();

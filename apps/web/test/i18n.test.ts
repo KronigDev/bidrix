@@ -26,6 +26,43 @@ describe('locales', () => {
     }
   });
 
+  test('every namespace file exists in both languages with the same keys and no empty values', () => {
+    const files = import.meta.glob<Record<string, unknown>>('../src/locales/*/*.json', {
+      eager: true,
+      import: 'default',
+    });
+    const byLang = (lang: string) =>
+      new Map(
+        Object.entries(files)
+          .filter(([p]) => p.includes(`/locales/${lang}/`))
+          .map(([p, d]) => [p.split('/').at(-1) ?? p, d]),
+      );
+    const deFiles = byLang('de');
+    const enFiles = byLang('en');
+    expect([...deFiles.keys()].sort()).toEqual([...enFiles.keys()].sort());
+    expect(deFiles.size).toBeGreaterThanOrEqual(10);
+    for (const [ns, dict] of deFiles) {
+      const a = flatten(dict);
+      const b = flatten(enFiles.get(ns));
+      expect([...b.keys()].sort(), ns).toEqual([...a.keys()].sort());
+      for (const [k, v] of [...a, ...b]) expect(String(v).trim(), `${ns}:${k}`).not.toBe('');
+    }
+  });
+
+  test('no locale string mentions Listrix, except the attribution in About', () => {
+    const allowed = new Set(['about.basedOn']);
+    for (const [lang, dict] of [
+      ['de', de],
+      ['en', en],
+    ] as const) {
+      const hits = [...flatten(dict)]
+        .filter(([k, v]) => !allowed.has(k) && /listrix/iu.test(String(v)))
+        .map(([k]) => `${lang}:${k}`);
+      expect(hits).toEqual([]);
+    }
+    expect(flatten(de).get('about.basedOn')).toContain('Listrix');
+  });
+
   test('placeholders match between languages', () => {
     const a = flatten(de);
     const b = flatten(en);

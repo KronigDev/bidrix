@@ -76,7 +76,6 @@ export function Panel({
   );
 }
 
-/** Rahmen der Bühne: Titel-sichere Ränder (≈ 5 % – Overscan alter Fernseher) auf der Leinwand. */
 /**
  * Bezeichnung vorn, Name dahinter („Am Zug: Füchse“). Die Bezeichnung schrumpft und bricht nie; nur der Name wird
  * gekürzt – einzeilig, oder mit `clamp` nach zwei Zeilen Fließtext. Namen sind Nutzereingaben und laufen deshalb
@@ -107,6 +106,7 @@ export function LabeledName({
   );
 }
 
+/** Rahmen der Bühne: Titel-sichere Ränder (≈ 5 % – Overscan alter Fernseher) auf der Leinwand. */
 export function StageFrame({ children }: { children: ReactNode }) {
   const size = useSize();
   return (

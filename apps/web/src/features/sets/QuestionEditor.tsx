@@ -1,4 +1,4 @@
-import { ANSWER_SECONDS, THINKING_SECONDS, type Question } from '@bidrix/shared';
+import { MIN_ANSWERS_FOR_BIDDING, THINKING_SECONDS, type Question } from '@bidrix/shared';
 import { Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, IconButton, Input, Select, Switch, Textarea } from '../../ui/index.ts';
@@ -83,7 +83,7 @@ export function QuestionEditor({
   const set = (patch: Partial<Question>) => {
     onChange({ ...q, ...patch });
   };
-  const setTime = (key: 'thinkingSeconds' | 'answerSeconds', v: Seconds) => {
+  const setTime = (key: 'thinkingSeconds', v: Seconds) => {
     const { [key]: _drop, ...rest } = q;
     onChange(v === undefined ? rest : { ...rest, [key]: v });
   };
@@ -158,6 +158,11 @@ export function QuestionEditor({
             />
           </div>
         </div>
+        {q.answers.length < MIN_ANSWERS_FOR_BIDDING ? (
+          <p className="text-[0.8125rem] text-warning">
+            {t('setEditor.a.fewAnswers', { min: MIN_ANSWERS_FOR_BIDDING })}
+          </p>
+        ) : null}
         {e('answers') ? (
           <p role="alert" className="text-[0.8125rem] font-medium text-danger">
             {e('answers')}
@@ -188,16 +193,6 @@ export function QuestionEditor({
             range={THINKING_SECONDS}
             fallback={60}
             error={e('thinkingSeconds')}
-          />
-          <TimeField
-            label={t('setEditor.q.answerTime')}
-            value={q.answerSeconds}
-            onChange={(v) => {
-              setTime('answerSeconds', v);
-            }}
-            range={ANSWER_SECONDS}
-            fallback={30}
-            error={e('answerSeconds')}
           />
           <Field label={t('setEditor.q.asOf')} hint={t('setEditor.q.asOfHint')} error={e('asOf')}>
             <Input

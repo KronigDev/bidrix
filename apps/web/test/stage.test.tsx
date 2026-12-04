@@ -580,6 +580,22 @@ describe('spectator view', () => {
     expect(screen.getByRole('button', { name: 'Ton aktivieren' })).toBeTruthy();
   });
 
+  test('a long board collapses unrevealed slots for spectators', async () => {
+    stubFetch({ [`GET /api/spectate/${TOKEN}`]: [200, { roomId: 'r1', roomName: 'Spieleabend' }] });
+    const { push } = renderStage(`/watch/${TOKEN}`);
+    const v = view(proving);
+    const slots = Array.from(
+      { length: 60 },
+      (_, index) => v.slots?.[index] ?? { index, rank: null, revealed: null },
+    );
+    push({ ...v, slots });
+    const list = await screen.findByRole('list', { name: 'Antworten' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByTestId('plate-0').textContent).toContain('Rot');
+    expect(screen.getByTestId('hidden-left').textContent).toBe('noch 59 Plätze verdeckt');
+    expect(scene().textContent).toContain('1 von 60 aufgedeckt');
+  });
+
   test('spectators see no join code in the lobby', async () => {
     stubFetch({ [`GET /api/spectate/${TOKEN}`]: [200, { roomId: 'r1', roomName: 'Spieleabend' }] });
     const { push } = renderStage(`/watch/${TOKEN}`);

@@ -7,6 +7,7 @@ import {
   type Command,
   type DomainEvent,
   type GameState,
+  type Outcome,
   type ProofAttempt,
   type ScoreDelta,
   type TimerIntent,
@@ -68,6 +69,13 @@ interface RoundSummary {
   sideId: string | null;
   result: 'success' | 'failure' | null;
   awards: Record<string, number>;
+  /** Ab Task 19; ältere Zusammenfassungen haben die folgenden Felder nicht. */
+  tiebreak?: boolean;
+  correct?: number | null;
+  strikes?: number | null;
+  reason?: Outcome['reason'] | null;
+  /** Gebotsleiter in Reihenfolge; `amount: null` = Pass. */
+  bids?: { sideId: string; amount: number | null; timeout?: true; award?: true }[];
 }
 
 const BID_EVENTS: ReadonlySet<string> = new Set(['bid.placed', 'bid.passed', 'bid.awarded']);
@@ -743,6 +751,16 @@ function roundSummary(before: GameState, after: GameState): { round?: RoundSumma
       sideId: o?.sideId ?? r.bidding?.highSideId ?? null,
       result: o?.result ?? null,
       awards: o?.awards ?? {},
+      tiebreak: r.tiebreak,
+      correct: o?.correct ?? r.proving?.correct ?? null,
+      strikes: o?.strikes ?? r.proving?.strikes ?? null,
+      reason: o?.reason ?? null,
+      bids: (r.bidding?.history ?? []).map((b) => ({
+        sideId: b.sideId,
+        amount: b.amount,
+        ...(b.timeout ? { timeout: true as const } : {}),
+        ...(b.award ? { award: true as const } : {}),
+      })),
     },
   };
 }
@@ -758,6 +776,7 @@ function historyPayload(state: GameState, summaries: RoundSummary[]) {
   const counted = [...state.roundScores].sort((a, b) => a.roundIndex - b.roundIndex);
   return {
     teamMode: state.config.teamMode,
+    maxStrikes: state.config.maxStrikes,
     sides: computeResults(state).rows.map((r) => ({
       name: r.name,
       color: r.color,
@@ -773,6 +792,11 @@ function historyPayload(state: GameState, summaries: RoundSummary[]) {
           bid: s.bid,
           bidderName: sideName(s.sideId),
           result: s.result,
+          tiebreak: s.tiebreak ?? false,
+          correct: s.correct ?? null,
+          strikes: s.strikes ?? null,
+          reason: s.reason ?? null,
+          bids: (s.bids ?? []).map(({ sideId, ...b }) => ({ name: sideName(sideId) ?? '', ...b })),
           awards: Object.entries(s.awards)
             .filter(([, points]) => points !== 0)
             .map(([id, points]) => ({ name: sideName(id) ?? '', points })),

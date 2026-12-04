@@ -133,8 +133,8 @@ const TEXTS: Record<PromptLang, Texts> = {
       'Austauschformat `bidrix.question-set`, Version 1 (`"format": "bidrix.question-set"`, `"version": 1`). ' +
       'Felder je Frage: `id`, `prompt`, `category`, `description` (oder null), `hints` (0–5 Hinweise), `source` ' +
       '(Quelle oder null), `asOf` (Datenstand JJJJ-MM-TT oder null), `ordered`, `mediaRef` (null) und `answers`. ' +
-      'Felder je Antwort: `id`, `text`, `aliases` (alternative Schreibweisen und Synonyme), `points` (1–100 oder null ' +
-      'für den Standardwert) und `rank` (Platz in der Rangfolge oder null).',
+      'Felder je Antwort: `id`, `text`, `aliases` (alternative Schreibweisen und Synonyme), `points` (immer null – ' +
+      'Bidrix wertet über Gebote) und `rank` (Platz in der Rangfolge oder null).',
     rulesHead: '## Regeln',
     rules: [
       'Bietformat: Jede Frage hat mindestens 20 Antworten (ideal 20–50), sonst lohnt sich das Bieten nicht; ' +
@@ -182,8 +182,8 @@ const TEXTS: Record<PromptLang, Texts> = {
       'Exchange format `bidrix.question-set`, version 1 (`"format": "bidrix.question-set"`, `"version": 1`). ' +
       'Fields per question: `id`, `prompt`, `category`, `description` (or null), `hints` (0–5 hints), `source` ' +
       '(source or null), `asOf` (data as of YYYY-MM-DD or null), `ordered`, `mediaRef` (null) and `answers`. ' +
-      'Fields per answer: `id`, `text`, `aliases` (alternative spellings and synonyms), `points` (1–100 or null for ' +
-      'the default) and `rank` (position in the ranking or null).',
+      'Fields per answer: `id`, `text`, `aliases` (alternative spellings and synonyms), `points` (always null – ' +
+      'Bidrix scores by bids) and `rank` (position in the ranking or null).',
     rulesHead: '## Rules',
     rules: [
       'Bidding format: every question has at least 20 answers (ideally 20-50), otherwise bidding is pointless; ' +

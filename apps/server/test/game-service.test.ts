@@ -178,6 +178,7 @@ describe('a full team game', () => {
     expect(history?.rounds).toBe(2);
     expect(history?.payload).toEqual({
       teamMode: 'teams',
+      maxStrikes: s.config.maxStrikes,
       // Rangfolge: Punkte absteigend (Team 1 eröffnet Runde 1 und gewinnt, Team 2 scheitert in Runde 2).
       sides: [...s.sides]
         .sort((a, b) => b.score - a.score || a.position - b.position)
@@ -193,6 +194,14 @@ describe('a full team game', () => {
           bid: 2,
           bidderName: name(opener1),
           result: 'success',
+          tiebreak: false,
+          correct: 2,
+          strikes: 0,
+          reason: 'target',
+          bids: [
+            { name: name(opener1), amount: 2 },
+            { name: name(other1), amount: null },
+          ],
           awards: [{ name: name(opener1), points: 2 }],
         },
         {
@@ -200,6 +209,11 @@ describe('a full team game', () => {
           bid: 2,
           bidderName: name(opener2),
           result: 'failure',
+          tiebreak: false,
+          correct: 0,
+          strikes: 3,
+          reason: 'strikes',
+          bids: [{ name: name(opener2), amount: 2 }],
           awards: [{ name: name(opp2), points: 2 }],
         },
       ],
@@ -700,6 +714,7 @@ describe('failure handling', () => {
         mode: 'teams',
         payload: {
           teamMode: 'teams',
+          maxStrikes: 3,
           sides: [
             { name: 'Team 1', color: 'coral', score: 0, members: ['Anna'] },
             { name: 'Team 2', color: 'azure', score: 0, members: ['Ben'] },

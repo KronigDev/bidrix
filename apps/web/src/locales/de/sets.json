@@ -88,8 +88,6 @@
     "noQuestions": "Dieses Set hat noch keine Fragen",
     "noQuestionsBody": "Öffne den Editor, um Fragen und Antworten anzulegen.",
     "ordered": "Rangfolge",
-    "points_one": "{{count}} Punkt",
-    "points_other": "{{count}} Punkte",
     "export": "Exportieren"
   },
   "setEditor": {
@@ -140,7 +138,6 @@
       "ordered": "Rangfolge",
       "orderedHint": "Antworten haben eine feste Reihenfolge; jede braucht einen eindeutigen Rang.",
       "thinking": "Überlegungszeit",
-      "answerTime": "Antwortzeit",
       "more": "Weitere Angaben",
       "hints": "Hinweise",
       "hintsHint": "(bis zu 5, für den Moderator)",
@@ -161,15 +158,14 @@
       "newAlias": "Neuer Alias für Antwort {{n}}",
       "removeAlias": "Alias {{alias}} entfernen",
       "aliasPlaceholder": "Aliasse und Schreibweisen",
-      "points": "Punkte für Antwort {{n}}",
-      "pointsDefault": "Std.",
       "rank": "Rang für Antwort {{n}}",
       "remove": "Antwort {{n}} entfernen",
       "move": "Antwort {{n}} verschieben",
       "new": "Neue Antwort",
       "newPlaceholder": "Antwort eingeben und Enter drücken",
       "add": "Hinzufügen",
-      "pasteHint": "Mehrere Zeilen einfügen legt je Zeile eine Antwort an. Leere Punkte bedeuten den Standardwert des Raums."
+      "pasteHint": "Mehrere Zeilen einfügen legt je Zeile eine Antwort an.",
+      "fewAnswers": "Zum Bieten taugen Fragen erst ab {{min}} Antworten – sonst ist das Höchstgebot schnell erreicht."
     }
   },
   "setImport": {

@@ -1,4 +1,5 @@
 import type { Bid, HostView } from '@bidrix/game-engine';
+import { MAX_BID } from '@bidrix/shared';
 import { Gavel, Hand, MonitorSmartphone, TimerOff } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +19,6 @@ interface Props {
   isBusy: (key: string) => boolean;
   entryRef: RefObject<BidEntryHandle | null>;
 }
-
-const MAX_BID = 1000;
 
 /** Höchstes gültiges Gebot dieser Frage (Regie kennt die Lösungsliste). */
 export function maxBidOf(v: HostView): number {

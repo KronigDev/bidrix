@@ -225,6 +225,10 @@ export class RoomService {
     return v;
   }
 
+  async gameDefaults(): Promise<GameConfig> {
+    return (await getSettings(this.#d.db, this.#d.config)).gameDefaults;
+  }
+
   async createRoom(actor: Actor, input: z.infer<typeof CreateRoomSchema>): Promise<RoomRow> {
     const { db } = this.#d;
     const settings = await getSettings(db, this.#d.config);

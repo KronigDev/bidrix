@@ -1,62 +1,83 @@
-import { ArrowRight } from 'lucide-react';
+import type { TeamColor } from '@bidrix/shared';
+import { ArrowRight, Gavel } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useInstance } from '../../lib/queries.ts';
 import { isCompleteCode } from '../../lib/roomCode.ts';
-import { Button, buttonClass, Field } from '../../ui/index.ts';
+import { Button, buttonClass, cx, Field, TeamChip } from '../../ui/index.ts';
 import { CodeInput } from './CodeInput.tsx';
 
-/** Beispieltafel ohne Inhalte: aufgedeckte Schilder zeigen nur einen neutralen Balken – keine Antworten,
- *  damit die Startseite nichts über mögliche Listen verrät. */
-const DEMO = [
-  { shown: true, bar: 'w-24' },
-  { shown: true, bar: 'w-32' },
-  { shown: false, bar: '' },
-  { shown: true, bar: 'w-20' },
-  { shown: false, bar: '' },
+/** Beispiel einer Bietrunde: Höchstgebot auf der Bieterkarte, darunter die Leiter (neueste Sprosse oben). */
+const LADDER: { team: 'a' | 'b'; amount: number | null }[] = [
+  { team: 'b', amount: null },
+  { team: 'a', amount: 12 },
+  { team: 'b', amount: 10 },
+  { team: 'a', amount: 8 },
+  { team: 'b', amount: 5 },
 ];
+const TEAM_COLOR: Record<'a' | 'b', TeamColor> = { a: 'violet', b: 'teal' };
 
-function DemoBoard() {
+function DemoBid() {
   const { t } = useTranslation();
+  const name = (k: 'a' | 'b') => t(k === 'a' ? 'landing.demoTeamA' : 'landing.demoTeamB');
+  const high = LADDER.find((r) => r.amount !== null);
   return (
-    <figure
-      aria-label={t('landing.demoLabel')}
-      className="lx-board rounded-lg bg-board p-4 text-board-ink sm:p-5"
-    >
-      <figcaption className="mb-4 flex items-baseline justify-between gap-3 px-1">
-        <span className="font-display text-base font-semibold leading-snug sm:text-lg">
+    <figure aria-label={t('landing.demoLabel')} className="lx-plate grid gap-5 p-5 sm:p-6">
+      <figcaption className="grid gap-1">
+        <span className="font-display text-lg font-bold leading-snug text-ink sm:text-xl">
           {t('landing.demoQuestion')}
         </span>
-        <span className="lx-num shrink-0 font-mono text-sm text-board-muted">3/5</span>
+        <span className="text-sm text-muted">{t('landing.demoWanted')}</span>
       </figcaption>
-      <ol className="grid gap-2">
-        {DEMO.map((row, i) => (
-          <li
-            key={i}
-            className={
-              row.shown
-                ? 'flex h-11 items-center gap-3 rounded-sm bg-white pr-3 text-[#111827] shadow-[inset_0_-2px_0_rgb(0_0_0/0.08)]'
-                : 'flex h-11 items-center gap-3 rounded-sm border-2 border-dashed border-white/80 pr-3 text-board-muted'
-            }
-          >
-            <span
-              className={
-                row.shown
-                  ? 'lx-num grid h-full w-10 place-items-center border-r border-black/10 font-mono text-sm font-semibold text-[#B93A0A]'
-                  : 'lx-num grid h-full w-10 place-items-center border-r border-white/25 font-mono text-sm'
-              }
-            >
-              {i + 1}
-            </span>
-            {row.shown ? (
-              <span aria-hidden className={`h-2.5 rounded-full bg-[#111827]/80 ${row.bar}`} />
-            ) : (
-              <span className="text-sm">{t('landing.demoHidden')}</span>
+      <div className="grid gap-5 xs:grid-cols-[auto_1fr] xs:items-start">
+        {high ? (
+          <div
+            className={cx(
+              'lx-board grid min-w-40 justify-items-start gap-2 rounded-lg bg-board px-5 pb-4 pt-7 text-board-ink',
+              // Oberkante steigt nach rechts – wie die hochgehaltene Bieterkarte der Bildmarke.
+              '[clip-path:polygon(0_9%,100%_0,100%_100%,0_100%)]',
             )}
-          </li>
-        ))}
-      </ol>
+          >
+            <span className="text-xs font-semibold uppercase tracking-wide text-board-muted">
+              {t('landing.demoHigh')}
+            </span>
+            <span className="lx-figure text-figure-md">{high.amount}</span>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              <Gavel aria-hidden strokeWidth={1.5} className="size-4" />
+              {name(high.team)}
+            </span>
+          </div>
+        ) : null}
+        <ol aria-label={t('landing.demoLadder')} className="grid gap-1.5">
+          {LADDER.map((rung, i) =>
+            rung.amount === null ? (
+              <li
+                key={i}
+                className="lx-state-pending flex h-10 items-center justify-between gap-3 rounded-sm border-2 px-2.5 text-sm font-medium text-muted"
+              >
+                <TeamChip color={TEAM_COLOR[rung.team]} name={name(rung.team)} size="sm" variant="outline" />
+                {t('landing.demoPass')}
+              </li>
+            ) : (
+              <li
+                key={i}
+                className={cx(
+                  'flex h-10 items-center justify-between gap-3 rounded-sm px-2.5',
+                  rung === high ? 'border-2 border-ink bg-surface' : 'border border-line',
+                )}
+              >
+                <TeamChip color={TEAM_COLOR[rung.team]} name={name(rung.team)} size="sm" />
+                <span
+                  className={cx('lx-num font-display font-bold', rung === high ? 'text-lg' : 'text-muted')}
+                >
+                  {rung.amount}
+                </span>
+              </li>
+            ),
+          )}
+        </ol>
+      </div>
     </figure>
   );
 }
@@ -71,13 +92,11 @@ export function Landing() {
     if (isCompleteCode(code)) void navigate(`/join/${code}`);
     else void navigate('/join', { state: { code } });
   };
-  const steps = [
-    [t('landing.step1'), t('landing.step1Body')],
-    [t('landing.step2'), t('landing.step2Body')],
-    [t('landing.step3'), t('landing.step3Body')],
-  ] as const;
+  const steps = (['step1', 'step2', 'step3', 'step4'] as const).map(
+    (k) => [t(`landing.${k}`), t(`landing.${k}Body`)] as const,
+  );
   return (
-    <div className="mx-auto grid max-w-6xl gap-16 px-4 pb-12 pt-6 sm:px-6 lg:pt-14">
+    <div className="mx-auto grid max-w-6xl gap-14 px-4 pb-14 pt-6 sm:px-6 lg:gap-20 lg:pt-14">
       {instance?.setupRequired ? (
         <div
           role="status"
@@ -99,7 +118,7 @@ export function Landing() {
             <p className="max-w-xl text-lg text-muted">{t('landing.lead')}</p>
           </div>
           <form onSubmit={submit} className="grid max-w-md gap-3" aria-labelledby="join-title">
-            <h2 id="join-title" className="sr-only">
+            <h2 id="join-title" className="font-semibold">
               {t('landing.joinTitle')}
             </h2>
             <Field label={t('landing.codeLabel')} hint={t('landing.codeHint')}>
@@ -109,26 +128,23 @@ export function Landing() {
               {t('landing.join')}
             </Button>
           </form>
-          <p className="text-sm text-muted">
-            {t('landing.hostHint')}{' '}
-            <Link to="/app" className="font-medium text-accent-ink underline">
-              {t('landing.host')}
-            </Link>
-          </p>
         </div>
-        <DemoBoard />
+        <DemoBid />
       </section>
 
-      <section aria-labelledby="steps-title" className="grid gap-6 border-t border-line pt-10">
-        <h2 id="steps-title" className="text-lg font-semibold">
+      <section aria-labelledby="steps-title" className="grid gap-8 border-t border-line pt-10">
+        <h2 id="steps-title" className="font-display text-2xl font-bold tracking-tight">
           {t('landing.stepsTitle')}
         </h2>
-        <ol className="grid gap-8 md:grid-cols-3">
+        <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([title, body], i) => (
-            <li key={title} className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <li
+              key={title}
+              className="grid grid-cols-[2rem_1fr] content-start gap-x-3 gap-y-1 sm:grid-cols-1 sm:gap-y-2"
+            >
               <span
                 aria-hidden
-                className="lx-num row-span-2 font-display text-3xl font-bold leading-none text-accent-ink"
+                className="lx-num row-span-2 font-display text-3xl font-bold leading-none text-accent-ink sm:row-span-1"
               >
                 {i + 1}
               </span>
@@ -139,24 +155,20 @@ export function Landing() {
         </ol>
       </section>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-muted">
-        <span>{t('landing.footer')}</span>
-        {instance ? (
-          <span className="flex items-center gap-3">
-            {instance.repositoryUrl ? (
-              <a
-                href={instance.repositoryUrl}
-                rel="noreferrer noopener"
-                target="_blank"
-                className="underline hover:text-ink"
-              >
-                {instance.repositoryUrl.replace(/^https?:\/\//u, '')}
-              </a>
-            ) : null}
-            <span className="lx-num font-mono">v{instance.version}</span>
-          </span>
-        ) : null}
-      </footer>
+      <section
+        aria-labelledby="host-title"
+        className="lx-plate flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-5 sm:p-6"
+      >
+        <div className="grid max-w-2xl gap-1">
+          <h2 id="host-title" className="font-semibold">
+            {t('landing.hostTitle')}
+          </h2>
+          <p className="text-sm text-muted">{t('landing.hostHint')}</p>
+        </div>
+        <Link to="/app" className={buttonClass('secondary', 'md')}>
+          {t('landing.host')}
+        </Link>
+      </section>
     </div>
   );
 }

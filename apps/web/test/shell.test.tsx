@@ -48,11 +48,11 @@ describe('app shell', () => {
     const dialog = await screen.findByRole('dialog');
     const d = within(dialog);
     expect(d.getByText('1.0.0')).toBeTruthy();
-    expect(d.getByRole('link', { name: 'Jane Doe' }).getAttribute('href')).toBe('https://example.org');
-    expect(d.getByRole('link', { name: 'github.com/niklask52t/bidrix' }).getAttribute('href')).toBe(
+    expect(d.getByRole('link', { name: /^Jane Doe/u }).getAttribute('href')).toBe('https://example.org/');
+    expect(d.getByRole('link', { name: /^github\.com\/niklask52t\/bidrix/u }).getAttribute('href')).toBe(
       'https://github.com/niklask52t/bidrix',
     );
-    expect(d.getByText(/MIT/u)).toBeTruthy();
+    expect(d.getByRole('button', { name: 'MIT-Lizenz' })).toBeTruthy();
   });
 
   test('language switch changes texts and persists', async () => {

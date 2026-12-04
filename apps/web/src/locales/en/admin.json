@@ -65,8 +65,8 @@
       "retentionBody": "Bidrix deletes older data automatically.",
       "limits": "Limits",
       "limitsBody": "Protect the server from overload.",
-      "defaults": "Defaults",
-      "defaultsBody": "Apply as long as nobody chooses otherwise.",
+      "defaults": "Language",
+      "defaultsBody": "For everyone who hasn’t picked a language themselves.",
       "notesRetentionHours": "Keep notes (hours)",
       "notesRetentionHoursHint": "0 deletes notes right after the game.",
       "historyRetentionDays": "Keep history (days)",
@@ -77,7 +77,10 @@
       "range": "Allowed: {{min}} to {{max}}.",
       "saved": "Settings saved.",
       "reset": "Reset",
-      "rangeHint": "Between {{min}} and {{max}}."
+      "rangeHint": "Between {{min}} and {{max}}.",
+      "game": "Game defaults",
+      "gameBody": "Starting values for every new room: timers, bidding, proof, scoring and lists. Hosts can change everything when creating a room.",
+      "gameReset": "Reset to Bidrix defaults"
     },
     "rooms": {
       "colCode": "Code",
@@ -107,14 +110,11 @@
         "round_prep": "Round setup",
         "round_intro": "Round start",
         "thinking": "Thinking time",
-        "thinking_done": "Thinking time over",
-        "player_select": "Choosing player",
-        "answering": "Answering",
-        "answer_submitted": "Answer submitted",
-        "answer_review": "Reviewing answer",
-        "round_resolution": "Round resolution",
+        "bidding": "Bidding",
+        "proving": "Proving",
+        "round_resolution": "Round result",
         "standings": "Standings",
-        "finished": "Final standings",
+        "finished": "Final score",
         "paused": "Paused",
         "aborted": "Aborted"
       }

@@ -48,6 +48,8 @@ export function registerRooms(
   void app.register((s, _o, done) => {
     s.addHook('preHandler', requireUser);
     s.get('/api/rooms', async (req) => ({ rooms: await rooms.listRooms(actorOf(req)) }));
+    // Spielvorgaben der Instanz als Startwerte für „Raum erstellen“.
+    s.get('/api/game-defaults', async () => ({ config: await rooms.gameDefaults() }));
     s.post('/api/rooms', async (req, reply) => {
       const room = await rooms.createRoom(actorOf(req), parseBody(CreateRoomSchema, req.body));
       return reply.status(201).send({ room: rooms.describe(room) });

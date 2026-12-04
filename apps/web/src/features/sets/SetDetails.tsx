@@ -51,11 +51,6 @@ function QuestionRow({ q, n }: { q: Question; n: number }) {
                 {a.aliases.length > 0 ? (
                   <span className="text-xs text-faint">{a.aliases.join(' · ')}</span>
                 ) : null}
-                {a.points !== null ? (
-                  <span className="lx-num font-mono text-xs text-muted">
-                    {t('setDetail.points', { count: a.points })}
-                  </span>
-                ) : null}
               </li>
             ))}
           </ol>

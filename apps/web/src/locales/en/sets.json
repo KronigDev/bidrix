@@ -88,8 +88,6 @@
     "noQuestions": "This set has no questions yet",
     "noQuestionsBody": "Open the editor to add questions and answers.",
     "ordered": "Ranking",
-    "points_one": "{{count}} point",
-    "points_other": "{{count}} points",
     "export": "Export"
   },
   "setEditor": {
@@ -140,7 +138,6 @@
       "ordered": "Ranking",
       "orderedHint": "Answers have a fixed order; each needs a unique rank.",
       "thinking": "Thinking time",
-      "answerTime": "Answer time",
       "more": "More details",
       "hints": "Hints",
       "hintsHint": "(up to 5, for the moderator)",
@@ -161,15 +158,14 @@
       "newAlias": "New alias for answer {{n}}",
       "removeAlias": "Remove alias {{alias}}",
       "aliasPlaceholder": "Aliases and spellings",
-      "points": "Points for answer {{n}}",
-      "pointsDefault": "Def.",
       "rank": "Rank for answer {{n}}",
       "remove": "Remove answer {{n}}",
       "move": "Move answer {{n}}",
       "new": "New answer",
       "newPlaceholder": "Type an answer and press Enter",
       "add": "Add",
-      "pasteHint": "Pasting several lines adds one answer per line. Empty points use the room's default."
+      "pasteHint": "Pasting several lines adds one answer per line.",
+      "fewAnswers": "Questions need at least {{min}} answers to make bidding interesting – otherwise the top bid comes too quickly."
     }
   },
   "setImport": {

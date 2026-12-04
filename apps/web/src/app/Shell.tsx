@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { AboutDialog } from '../features/system/AboutDialog.tsx';
+import { AttributionFooter } from '../features/system/AttributionFooter.tsx';
 import { api, resetCsrf } from '../lib/api.ts';
 import { useMe } from '../lib/queries.ts';
 import { Avatar, cx, IconButton, Logo, Toaster } from '../ui/index.ts';
@@ -38,6 +39,7 @@ export function PublicShell() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
+      <AttributionFooter />
       <Toaster closeLabel={t('common.close')} />
     </div>
   );
@@ -140,6 +142,7 @@ export function Shell() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
+      {inRoom ? null : <AttributionFooter />}
       <Toaster closeLabel={t('common.close')} />
     </div>
   );

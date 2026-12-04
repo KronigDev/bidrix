@@ -32,17 +32,36 @@ export function usePublishedSets() {
   });
 }
 
+/** Spielvorgaben der Instanz (Verwaltung → Instanz); ohne Antwort gelten die Bidrix-Standards. */
+export function useGameDefaults() {
+  return useQuery({
+    queryKey: ['game-defaults'],
+    queryFn: async () => (await api.get<{ config: GameConfig }>('/api/game-defaults')).config,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
 export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const sets = usePublishedSets();
-  const [open, setOpen] = useState(false);
+  const defaults = useGameDefaults();
+  const [open, setOpenState] = useState(false);
   const [name, setName] = useState('');
   const [setId, setSetId] = useState('');
   const [pin, setPin] = useState('');
   const [spectators, setSpectators] = useState(false);
   const [config, setConfig] = useState<GameConfig>(DEFAULT_GAME_CONFIG);
   const [errors, setErrors] = useState<ConfigErrors>({});
+  const setOpen = (next: boolean) => {
+    // Jeder neue Raum startet mit den aktuellen Vorgaben der Instanz.
+    if (next && !open) {
+      setConfig({ ...(defaults.data ?? DEFAULT_GAME_CONFIG), questionIds: null, shuffleQuestions: false });
+      setErrors({});
+    }
+    setOpenState(next);
+  };
   const [rulesOpen, setRulesOpen] = useState(false);
   const [questionsOpen, setQuestionsOpen] = useState(false);
   const [choice, setChoice] = useState<QuestionChoice>(ALL_QUESTIONS);

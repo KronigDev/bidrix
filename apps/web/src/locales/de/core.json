@@ -50,12 +50,18 @@
   },
   "about": {
     "title": "Über Bidrix",
-    "body": "Bidrix ist ein Multiplayer-Biet-Quiz. Unabhängiges Open-Source-Projekt ohne Verbindung zu anderen Quizformaten oder Marken.",
+    "body": "Bidrix ist ein Bietquiz für Teams und Einzelspieler. Es läuft auf deinem eigenen Server, ohne Tracking und ohne externe Dienste. Ein unabhängiges Open-Source-Projekt ohne Verbindung zu anderen Quizformaten oder Marken.",
     "version": "Version",
     "author": "Autor",
     "repository": "Quellcode",
     "license": "Lizenz",
-    "licenseValue": "MIT-Lizenz"
+    "licenseValue": "MIT-Lizenz",
+    "sourceShort": "Quellcode",
+    "licenseTitle": "Lizenz",
+    "licenseText": "Lizenztext",
+    "copyright": "© {{year}} {{name}}",
+    "newTab": "(öffnet in neuem Tab)",
+    "basedOn": "Bidrix basiert auf Listrix (MIT-Lizenz)."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

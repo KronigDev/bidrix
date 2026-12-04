@@ -214,8 +214,11 @@ export function StageSlots({
     view.slots ?? view.revealed.map((answer, index) => ({ index, rank: null, revealed: answer }));
   // Nur aufgedeckte, wenn die Anzahl verdeckt ist oder die Tafel auf der Leinwand nicht lesbar passt.
   const overflow = display && all.length > SLOT_CAPACITY;
-  const revealedOnly = total === null || overflow;
-  let slots = overflow ? all.filter((s) => s.revealed) : all;
+  // Zuschauer am Telefon: lange Tafeln würden zu einer endlosen Liste leerer Plätze – nur Aufgedecktes + „noch N offen“.
+  const collapsed = !display && total !== null && all.length >= DENSE_FROM;
+  const revealedOnly = total === null || overflow || collapsed;
+  let slots = overflow || collapsed ? all.filter((s) => s.revealed) : all;
+  const hiddenLeft = collapsed ? all.length - slots.length : 0;
   let more = 0;
   if (overflow && slots.length > SLOT_CAPACITY) {
     const order = new Map(view.revealed.map((r, i) => [r.answerId, i]));
@@ -311,6 +314,14 @@ export function StageSlots({
             </li>
           );
         })}
+        {hiddenLeft > 0 ? (
+          <li
+            data-testid="hidden-left"
+            className="lx-state-pending lx-num flex min-h-12 items-center rounded-sm border-2 px-3 text-sm font-semibold text-muted"
+          >
+            {t('stage.hiddenLeft', { count: hiddenLeft })}
+          </li>
+        ) : null}
         {more > 0 ? (
           <li
             className={cx(

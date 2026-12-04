@@ -154,6 +154,26 @@ describe('settings and system', () => {
     expect(after).toMatchObject({ maxRooms: 10, defaultLanguage: 'en', maxPlayersPerRoom: 12 });
   });
 
+  test('game defaults are stored by admins and read by moderators for new rooms', async () => {
+    const mod = await loggedIn(app, 'mod');
+    const initial = (await mod.get('/api/game-defaults')).json<{ config: Record<string, unknown> }>().config;
+    expect(initial).toMatchObject({ rounds: 3, thinkingSeconds: 300, maxStrikes: 3, minBid: 1 });
+    expect((await new Browser(app).get('/api/game-defaults')).statusCode).toBe(401);
+
+    const base = (await admin.get('/api/admin/settings')).json<{
+      settings: { gameDefaults: Record<string, unknown> };
+    }>().settings.gameDefaults;
+    const bad = await admin.put('/api/admin/settings', { gameDefaults: { ...base, maxStrikes: 99 } });
+    expect(bad.statusCode).toBe(400);
+    const ok = await admin.put('/api/admin/settings', {
+      gameDefaults: { ...base, rounds: 5, maxStrikes: 2, questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'] },
+    });
+    expect(ok.statusCode).toBe(200);
+    const after = (await mod.get('/api/game-defaults')).json<{ config: Record<string, unknown> }>().config;
+    // Die Fragenauswahl gehört zum Raum, nicht zu den Vorgaben.
+    expect(after).toMatchObject({ rounds: 5, maxStrikes: 2, questionIds: null, shuffleQuestions: false });
+  });
+
   test('system endpoint reports database size and counts', async () => {
     const r = (await admin.get('/api/admin/system')).json<{
       dbSizeBytes: number;

@@ -202,20 +202,6 @@ export function AnswerRows({
                       maxLength={200}
                     />
                   </div>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={100}
-                    value={a.points ?? ''}
-                    placeholder={t('setEditor.a.pointsDefault')}
-                    onChange={(e) => {
-                      set(i, { points: toNum(e.target.value) });
-                    }}
-                    aria-label={t('setEditor.a.points', { n })}
-                    aria-invalid={p('points') || undefined}
-                    className="lx-num w-20 shrink-0"
-                  />
                   {ordered ? (
                     <Input
                       type="number"

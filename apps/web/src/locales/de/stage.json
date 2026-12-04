@@ -111,6 +111,8 @@
     "sound": {
       "enable": "Ton aktivieren",
       "disable": "Ton aus"
-    }
+    },
+    "hiddenLeft_one": "noch {{count}} Platz verdeckt",
+    "hiddenLeft_other": "noch {{count}} Plätze verdeckt"
   }
 }
