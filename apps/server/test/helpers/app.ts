@@ -33,14 +33,13 @@ export function fakeClock(start = Date.parse('2026-12-03T12:00:00Z')): Clock {
 
 export async function testApp(
   t: TestDatabase,
-  opts: { clock?: Clock; config?: Record<string, string>; realtime?: { disconnectGraceMs?: number } } = {},
+  opts: { clock?: Clock; config?: Record<string, string> } = {},
 ): Promise<FastifyInstance> {
   return buildApp({
     config: testConfig(opts.config),
     db: t.db,
     database: t.db,
     ...(opts.clock ? { clock: opts.clock.fn } : {}),
-    ...(opts.realtime ? { realtime: opts.realtime } : {}),
   });
 }
 

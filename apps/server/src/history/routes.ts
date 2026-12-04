@@ -20,6 +20,8 @@ export const historyItem = {
   mode: gameHistory.mode,
   rounds: gameHistory.rounds,
   results: gameHistory.results,
+  /** Modus, Seiten mit Mitgliedern und Runden (Frage, Gebot, Bieter, Ergebnis, Punkte). */
+  payload: gameHistory.payload,
   host: users.username,
 };
 

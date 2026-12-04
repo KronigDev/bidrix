@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { RetentionService } from '../src/game/retention.ts';
 import { fakeClock, testConfig, type Clock } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
-import { table, toAnswering, world, type World } from './helpers/table.ts';
+import { table, toBidding, world, type World } from './helpers/table.ts';
 
 let t: TestDatabase;
 let clock: Clock;
@@ -21,20 +21,28 @@ afterAll(async () => {
 const q = <T extends Record<string, unknown>>(sql: string, params: unknown[] = []) =>
   t.db.pool.query<T>(sql, params).then((r) => r.rows);
 
-async function note(participantId: string, gameId: string): Promise<void> {
+async function note(participantId: string, gameId: string, teamId?: string): Promise<void> {
+  const items = JSON.stringify([{ id: randomUUID(), text: 'x', used: false }]);
   await q('INSERT INTO bidrix.private_notes (participant_id, game_id, items) VALUES ($1, $2, $3)', [
     participantId,
     gameId,
-    JSON.stringify([{ id: randomUUID(), text: 'x', used: false }]),
+    items,
   ]);
+  if (teamId) {
+    await q('INSERT INTO bidrix.team_notes (team_id, game_id, items) VALUES ($1, $2, $3)', [
+      teamId,
+      gameId,
+      items,
+    ]);
+  }
 }
 
 describe('retention', () => {
-  test('notes of games finished longer than the retention period are deleted; running games keep theirs', async () => {
+  test('private and team notes of games finished longer than the retention period are deleted; running games keep theirs', async () => {
     const done = await table(w);
-    await toAnswering(w, done);
+    await toBidding(w, done);
     const doneId = (await done.state()).id;
-    await note(done.players[0] ?? '', doneId);
+    await note(done.players[0] ?? '', doneId, done.teams[0]);
     await done.host({ type: 'game.end' });
     await q('UPDATE bidrix.game_sessions SET finished_at = $1 WHERE id = $2', [
       new Date(clock.now - 2 * 3600_000),
@@ -42,20 +50,23 @@ describe('retention', () => {
     ]);
 
     const recent = await table(w);
-    await toAnswering(w, recent);
+    await toBidding(w, recent);
     const recentId = (await recent.state()).id;
-    await note(recent.players[0] ?? '', recentId);
+    await note(recent.players[0] ?? '', recentId, recent.teams[0]);
     await recent.host({ type: 'game.end' });
 
     const running = await table(w);
-    await toAnswering(w, running);
+    await toBidding(w, running);
     const runningId = (await running.state()).id;
-    await note(running.players[0] ?? '', runningId);
+    await note(running.players[0] ?? '', runningId, running.teams[0]);
 
     const report = await new RetentionService({ db: t.db.db, config: testConfig() }).run(clock.now);
     expect(report.notes).toBe(1);
+    expect(report.teamNotes).toBe(1);
     const left = await q<{ game_id: string }>('SELECT game_id FROM bidrix.private_notes');
     expect(left.map((r) => r.game_id).sort()).toEqual([recentId, runningId].sort());
+    const teamLeft = await q<{ game_id: string }>('SELECT game_id FROM bidrix.team_notes');
+    expect(teamLeft.map((r) => r.game_id).sort()).toEqual([recentId, runningId].sort());
   });
 
   test('history, events, sessions and closed rooms are pruned after their periods', async () => {
@@ -63,11 +74,11 @@ describe('retention', () => {
     const fresh = new Date(clock.now - 10 * 86_400_000);
     await q(
       `INSERT INTO bidrix.game_history (room_name, question_set_title, played_at, mode, rounds, results)
-       VALUES ('alt', 'S', $1, 'classic', 1, '{}'), ('neu', 'S', $2, 'classic', 1, '{}')`,
+       VALUES ('alt', 'S', $1, 'teams', 1, '{}'), ('neu', 'S', $2, 'teams', 1, '{}')`,
       [old, fresh],
     );
     const finished = await table(w);
-    await toAnswering(w, finished);
+    await toBidding(w, finished);
     const gid = (await finished.state()).id;
     await finished.host({ type: 'game.end' });
     await q('UPDATE bidrix.game_events SET created_at = $1 WHERE game_id = $2', [
@@ -101,7 +112,7 @@ describe('retention', () => {
   test('closed rooms keep their game data for the configured events retention, not a fixed week', async () => {
     const closeAt = async (daysAgo: number) => {
       const tb = await table(w);
-      await toAnswering(w, tb);
+      await toBidding(w, tb);
       await q("UPDATE bidrix.rooms SET status = 'closed', closed_at = $1 WHERE id = $2", [
         new Date(clock.now - daysAgo * 86_400_000),
         tb.roomId,

@@ -180,7 +180,7 @@ describe('lobby changes, shuffling, set updates and restarts', () => {
     const room = await rooms.createRoom(actor(), {
       name: 'Versionen',
       questionSetId: own,
-      config: { rounds: 2, minPlayers: 1, questionIds: [v1[4], v1[0]] },
+      config: { rounds: 2, questionIds: [v1[4], v1[0]] },
       spectatorsEnabled: false,
     });
     await join(room.code);
@@ -204,9 +204,7 @@ describe('lobby changes, shuffling, set updates and restarts', () => {
 
   test('starting shuffles the selection with a stored seed that reproduces the order', async () => {
     const pick = ids.slice(0, 6);
-    const room = (
-      await create({ rounds: 2, minPlayers: 1, questionIds: pick, shuffleQuestions: true })
-    ).json<Detail>().room;
+    const room = (await create({ rounds: 2, questionIds: pick, shuffleQuestions: true })).json<Detail>().room;
     await join(room.code);
     const lobby = await detail(room.id);
     expect(questionIds(lobby.game)).toEqual(pick);

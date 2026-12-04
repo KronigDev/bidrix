@@ -12,10 +12,20 @@ import {
   type RoomService,
   UpdateRoomSchema,
 } from './service.ts';
+import {
+  AssignTeamSchema,
+  CreateGuestSchema,
+  CreateTeamSchema,
+  DeleteTeamSchema,
+  type TeamService,
+  UpdateTeamSchema,
+} from './teams.ts';
 
 const RotateLinkSchema = z.strictObject({ kind: z.enum(['spectate', 'display']) });
 
 type IdParams = { Params: { id: string } };
+type TeamParams = { Params: { id: string; teamId: string } };
+type ParticipantParams = { Params: { id: string; pid: string } };
 type CodeParams = { Params: { code: string } };
 type RoomParams = { Params: { roomId: string } };
 type TokenParams = { Params: { token: string } };
@@ -28,7 +38,12 @@ function actorOf(req: FastifyRequest): Actor {
   return { id: user.id, role: user.role };
 }
 
-export function registerRooms(app: FastifyInstance, rooms: RoomService, config: Config): void {
+export function registerRooms(
+  app: FastifyInstance,
+  rooms: RoomService,
+  teams: TeamService,
+  config: Config,
+): void {
   // Host-Routen
   void app.register((s, _o, done) => {
     s.addHook('preHandler', requireUser);
@@ -62,6 +77,27 @@ export function registerRooms(app: FastifyInstance, rooms: RoomService, config: 
       const body = parseBody(RestartBody, req.body ?? {});
       await rooms.restartGame(actorOf(req), req.params.id, body.questionSetId);
       return { ok: true };
+    });
+    // Teams und Gastspieler: Datenbank und Spielzustand ändern sich gemeinsam (siehe TeamService).
+    s.post<IdParams>('/api/rooms/:id/teams', async (req, reply) => {
+      const body = parseBody(CreateTeamSchema, req.body);
+      return reply.status(201).send(await teams.createTeam(actorOf(req), req.params.id, body));
+    });
+    s.patch<TeamParams>('/api/rooms/:id/teams/:teamId', async (req) => {
+      const body = parseBody(UpdateTeamSchema, req.body);
+      return teams.updateTeam(actorOf(req), req.params.id, req.params.teamId, body);
+    });
+    s.delete<TeamParams>('/api/rooms/:id/teams/:teamId', async (req) => {
+      const body = parseBody(DeleteTeamSchema, req.body ?? {});
+      return teams.deleteTeam(actorOf(req), req.params.id, req.params.teamId, body);
+    });
+    s.post<IdParams>('/api/rooms/:id/participants', async (req, reply) => {
+      const body = parseBody(CreateGuestSchema, req.body);
+      return reply.status(201).send(await teams.addGuest(actorOf(req), req.params.id, body));
+    });
+    s.patch<ParticipantParams>('/api/rooms/:id/participants/:pid', async (req) => {
+      const body = parseBody(AssignTeamSchema, req.body);
+      return teams.assignTeam(actorOf(req), req.params.id, req.params.pid, body);
     });
     s.get<IdParams>('/api/rooms/:id/qr.svg', async (req, reply) => {
       const svg = await rooms.qrSvg(actorOf(req), req.params.id);

@@ -166,9 +166,10 @@ export async function writeQuestions(tx: Executor, setId: string, list: Question
         source: q.source,
         asOf: q.asOf,
         thinkingSeconds: q.thinkingSeconds ?? null,
-        answerSeconds: q.answerSeconds ?? null,
+        // Bidrix kennt keine Antwortzeit je Frage; die Spalten räumt Task 12 (Fragensets) auf.
+        answerSeconds: null,
         inheritThinking: q.thinkingSeconds === undefined,
-        inheritAnswer: q.answerSeconds === undefined,
+        inheritAnswer: true,
         ordered: q.ordered,
         mediaRef: q.mediaRef,
       })

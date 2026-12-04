@@ -176,6 +176,36 @@ describe('team notes', () => {
     const left = await q('SELECT count(*)::int AS n FROM bidrix.team_notes WHERE team_id = $1', [tm]);
     expect(left.rows[0]?.n).toBe(0);
   });
+
+  test('deleting a team cascades only its own team notes', async () => {
+    const r = await room();
+    const g = await game(r);
+    const a = (await team(r, 'A', 0)).rows[0]?.id;
+    const b = (await team(r, 'B', 1)).rows[0]?.id;
+    for (const tm of [a, b])
+      await q("INSERT INTO bidrix.team_notes (team_id, game_id, items) VALUES ($1, $2, '[]')", [tm, g]);
+    await q('DELETE FROM bidrix.room_teams WHERE id = $1', [a]);
+    const left = await q('SELECT team_id FROM bidrix.team_notes WHERE game_id = $1', [g]);
+    expect(left.rows.map((x) => x.team_id)).toEqual([b]);
+  });
+
+  test('deleting a game cascades its team notes and bids', async () => {
+    const r = await room();
+    const g = await game(r);
+    const tm = (await team(r, 'A', 0)).rows[0]?.id;
+    await q("INSERT INTO bidrix.team_notes (team_id, game_id, items) VALUES ($1, $2, '[]')", [tm, g]);
+    await q(
+      "INSERT INTO bidrix.bids (game_id, round_index, side_id, amount, source) VALUES ($1, 0, $2, 3, 'host')",
+      [g, tm],
+    );
+    await q('DELETE FROM bidrix.game_sessions WHERE id = $1', [g]);
+    const notesLeft = await q('SELECT count(*)::int AS n FROM bidrix.team_notes WHERE game_id = $1', [g]);
+    const bidsLeft = await q('SELECT count(*)::int AS n FROM bidrix.bids WHERE game_id = $1', [g]);
+    expect(notesLeft.rows[0]?.n).toBe(0);
+    expect(bidsLeft.rows[0]?.n).toBe(0);
+    // Das Team selbst bleibt am Raum.
+    expect((await q('SELECT 1 FROM bidrix.room_teams WHERE id = $1', [tm])).rows).toHaveLength(1);
+  });
 });
 
 describe('bids', () => {

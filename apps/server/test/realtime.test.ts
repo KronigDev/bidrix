@@ -25,7 +25,7 @@ type StateMsg<V> = {
 
 beforeAll(async () => {
   t = await createTestDatabase();
-  app = await testApp(t, { realtime: { disconnectGraceMs: 200 } });
+  app = await testApp(t);
   await app.listen({ port: 0, host: '127.0.0.1' });
   const addr = app.server.address();
   url = `http://127.0.0.1:${String(typeof addr === 'object' && addr ? addr.port : 0)}`;
@@ -138,7 +138,7 @@ describe('connections and projections', () => {
     expect(h.first.events).toEqual([]);
     const pv = p.first.view as PlayersView;
     expect(p.first.playerId).toBe(anna.id);
-    expect(pv.notesEditable).toBe(false);
+    expect(pv.notesEditable).toEqual({ private: false, team: false });
     expect(JSON.stringify(pv)).not.toContain('Gelb');
     expect((spec.first.view as PublicView).players).toHaveLength(2);
     expect(JSON.stringify(disp.first.view)).not.toContain('aliases');
@@ -262,12 +262,7 @@ describe('commands', () => {
     const anna = await join(r, 'Anna');
     const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
     expect(
-      await command(p.socket, {
-        type: 'answer.judge',
-        verdict: 'correct',
-        answerId: null,
-        expectedVersion: 0,
-      }),
+      await command(p.socket, { type: 'bid.award', sideId: randomUUID(), amount: 1, expectedVersion: 0 }),
     ).toMatchObject({
       ok: false,
       error: 'FORBIDDEN',
@@ -277,6 +272,23 @@ describe('commands', () => {
       ok: false,
       error: 'FORBIDDEN',
     });
+  });
+
+  test('team and guest management is HTTP-only, also for the host', async () => {
+    const r = await room();
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const v = (h.first.view as HostStateView).version;
+    for (const cmd of [
+      { type: 'team.create', team: { id: randomUUID(), name: 'X', color: 'lime' } },
+      { type: 'team.update', teamId: randomUUID(), name: 'Y' },
+      { type: 'team.remove', teamId: randomUUID() },
+      { type: 'player.add', player: { id: randomUUID(), name: 'G', avatarSeed: 'g', hostManaged: true } },
+    ]) {
+      expect(await command(h.socket, { ...cmd, expectedVersion: v }), cmd.type).toEqual({
+        ok: false,
+        error: 'FORBIDDEN',
+      });
+    }
   });
 
   test("a player cannot act for someone else's id", async () => {
@@ -404,31 +416,5 @@ describe('isolation, presence and reconnects', () => {
     const closed = next<unknown>(d.socket, 'room:closed');
     await host.post(`/api/rooms/${r.id}/close`);
     await closed;
-  });
-
-  test('a disconnected active player is skipped after the grace period', async () => {
-    const r = await room({ disconnectBehavior: 'skip', answerSeconds: null });
-    const anna = await join(r, 'Anna');
-    await join(r, 'Ben');
-    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
-    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
-    let v = (h.first.view as HostView).version;
-    for (const cmd of [
-      { type: 'game.start' },
-      { type: 'round.intro' },
-      { type: 'thinking.start' },
-      { type: 'thinking.end' },
-      { type: 'turns.open' },
-      { type: 'turn.start', playerId: anna.id },
-    ]) {
-      v = ((await command(h.socket, { ...cmd, expectedVersion: v })) as { version: number }).version;
-    }
-    p.socket.disconnect();
-    const skipped = await new Promise<HostView>((resolve) => {
-      h.socket.on('game:state', (m: StateMsg<HostView>) => {
-        if (m.view.round?.activePlayerId !== anna.id) resolve(m.view);
-      });
-    });
-    expect(skipped.round?.activePlayerId).not.toBe(anna.id);
   });
 });

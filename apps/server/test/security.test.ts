@@ -142,36 +142,59 @@ describe('no solution leaks', () => {
       expect(a, JSON.stringify(cmd)).toMatchObject({ ok: true });
       v = a.version ?? v;
     };
+    // Teams per Regie zuordnen: Anna → Team 1, Ben → Team 2.
+    for (const [i, p] of [anna, ben].entries()) {
+      const res = await hostA.patch(`/api/rooms/${r.id}/participants/${p.id}`, { teamId: hv.sides[i]?.id });
+      expect(res.statusCode).toBe(200);
+    }
+    v = (await hostA.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game.version;
+    const socketOf = new Map([
+      [anna.id, pa.socket],
+      [ben.id, pb.socket],
+    ]);
+    const current = async () => (await hostA.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game;
+    /** Spieler-Socket eines Mitglieds der Seite. */
+    const memberSocket = (game: HostView, sideId: string | null | undefined) => {
+      const id = game.players.find((p) => p.sideId === sideId)?.id ?? '';
+      const socket = socketOf.get(id);
+      if (!socket) throw new Error(`no socket for side ${String(sideId)}`);
+      return socket;
+    };
+    const player = async (socket: Socket, cmd: Record<string, unknown>) => {
+      expect(await command(socket, cmd), JSON.stringify(cmd)).toMatchObject({ ok: true });
+      v = (await current()).version;
+    };
     await host({ type: 'game.start' });
     for (let round = 0; round < 2; round++) {
       await host({ type: 'round.intro' });
       await host({ type: 'thinking.start' });
       await host({ type: 'thinking.end' });
-      await host({ type: 'turns.open' });
-      await host({ type: 'turn.start', playerId: anna.id });
-      const state = (await hostA.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game;
-      const q = state.questions[state.round?.questionIndex ?? 0];
+      // Bieten über die Spieler-Sockets: die eröffnende Seite bietet 2, die andere passt.
+      let game = await current();
+      const opener = game.round?.bidding?.turnSideId;
+      await player(memberSocket(game, opener), { type: 'bid.place', amount: 2 });
+      game = await current();
+      // Ein Gebot in Höhe der Lösungsanzahl beendet das Bieten sofort (zweite Frage: zwei Lösungen).
+      if (game.phase === 'bidding')
+        await player(memberSocket(game, game.round?.bidding?.turnSideId), { type: 'bid.pass' });
+      game = await current();
+      expect(game.phase).toBe('proving');
+      const q = game.questions[game.round?.questionIndex ?? 0];
       const first = q?.answers[0];
-      expect(
-        await command(pa.socket, {
-          type: 'answer.submit',
-          text: first?.aliases[0] ?? first?.text ?? '',
-          noteItemId: null,
-        }),
-      ).toMatchObject({ ok: true });
-      v = (await hostA.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game.version;
-      await host({ type: 'answer.judge', verdict: 'correct', answerId: first?.id ?? null });
-      expect(
-        await command(pa.socket, { type: 'answer.submit', text: 'Falsch geraten', noteItemId: null }),
-      ).toMatchObject({ ok: true });
-      v = (await hostA.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game.version;
-      await host({ type: 'answer.judge', verdict: 'wrong', answerId: null });
-      await host({ type: 'round.end' });
-      if (round === 0) {
-        await host({ type: 'standings.show' });
-        await host({ type: 'round.next' });
-      }
+      // Eigene Eingaben sieht die eigene Seite bis zur Wertung; Großschreibung hält sie vom Lösungstext getrennt.
+      const prover = memberSocket(game, opener);
+      await player(prover, { type: 'proof.submit', text: (first?.text ?? '').toUpperCase() });
+      let attempt = (await current()).round?.proving?.attempts.at(-1)?.id;
+      await host({ type: 'proof.judge', attemptId: attempt, verdict: 'correct', answerId: first?.id });
+      await player(prover, { type: 'proof.submit', text: 'Falsch geraten' });
+      attempt = (await current()).round?.proving?.attempts.at(-1)?.id;
+      await host({ type: 'proof.judge', attemptId: attempt, verdict: 'wrong' });
+      await host({ type: 'proof.end', result: 'failure' });
+      await host({ type: 'standings.show' });
+      await host({ type: 'round.next' });
     }
+    // Beendet: kein aktives Spiel mehr am Raum.
+    expect(await current()).toBeNull();
     await new Promise((res) => setTimeout(res, 200));
     expect(secrets.length).toBeGreaterThan(0);
     for (const rec of recorders) {
@@ -264,7 +287,10 @@ describe('payload manipulation', () => {
     await join(r, 'Ben');
     const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
     const privileged = [
-      { type: 'score.adjust', playerId: anna.id, delta: 100, reason: 'x' },
+      { type: 'score.adjust', sideId: anna.id, delta: 100, reason: 'x' },
+      { type: 'bid.award', sideId: anna.id, amount: 1 },
+      { type: 'proof.judge', attemptId: 'x', verdict: 'correct' },
+      { type: 'team.assign', playerId: anna.id, teamId: null },
       { type: 'timer.adjust', deltaMs: 60_000 },
       { type: 'timer.expire' },
       { type: 'undo' },
@@ -290,30 +316,32 @@ describe('payload manipulation', () => {
       ok: false,
       error: 'STALE_VERSION',
     });
+    const team1 = (h.first as { view: HostView }).view.sides[0]?.id;
+    expect(
+      (await hostA.patch(`/api/rooms/${r.id}/participants/${anna.id}`, { teamId: team1 })).statusCode,
+    ).toBe(200);
+    v = (await hostA.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game.version;
     for (const cmd of [
       { type: 'game.start' },
       { type: 'round.intro' },
       { type: 'thinking.start' },
       { type: 'thinking.end' },
-      { type: 'turns.open' },
-      { type: 'turn.start', playerId: anna.id },
+      { type: 'bid.award', sideId: team1, amount: 2 },
     ]) {
       v = (await command(h.socket, { ...cmd, expectedVersion: v })).version ?? v;
     }
-    expect(
-      await command(p.socket, { type: 'answer.submit', text: 'x'.repeat(2001), noteItemId: null }),
-    ).toMatchObject({
+    expect(await command(p.socket, { type: 'proof.submit', text: 'x'.repeat(2001) })).toMatchObject({
       ok: false,
       error: 'INVALID_PAYLOAD',
     });
-    expect(
-      await command(p.socket, { type: 'answer.submit', text: 'y'.repeat(201), noteItemId: null }),
-    ).toMatchObject({
+    expect(await command(p.socket, { type: 'proof.submit', text: 'y'.repeat(201) })).toMatchObject({
       ok: false,
       error: 'INVALID_PAYLOAD',
     });
+    // Spieler senden nie eine Seite: das Engine-Schema erlaubt `sideId` nur der Regie.
+    expect(await command(p.socket, { type: 'bid.pass', sideId: team1 })).toMatchObject({ ok: false });
     const polluted = JSON.parse(
-      '{"type":"answer.submit","text":"Rot","noteItemId":null,"__proto__":{"polluted":true}}',
+      '{"type":"proof.submit","text":"Rot","__proto__":{"polluted":true}}',
     ) as Record<string, unknown>;
     expect(await command(p.socket, polluted)).toMatchObject({ ok: false });
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();

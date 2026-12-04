@@ -16,11 +16,13 @@ import { registerAuth } from './auth/routes.ts';
 import { registerHistory } from './history/routes.ts';
 import { registerQuestionSets } from './question-sets/routes.ts';
 import { NotesService } from './game/notes.ts';
+import { TeamNotesService } from './game/team-notes.ts';
 import { GameService } from './game/service.ts';
 import { TimerScheduler } from './game/timers.ts';
 import { RealtimeHub } from './realtime/hub.ts';
 import { registerRooms } from './rooms/routes.ts';
 import { RoomService } from './rooms/service.ts';
+import { TeamService } from './rooms/teams.ts';
 
 export interface Pingable {
   ping(): Promise<void>;
@@ -34,7 +36,6 @@ export interface AppDeps {
   clock?: () => number;
   stats?: () => { connectedSockets: number };
   random?: () => number;
-  realtime?: { disconnectGraceMs?: number };
   /** Wird nach dem Schließen eines Raums aufgerufen (z. B. Sockets trennen). */
   onRoomClosed?: (roomId: string) => void | Promise<void>;
 }
@@ -43,6 +44,8 @@ export interface Services {
   games: GameService;
   rooms: RoomService;
   notes: NotesService;
+  teamNotes: TeamNotesService;
+  teams: TeamService;
   timers: TimerScheduler;
   realtime: RealtimeHub;
 }
@@ -156,6 +159,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       ...(deps.onRoomClosed ? { onRoomClosed: deps.onRoomClosed } : {}),
     });
     const notes = new NotesService({ db, games });
+    const teamNotes = new TeamNotesService({ db });
+    const teams = new TeamService({ db, games, rooms, now });
     const timers = new TimerScheduler({ games, now, log: app.log });
     games.onCommit((c) => {
       timers.apply(c.roomId, c.timer);
@@ -169,9 +174,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       notes,
       now,
       log: app.log,
-      ...(deps.realtime?.disconnectGraceMs === undefined
-        ? {}
-        : { disconnectGraceMs: deps.realtime.disconnectGraceMs }),
     });
     app.addHook('preClose', async () => {
       await realtime.close();
@@ -187,7 +189,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       timers.clearAll();
       await timers.idle();
     });
-    app.bidrix = { games, rooms, notes, timers, realtime };
+    app.bidrix = { games, rooms, notes, teamNotes, teams, timers, realtime };
     registerAuth(app, { db, config, now });
     registerAdmin(app, {
       db: deps.database.db,
@@ -199,7 +201,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     registerHistory(app, deps.database.db);
     registerQuestionSets(app, deps.database.db);
     registerApiV1(app, { db, config, now });
-    registerRooms(app, rooms, config);
+    registerRooms(app, rooms, teams, config);
   }
 
   const webRoot = resolve(config.webDistDir);

@@ -5,6 +5,7 @@ import type { Db, Executor } from '../db/pool.ts';
 import { gameSessions, privateNotes } from '../db/schema.ts';
 import { RoomQueue } from './queue.ts';
 import type { GameService } from './service.ts';
+import { markTeamNoteUsed, resetTeamNotes } from './team-notes.ts';
 
 /**
  * Private Antwortlisten der Spieler. Nur der Eigentümer liest und schreibt sie;
@@ -45,29 +46,39 @@ async function save(db: Executor, participantId: string, gameId: string, items: 
     });
 }
 
-/** Markiert Notizen als benutzt, deren Antwort in diesem Schritt als richtig oder doppelt gewertet wurde. */
+/**
+ * Markiert Listeneinträge als benutzt, deren Beweisversuch in diesem Schritt als richtig oder doppelt gewertet wurde:
+ * zuerst in der privaten Liste des Einreichenden, sonst in der Teamliste seiner Seite (Teammodus).
+ */
 export async function markNotesUsed(
   tx: Executor,
   gameId: string,
   before: GameState,
   after: GameState,
 ): Promise<void> {
-  const prev = new Map((before.round?.attempts ?? []).map((a) => [a.id, a.verdict]));
-  for (const a of after.round?.attempts ?? []) {
-    if (!a.noteItemId || (a.verdict !== 'correct' && a.verdict !== 'duplicate')) continue;
+  const prev = new Map((before.round?.proving?.attempts ?? []).map((a) => [a.id, a.verdict]));
+  for (const a of after.round?.proving?.attempts ?? []) {
+    if (!a.noteItemId || !a.playerId || (a.verdict !== 'correct' && a.verdict !== 'duplicate')) continue;
     if (prev.get(a.id) === a.verdict) continue;
     const items = await load(tx, a.playerId, gameId);
-    if (!items.some((i) => i.id === a.noteItemId && !i.used)) continue;
-    await save(
-      tx,
-      a.playerId,
-      gameId,
-      items.map((i) => (i.id === a.noteItemId ? { ...i, used: true } : i)),
-    );
+    if (items.some((i) => i.id === a.noteItemId)) {
+      if (!items.some((i) => i.id === a.noteItemId && !i.used)) continue;
+      await save(
+        tx,
+        a.playerId,
+        gameId,
+        items.map((i) => (i.id === a.noteItemId ? { ...i, used: true } : i)),
+      );
+    } else if (after.config.teamMode === 'teams') {
+      await markTeamNoteUsed(tx, gameId, a.sideId, a.noteItemId);
+    }
   }
 }
 
-/** Neue Runde = neue Frage: private Listen des Spiels werden beim Rundenstart geleert (in derselben Transaktion). */
+/**
+ * Neue Runde = neue Frage: private Listen und Teamlisten des Spiels werden beim Rundenstart geleert (in derselben
+ * Transaktion).
+ */
 export async function resetNotesOnNewRound(
   tx: Executor,
   gameId: string,
@@ -76,9 +87,15 @@ export async function resetNotesOnNewRound(
 ): Promise<void> {
   if (after.phase !== 'round_intro' || before.phase === 'round_intro') return;
   await tx.delete(privateNotes).where(eq(privateNotes.gameId, gameId));
+  await resetTeamNotes(tx, gameId);
 }
 
 const FULLY_LOCKED = new Set(['lobby', 'finished', 'aborted']);
+
+/** Ganz gesperrt (auch kein Abhaken): Lobby, Spielende oder private Listen abgeschaltet (`team_only`). */
+function fullyLocked(state: GameState): boolean {
+  return FULLY_LOCKED.has(state.phase) || state.config.listMode === 'team_only';
+}
 
 export class NotesService {
   readonly #db: Db;
@@ -136,8 +153,8 @@ export class NotesService {
     const game = this.#games.peek(roomId);
     if (!game) return batch.map(() => false);
     const state = game.state;
-    const editable = notesEditable(state);
-    if (!editable && FULLY_LOCKED.has(state.phase)) return batch.map(() => false);
+    const editable = notesEditable(state, 'private');
+    if (!editable && fullyLocked(state)) return batch.map(() => false);
     const allowed = batch.filter((b) => state.players.some((p) => p.id === b.participantId && !p.removed));
     if (allowed.length === 0) return batch.map(() => false);
     const rows = allowed.map(
@@ -171,9 +188,8 @@ export class NotesService {
     if (!game || !game.state.players.some((p) => p.id === participantId && !p.removed)) {
       return { ok: false, error: 'NOT_FOUND' };
     }
-    const phase = game.state.phase;
-    if (!notesEditable(game.state)) {
-      if (FULLY_LOCKED.has(phase)) return { ok: false, error: 'NOTES_LOCKED' };
+    if (!notesEditable(game.state, 'private')) {
+      if (fullyLocked(game.state)) return { ok: false, error: 'NOTES_LOCKED' };
       const current = await load(tx, participantId, game.id);
       if (!sameContent(current, items)) return { ok: false, error: 'NOTES_LOCKED' };
     }

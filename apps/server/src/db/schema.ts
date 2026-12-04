@@ -354,6 +354,10 @@ export const gameEvents = bidrix.table(
   ],
 );
 
+/*
+ * `side_id` (score_transactions, answer_attempts, bids) hat bewusst keinen Fremdschlüssel: Eine Seite ist im
+ * Teammodus ein Team (`room_teams.id`), im Einzelmodus ein Spieler (`room_participants.id`).
+ */
 export const scoreTransactions = bidrix.table(
   'score_transactions',
   {
@@ -488,7 +492,12 @@ export const gameHistory = bidrix.table(
     playedAt: ts('played_at').notNull().defaultNow(),
     mode: text('mode').notNull(),
     rounds: integer('rounds').notNull(),
+    /** Rangliste (`computeResults`). */
     results: jsonb('results').notNull(),
+    /** `{teamMode, sides:[{name,color,score,members}], rounds:[{prompt,bid,bidderName,result,awards}]}`. */
+    payload: jsonb('payload')
+      .notNull()
+      .default(sql`'{}'::jsonb`),
   },
   (t) => [index('game_history_host_idx').on(t.hostUserId), index('game_history_played_idx').on(t.playedAt)],
 );

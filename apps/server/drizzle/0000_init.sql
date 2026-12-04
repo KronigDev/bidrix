@@ -90,7 +90,8 @@ CREATE TABLE "bidrix"."game_history" (
 	"played_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"mode" text NOT NULL,
 	"rounds" integer NOT NULL,
-	"results" jsonb NOT NULL
+	"results" jsonb NOT NULL,
+	"payload" jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "bidrix"."game_sessions" (

@@ -9,11 +9,19 @@ let modId: string;
 let otherId: string;
 let adminId: string;
 
+const PAYLOAD = {
+  teamMode: 'teams',
+  sides: [{ name: 'Rot', color: 'coral', score: 3, members: ['Anna'] }],
+  rounds: [
+    { prompt: 'Frage', bid: 3, bidderName: 'Rot', result: 'success', awards: [{ name: 'Rot', points: 3 }] },
+  ],
+};
+
 async function addHistory(hostUserId: string | null, roomName: string, playedAt: string): Promise<string> {
   const r = await t.db.pool.query<{ id: string }>(
-    `INSERT INTO bidrix.game_history (room_name, question_set_title, host_user_id, played_at, mode, rounds, results)
-     VALUES ($1, 'Set', $2, $3, 'classic', 2, '{"ranking":[],"winners":[]}') RETURNING id`,
-    [roomName, hostUserId, playedAt],
+    `INSERT INTO bidrix.game_history (room_name, question_set_title, host_user_id, played_at, mode, rounds, results, payload)
+     VALUES ($1, 'Set', $2, $3, 'teams', 2, '{"rows":[],"winners":[],"tie":false}', $4) RETURNING id`,
+    [roomName, hostUserId, playedAt, JSON.stringify(PAYLOAD)],
   );
   return r.rows[0]?.id ?? '';
 }
@@ -48,10 +56,11 @@ describe('GET /api/history', () => {
     expect(items[0]).toMatchObject({
       roomName: 'Eigen 2',
       questionSetTitle: 'Set',
-      mode: 'classic',
+      mode: 'teams',
       rounds: 2,
       host: 'mod',
-      results: { ranking: [], winners: [] },
+      results: { rows: [], winners: [], tie: false },
+      payload: PAYLOAD,
     });
 
     const admin = await loggedIn(app, 'root');

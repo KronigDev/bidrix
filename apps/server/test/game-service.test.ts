@@ -8,138 +8,286 @@ import { roomParticipants } from '../src/db/schema.ts';
 import { GameService, type Committed } from '../src/game/service.ts';
 import { NotesService } from '../src/game/notes.ts';
 import { TimerScheduler } from '../src/game/timers.ts';
-import { importFile, publishSet, replaceQuestions } from '../src/question-sets/service.ts';
+import { publishSet, replaceQuestions } from '../src/question-sets/service.ts';
 import { RoomService } from '../src/rooms/service.ts';
-import { createUser, fakeClock, testConfig, type Clock } from './helpers/app.ts';
+import { fakeClock, testConfig, type Clock } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
 import { sampleFile } from './helpers/fixtures.ts';
+import {
+  answerId,
+  silentLog,
+  table,
+  toBidding,
+  toProving,
+  world,
+  type Table,
+  type World,
+} from './helpers/table.ts';
 
 let t: TestDatabase;
 let clock: Clock;
-let games: GameService;
-let rooms: RoomService;
-let hostId: string;
-let setId: string;
+let w: World;
 const committed: Committed[] = [];
-const silent = { error: () => undefined };
 
 beforeAll(async () => {
   t = await createTestDatabase();
   clock = fakeClock();
-  games = new GameService({ db: t.db.db, now: clock.fn, random: Math.random, log: silent });
-  games.onCommit((c) => {
+  w = await world(t, clock);
+  w.games.onCommit((c) => {
     committed.push(c);
   });
-  rooms = new RoomService({ db: t.db.db, config: testConfig(), games, now: clock.fn, random: Math.random });
-  hostId = await createUser(t, 'host', 'moderator');
-  setId = await importFile(t.db.db, hostId, sampleFile());
-  await publishSet(t.db.db, null, setId);
 });
 afterAll(async () => {
   await t.drop();
 });
 
-const host = { id: '', role: 'moderator' as const };
-
-interface Table {
-  roomId: string;
-  players: string[];
-  state(): Promise<GameState>;
-  host(cmd: Command, actionId?: string): ReturnType<GameService['execute']>;
-  player(id: string, cmd: Command): ReturnType<GameService['execute']>;
-}
-
-async function table(config: Record<string, unknown> = {}, names = ['Anna', 'Ben']): Promise<Table> {
-  host.id = hostId;
-  const room = await rooms.createRoom(host, {
-    name: 'Tisch',
-    questionSetId: setId,
-    config,
-    spectatorsEnabled: false,
-  });
-  const players: string[] = [];
-  for (const [i, name] of names.entries()) {
-    const j = await rooms.join(room.code, `10.7.0.${String(i)}`, { name, avatarSeed: name });
-    players.push(j.participantId);
-  }
-  const state = async () => {
-    const g = await games.active(room.id);
-    if (g) return g.state;
-    const r = await t.db.pool.query<{ state: GameState }>(
-      'SELECT state FROM bidrix.game_sessions WHERE room_id = $1 ORDER BY created_at DESC LIMIT 1',
-      [room.id],
-    );
-    return r.rows[0]?.state as GameState;
-  };
-  return {
-    roomId: room.id,
-    players,
-    state,
-    async host(cmd, actionId = randomUUID()) {
-      const s = await state();
-      return games.execute({
-        roomId: room.id,
-        actor: { role: 'host' },
-        actorRef: hostId,
-        actionId,
-        command: { ...cmd, expectedVersion: s.version },
-      });
-    },
-    player(id, cmd) {
-      return games.execute({
-        roomId: room.id,
-        actor: { role: 'player', playerId: id },
-        actorRef: id,
-        actionId: randomUUID(),
-        command: cmd,
-      });
-    },
-  };
-}
-
-async function toAnswering(tb: Table): Promise<void> {
-  expect(await games.startGame(tb.roomId)).toMatchObject({ ok: true });
-  for (const type of ['round.intro', 'thinking.start', 'thinking.end', 'turns.open'] as const) {
-    expect(await tb.host({ type })).toMatchObject({ ok: true });
-  }
-  expect(await tb.host({ type: 'turn.start', playerId: tb.players[0] ?? '' })).toMatchObject({ ok: true });
-}
-
 async function rows<T extends pg.QueryResultRow>(sql: string, params: unknown[]): Promise<T[]> {
   return (await t.db.pool.query<T>(sql, params)).rows;
 }
 
-describe('commands', () => {
-  test('a full answer cycle is persisted with score and attempt rows', async () => {
-    const tb = await table();
-    await toAnswering(tb);
-    const s = await tb.state();
-    const rot = s.questions[0]?.answers.find((a) => a.text === 'Rot')?.id ?? '';
-    expect(
-      await tb.player(tb.players[0] ?? '', { type: 'answer.submit', text: 'rot', noteItemId: null }),
-    ).toMatchObject({ ok: true });
-    expect(await tb.host({ type: 'answer.judge', verdict: 'correct', answerId: rot })).toMatchObject({
-      ok: true,
+function memberOf(s: GameState, sideId: string): string {
+  const p = s.players.find((x) => x.sideId === sideId && !x.removed);
+  if (!p) throw new Error(`no member of ${sideId}`);
+  return p.id;
+}
+
+async function expectOk(r: Promise<{ ok: boolean; error?: string }>): Promise<void> {
+  expect(await r).toMatchObject({ ok: true });
+}
+
+/** Σ score_transactions je Seite = Punktestand im Zustand. */
+async function expectLedgerMatches(s: GameState): Promise<void> {
+  const ledger = await rows<{ side_id: string; total: number }>(
+    'SELECT side_id, sum(delta)::int AS total FROM bidrix.score_transactions WHERE game_id = $1 GROUP BY side_id',
+    [s.id],
+  );
+  for (const side of s.sides) {
+    expect(ledger.find((l) => l.side_id === side.id)?.total ?? 0, side.name).toBe(side.score);
+  }
+  expect(ledger.every((l) => s.sides.some((x) => x.id === l.side_id))).toBe(true);
+}
+
+describe('a full team game', () => {
+  test('two teams play until finished; ledger, bids, attempts and history are persisted', async () => {
+    const tb = await table(w);
+    const [team1, team2] = tb.teams;
+    expect(team1 && team2).toBeTruthy();
+
+    // Runde 1: die eröffnende Seite bietet 2 (als Spieler), die andere passt (Regie stellvertretend).
+    await toBidding(w, tb);
+    let s = await tb.state();
+    const opener1 = s.round?.bidding?.turnSideId ?? '';
+    const other1 = opener1 === team1 ? (team2 ?? '') : (team1 ?? '');
+    const bidder = memberOf(s, opener1);
+    await expectOk(tb.player(bidder, { type: 'bid.place', amount: 2 }));
+    await expectOk(tb.host({ type: 'bid.pass', sideId: other1 }));
+    s = await tb.state();
+    expect(s.phase).toBe('proving');
+    await expectOk(tb.host({ type: 'proof.record', text: 'rot', answerId: answerId(s, 'Rot') }));
+    await expectOk(tb.player(bidder, { type: 'proof.submit', text: 'Gelb' }));
+    s = await tb.state();
+    const pending = s.round?.proving?.attempts.find((a) => a.verdict === 'pending');
+    await expectOk(
+      tb.host({
+        type: 'proof.judge',
+        attemptId: pending?.id ?? '',
+        verdict: 'correct',
+        answerId: answerId(s, 'Gelb'),
+      }),
+    );
+    s = await tb.state();
+    expect(s.phase).toBe('round_resolution');
+    expect(s.sides.find((x) => x.id === opener1)?.score).toBe(2);
+    for (const type of ['reveal.all', 'standings.show', 'round.next'] as const)
+      await expectOk(tb.host({ type }));
+
+    // Runde 2: Gebot 2 = Länge der Lösungsliste beendet das Bieten sofort; drei falsche Begriffe → gescheitert.
+    for (const type of ['round.intro', 'thinking.start', 'thinking.end'] as const) {
+      await expectOk(tb.host({ type }));
+    }
+    s = await tb.state();
+    const opener2 = s.round?.bidding?.turnSideId ?? '';
+    await expectOk(tb.host({ type: 'bid.place', amount: 2, sideId: opener2 }));
+    expect((await tb.state()).phase).toBe('proving');
+    for (const text of ['Pluto', 'Mond', 'Sonne']) {
+      await expectOk(tb.host({ type: 'proof.record', text }));
+      const cur = await tb.state();
+      const open = cur.round?.proving?.attempts.find((a) => a.verdict === 'pending');
+      await expectOk(tb.host({ type: 'proof.judge', attemptId: open?.id ?? '', verdict: 'wrong' }));
+    }
+    s = await tb.state();
+    expect(s.round?.outcome?.result).toBe('failure');
+    for (const type of ['standings.show', 'round.next'] as const) await expectOk(tb.host({ type }));
+
+    s = await tb.state();
+    expect(s.phase).toBe('finished');
+    await expectLedgerMatches(s);
+    const reasons = await rows<{ reason: string; side_id: string; delta: number }>(
+      'SELECT reason, side_id, delta FROM bidrix.score_transactions WHERE game_id = $1 ORDER BY id',
+      [s.id],
+    );
+    const opp2 = opener2 === team1 ? team2 : team1;
+    expect(reasons).toEqual([
+      { reason: 'bid_success', side_id: opener1, delta: 2 },
+      { reason: 'bid_failure', side_id: opp2, delta: 2 },
+    ]);
+
+    const bidRows = await rows<{
+      round_index: number;
+      side_id: string;
+      amount: number | null;
+      source: string;
+      player_id: string | null;
+    }>(
+      'SELECT round_index, side_id, amount, source, player_id FROM bidrix.bids WHERE game_id = $1 ORDER BY id',
+      [s.id],
+    );
+    expect(bidRows).toEqual([
+      { round_index: 0, side_id: opener1, amount: 2, source: 'player', player_id: bidder },
+      { round_index: 0, side_id: other1, amount: null, source: 'host', player_id: null },
+      { round_index: 1, side_id: opener2, amount: 2, source: 'host', player_id: null },
+    ]);
+
+    const attempts = await rows<{
+      round_index: number;
+      side_id: string;
+      player_id: string | null;
+      verdict: string;
+      source: string;
+    }>(
+      'SELECT round_index, side_id, player_id, verdict, source FROM bidrix.answer_attempts WHERE game_id = $1 ORDER BY at, round_index, text',
+      [s.id],
+    );
+    // Gleicher Zeitstempel (feste Testuhr): sortiert nach Text, „Gelb“ vor „rot“.
+    expect(attempts.filter((a) => a.round_index === 0)).toEqual([
+      { round_index: 0, side_id: opener1, player_id: bidder, verdict: 'correct', source: 'player' },
+      { round_index: 0, side_id: opener1, player_id: null, verdict: 'correct', source: 'host' },
+    ]);
+    expect(attempts.filter((a) => a.round_index === 1).map((a) => a.verdict)).toEqual([
+      'wrong',
+      'wrong',
+      'wrong',
+    ]);
+
+    const [history] = await rows<{ mode: string; rounds: number; payload: unknown; results: unknown }>(
+      'SELECT mode, rounds, payload, results FROM bidrix.game_history WHERE game_id = $1',
+      [s.id],
+    );
+    const name = (id: string | undefined) => s.sides.find((x) => x.id === id)?.name;
+    expect(history?.mode).toBe('teams');
+    expect(history?.rounds).toBe(2);
+    expect(history?.payload).toEqual({
+      teamMode: 'teams',
+      // Rangfolge: Punkte absteigend (Team 1 eröffnet Runde 1 und gewinnt, Team 2 scheitert in Runde 2).
+      sides: [...s.sides]
+        .sort((a, b) => b.score - a.score || a.position - b.position)
+        .map((x) => ({
+          name: x.name,
+          color: x.color,
+          score: x.score,
+          members: s.players.filter((p) => p.sideId === x.id).map((p) => p.name),
+        })),
+      rounds: [
+        {
+          prompt: 'Nenne die Grundfarben',
+          bid: 2,
+          bidderName: name(opener1),
+          result: 'success',
+          awards: [{ name: name(opener1), points: 2 }],
+        },
+        {
+          prompt: 'Größte Planeten',
+          bid: 2,
+          bidderName: name(opener2),
+          result: 'failure',
+          awards: [{ name: name(opp2), points: 2 }],
+        },
+      ],
     });
-    const after = await tb.state();
-    expect(after.players.find((p) => p.id === tb.players[0])?.score).toBe(1);
-    const game = after.id;
-    expect(
-      await rows('SELECT player_id, delta, reason FROM bidrix.score_transactions WHERE game_id = $1', [game]),
-    ).toEqual([{ player_id: tb.players[0], delta: 1, reason: 'correct' }]);
-    expect(
-      await rows('SELECT verdict, answer_id FROM bidrix.answer_attempts WHERE game_id = $1', [game]),
-    ).toEqual([{ verdict: 'correct', answer_id: rot }]);
+    expect(history?.results).toMatchObject({ tie: false, winners: [opener1] });
+    expect(opener1).not.toBe(opener2);
     const room = await rows<{ status: string }>('SELECT status FROM bidrix.rooms WHERE id = $1', [tb.roomId]);
-    expect(room[0]?.status).toBe('playing');
+    expect(room[0]?.status).toBe('finished');
+    expect(await w.games.active(tb.roomId)).toBeNull();
   });
 
+  test('undo after a success books an undo compensation and resets the attempt verdict', async () => {
+    const tb = await table(w);
+    const side = await toProving(w, tb, 1);
+    let s = await tb.state();
+    const member = memberOf(s, side);
+    await expectOk(tb.player(member, { type: 'proof.submit', text: 'Rot' }));
+    s = await tb.state();
+    const attempt = s.round?.proving?.attempts[0]?.id ?? '';
+    await expectOk(
+      tb.host({ type: 'proof.judge', attemptId: attempt, verdict: 'correct', answerId: answerId(s, 'Rot') }),
+    );
+    s = await tb.state();
+    expect(s.round?.outcome?.result).toBe('success');
+    expect(s.sides.find((x) => x.id === side)?.score).toBe(1);
+
+    await expectOk(tb.host({ type: 'undo' }));
+    s = await tb.state();
+    expect(s.phase).toBe('proving');
+    expect(s.sides.find((x) => x.id === side)?.score).toBe(0);
+    expect(
+      await rows(
+        'SELECT side_id, delta, reason FROM bidrix.score_transactions WHERE game_id = $1 ORDER BY id',
+        [s.id],
+      ),
+    ).toEqual([
+      { side_id: side, delta: 1, reason: 'bid_success' },
+      { side_id: side, delta: -1, reason: 'undo' },
+    ]);
+    await expectLedgerMatches(s);
+    expect(
+      await rows('SELECT id, verdict, answer_id FROM bidrix.answer_attempts WHERE game_id = $1', [s.id]),
+    ).toEqual([{ id: attempt, verdict: 'pending', answer_id: null }]);
+  });
+
+  test('an undone host entry leaves no attempt row behind', async () => {
+    const tb = await table(w);
+    await toProving(w, tb, 2);
+    let s = await tb.state();
+    await expectOk(tb.host({ type: 'proof.record', text: 'Rot', answerId: answerId(s, 'Rot') }));
+    s = await tb.state();
+    expect(await rows('SELECT verdict FROM bidrix.answer_attempts WHERE game_id = $1', [s.id])).toEqual([
+      { verdict: 'correct' },
+    ]);
+    await expectOk(tb.host({ type: 'undo' }));
+    expect(await rows('SELECT verdict FROM bidrix.answer_attempts WHERE game_id = $1', [s.id])).toEqual([]);
+  });
+
+  test('BID_TOO_HIGH never reveals the maximum to the client', async () => {
+    const tb = await table(w);
+    await toBidding(w, tb);
+    const s = await tb.state();
+    const member = memberOf(s, s.round?.bidding?.turnSideId ?? '');
+    const r = await tb.player(member, { type: 'bid.place', amount: 99 });
+    expect(r).toEqual({ ok: false, error: 'BID_TOO_HIGH' });
+    expect(JSON.stringify(r)).not.toMatch(/\d/u);
+  });
+
+  test('committed events are grouped per command', async () => {
+    const tb = await table(w);
+    await toBidding(w, tb);
+    const s = await tb.state();
+    committed.length = 0;
+    await expectOk(tb.host({ type: 'bid.place', amount: 1, sideId: s.round?.bidding?.turnSideId ?? '' }));
+    const c = committed.at(-1);
+    expect(c?.eventGroups).toHaveLength(1);
+    expect(c?.eventGroups[0]?.map((e) => e.type)).toContain('bid.placed');
+    expect(c?.events).toEqual(c?.eventGroups.flat());
+  });
+});
+
+describe('commands', () => {
   test('host commands must carry expectedVersion', async () => {
-    const tb = await table();
-    const r = await games.execute({
+    const tb = await table(w);
+    const r = await w.games.execute({
       roomId: tb.roomId,
       actor: { role: 'host' },
-      actorRef: hostId,
+      actorRef: w.hostId,
       actionId: randomUUID(),
       command: { type: 'game.start' },
     });
@@ -147,79 +295,51 @@ describe('commands', () => {
   });
 
   test('concurrent judge books once', async () => {
-    const tb = await table();
-    await toAnswering(tb);
-    await tb.player(tb.players[0] ?? '', { type: 'answer.submit', text: 'Gelb', noteItemId: null });
-    const s = await tb.state();
-    const gelb = s.questions[0]?.answers.find((a) => a.text === 'Gelb')?.id ?? '';
+    const tb = await table(w);
+    const side = await toProving(w, tb, 1);
+    let s = await tb.state();
+    await expectOk(tb.player(memberOf(s, side), { type: 'proof.submit', text: 'Gelb' }));
+    s = await tb.state();
     const cmd: Command = {
-      type: 'answer.judge',
+      type: 'proof.judge',
+      attemptId: s.round?.proving?.attempts[0]?.id ?? '',
       verdict: 'correct',
-      answerId: gelb,
+      answerId: answerId(s, 'Gelb'),
       expectedVersion: s.version,
     };
-    const [a, b] = await Promise.all([
-      games.execute({
+    const run = () =>
+      w.games.execute({
         roomId: tb.roomId,
         actor: { role: 'host' },
-        actorRef: hostId,
+        actorRef: w.hostId,
         actionId: randomUUID(),
         command: cmd,
-      }),
-      games.execute({
-        roomId: tb.roomId,
-        actor: { role: 'host' },
-        actorRef: hostId,
-        actionId: randomUUID(),
-        command: cmd,
-      }),
-    ]);
+      });
+    const [a, b] = await Promise.all([run(), run()]);
     expect([a.ok, b.ok].sort()).toEqual([false, true]);
     expect([a, b].find((x) => !x.ok)).toMatchObject({ error: 'STALE_VERSION' });
     expect(await rows('SELECT delta FROM bidrix.score_transactions WHERE game_id = $1', [s.id])).toEqual([
-      { delta: 2 },
+      { delta: 1 },
     ]);
   });
 
   test('a repeated action id returns the stored result and is recorded once', async () => {
-    const tb = await table();
-    await games.startGame(tb.roomId);
+    const tb = await table(w);
+    await w.games.startGame(tb.roomId);
     const id = randomUUID();
     const s = await tb.state();
+    const exec = (actionId: string, command: Command) =>
+      w.games.execute({ roomId: tb.roomId, actor: { role: 'host' }, actorRef: w.hostId, actionId, command });
     const cmd: Command = { type: 'round.intro', expectedVersion: s.version };
-    const first = await games.execute({
-      roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
-      actionId: id,
-      command: cmd,
-    });
-    const second = await games.execute({
-      roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
-      actionId: id,
-      command: cmd,
-    });
+    const first = await exec(id, cmd);
+    const second = await exec(id, cmd);
     expect(second).toEqual(first);
     expect(
       await rows('SELECT count(*)::int AS n FROM bidrix.game_events WHERE action_id = $1', [id]),
     ).toEqual([{ n: 1 }]);
     const failId = randomUUID();
-    const f1 = await games.execute({
-      roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
-      actionId: failId,
-      command: { type: 'game.start', expectedVersion: 0 },
-    });
-    const f2 = await games.execute({
-      roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
-      actionId: failId,
-      command: { type: 'game.start', expectedVersion: 0 },
-    });
+    const f1 = await exec(failId, { type: 'game.start', expectedVersion: 0 });
+    const f2 = await exec(failId, { type: 'game.start', expectedVersion: 0 });
     expect(f1.ok).toBe(false);
     expect(f2).toEqual(f1);
     expect(
@@ -228,7 +348,7 @@ describe('commands', () => {
   });
 
   test('a rejected command leaves no trace in the database and does not broadcast', async () => {
-    const tb = await table();
+    const tb = await table(w);
     const before = await tb.state();
     const seen = committed.length;
     const count = async () =>
@@ -242,39 +362,32 @@ describe('commands', () => {
   });
 
   test('retrying an action whose COMMIT was ambiguous re-publishes the current state and re-arms the timer', async () => {
-    const tb = await table();
-    await games.startGame(tb.roomId);
-    for (const type of ['round.intro', 'thinking.start', 'thinking.end', 'turns.open'] as const) {
-      expect(await tb.host({ type })).toMatchObject({ ok: true });
-    }
+    const tb = await table(w, { bidSeconds: 30 });
+    await toBidding(w, tb);
     // Erster Versuch: COMMIT gelingt, aber die Bestätigung samt Broadcast geht verloren (z. B. Verbindungsabbruch).
-    const lost = new GameService({ db: t.db.db, now: clock.fn, random: Math.random, log: silent });
+    const lost = new GameService({ db: t.db.db, now: clock.fn, random: Math.random, log: silentLog });
     const actionId = randomUUID();
+    const s = await tb.state();
     const cmd: Command = {
-      type: 'turn.start',
-      playerId: tb.players[0] ?? '',
-      expectedVersion: (await tb.state()).version,
+      type: 'bid.place',
+      amount: 1,
+      sideId: s.round?.bidding?.turnSideId ?? '',
+      expectedVersion: s.version,
     };
-    const first = await lost.execute({
+    const input = {
       roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
+      actor: { role: 'host' as const },
+      actorRef: w.hostId,
       actionId,
       command: cmd,
-    });
+    };
+    const first = await lost.execute(input);
     expect(first).toMatchObject({ ok: true });
     const current = await tb.state();
     expect(current.timer?.running).toBe(true);
-    expect(current.timer?.deadlineAt).toEqual(expect.any(Number));
 
     committed.length = 0;
-    const retry = await games.execute({
-      roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
-      actionId,
-      command: cmd,
-    });
+    const retry = await w.games.execute(input);
     expect(retry).toEqual(first);
     expect(committed).toHaveLength(1);
     expect(committed[0]?.state.version).toBe(current.version);
@@ -289,7 +402,7 @@ describe('commands', () => {
 
 describe('batched execution', () => {
   test('simultaneous player commands share one transaction and one broadcast', async () => {
-    const tb = await table({}, ['Anna', 'Ben', 'Cem', 'Dua', 'Eli']);
+    const tb = await table(w, {}, ['Anna', 'Ben', 'Cem', 'Dua', 'Eli']);
     const before = await tb.state();
     const seen = committed.length;
     const results = await Promise.all(
@@ -301,6 +414,7 @@ describe('batched execution', () => {
     expect(committed.length).toBe(seen + 1);
     const c = committed.at(-1);
     expect(c?.commands.map((x) => x.command.type)).toEqual(tb.players.map(() => 'player.ready'));
+    expect(c?.eventGroups).toHaveLength(tb.players.length);
     expect(c?.state.version).toBe(before.version + tb.players.length);
     const after = await tb.state();
     expect(after.players.every((p) => p.ready)).toBe(true);
@@ -312,23 +426,23 @@ describe('batched execution', () => {
   });
 
   test('each command in a batch sees the state of the previous one', async () => {
-    const tb = await table();
+    const tb = await table(w);
     const s = await tb.state();
-    const ready = (id: string, ready: boolean) =>
-      games.execute({
+    const ready = (id: string, r: boolean) =>
+      w.games.execute({
         roomId: tb.roomId,
         actor: { role: 'player', playerId: id },
         actorRef: id,
         actionId: randomUUID(),
-        command: { type: 'player.ready', ready },
+        command: { type: 'player.ready', ready: r },
       });
     const [a, b, h] = await Promise.all([
       ready(tb.players[0] ?? '', true),
       ready(tb.players[0] ?? '', false),
-      games.execute({
+      w.games.execute({
         roomId: tb.roomId,
         actor: { role: 'host' },
-        actorRef: hostId,
+        actorRef: w.hostId,
         actionId: randomUUID(),
         command: { type: 'game.start', expectedVersion: s.version },
       }),
@@ -341,11 +455,11 @@ describe('batched execution', () => {
   });
 
   test('a repeated action id inside one batch runs once', async () => {
-    const tb = await table();
+    const tb = await table(w);
     const s = await tb.state();
     const actionId = randomUUID();
     const send = () =>
-      games.execute({
+      w.games.execute({
         roomId: tb.roomId,
         actor: { role: 'player', playerId: tb.players[0] ?? '' },
         actorRef: tb.players[0] ?? '',
@@ -362,28 +476,24 @@ describe('batched execution', () => {
   });
 
   test('commands queued behind the end of a game find no active game', async () => {
-    const tb = await table({ rounds: 1 });
-    await toAnswering(tb);
+    const tb = await table(w, { rounds: 1 });
+    await toBidding(w, tb);
     const s = await tb.state();
-    const end = games.execute({
-      roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
-      actionId: randomUUID(),
-      command: { type: 'game.end', expectedVersion: s.version },
-    });
-    const late = games.execute({
-      roomId: tb.roomId,
-      actor: { role: 'host' },
-      actorRef: hostId,
-      actionId: randomUUID(),
-      command: {
-        type: 'score.adjust',
-        playerId: tb.players[0] ?? '',
-        delta: 1,
-        reason: 'x',
-        expectedVersion: s.version + 1,
-      },
+    const exec = (command: Command) =>
+      w.games.execute({
+        roomId: tb.roomId,
+        actor: { role: 'host' },
+        actorRef: w.hostId,
+        actionId: randomUUID(),
+        command,
+      });
+    const end = exec({ type: 'game.end', expectedVersion: s.version });
+    const late = exec({
+      type: 'score.adjust',
+      sideId: tb.teams[0] ?? '',
+      delta: 1,
+      reason: 'x',
+      expectedVersion: s.version + 1,
     });
     expect(await end).toMatchObject({ ok: true });
     expect(await late).toEqual({ ok: false, error: 'NOT_FOUND' });
@@ -393,17 +503,17 @@ describe('batched execution', () => {
   });
 
   test('a state written by someone else is read again although the game is cached', async () => {
-    const tb = await table();
+    const tb = await table(w);
     const s = await tb.state();
     await tb.player(tb.players[0] ?? '', { type: 'player.ready', ready: true });
-    const cached = await games.active(tb.roomId);
+    const cached = await w.games.active(tb.roomId);
     const changed = { ...cached?.state, version: s.version + 5, players: [] };
     await t.db.pool.query('UPDATE bidrix.game_sessions SET state = $1, version = $2 WHERE id = $3', [
       JSON.stringify(changed),
       s.version + 5,
       s.id,
     ]);
-    const fresh = await games.active(tb.roomId);
+    const fresh = await w.games.active(tb.roomId);
     expect(fresh?.state.version).toBe(s.version + 5);
     expect(fresh?.state.players).toEqual([]);
   });
@@ -411,14 +521,14 @@ describe('batched execution', () => {
 
 describe('failure handling', () => {
   test('db failure is not acknowledged', async () => {
-    const tb = await table();
+    const tb = await table(w);
     const before = (await tb.state()).version;
     const owner = new pg.Client({ connectionString: t.ownerUrl });
     await owner.connect();
     await owner.query('BEGIN');
     await owner.query('LOCK TABLE bidrix.game_events IN ACCESS EXCLUSIVE MODE');
     const slowDb = createDb(t.url, { statementTimeoutMs: 300 });
-    const flaky = new GameService({ db: slowDb.db, now: clock.fn, random: Math.random, log: silent });
+    const flaky = new GameService({ db: slowDb.db, now: clock.fn, random: Math.random, log: silentLog });
     let notified = 0;
     flaky.onCommit(() => {
       notified++;
@@ -426,7 +536,7 @@ describe('failure handling', () => {
     const r = await flaky.execute({
       roomId: tb.roomId,
       actor: { role: 'host' },
-      actorRef: hostId,
+      actorRef: w.hostId,
       actionId: randomUUID(),
       command: { type: 'game.start', expectedVersion: before },
     });
@@ -439,21 +549,29 @@ describe('failure handling', () => {
   });
 
   test('score ledger matches state scores after a random sequence', async () => {
-    const tb = await table({}, ['Anna', 'Ben', 'Cem']);
-    await games.startGame(tb.roomId);
+    const tb = await table(w, {}, ['Anna', 'Ben', 'Cem']);
+    await w.games.startGame(tb.roomId);
     let seed = 42;
     const rnd = () => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
       return seed / 2 ** 31;
     };
     const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)] as T;
-    let succeeded = 1 + tb.players.length; // Beitritte (player.add) und game.start
+    const before = await tb.state();
+    const baseEvents = (
+      await rows<{ n: number }>('SELECT count(*)::int AS n FROM bidrix.game_events WHERE game_id = $1', [
+        before.id,
+      ])
+    )[0]?.n;
+    let succeeded = 0;
     for (let i = 0; i < 250; i++) {
       const s = await tb.state();
       if (s.phase === 'finished') break;
       const q = s.round ? s.questions[s.round.questionIndex] : undefined;
-      const answerId = q ? pick(q.answers).id : null;
+      const answer = q ? pick(q.answers) : undefined;
+      const side = pick(s.sides).id;
       const p = pick(tb.players);
+      const pendingId = s.round?.proving?.attempts.find((a) => a.verdict === 'pending')?.id ?? 'none';
       const options: (() => Promise<{ ok: boolean }>)[] = [
         () =>
           tb.host({
@@ -461,105 +579,120 @@ describe('failure handling', () => {
               'round.intro',
               'thinking.start',
               'thinking.end',
-              'turns.open',
+              'bidding.close',
               'round.end',
               'reveal.all',
               'standings.show',
               'round.next',
-              'turn.skip',
+              'round.repeat',
               'undo',
             ] as const),
           }),
-        () => tb.host({ type: 'turn.start', playerId: p }),
-        () =>
-          tb.player(s.round?.activePlayerId ?? p, {
-            type: 'answer.submit',
-            text: q ? pick(q.answers).text : 'x',
-            noteItemId: null,
-          }),
+        () => tb.host({ type: 'bid.place', amount: pick([1, 2, 3]), sideId: side }),
+        () => tb.host({ type: 'bid.pass', sideId: side }),
+        () => tb.player(p, { type: 'bid.place', amount: pick([1, 2, 3]) }),
+        () => tb.player(p, { type: 'proof.submit', text: answer?.text ?? 'x' }),
+        () => tb.host({ type: 'proof.record', text: answer?.text ?? 'x' }),
         () =>
           tb.host({
-            type: 'answer.judge',
+            type: 'proof.judge',
+            attemptId: pendingId,
             verdict: pick(['correct', 'wrong', 'duplicate'] as const),
-            answerId,
+            ...(answer ? { answerId: answer.id } : {}),
           }),
-        () => tb.host({ type: 'score.adjust', playerId: p, delta: pick([-2, -1, 1, 3]), reason: 'Bonus' }),
+        () => tb.host({ type: 'proof.strike', delta: pick([1, -1] as const) }),
+        () => tb.host({ type: 'proof.end', result: pick(['success', 'failure'] as const) }),
+        () => tb.host({ type: 'score.adjust', sideId: side, delta: pick([-2, -1, 1, 3]), reason: 'Bonus' }),
       ];
       if ((await pick(options)()).ok) succeeded++;
     }
     const s = await tb.state();
-    const ledger = await rows<{ player_id: string; total: number }>(
-      'SELECT player_id, sum(delta)::int AS total FROM bidrix.score_transactions WHERE game_id = $1 GROUP BY player_id',
-      [s.id],
-    );
-    for (const pl of s.players) {
-      expect(ledger.find((l) => l.player_id === pl.id)?.total ?? 0, pl.name).toBe(pl.score);
-    }
+    await expectLedgerMatches(s);
     const events = await rows<{ n: number }>(
       'SELECT count(*)::int AS n FROM bidrix.game_events WHERE game_id = $1',
       [s.id],
     );
     // Nur ausgeführte Kommandos stehen im Protokoll; abgelehnte ändern nichts und werden nicht gespeichert.
-    expect(events[0]?.n).toBe(succeeded);
+    expect(events[0]?.n).toBe((baseEvents ?? 0) + succeeded);
     expect(succeeded).toBeGreaterThan(20);
-    if (s.round) {
-      const stored = await rows<{ id: string; verdict: string; points: number }>(
-        'SELECT id, verdict, points FROM bidrix.answer_attempts WHERE game_id = $1 AND round_index = $2',
+    const proving = s.round?.proving;
+    if (s.round && proving) {
+      const stored = await rows<{ id: string; verdict: string }>(
+        'SELECT id, verdict FROM bidrix.answer_attempts WHERE game_id = $1 AND round_index = $2',
         [s.id, s.round.index],
       );
-      for (const a of s.round.attempts) {
-        expect(stored.find((r) => r.id === a.id)).toEqual({ id: a.id, verdict: a.verdict, points: a.points });
+      for (const a of proving.attempts) {
+        expect(stored.find((r) => r.id === a.id)).toEqual({ id: a.id, verdict: a.verdict });
       }
     }
   }, 180_000); // bis zu 250 Spielaktionen nacheinander: unter Docker-Last weit über testTimeout
 
-  test('finishing a game writes history and updates the room', async () => {
-    const tb = await table({ rounds: 1 });
-    await toAnswering(tb);
+  test('ending a game early writes history and updates the room', async () => {
+    const tb = await table(w, { rounds: 1 });
+    await toBidding(w, tb);
     expect(await tb.host({ type: 'game.end' })).toMatchObject({ ok: true });
-    const history = await rows<{ room_name: string; question_set_title: string; mode: string }>(
-      'SELECT room_name, question_set_title, mode FROM bidrix.game_history WHERE host_user_id = $1',
-      [hostId],
-    );
-    expect(history).toContainEqual({ room_name: 'Tisch', question_set_title: 'Farben', mode: 'classic' });
+    const s = await tb.state();
+    const history = await rows<{
+      room_name: string;
+      question_set_title: string;
+      mode: string;
+      payload: unknown;
+    }>('SELECT room_name, question_set_title, mode, payload FROM bidrix.game_history WHERE game_id = $1', [
+      s.id,
+    ]);
+    expect(history).toEqual([
+      {
+        room_name: 'Tisch',
+        question_set_title: 'Farben',
+        mode: 'teams',
+        payload: {
+          teamMode: 'teams',
+          sides: [
+            { name: 'Team 1', color: 'coral', score: 0, members: ['Anna'] },
+            { name: 'Team 2', color: 'azure', score: 0, members: ['Ben'] },
+          ],
+          rounds: [],
+        },
+      },
+    ]);
     const room = await rows<{ status: string }>('SELECT status FROM bidrix.rooms WHERE id = $1', [tb.roomId]);
     expect(room[0]?.status).toBe('finished');
-    expect(await games.active(tb.roomId)).toBeNull();
+    expect(await w.games.active(tb.roomId)).toBeNull();
   });
 
   test('the game keeps its snapshot when the set is edited later', async () => {
-    const tb = await table();
-    await games.startGame(tb.roomId);
+    const tb = await table(w);
+    await w.games.startGame(tb.roomId);
     const before = (await tb.state()).questions;
-    await replaceQuestions(
-      t.db.db,
-      { id: hostId, role: 'moderator' },
-      setId,
-      sampleFile().questions.slice(0, 1),
-    );
-    await publishSet(t.db.db, null, setId);
+    const host = { id: w.hostId, role: 'moderator' as const };
+    await replaceQuestions(t.db.db, host, w.setId, sampleFile().questions.slice(0, 1));
+    await publishSet(t.db.db, null, w.setId);
     expect((await tb.state()).questions).toEqual(before);
-    await replaceQuestions(t.db.db, { id: hostId, role: 'moderator' }, setId, sampleFile().questions);
-    await publishSet(t.db.db, null, setId);
+    await replaceQuestions(t.db.db, host, w.setId, sampleFile().questions);
+    await publishSet(t.db.db, null, w.setId);
   });
 
-  test('starting picks up a newer published version while still in the lobby', async () => {
-    const tb = await table();
+  test('starting picks up a newer published version while still in the lobby; teams stay', async () => {
+    const tb = await table(w);
     const fresh = sampleFile().questions.map((q, i) => (i === 0 ? { ...q, prompt: 'Neue Frage' } : q));
-    await replaceQuestions(t.db.db, { id: hostId, role: 'moderator' }, setId, fresh);
-    await publishSet(t.db.db, null, setId);
-    await games.startGame(tb.roomId);
+    await replaceQuestions(t.db.db, { id: w.hostId, role: 'moderator' }, w.setId, fresh);
+    await publishSet(t.db.db, null, w.setId);
+    await w.games.startGame(tb.roomId);
     const s = await tb.state();
     expect(s.questions[0]?.prompt).toBe('Neue Frage');
     expect(s.players).toHaveLength(2);
+    expect(s.sides.map((x) => x.id)).toEqual(tb.teams);
+    expect(s.players.map((p) => p.sideId)).toEqual(tb.teams);
+    await replaceQuestions(t.db.db, { id: w.hostId, role: 'moderator' }, w.setId, sampleFile().questions);
+    await publishSet(t.db.db, null, w.setId);
   });
 });
 
 describe('timers', () => {
-  test('an expired answer timer is executed by the scheduler and moves the turn', async () => {
+  function scheduler() {
     const pending: { ms: number; fn: () => void }[] = [];
     const timers = new TimerScheduler({
-      games,
+      games: w.games,
       now: clock.fn,
       setTimer: (fn, ms) => {
         const h = { ms, fn };
@@ -570,30 +703,42 @@ describe('timers', () => {
         const i = pending.indexOf(h as { ms: number; fn: () => void });
         if (i >= 0) pending.splice(i, 1);
       },
-      log: silent,
+      log: silentLog,
     });
-    const tb = await table({ answerSeconds: 30, timeoutBehavior: 'auto' });
-    await toAnswering(tb);
-    const s = await tb.state();
-    timers.apply(
-      tb.roomId,
-      s.timer ? { kind: 'set', deadlineAt: s.timer.deadlineAt ?? 0, version: s.version } : { kind: 'clear' },
-    );
+    return { timers, pending };
+  }
+
+  test('an expired bid timer is executed by the scheduler and passes for the side', async () => {
+    const { timers, pending } = scheduler();
+    const tb = await table(w, { bidSeconds: 30 });
+    await toBidding(w, tb);
+    let s = await tb.state();
+    await expectOk(tb.host({ type: 'bid.place', amount: 1, sideId: s.round?.bidding?.turnSideId ?? '' }));
+    s = await tb.state();
+    const passing = s.round?.bidding?.turnSideId;
+    timers.apply(tb.roomId, { kind: 'set', deadlineAt: s.timer?.deadlineAt ?? 0, version: s.version });
     expect(pending).toHaveLength(1);
     expect(pending[0]?.ms).toBe(30_000);
     clock.advance(30_000);
     pending[0]?.fn();
     await timers.idle();
     const after = await tb.state();
-    expect(after.round?.activePlayerId).not.toBe(tb.players[0]);
-    expect(after.round?.attempts.at(-1)?.verdict).toBe('timeout');
+    expect(after.phase).toBe('proving');
+    expect(
+      await rows('SELECT side_id, amount, source FROM bidrix.bids WHERE game_id = $1 ORDER BY id', [
+        after.id,
+      ]),
+    ).toEqual([
+      { side_id: s.round?.bidding?.highSideId, amount: 1, source: 'host' },
+      { side_id: passing, amount: null, source: 'host' },
+    ]);
     timers.clearAll();
   });
 
   test('a stale timer is dropped silently', async () => {
     const fired: unknown[] = [];
     const timers = new TimerScheduler({
-      games,
+      games: w.games,
       now: clock.fn,
       setTimer: (fn) => {
         fired.push(fn);
@@ -602,8 +747,8 @@ describe('timers', () => {
       clearTimer: () => undefined,
       log: { error: (o: unknown) => fired.push(o) },
     });
-    const tb = await table({ answerSeconds: 30 });
-    await toAnswering(tb);
+    const tb = await table(w, { thinkingSeconds: 60 });
+    await toBidding(w, tb);
     timers.apply(tb.roomId, { kind: 'set', deadlineAt: clock.now, version: 1 });
     (fired[0] as () => void)();
     await timers.idle();
@@ -613,31 +758,47 @@ describe('timers', () => {
 
 describe('private notes', () => {
   const item = (text: string, used = false) => ({ id: randomUUID(), text, used });
+  const notesService = () => new NotesService({ db: t.db.db, games: w.games });
 
-  test('editable while thinking, only used-toggle while locked, auto-marked on a correct answer', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const tb = await table({ lockNotesAfterThinking: true });
-    const me = tb.players[0] ?? '';
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
-    await tb.host({ type: 'thinking.start' });
+  async function toThinking(tb: Table): Promise<void> {
+    await w.games.startGame(tb.roomId);
+    await expectOk(tb.host({ type: 'round.intro' }));
+    await expectOk(tb.host({ type: 'thinking.start' }));
+  }
+
+  test('editable while thinking, only used-toggle while locked, auto-marked on a correct proof', async () => {
+    const notes = notesService();
+    const tb = await table(w, { lockNotesAfterThinking: true });
+    await toThinking(tb);
     const a = item('Rot');
     const b = item('Lila');
+    const me = tb.players[0] ?? '';
     expect(await notes.update(tb.roomId, me, [a, b])).toMatchObject({ ok: true });
     expect(await notes.get(tb.roomId, me)).toEqual([a, b]);
-    await tb.host({ type: 'thinking.end' });
+    await expectOk(tb.host({ type: 'thinking.end' }));
     expect(await notes.update(tb.roomId, me, [a, { ...b, text: 'Grün' }])).toEqual({
       ok: false,
       error: 'NOTES_LOCKED',
     });
     expect(await notes.update(tb.roomId, me, [a, item('neu')])).toEqual({ ok: false, error: 'NOTES_LOCKED' });
     expect(await notes.update(tb.roomId, me, [a, { ...b, used: true }])).toMatchObject({ ok: true });
-    await tb.host({ type: 'turns.open' });
-    await tb.host({ type: 'turn.start', playerId: me });
-    await tb.player(me, { type: 'answer.submit', text: 'Rot', noteItemId: a.id });
-    const s = await tb.state();
-    const rot = s.questions[0]?.answers.find((x) => x.text === 'Rot')?.id ?? '';
-    await tb.host({ type: 'answer.judge', verdict: 'correct', answerId: rot });
+    // Die Seite von `me` bietet und beweist.
+    let s = await tb.state();
+    const mine = s.players.find((p) => p.id === me)?.sideId ?? '';
+    if (s.round?.bidding?.turnSideId !== mine) {
+      await expectOk(tb.host({ type: 'bid.place', amount: 1, sideId: s.round?.bidding?.turnSideId ?? '' }));
+    }
+    await expectOk(tb.host({ type: 'bid.award', sideId: mine, amount: 2 }));
+    await expectOk(tb.player(me, { type: 'proof.submit', text: 'Rot', noteItemId: a.id }));
+    s = await tb.state();
+    await expectOk(
+      tb.host({
+        type: 'proof.judge',
+        attemptId: s.round?.proving?.attempts[0]?.id ?? '',
+        verdict: 'correct',
+        answerId: answerId(s, 'Rot'),
+      }),
+    );
     expect(await notes.get(tb.roomId, me)).toEqual([
       { ...a, used: true },
       { ...b, used: true },
@@ -645,11 +806,11 @@ describe('private notes', () => {
   });
 
   test('rejects invalid items and more than 200 entries', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const tb = await table();
+    const notes = notesService();
+    const tb = await table(w);
     const me = tb.players[0] ?? '';
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
+    await w.games.startGame(tb.roomId);
+    await expectOk(tb.host({ type: 'round.intro' }));
     expect(
       await notes.update(
         tb.roomId,
@@ -664,30 +825,37 @@ describe('private notes', () => {
   });
 
   test('a new round starts with an empty list', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const tb = await table({ rounds: 2 });
+    const notes = notesService();
+    const tb = await table(w, { rounds: 2 });
     const me = tb.players[0] ?? '';
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
+    await w.games.startGame(tb.roomId);
+    await expectOk(tb.host({ type: 'round.intro' }));
     await notes.update(tb.roomId, me, [item('Runde 1')]);
-    await tb.host({ type: 'round.skip' });
+    await expectOk(tb.host({ type: 'round.skip' }));
     expect((await tb.state()).phase).toBe('round_prep');
     expect(await notes.get(tb.roomId, me)).toHaveLength(1);
-    await tb.host({ type: 'round.intro' });
+    await expectOk(tb.host({ type: 'round.intro' }));
     expect(await notes.get(tb.roomId, me)).toEqual([]);
   });
 
-  test('notes are not editable in the lobby and are per player', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const tb = await table();
+  test('notes are not editable in the lobby or with team-only lists, and are per player', async () => {
+    const notes = notesService();
+    const tb = await table(w);
     expect(await notes.update(tb.roomId, tb.players[0] ?? '', [item('x')])).toEqual({
       ok: false,
       error: 'NOTES_LOCKED',
     });
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
+    await w.games.startGame(tb.roomId);
+    await expectOk(tb.host({ type: 'round.intro' }));
     await notes.update(tb.roomId, tb.players[0] ?? '', [item('geheim')]);
     expect(await notes.get(tb.roomId, tb.players[1] ?? '')).toEqual([]);
+
+    const teamOnly = await table(w, { listMode: 'team_only' });
+    await toThinking(teamOnly);
+    expect(await notes.update(teamOnly.roomId, teamOnly.players[0] ?? '', [item('x')])).toEqual({
+      ok: false,
+      error: 'NOTES_LOCKED',
+    });
   });
 
   /** Zählt Ausleihen aus dem Pool während `fn`. */
@@ -707,12 +875,10 @@ describe('private notes', () => {
   }
 
   test('saving and reading notes borrow one pool connection each', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const tb = await table({ lockNotesAfterThinking: true });
+    const notes = notesService();
+    const tb = await table(w, { lockNotesAfterThinking: true });
     const me = tb.players[0] ?? '';
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
-    await tb.host({ type: 'thinking.start' });
+    await toThinking(tb);
     const a = item('Rot');
     const saved = await checkouts(() => notes.update(tb.roomId, me, [a]));
     expect(saved.result).toMatchObject({ ok: true });
@@ -720,7 +886,7 @@ describe('private notes', () => {
     const read = await checkouts(() => notes.get(tb.roomId, me));
     expect(read.result).toEqual([a]);
     expect(read.n).toBe(1);
-    await tb.host({ type: 'thinking.end' });
+    await expectOk(tb.host({ type: 'thinking.end' }));
     // Gesperrt: Umschalten von `used` geht weiterhin mit einer Ausleihe, Textänderungen nicht.
     const toggled = await checkouts(() => notes.update(tb.roomId, me, [{ ...a, used: true }]));
     expect(toggled.result).toMatchObject({ ok: true });
@@ -733,12 +899,10 @@ describe('private notes', () => {
   });
 
   test('a save never trusts a stale in-memory state: a concurrent lock wins', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const tb = await table({ lockNotesAfterThinking: true });
+    const notes = notesService();
+    const tb = await table(w, { lockNotesAfterThinking: true });
     const me = tb.players[0] ?? '';
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
-    await tb.host({ type: 'thinking.start' });
+    await toThinking(tb);
     const a = item('Rot');
     expect(await notes.update(tb.roomId, me, [a])).toMatchObject({ ok: true });
     // Eine andere Transaktion sperrt die Spielzeile und schließt die Bedenkzeit an diesem Prozess vorbei.
@@ -752,7 +916,7 @@ describe('private notes', () => {
     const pending = notes.update(tb.roomId, me, [a, item('Lila')]);
     await new Promise((r) => setTimeout(r, 150));
     await owner.query(
-      `UPDATE bidrix.game_sessions SET state = jsonb_set(jsonb_set(state, '{phase}', '"answering"'),
+      `UPDATE bidrix.game_sessions SET state = jsonb_set(jsonb_set(state, '{phase}', '"bidding"'),
          '{version}', to_jsonb(version + 1)), version = version + 1
        WHERE room_id = $1 AND status = 'active'`,
       [tb.roomId],
@@ -764,11 +928,11 @@ describe('private notes', () => {
   });
 
   test('saves of one player keep their order', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const tb = await table();
+    const notes = notesService();
+    const tb = await table(w);
     const me = tb.players[0] ?? '';
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
+    await w.games.startGame(tb.roomId);
+    await expectOk(tb.host({ type: 'round.intro' }));
     const lists = Array.from({ length: 8 }, (_, i) => [item(`Stand ${String(i)}`)]);
     const results = await Promise.all(lists.map((l) => notes.update(tb.roomId, me, l)));
     expect(results.every((r) => r.ok)).toBe(true);
@@ -776,12 +940,11 @@ describe('private notes', () => {
   });
 
   test('simultaneous saves of several players share one statement and stay private', async () => {
-    const notes = new NotesService({ db: t.db.db, games });
-    const names = ['Anna', 'Ben', 'Cem', 'Dora', 'Emil', 'Fay'];
-    const tb = await table({}, names);
-    await games.startGame(tb.roomId);
-    await tb.host({ type: 'round.intro' });
-    const lists = tb.players.map((p, i) => [item(`Liste ${String(i)}`)]);
+    const notes = notesService();
+    const tb = await table(w, {}, ['Anna', 'Ben', 'Cem', 'Dora', 'Emil', 'Fay']);
+    await w.games.startGame(tb.roomId);
+    await expectOk(tb.host({ type: 'round.intro' }));
+    const lists = tb.players.map((_, i) => [item(`Liste ${String(i)}`)]);
     const saved = await checkouts(() =>
       Promise.all(tb.players.map((p, i) => notes.update(tb.roomId, p, lists[i]))),
     );
@@ -799,7 +962,7 @@ describe('leaving a room', () => {
   }
 
   test('a participant whose removal from the game fails is not marked as gone', async () => {
-    const tb = await table();
+    const tb = await table(w);
     const id = tb.players[0] ?? '';
     const failing = {
       execute: () => Promise.resolve({ ok: false, error: 'UNAVAILABLE' }),
@@ -816,18 +979,18 @@ describe('leaving a room', () => {
     expect((await participantRow(id)).kickedAt).toBeNull();
     expect((await tb.state()).players.map((p) => p.id)).toContain(id);
 
-    await rooms.leave(await participantRow(id));
+    await w.rooms.leave(await participantRow(id));
     expect((await participantRow(id)).kickedAt).not.toBeNull();
     expect((await tb.state()).players.map((p) => p.id)).not.toContain(id);
   });
 
   test('without an active game leaving still ends the participation', async () => {
-    const tb = await table();
+    const tb = await table(w);
     const id = tb.players[1] ?? '';
     await t.db.pool.query("UPDATE bidrix.game_sessions SET status = 'aborted' WHERE room_id = $1", [
       tb.roomId,
     ]);
-    await rooms.leave(await participantRow(id));
+    await w.rooms.leave(await participantRow(id));
     expect((await participantRow(id)).kickedAt).not.toBeNull();
   });
 });

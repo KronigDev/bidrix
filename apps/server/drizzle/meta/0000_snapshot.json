@@ -1,5 +1,5 @@
 {
-  "id": "95334445-c1f2-4679-b0af-db791eea47c8",
+  "id": "148a402d-32b9-46f0-9c2d-db9d352995bd",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -788,6 +788,13 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
         }
       },
       "indexes": {

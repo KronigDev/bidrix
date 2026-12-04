@@ -2,13 +2,16 @@ import { createHash } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import {
   CommandSchema,
+  eventsFor,
   projectHostState,
-  projectPlayersFrom,
+  projectPlayersFor,
   projectPublic,
+  sideOfPlayer,
   type Actor,
-  type Command,
   type DomainEvent,
   type GameState,
+  type PlayersView,
+  type PublicView,
 } from '@bidrix/game-engine';
 import {
   CLIENT_EVENTS,
@@ -81,12 +84,16 @@ export interface RealtimeDeps {
   rooms: RoomService;
   notes: NotesService;
   now: () => number;
-  disconnectGraceMs?: number;
   hostRevalidateMs?: number;
   log: { error(obj: unknown, msg: string): void };
 }
 
 const PLAYER_ALLOWED = new Set<string>(PLAYER_COMMANDS);
+/**
+ * Regie-Kommandos, die nur über HTTP laufen, weil sie Datenbankzeilen anlegen oder ändern (Teams, Gastspieler);
+ * `TeamService` hält dort Datenbank und Spielzustand synchron.
+ */
+const HTTP_ONLY = new Set<string>(['team.create', 'team.update', 'team.remove', 'player.add']);
 /** Wie `resolveSession`: `lastSeenAt` wird höchstens einmal pro Minute aufgefrischt. */
 const SESSION_TOUCH_MS = 60_000;
 const ROOM = {
@@ -127,7 +134,6 @@ function ack(cb: unknown): (payload: unknown) => void {
 export class RealtimeHub {
   readonly io: LxServer;
   readonly #d: RealtimeDeps;
-  readonly #grace = new Map<string, NodeJS.Timeout>();
   /** Zuletzt per Broadcast an die Regie eines Raums gesendeter Katalogschlüssel. */
   readonly #catalogSent = new BoundedMap<string, string>(5_000);
   readonly #revalidate: NodeJS.Timeout;
@@ -250,8 +256,6 @@ export class RealtimeHub {
 
   async close(): Promise<void> {
     clearInterval(this.#revalidate);
-    for (const t of this.#grace.values()) clearTimeout(t);
-    this.#grace.clear();
     await this.io.close();
   }
 
@@ -303,9 +307,6 @@ export class RealtimeHub {
         old.emit(SERVER_EVENTS.replaced);
         old.disconnect(true);
       }
-      const grace = this.#grace.get(conn.participantId);
-      if (grace) clearTimeout(grace);
-      this.#grace.delete(conn.participantId);
       await socket.join([ROOM.participant(conn.participantId), ROOM.players(conn.roomId)]);
     } else if (conn.kind === 'host') {
       await socket.join(ROOM.host(conn.roomId));
@@ -342,7 +343,8 @@ export class RealtimeHub {
           events: [],
         });
       } else if (conn.kind === 'player') {
-        const view = projectPlayersFrom(projectPublic(game.state), game.state);
+        const sideId = sideOfPlayer(game.state, conn.participantId);
+        const view = projectPlayersFor(projectPublic(game.state), game.state, sideId);
         socket.emit(SERVER_EVENTS.state, { view, serverNow, events: [], playerId: conn.participantId });
       } else {
         socket.emit(SERVER_EVENTS.state, { view: projectPublic(game.state), serverNow, events: [] });
@@ -369,6 +371,7 @@ export class RealtimeHub {
         socket.disconnect(true);
         return { ok: false, error: 'FORBIDDEN' };
       }
+      if (HTTP_ONLY.has(parsed.data.command.type)) return { ok: false, error: 'FORBIDDEN' };
       actor = { role: 'host' };
       actorRef = conn.userId;
     } else if (conn.kind === 'player') {
@@ -426,19 +429,18 @@ export class RealtimeHub {
       this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.catalog, catalog);
       this.#catalogSent.set(roomId, catalog.key);
     }
+    const hostEvents = c.eventGroups.flatMap((g) => eventsFor(g, 'host'));
     this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.state, {
       view: projectHostState(state, catalog.key),
       serverNow,
-      events: c.events,
+      events: hostEvents,
     });
-    // Je Rolle eine Projektion und eine Serialisierung: Alle Spieler eines Raums bekommen dieselbe Nachricht
-    // (`me` bildet der Client aus `answeringPlayerId` und `notesEditable`).
     const publicView = projectPublic(state);
-    const events: DomainEvent[] = c.events.filter((e) => e.audience === 'public');
+    const events = c.eventGroups.flatMap((g) => eventsFor(g, 'public'));
     this.io.to(ROOM.public(roomId)).emit(SERVER_EVENTS.state, { view: publicView, serverNow, events });
-    this.io
-      .to(ROOM.players(roomId))
-      .emit(SERVER_EVENTS.state, { view: projectPlayersFrom(publicView, state), serverNow, events });
+    // Spieler: je Seite eine Projektion (offene Beweisversuche nur für die eigene Seite). Team-Räume folgen in
+    // Task 11; bis dahin wird je Socket nach der Seite seines Spielers gruppiert.
+    await this.#emitPlayers(roomId, state, publicView, events, serverNow);
     for (const { command: cmd } of c.commands) {
       if (cmd.type === 'player.remove' && !state.players.some((p) => p.id === cmd.playerId)) {
         const target = ROOM.participant(cmd.playerId);
@@ -446,15 +448,38 @@ export class RealtimeHub {
         this.io.in(target).disconnectSockets(true);
       }
     }
-    const judged = c.commands.filter(({ command }) => command.type === 'answer.judge').length;
-    if (judged > 0) await this.#pushNotesAfterJudge(state, judged);
-    this.#checkActiveDisconnected(roomId, state);
+    if (c.commands.some(({ command }) => command.type === 'proof.judge' || command.type === 'proof.record'))
+      await this.#pushNotesAfterJudge(state);
   }
 
-  /** Nach Bewertungen: die betroffenen Spieler bekommen ihre (ggf. automatisch abgehakte) Liste neu. */
-  async #pushNotesAfterJudge(state: GameState, judged: number): Promise<void> {
+  async #emitPlayers(
+    roomId: string,
+    state: GameState,
+    publicView: PublicView,
+    events: DomainEvent[],
+    serverNow: number,
+  ): Promise<void> {
+    const sockets = await this.io.in(ROOM.players(roomId)).fetchSockets();
+    const views = new Map<string | null, PlayersView>();
+    for (const socket of sockets) {
+      const { conn } = socket.data;
+      if (conn.kind !== 'player') continue;
+      const sideId = sideOfPlayer(state, conn.participantId);
+      let view = views.get(sideId);
+      if (!view) {
+        view = projectPlayersFor(publicView, state, sideId);
+        views.set(sideId, view);
+      }
+      socket.emit(SERVER_EVENTS.state, { view, serverNow, events });
+    }
+  }
+
+  /** Nach Wertungen: Spieler, deren Listeneintrag abgehakt wurde, bekommen ihre private Liste neu. */
+  async #pushNotesAfterJudge(state: GameState): Promise<void> {
     const players = new Set(
-      (state.round?.attempts.slice(-judged) ?? []).flatMap((a) => (a.noteItemId ? [a.playerId] : [])),
+      (state.round?.proving?.attempts ?? []).flatMap((a) =>
+        a.noteItemId && a.playerId && a.verdict !== 'pending' ? [a.playerId] : [],
+      ),
     );
     for (const playerId of players) {
       const sockets = await this.io.in(ROOM.participant(playerId)).fetchSockets();
@@ -479,46 +504,6 @@ export class RealtimeHub {
 
   async #onDisconnect(conn: Conn): Promise<void> {
     await this.#presence(conn.roomId);
-    if (conn.kind !== 'player') return;
-    const still = await this.io.in(ROOM.participant(conn.participantId)).fetchSockets();
-    if (still.length > 0) return;
-    const game = await this.#d.games.active(conn.roomId);
-    if (game) this.#checkActiveDisconnected(conn.roomId, game.state);
-  }
-
-  /** Ist der aktive Spieler offline und `disconnectBehavior: 'skip'`, wird er nach der Gnadenfrist übersprungen. */
-  #checkActiveDisconnected(roomId: string, state: GameState): void {
-    const active = state.round?.activePlayerId;
-    if (!active || state.config.disconnectBehavior !== 'skip' || this.#grace.has(active)) return;
-    if (state.phase !== 'answering') return;
-    const pending = this.io
-      .in(ROOM.participant(active))
-      .fetchSockets()
-      .then((sockets) => {
-        if (sockets.length > 0 || this.#grace.has(active)) return;
-        const timer = setTimeout(() => {
-          this.#grace.delete(active);
-          this.#guard(this.#skipIfStillGone(roomId, active), 'disconnect skip failed');
-        }, this.#d.disconnectGraceMs ?? SOCKET_LIMITS.disconnectGraceMs);
-        timer.unref();
-        this.#grace.set(active, timer);
-      });
-    this.#guard(pending, 'disconnect check failed');
-  }
-
-  async #skipIfStillGone(roomId: string, playerId: string): Promise<void> {
-    const sockets = await this.io.in(ROOM.participant(playerId)).fetchSockets();
-    if (sockets.length > 0) return;
-    const game = await this.#d.games.active(roomId);
-    if (game?.state.round?.activePlayerId !== playerId || game.state.phase !== 'answering') return;
-    const command: Command = { type: 'turn.skip', expectedVersion: game.state.version };
-    await this.#d.games.execute({
-      roomId,
-      actor: { role: 'system' },
-      actorRef: null,
-      actionId: crypto.randomUUID(),
-      command,
-    });
   }
 
   async #dropLink(roomId: string, kind: 'spectate' | 'display'): Promise<void> {

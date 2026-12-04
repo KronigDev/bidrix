@@ -30,9 +30,14 @@ export function startHeartbeat(db: Db, now: () => number, intervalMs = 10_000): 
   };
 }
 
-const NEEDS_PAUSE = new Set(['thinking', 'answering']);
+/** Überlegungszeit wird immer pausiert (Listen werden gerade geschrieben), auch ohne Zeitbegrenzung. */
+const NEEDS_PAUSE = new Set(['thinking']);
 const NEVER = new Set(['lobby', 'paused', 'finished', 'aborted']);
 
+/**
+ * Pausiert werden Spiele mit laufendem Timer – Überlegungszeit, Bietzeit (`bidding`) und Beweistimer (`proving`) –
+ * sowie jede Überlegungsphase. Ohne laufenden Timer verliert in `bidding`/`proving` niemand Zeit.
+ */
 function needsPause(s: GameState): boolean {
   if (NEVER.has(s.phase)) return false;
   return s.timer?.running === true || NEEDS_PAUSE.has(s.phase);

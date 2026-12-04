@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { createGame, projectHost, type GameState } from '@bidrix/game-engine';
-import { GameConfigSchema, unknownQuestionIds, type GameConfig, type Question } from '@bidrix/shared';
+import {
+  GameConfigSchema,
+  unknownQuestionIds,
+  type GameConfig,
+  type Question,
+  type TeamColor,
+} from '@bidrix/shared';
 import { and, count, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import QRCode from 'qrcode';
 import { z } from 'zod';
@@ -9,7 +15,8 @@ import { hashPassword, verifyPassword } from '../auth/password.ts';
 import { hashToken, newToken } from '../auth/tokens.ts';
 import type { Config } from '../config.ts';
 import type { Db, Executor } from '../db/pool.ts';
-import { gameSessions, questionSets, roomParticipants, rooms } from '../db/schema.ts';
+import { gameSessions, questionSets, roomParticipants, roomTeams, rooms } from '../db/schema.ts';
+import { rebuildLobby, type LobbyParticipant, type LobbyTeam } from '../game/lobby.ts';
 import type { GameService } from '../game/service.ts';
 import { AppError } from '../http/errors.ts';
 import {
@@ -32,6 +39,8 @@ export const CreateRoomSchema = z.strictObject({
   config: z.record(z.string(), z.unknown()).default({}),
   pin: PinSchema.optional(),
   spectatorsEnabled: z.boolean().default(false),
+  /** Namen der beiden Standardteams im Teammodus, vom Client lokalisiert (Standard „Team 1“/„Team 2“). */
+  teamNames: z.tuple([z.string().max(200), z.string().max(200)]).optional(),
 });
 export const UpdateRoomSchema = z.strictObject({
   name: z.string().trim().min(1).max(80).optional(),
@@ -49,6 +58,12 @@ export const JoinSchema = z.strictObject({
 export type RoomRow = typeof rooms.$inferSelect;
 type ParticipantRow = typeof roomParticipants.$inferSelect;
 
+/** Standardteams eines neuen Raums im Teammodus. */
+export const DEFAULT_TEAMS: readonly { name: string; color: TeamColor }[] = [
+  { name: 'Team 1', color: 'coral' },
+  { name: 'Team 2', color: 'azure' },
+];
+
 export function participantCookie(roomId: string): string {
   return `bx_p_${roomId}`;
 }
@@ -59,6 +74,41 @@ export function cleanDisplayName(raw: string): string {
   if (n.length < 1 || n.length > 32)
     throw new AppError('VALIDATION', 400, 'Der Name muss 1–32 Zeichen lang sein');
   return n;
+}
+
+/** Teamname wie in der Engine: NFKC, Leerraum zusammengefasst, 1–40 Zeichen. */
+export function cleanTeamName(raw: string): string {
+  const n = raw.normalize('NFKC').replace(CONTROL, '').replace(/\s+/gu, ' ').trim();
+  if (n.length < 1 || n.length > 40)
+    throw new AppError('VALIDATION', 400, 'Der Teamname muss 1–40 Zeichen lang sein');
+  return n;
+}
+
+/** Teams und (nicht ausgeschiedene) Teilnehmer eines Raums – Quelle für den Lobby-Zustand. */
+export async function lobbyOf(
+  tx: Executor,
+  roomId: string,
+): Promise<{ teams: LobbyTeam[]; participants: LobbyParticipant[] }> {
+  const teams = await tx
+    .select({ id: roomTeams.id, name: roomTeams.name, color: roomTeams.color, position: roomTeams.position })
+    .from(roomTeams)
+    .where(eq(roomTeams.roomId, roomId))
+    .orderBy(roomTeams.position);
+  const people = await tx
+    .select()
+    .from(roomParticipants)
+    .where(and(eq(roomParticipants.roomId, roomId), isNull(roomParticipants.kickedAt)))
+    .orderBy(roomParticipants.joinedAt, roomParticipants.id);
+  return {
+    teams: teams.map((t) => ({ ...t, color: t.color as TeamColor })),
+    participants: people.map((p) => ({
+      id: p.id,
+      name: p.displayName,
+      avatarSeed: p.avatarSeed,
+      hostManaged: p.kind === 'host_managed',
+      teamId: p.teamId,
+    })),
+  };
 }
 
 function isUnique(e: unknown, constraint?: string): boolean {
@@ -80,7 +130,6 @@ function parseConfig(raw: Record<string, unknown>, maxPlayers: number): GameConf
   }
   const config = r.data;
   if (config.maxPlayers > maxPlayers) config.maxPlayers = maxPlayers;
-  if (config.minPlayers > config.maxPlayers) config.minPlayers = config.maxPlayers;
   return config;
 }
 
@@ -180,6 +229,9 @@ export class RoomService {
     const { db } = this.#d;
     const settings = await getSettings(db, this.#d.config);
     const config = parseConfig(input.config, settings.maxPlayersPerRoom);
+    const teamNames = (input.teamNames ?? DEFAULT_TEAMS.map((t) => t.name)).map(cleanTeamName);
+    if (teamNames[0]?.toLowerCase() === teamNames[1]?.toLowerCase())
+      throw new AppError('VALIDATION', 400, 'Die Teamnamen müssen verschieden sein');
     const pinHash = input.pin ? await hashPassword(input.pin) : null;
     return db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext('bidrix_rooms'))`);
@@ -220,11 +272,25 @@ export class RoomService {
           })
           .returning();
         if (!room) throw new Error('insert failed');
+        // Teammodus: zwei Teams leben ab jetzt am Raum (Positionen 0/1, Farben coral/azure).
+        const teams: LobbyTeam[] =
+          config.teamMode === 'teams'
+            ? DEFAULT_TEAMS.map((t, position) => ({
+                id: randomUUID(),
+                name: teamNames[position] ?? t.name,
+                color: t.color,
+                position,
+              }))
+            : [];
+        if (teams.length > 0) {
+          await tx.insert(roomTeams).values(teams.map((t) => ({ ...t, roomId: room.id, createdAt: now })));
+        }
         await this.#d.games.createGameForRoom(tx, {
           roomId: room.id,
           questionSetVersionId: versionId,
           config,
           questions,
+          teams,
         });
         return room;
       }
@@ -308,7 +374,9 @@ export class RoomService {
         if (setChanged && patch.config?.questionIds === undefined) next = { ...next, questionIds: null };
         checkSelection(next, questions);
         const fresh = createGame({ id: game.state.id, config: next, questions, now: this.#d.now() });
-        const state: GameState = { ...fresh, players: game.state.players, version: game.state.version + 1 };
+        // Teams und Teilnehmer aus der Datenbank: ein Wechsel des Spielmodus baut die Seiten neu auf.
+        const lobby = rebuildLobby(fresh, await lobbyOf(tx, room.id), game.state.players);
+        const state: GameState = { ...lobby, version: game.state.version + 1 };
         await tx
           .update(rooms)
           .set({
@@ -404,17 +472,12 @@ export class RoomService {
           else config = { ...config, questionIds: null };
         }
         const questions = await buildGameSnapshot(tx, versionId, { shuffle: false, random: this.#d.random });
-        const players = await tx
-          .select()
-          .from(roomParticipants)
-          .where(and(eq(roomParticipants.roomId, room.id), isNull(roomParticipants.kickedAt)))
-          .orderBy(roomParticipants.joinedAt);
         await this.#d.games.createGameForRoom(tx, {
           roomId: room.id,
           questionSetVersionId: versionId,
           config,
           questions,
-          players: players.map((p) => ({ id: p.id, name: p.displayName, avatarSeed: p.avatarSeed })),
+          ...(await lobbyOf(tx, room.id)),
         });
         await tx
           .update(rooms)
@@ -507,7 +570,10 @@ export class RoomService {
       actor: { role: 'system' },
       actorRef: participant.id,
       actionId: randomUUID(),
-      command: { type: 'player.add', playerId: participant.id, name, avatarSeed: input.avatarSeed },
+      command: {
+        type: 'player.add',
+        player: { id: participant.id, name, avatarSeed: input.avatarSeed, hostManaged: false },
+      },
     });
     if (!r.ok) {
       await this.#d.db.delete(roomParticipants).where(eq(roomParticipants.id, participant.id));
@@ -531,6 +597,8 @@ export class RoomService {
       .where(
         and(
           eq(roomParticipants.tokenHash, hashToken(token)),
+          // Gastspieler (`host_managed`) haben kein Token und verbinden sich nie selbst.
+          eq(roomParticipants.kind, 'device'),
           eq(roomParticipants.roomId, roomId),
           isNull(roomParticipants.kickedAt),
           ne(rooms.status, 'closed'),

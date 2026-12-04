@@ -181,10 +181,7 @@ describe('host checks during a database outage', () => {
     spy.mockRestore();
     expect(
       await command(ha.socket, { type: 'game.start', expectedVersion: version(ha.first) }),
-    ).toMatchObject({
-      ok: false,
-      error: 'NOT_ENOUGH_PLAYERS',
-    });
+    ).toMatchObject({ ok: true });
   });
   test('a database error in the quick host check answers UNAVAILABLE and keeps the host connected', async () => {
     const a = await room();

@@ -9,6 +9,7 @@ import {
   gameSessions,
   privateNotes,
   rooms,
+  teamNotes,
   sessions,
   setupTokens,
 } from '../db/schema.ts';
@@ -19,6 +20,7 @@ export const DEAD_TOKEN_DAYS = 30;
 
 export interface RetentionReport {
   notes: number;
+  teamNotes: number;
   events: number;
   history: number;
   sessions: number;
@@ -56,6 +58,11 @@ export class RetentionService {
       .delete(privateNotes)
       .where(inArray(privateNotes.gameId, ended(new Date(now - s.notesRetentionHours * HOUR))))
       .returning({ id: privateNotes.gameId });
+    // Teamlisten sind ebenso private Spielerdaten und folgen derselben Frist.
+    const teamLists = await db
+      .delete(teamNotes)
+      .where(inArray(teamNotes.gameId, ended(new Date(now - s.notesRetentionHours * HOUR))))
+      .returning({ id: teamNotes.gameId });
     const events = await db
       .delete(gameEvents)
       .where(
@@ -102,6 +109,7 @@ export class RetentionService {
 
     return {
       notes: notes.length,
+      teamNotes: teamLists.length,
       events: events.length,
       history: history.length,
       sessions: deadSessions.length,

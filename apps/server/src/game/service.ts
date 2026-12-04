@@ -7,28 +7,32 @@ import {
   type Command,
   type DomainEvent,
   type GameState,
+  type ProofAttempt,
   type ScoreDelta,
   type TimerIntent,
 } from '@bidrix/game-engine';
 import type { ErrorCode, GameConfig, Question } from '@bidrix/shared';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db, Executor, Tx } from '../db/pool.ts';
 import {
   answerAttempts,
+  bids,
   gameEvents,
   gameHistory,
   gameSessions,
   questionSets,
   questionSetVersions,
+  roomParticipants,
   rooms,
   scoreTransactions,
 } from '../db/schema.ts';
 import { buildGameSnapshot, latestVersionWith } from '../question-sets/service.ts';
 import { BoundedMap } from './bounded-map.ts';
+import { rebuildLobby, type LobbyParticipant, type LobbyTeam } from './lobby.ts';
 import { markNotesUsed, resetNotesOnNewRound } from './notes.ts';
 import { RoomQueue } from './queue.ts';
 
-export type ExecuteError = ErrorCode | 'UNAVAILABLE' | 'DUPLICATE_ACTION';
+export type ExecuteError = ErrorCode | 'UNAVAILABLE' | 'DUPLICATE_ACTION' | 'NAME_TAKEN';
 export type ExecuteResult =
   { ok: true; version: number } | { ok: false; error: ExecuteError; message?: string };
 
@@ -41,12 +45,41 @@ export interface ExecuteInput {
   now?: number;
 }
 
+/**
+ * Begleitende Datenbankänderung eines Kommandos (z. B. Teamzeile anlegen). Läuft nach erfolgreicher Engine-Anwendung
+ * in derselben Transaktion; ein zurückgegebener Fehler (oder eine Ausnahme) rollt Kommando und Änderung zurück.
+ */
+export type PersistHook = (tx: Tx, after: GameState) => Promise<ExecuteError | undefined>;
+
+/** Abbruch der Transaktion durch einen `PersistHook` mit fachlichem Fehler. */
+class PersistRejected extends Error {
+  readonly code: ExecuteError;
+  constructor(code: ExecuteError) {
+    super(code);
+    this.code = code;
+  }
+}
+
+/** Ereignisse, die nach einem Commit gebündelt werden; `round` fasst eine beendete Runde für die Historie zusammen. */
+interface RoundSummary {
+  roundIndex: number;
+  questionIndex: number;
+  bid: number | null;
+  sideId: string | null;
+  result: 'success' | 'failure' | null;
+  awards: Record<string, number>;
+}
+
+const BID_EVENTS: ReadonlySet<string> = new Set(['bid.placed', 'bid.passed', 'bid.awarded']);
+
 export interface Committed {
   roomId: string;
   gameId: string;
   state: GameState;
   timer: TimerIntent;
   events: DomainEvent[];
+  /** Ereignisse je Kommando (für `eventsFor`, das die Ereignisse genau eines Kommandos erwartet). */
+  eventGroups: DomainEvent[][];
   /**
    * Erfolgreiche Kommandos dieses Commits in Ausführungsreihenfolge (mehrere, wenn gleichzeitig eingetroffene
    * Kommandos eines Raums gebündelt wurden); leer bei serverseitigen Lobby-Änderungen.
@@ -111,6 +144,7 @@ function republish(roomId: string, game: ActiveGame): Committed {
     state: game.state,
     timer: timerFor(game.state),
     events: [],
+    eventGroups: [],
     commands: [],
   };
 }
@@ -178,7 +212,7 @@ export class GameService {
     return game;
   }
 
-  /** Legt ein neues Spiel in der Lobby an; optional mit bereits bekannten Spielern. */
+  /** Legt ein neues Spiel in der Lobby an, mit den Teams und Teilnehmern des Raums aus der Datenbank. */
   async createGameForRoom(
     tx: Executor,
     input: {
@@ -186,19 +220,13 @@ export class GameService {
       questionSetVersionId: string;
       config: GameConfig;
       questions: Question[];
-      players?: { id: string; name: string; avatarSeed: string }[];
+      teams?: LobbyTeam[];
+      participants?: LobbyParticipant[];
     },
   ): Promise<GameState> {
     const now = this.#deps.now();
-    let state = createGame({ id: randomUUID(), config: input.config, questions: input.questions, now });
-    for (const p of input.players ?? []) {
-      const r = apply(
-        state,
-        { type: 'player.add', playerId: p.id, name: p.name, avatarSeed: p.avatarSeed },
-        { now, actor: { role: 'system' }, random: this.#deps.random, newId: randomUUID },
-      );
-      if (r.ok) state = r.state;
-    }
+    const fresh = createGame({ id: randomUUID(), config: input.config, questions: input.questions, now });
+    const state = rebuildLobby(fresh, { teams: input.teams ?? [], participants: input.participants ?? [] });
     await tx.insert(gameSessions).values({
       id: state.id,
       roomId: input.roomId,
@@ -233,6 +261,7 @@ export class GameService {
           state: c.state,
           timer: { kind: 'none' },
           events: [],
+          eventGroups: [],
           commands: [],
         });
       }
@@ -342,8 +371,14 @@ export class GameService {
         questions,
         now: this.#deps.now(),
       });
+      // Gleiche Konfiguration: Teams und Spieler der Lobby bleiben unverändert.
       return {
-        state: { ...fresh, players: game.state.players, version: game.state.version + 1 },
+        state: {
+          ...fresh,
+          players: game.state.players,
+          sides: game.state.sides,
+          version: game.state.version + 1,
+        },
         questionSetVersionId: latest.id,
       };
     });
@@ -373,6 +408,7 @@ export class GameService {
         state: game.state,
         timer: { kind: 'clear' },
         events: [],
+        eventGroups: [],
         commands: [],
       });
     });
@@ -392,12 +428,29 @@ export class GameService {
   }
 
   /**
+   * Regie-Verwaltung über HTTP (Teams, Gastspieler, Teamzuordnung): Engine-Kommando und begleitende
+   * Datenbankänderung (`persist`) in derselben Transaktion und derselben Raum-Warteschlange, damit Datenbankzeile
+   * und Spielzustand nie auseinanderlaufen. Lehnt die Engine ab oder liefert `persist` einen Fehler, wird nichts
+   * geschrieben. Ohne `expectedVersion` gilt der Stand, den das Kommando in der Warteschlange vorfindet.
+   */
+  async executeManaged(input: ExecuteInput & { persist?: PersistHook }): Promise<ExecuteResult> {
+    const [r] = await this.queue.run(input.roomId, () =>
+      this.#executeBatch(input.roomId, [input], input.persist),
+    );
+    return r ?? { ok: false, error: 'UNAVAILABLE' };
+  }
+
+  /**
    * Führt gleichzeitig eingetroffene Kommandos eines Raums in einer Transaktion aus: eine Zeilensperre, eine
    * Idempotenzabfrage, die Engine je Kommando in Eingangsreihenfolge (jedes sieht den Stand des vorigen), ein
    * gemeinsames COMMIT und danach ein einziger Broadcast. Die Ergebnisse sind dieselben wie bei einzelner
    * Ausführung; scheitert die Transaktion, ist keines der Kommandos ausgeführt.
    */
-  async #executeBatch(roomId: string, inputs: ExecuteInput[]): Promise<ExecuteResult[]> {
+  async #executeBatch(
+    roomId: string,
+    inputs: ExecuteInput[],
+    persist?: PersistHook,
+  ): Promise<ExecuteResult[]> {
     const results: ExecuteResult[] = inputs.map(() => ({ ok: false, error: 'NOT_FOUND' }));
     const failed: [string, ExecuteResult][] = [];
     let out: { committed: Committed | null; cache: ActiveGame | null } | null;
@@ -424,22 +477,30 @@ export class GameService {
           // Ein beendetes Spiel ist nicht mehr aktiv; einzeln ausgeführt fänden spätere Kommandos es nicht.
           if (state.phase === 'finished' || state.phase === 'aborted') continue;
           const now = input.now ?? this.#deps.now();
-          const r = apply(state, input.command, {
+          // Verwaltung über HTTP (`executeManaged`): ohne Versionsangabe gilt der vorgefundene Stand.
+          const command =
+            persist && input.command.expectedVersion === undefined
+              ? { ...input.command, expectedVersion: state.version }
+              : input.command;
+          const r = apply(state, command, {
             now,
             actor: input.actor,
             random: this.#deps.random,
             newId: randomUUID,
           });
           if (!r.ok) {
-            const f: ExecuteResult = {
-              ok: false,
-              error: r.error,
-              ...(r.message ? { message: r.message } : {}),
-            };
+            // Fehlercodes ohne Zahlen: Die Meldung zu BID_TOO_HIGH nennt die Obergrenze und damit ggf. die
+            // verdeckte Länge der Lösungsliste.
+            const message = r.error === 'BID_TOO_HIGH' ? undefined : r.message;
+            const f: ExecuteResult = { ok: false, error: r.error, ...(message ? { message } : {}) };
             results[i] = f;
             known.set(input.actionId, f);
             failed.push([`${game.id}:${input.actionId}`, f]);
             continue;
+          }
+          if (persist) {
+            const rejected = await persist(tx, r.state);
+            if (rejected) throw new PersistRejected(rejected);
           }
           steps.push({
             input,
@@ -471,7 +532,12 @@ export class GameService {
               actorId: st.input.actorRef,
               commandType: st.input.command.type.slice(0, 40),
               payload: st.input.command,
-              result: { ok: true, version: st.after.version, events: st.events },
+              result: {
+                ok: true,
+                version: st.after.version,
+                events: st.events,
+                ...roundSummary(st.before, st.after),
+              },
               createdAt: new Date(st.now),
             })),
           )
@@ -483,7 +549,7 @@ export class GameService {
             .filter((d) => d.delta !== 0)
             .map((d) => ({
               gameId: game.id,
-              playerId: d.playerId,
+              sideId: d.sideId,
               delta: d.delta,
               reason: d.reason,
               roundIndex: d.roundIndex,
@@ -493,7 +559,10 @@ export class GameService {
             })),
         );
         if (deltas.length > 0) await tx.insert(scoreTransactions).values(deltas);
+        const bidRows = steps.flatMap((st) => bidsOf(game.id, st));
+        if (bidRows.length > 0) await tx.insert(bids).values(bidRows);
         await this.#upsertAttempts(tx, game.id, steps);
+        await syncTeams(tx, roomId, steps);
         for (const st of steps) {
           await markNotesUsed(tx, game.id, st.before, st.after);
           await resetNotesOnNewRound(tx, game.id, st.before, st.after);
@@ -510,12 +579,14 @@ export class GameService {
             state,
             timer,
             events: steps.flatMap((st) => st.events),
+            eventGroups: steps.map((st) => st.events),
             commands: steps.map((st) => ({ command: st.input.command, actor: st.input.actor })),
           },
           cache: stillActive ? { ...game, state } : null,
         };
       });
     } catch (err) {
+      if (err instanceof PersistRejected) return inputs.map(() => ({ ok: false, error: err.code }));
       this.#deps.log.error(
         { err, roomId, commands: inputs.map((i) => i.command.type) },
         'game command failed',
@@ -568,15 +639,27 @@ export class GameService {
       .from(rooms)
       .leftJoin(questionSets, eq(questionSets.id, rooms.questionSetId))
       .where(eq(rooms.id, roomId));
+    const summaries = await tx
+      .select({ result: gameEvents.result })
+      .from(gameEvents)
+      .where(and(eq(gameEvents.gameId, game.id), eq(gameEvents.commandType, 'standings.show')))
+      .orderBy(asc(gameEvents.version));
     await tx.insert(gameHistory).values({
       gameId: game.id,
       roomName: info?.roomName ?? '',
       questionSetTitle: info?.title ?? '',
       hostUserId: info?.hostUserId ?? null,
       playedAt: new Date(now),
-      mode: state.config.mode,
+      mode: state.config.teamMode,
       rounds: state.roundsPlayed,
       results: computeResults(state),
+      payload: historyPayload(
+        state,
+        summaries.flatMap((r) => {
+          const round = (r.result as { round?: RoundSummary }).round;
+          return round ? [round] : [];
+        }),
+      ),
     });
   }
 
@@ -590,30 +673,48 @@ export class GameService {
     }
   }
 
-  /** Schreibt nur Versuche, die in diesen Schritten neu sind oder deren Wertung sich geändert hat. */
+  /**
+   * Hält `answer_attempts` synchron mit den Beweisversuchen im Zustand: neue oder neu gewertete Versuche werden
+   * eingefügt bzw. aktualisiert (auch die Rücknahme einer Wertung per Undo). Verschwindet ein Versuch durch Undo
+   * (rückgängig gemachtes `proof.record`), wird seine Zeile gelöscht, damit die Auswertung keine Geisterversuche
+   * enthält.
+   */
   async #upsertAttempts(tx: Executor, gameId: string, steps: Step[]): Promise<void> {
     const changed = new Map<string, typeof answerAttempts.$inferInsert>();
+    const gone = new Set<string>();
     for (const st of steps) {
       const round = st.after.round;
-      if (!round || round.attempts.length === 0) continue;
-      const prev = st.before.round?.index === round.index ? st.before.round.attempts : [];
-      const prevById = new Map(prev.map((a) => [a.id, a]));
-      for (const a of round.attempts) {
+      const proving = round?.proving ?? null;
+      const prevRound = st.before.round;
+      const prev =
+        round && prevRound?.index === round.index && prevRound.proving ? prevRound.proving.attempts : [];
+      const now = new Set((proving?.attempts ?? []).map((a) => a.id));
+      for (const a of prev) if (!now.has(a.id)) gone.add(a.id);
+      if (!round || !proving) continue;
+      const prevById = new Map<string, ProofAttempt>(prev.map((a) => [a.id, a]));
+      for (const a of proving.attempts) {
+        gone.delete(a.id);
         const p = prevById.get(a.id);
-        if (p?.verdict === a.verdict && p.answerId === a.answerId && p.points === a.points) continue;
+        if (p?.verdict === a.verdict && p.answerId === a.answerId) continue;
         changed.set(a.id, {
           id: a.id,
           gameId,
+          sideId: a.sideId,
           playerId: a.playerId,
           roundIndex: round.index,
           text: a.text.slice(0, 200),
           source: a.source,
           verdict: a.verdict,
           answerId: a.answerId,
-          points: a.points,
           at: new Date(a.at),
         });
       }
+    }
+    for (const id of gone) changed.delete(id);
+    if (gone.size > 0) {
+      await tx
+        .delete(answerAttempts)
+        .where(and(eq(answerAttempts.gameId, gameId), inArray(answerAttempts.id, [...gone])));
     }
     if (changed.size === 0) return;
     await tx
@@ -621,11 +722,93 @@ export class GameService {
       .values([...changed.values()])
       .onConflictDoUpdate({
         target: answerAttempts.id,
-        set: {
-          verdict: sql`excluded.verdict`,
-          answerId: sql`excluded.answer_id`,
-          points: sql`excluded.points`,
-        },
+        set: { verdict: sql`excluded.verdict`, answerId: sql`excluded.answer_id` },
       });
+  }
+}
+
+/** Beim Wechsel in `standings` die Runde für die Spielhistorie festhalten (Gebot, Bieter, Ergebnis, Punkte). */
+function roundSummary(before: GameState, after: GameState): { round?: RoundSummary } {
+  const r = after.round;
+  if (after.phase !== 'standings' || before.phase === 'standings' || !r) return {};
+  const o = r.outcome;
+  return {
+    round: {
+      roundIndex: r.index,
+      questionIndex: r.questionIndex,
+      bid: o?.bid ?? r.bidding?.highBid ?? null,
+      sideId: o?.sideId ?? r.bidding?.highSideId ?? null,
+      result: o?.result ?? null,
+      awards: o?.awards ?? {},
+    },
+  };
+}
+
+/**
+ * `game_history.payload`. Runden: die zuletzt festgehaltene Zusammenfassung je Runde, aber nur für Runden, die im
+ * Endstand gezählt sind (`roundScores`; wiederholte oder per Undo zurückgenommene Stände fallen so heraus).
+ */
+function historyPayload(state: GameState, summaries: RoundSummary[]) {
+  const sideName = (id: string | null) => state.sides.find((x) => x.id === id)?.name ?? null;
+  const last = new Map<number, RoundSummary>();
+  for (const s of summaries) last.set(s.roundIndex, s);
+  const counted = [...state.roundScores].sort((a, b) => a.roundIndex - b.roundIndex);
+  return {
+    teamMode: state.config.teamMode,
+    sides: computeResults(state).rows.map((r) => ({
+      name: r.name,
+      color: r.color,
+      score: r.score,
+      members: r.memberNames,
+    })),
+    rounds: counted.flatMap((rs) => {
+      const s = last.get(rs.roundIndex);
+      if (!s) return [];
+      return [
+        {
+          prompt: state.questions[s.questionIndex]?.prompt ?? '',
+          bid: s.bid,
+          bidderName: sideName(s.sideId),
+          result: s.result,
+          awards: Object.entries(s.awards)
+            .filter(([, points]) => points !== 0)
+            .map(([id, points]) => ({ name: sideName(id) ?? '', points })),
+        },
+      ];
+    }),
+  };
+}
+
+/** `bids`-Zeilen für die Gebotsereignisse eines Schritts (in Gebotsreihenfolge aus der Gebotshistorie). */
+function bidsOf(gameId: string, st: Step): (typeof bids.$inferInsert)[] {
+  const n = st.events.filter((e) => BID_EVENTS.has(e.type)).length;
+  const round = st.after.round;
+  if (n === 0 || !round?.bidding) return [];
+  return round.bidding.history.slice(-n).map((b) => ({
+    gameId,
+    roundIndex: round.index,
+    sideId: b.sideId,
+    amount: b.amount,
+    source: b.source,
+    playerId: b.playerId,
+    createdAt: new Date(b.at),
+  }));
+}
+
+/**
+ * Teamzuordnung in `room_participants.team_id` spiegeln (Teammodus): Zuordnung durch die Regie, Teamwahl der
+ * Spieler und Auflösen beim Entfernen eines Teams. Im Einzelmodus ist die Seite der Spieler selbst – kein Team.
+ */
+async function syncTeams(tx: Executor, roomId: string, steps: Step[]): Promise<void> {
+  const first = steps[0];
+  const last = steps.at(-1);
+  if (!first || !last || last.after.config.teamMode !== 'teams') return;
+  const before = new Map(first.before.players.map((p) => [p.id, p.sideId]));
+  for (const p of last.after.players) {
+    if ((before.get(p.id) ?? null) === p.sideId) continue;
+    await tx
+      .update(roomParticipants)
+      .set({ teamId: p.sideId })
+      .where(and(eq(roomParticipants.id, p.id), eq(roomParticipants.roomId, roomId)));
   }
 }
