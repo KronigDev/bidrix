@@ -1,4 +1,5 @@
 import type { Handlers } from './registry.ts';
+import { matchFor } from '../proving.ts';
 import { freeze, unfreeze } from '../timer.ts';
 import type { PlayerState, SideState } from '../types.ts';
 import { fail } from '../util.ts';
@@ -69,7 +70,24 @@ export const controlHandlers: Handlers = {
 
     const before = new Map(s.sides.map((x) => [x.id, x.score]));
     const roundIndex = s.round?.index ?? null;
+    const currentProving = s.round?.proving ?? null;
     Object.assign(s, restored, { players, sides, undoStack: s.undoStack.slice(0, -1) });
+    // Spielereinreichungen (`proof.submit`) sind nicht reversibel und bleiben erhalten: Versuche, die nach dem
+    // Snapshot hinzukamen, können nur offene Einreichungen sein. `match` wird gegen die wiederhergestellten
+    // Aufdeckungen neu berechnet.
+    const restoredProving = s.round?.proving ?? null;
+    if (
+      s.phase === 'proving' &&
+      restoredProving &&
+      currentProving &&
+      s.round?.index === roundIndex &&
+      restoredProving.sideId === currentProving.sideId
+    ) {
+      const known = new Set(restoredProving.attempts.map((a) => a.id));
+      for (const a of currentProving.attempts) {
+        if (!known.has(a.id)) restoredProving.attempts.push({ ...a, match: matchFor(s, a.text) });
+      }
+    }
     for (const x of s.sides) {
       const delta = x.score - (before.get(x.id) ?? x.score);
       if (delta !== 0)

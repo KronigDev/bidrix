@@ -34,7 +34,7 @@ function isRevealed(s: GameState, answerId: string): boolean {
 }
 
 /** Abgleich mit der Lösungsliste – nur Hinweis für die Regie, gewertet wird nie automatisch. */
-function matchFor(s: GameState, text: string): MatchResult {
+export function matchFor(s: GameState, text: string): MatchResult {
   const candidates = currentAnswers(s).map((a) => ({
     answerId: a.id,
     text: a.text,
@@ -78,10 +78,11 @@ export function pendingCount(p: ProvingState): number {
   return p.attempts.filter((a) => a.verdict === 'pending').length;
 }
 
-/** Ändert die Kreuze (min. 0); erreicht die Seite `maxStrikes`, ist der Beweis gescheitert. */
+/** Ändert die Kreuze (unter 0 → `INVALID_TRANSITION`); erreicht die Seite `maxStrikes`, ist der Beweis gescheitert. */
 export function changeStrikes(s: GameState, delta: number, ctx: Ctx, out: Out): void {
   const p = provingState(s);
-  p.strikes = Math.max(0, p.strikes + delta);
+  if (p.strikes + delta < 0) fail('INVALID_TRANSITION', 'Keine Kreuze zum Entfernen');
+  p.strikes += delta;
   out.event('proof.strike', { sideId: p.sideId, delta, strikes: p.strikes });
   if (p.strikes >= s.config.maxStrikes) endProof(s, 'failure', 'strikes', ctx, out);
 }

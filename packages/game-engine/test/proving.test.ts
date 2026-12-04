@@ -199,12 +199,12 @@ describe('proof.judge', () => {
 });
 
 describe('proof.strike', () => {
-  test('host adds and removes strikes; strikes clamp at 0', () => {
+  test('host adds and removes strikes; removing below 0 → INVALID_TRANSITION (no event, no snapshot)', () => {
     let s = step(teamsProving(), { type: 'proof.strike', delta: 1 });
     expect(proving(s).strikes).toBe(1);
     s = step(s, { type: 'proof.strike', delta: -1 });
-    s = step(s, { type: 'proof.strike', delta: -1 });
     expect(proving(s).strikes).toBe(0);
+    expectError(apply(s, { type: 'proof.strike', delta: -1 }, host()), 'INVALID_TRANSITION');
     expectError(
       apply(s, { type: 'proof.strike', delta: 2 } as unknown as Command, host()),
       'INVALID_PAYLOAD',
@@ -316,6 +316,23 @@ describe('undo', () => {
     ]);
     expect(r.events.find((e) => e.type === 'action.undone')?.data).toEqual({ command: 'proof.judge' });
     expect(r.state.undoStack).toHaveLength(r1.state.undoStack.length - 1);
+  });
+
+  test('undo keeps player submissions made after the snapshot (pending, order preserved)', () => {
+    let s = run(teamsProving(), submit('Bayern'));
+    const x = lastAttempt(s).id;
+    s = step(s, judge(x, 'correct', 'by'));
+    s = run(s, submit('Freistaat Bayern', 'C'), submit('Hessen'));
+    s = step(s, { type: 'undo' });
+    expect(proving(s).attempts.map((a) => [a.text, a.verdict])).toEqual([
+      ['Bayern', 'pending'],
+      ['Freistaat Bayern', 'pending'],
+      ['Hessen', 'pending'],
+    ]);
+    expect(proving(s).attempts[0]?.id).toBe(x);
+    expect(s.round?.reveals).toEqual([]);
+    // Host-Hinweis wird gegen die wiederhergestellten Aufdeckungen neu berechnet.
+    expect(proving(s).attempts[1]?.match?.exact).toEqual({ answerId: 'by', revealed: false });
   });
 
   test('undo keeps current player assignments, removals and names', () => {
