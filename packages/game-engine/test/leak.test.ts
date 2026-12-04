@@ -27,14 +27,16 @@ import {
   type Step,
 } from './helpers.ts';
 
-/** Lösungstexte und Aliasse, die gerade nicht aufgedeckt sind (alle Fragen; aufgedeckt zählt nur die aktuelle). */
+/**
+ * Geheime Formen: Texte nicht aufgedeckter Lösungen (alle Fragen; aufgedeckt zählt nur die aktuelle) und Aliasse
+ * aller Lösungen – auch aufgedeckter. Öffentlich erscheint eine aufgedeckte Lösung nur mit ihrem Haupttext.
+ */
 function secretForms(s: GameState): string[] {
   const q = s.round ? s.questions[s.round.questionIndex] : undefined;
   const revealed = new Set(s.round?.reveals.map((r) => r.answerId) ?? []);
   return s.questions
     .flatMap((qq) => qq.answers.map((a) => ({ a, current: qq === q })))
-    .filter(({ a, current }) => !current || !revealed.has(a.id))
-    .flatMap(({ a }) => [a.text, ...a.aliases]);
+    .flatMap(({ a, current }) => (current && revealed.has(a.id) ? a.aliases : [a.text, ...a.aliases]));
 }
 
 /** Alle Strings eines Werts (rekursiv, inkl. Objektschlüssel). */
@@ -200,6 +202,35 @@ describe('secret answers never reach players or the public', () => {
     const json = JSON.stringify(projectPublic(s));
     expect(json).toContain('Thüringen');
     expect(json).not.toContain('Freistaat');
+  });
+
+  test('a correct judgement on an alias or a multi-answer text publishes only the revealed answer', () => {
+    let s = run(
+      teamLobby(),
+      { type: 'game.start' },
+      { type: 'round.intro' },
+      { type: 'thinking.start' },
+      { type: 'thinking.end' },
+      [{ type: 'bid.place', amount: 5 }, as('A')],
+      [{ type: 'bid.pass' }, as('B')],
+    );
+    for (const [text, answerId] of [
+      ['Freistaat Bayern', 'by'],
+      ['NRW', 'nw'],
+      ['Hessen und Berlin', 'he'],
+    ] as const) {
+      s = step(s, { type: 'proof.submit', text }, as('A'));
+      const r = apply(
+        s,
+        { type: 'proof.judge', attemptId: attemptId(s, text), verdict: 'correct', answerId },
+        host(),
+      );
+      s = ok(r);
+      assertNoLeak(s, r.ok ? r.events : [], `correct "${text}"`);
+      const json = JSON.stringify([projectPublic(s), eventsFor(r.ok ? r.events : [], 'public')]);
+      expect(json).not.toContain(text);
+    }
+    expect(projectPublic(s).revealed.map((x) => x.text)).toEqual(['Bayern', 'Nordrhein-Westfalen', 'Hessen']);
   });
 
   test('a pending proof that names a hidden answer stays with its side', () => {

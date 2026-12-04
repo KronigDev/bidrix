@@ -143,9 +143,12 @@ describe('proof.judge', () => {
     expect(proving(r.state)).toMatchObject({ correct: 1, strikes: 0 });
     expect(lastAttempt(r.state)).toMatchObject({ verdict: 'correct', answerId: 'by' });
     expect(r.state.round?.reveals).toEqual([{ answerId: 'by', bySideId: 'T1', at: T0 + 7 }]);
-    const ev = r.events.find((e) => e.type === 'proof.judged');
-    expect(ev?.audience).toBe('public');
-    expect(ev?.data).toMatchObject({ verdict: 'correct', text: 'bayern', answerText: 'Bayern' });
+    const judged = r.events.filter((e) => e.type === 'proof.judged');
+    expect(judged.map((e) => e.audience)).toEqual(['host', 'public']);
+    expect(judged[0]?.data).toMatchObject({ verdict: 'correct', text: 'bayern', answerText: 'Bayern' });
+    // Öffentlich nur die aufgedeckte Lösung, nie der eingereichte Text (könnte ein Alias sein).
+    expect(judged[1]?.data).toMatchObject({ verdict: 'correct', answerId: 'by', answerText: 'Bayern' });
+    expect(judged[1]?.data).not.toHaveProperty('text');
   });
 
   test('correct on an already revealed answer → ALREADY_REVEALED; unknown answer → NOT_FOUND', () => {
@@ -163,7 +166,7 @@ describe('proof.judge', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(proving(r.state).strikes).toBe(1);
-    expect(r.events.find((e) => e.type === 'proof.judged')?.data).toMatchObject({
+    expect(r.events.find((e) => e.type === 'proof.judged' && e.audience === 'public')?.data).toMatchObject({
       verdict: 'wrong',
       text: 'Atlantis',
     });
@@ -171,7 +174,12 @@ describe('proof.judge', () => {
 
     const hidden = run(teamsProving(4, { showWrongAnswersPublicly: false }), submit('Atlantis'));
     const h = apply(hidden, judge(lastAttempt(hidden).id, 'wrong'), host());
-    expect(h.ok && h.events.find((e) => e.type === 'proof.judged')?.data).not.toHaveProperty('text');
+    expect(
+      h.ok && h.events.find((e) => e.type === 'proof.judged' && e.audience === 'public')?.data,
+    ).not.toHaveProperty('text');
+    expect(
+      h.ok && h.events.find((e) => e.type === 'proof.judged' && e.audience === 'host')?.data,
+    ).toMatchObject({ text: 'Atlantis' });
   });
 
   test('duplicate needs a revealed answer → NOT_REVEALED; no strike by default', () => {

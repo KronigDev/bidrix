@@ -86,6 +86,8 @@ export interface ProvingState {
   correct: number;
   strikes: number;
   attempts: ProofAttempt[];
+  /** Zuletzt gewerteter Versuch (Reihenfolge der Wertung, nicht der Einreichung). */
+  lastJudgedAttemptId: string | null;
 }
 
 export interface Outcome {

@@ -11,7 +11,7 @@ export const PROOF_TEXT_MAX = 200;
 /** Übergang in die Beweisphase der höchstbietenden Seite; startet den Beweis-Timer (falls `proofSeconds`). */
 export function enterProving(s: GameState, sideId: string, target: number, ctx: Ctx, out: Out): void {
   const r = round(s);
-  r.proving = { sideId, target, correct: 0, strikes: 0, attempts: [] };
+  r.proving = { sideId, target, correct: 0, strikes: 0, attempts: [], lastJudgedAttemptId: null };
   s.phase = 'proving';
   startTimer(s, 'proof', s.config.proofSeconds, ctx.now);
   out.event('proving.started', { sideId, target });
@@ -110,15 +110,15 @@ export function judgeAttempt(
     answerText = answer.text;
   }
   attempt.verdict = verdict;
+  p.lastJudgedAttemptId = attempt.id;
 
-  const showText = verdict === 'correct' || s.config.showWrongAnswersPublicly;
-  out.event('proof.judged', {
-    attemptId: attempt.id,
-    sideId: p.sideId,
-    verdict,
-    ...(showText ? { text: attempt.text } : {}),
-    ...(verdict === 'correct' ? { answerId, answerText } : {}),
-  });
+  // Regie: immer mit Text. Öffentlich: richtige Begriffe nur als aufgedeckte Lösung (der Text könnte ein Alias sein
+  // oder weitere verdeckte Lösungen nennen), falsche/doppelte Texte nur mit `showWrongAnswersPublicly`.
+  const data = { attemptId: attempt.id, sideId: p.sideId, verdict };
+  const answer = verdict === 'correct' ? { answerId, answerText } : {};
+  out.event('proof.judged', { ...data, text: attempt.text, ...answer }, 'host');
+  const showText = verdict !== 'correct' && s.config.showWrongAnswersPublicly;
+  out.event('proof.judged', { ...data, ...(showText ? { text: attempt.text } : {}), ...answer });
 
   if (verdict === 'correct' && attempt.answerId !== null) {
     round(s).reveals.push({ answerId: attempt.answerId, bySideId: p.sideId, at: ctx.now });

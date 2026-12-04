@@ -188,7 +188,14 @@ describe('bidding flow', () => {
     if (!r.ok) return;
     const s = r.state;
     expect(s.phase).toBe('proving');
-    expect(s.round?.proving).toEqual({ sideId: 'T1', target: 10, correct: 0, strikes: 0, attempts: [] });
+    expect(s.round?.proving).toEqual({
+      sideId: 'T1',
+      target: 10,
+      correct: 0,
+      strikes: 0,
+      attempts: [],
+      lastJudgedAttemptId: null,
+    });
     expect(s.round?.bidding).toMatchObject({
       highBid: 10,
       highSideId: 'T1',

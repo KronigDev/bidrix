@@ -10,8 +10,8 @@ import type {
   GameState,
   Outcome,
   Phase,
-  ProofAttempt,
   ProofVerdict,
+  ProvingState,
   TimerState,
 } from './types.ts';
 
@@ -76,8 +76,11 @@ export interface PublicBidding {
   turnSideId: string | null;
   highBid: number | null;
   highSideId: string | null;
-  /** Höchstes mögliches Gebot (Länge der Lösungsliste bzw. 1000 bei `unlimited`). */
-  maxBid: number;
+  /**
+   * Höchstes mögliches Gebot (Länge der Lösungsliste bzw. 1000 bei `unlimited`). `null`, wenn die Obergrenze die
+   * Länge der Lösungsliste ist und diese verdeckt bleibt (`showAnswerCount: false`).
+   */
+  maxBid: number | null;
   /** Nächstes gültiges Gebot: Eröffnung `minBid`, danach Höchstgebot + `bidIncrement`. */
   minNextBid: number;
   /**
@@ -175,7 +178,7 @@ export interface Me {
   canSubmitProof: boolean;
   /** Nächstes gültiges Gebot; `null` ohne Bietphase in dieser Runde. */
   minBid: number | null;
-  /** Höchstes mögliches Gebot; `null` ohne Bietphase in dieser Runde. */
+  /** Höchstes mögliches Gebot; `null` ohne Bietphase in dieser Runde oder bei verdeckter Lösungsanzahl. */
   maxBid: number | null;
   notesEditable: NotesEditable;
 }
@@ -250,18 +253,14 @@ function publicBidding(s: GameState): PublicBidding | null {
     turnSideId: b.turnSideId,
     highBid: b.highBid,
     highSideId: b.highSideId,
-    maxBid: effectiveMaxBid(s),
+    maxBid: s.config.maxBid === 'answer_count' && !s.config.showAnswerCount ? null : effectiveMaxBid(s),
     minNextBid: b.highBid === null ? s.config.minBid : b.highBid + s.config.bidIncrement,
     history: b.history.map((h) => ({ ...h })),
   };
 }
 
-function lastVerdict(
-  s: GameState,
-  attempts: ProofAttempt[],
-  revealed: RevealedAnswer[],
-): PublicVerdict | null {
-  const a = attempts.findLast((x) => x.verdict !== 'pending');
+function lastVerdict(s: GameState, p: ProvingState, revealed: RevealedAnswer[]): PublicVerdict | null {
+  const a = p.attempts.find((x) => x.id === p.lastJudgedAttemptId);
   if (!a || a.verdict === 'pending') return null;
   // Richtige Begriffe erscheinen nur als aufgedeckte Lösung; falsche/doppelte Texte nur mit der Einstellung.
   const text = a.verdict !== 'correct' && s.config.showWrongAnswersPublicly ? a.text : null;
@@ -279,7 +278,7 @@ function publicProving(s: GameState, revealed: RevealedAnswer[]): PublicProving 
     strikes: p.strikes,
     maxStrikes: s.config.maxStrikes,
     remaining: Math.max(0, p.target - p.correct),
-    lastVerdict: lastVerdict(s, p.attempts, revealed),
+    lastVerdict: lastVerdict(s, p, revealed),
   };
 }
 

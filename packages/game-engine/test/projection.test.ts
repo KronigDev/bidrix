@@ -169,6 +169,16 @@ describe('public projection', () => {
     expect(projectPublic(toBidding(['A', 'B'], { maxBid: 'unlimited' })).bidding?.maxBid).toBe(1000);
   });
 
+  test('a hidden answer count also hides the answer-count bid limit', () => {
+    const hidden = toBidding(['A', 'B', 'C'], { showAnswerCount: false });
+    expect(projectPublic(hidden).bidding?.maxBid).toBeNull();
+    expect(projectPlayer(hidden, 'A').me).toMatchObject({ canBid: true, minBid: 1, maxBid: null });
+    // Die Regie sieht die Fragen samt Lösungen und damit die Obergrenze.
+    expect(projectHost(hidden).questions[0]?.answers).toHaveLength(16);
+    const unlimited = toBidding(['A', 'B'], { showAnswerCount: false, maxBid: 'unlimited' });
+    expect(projectPublic(unlimited).bidding?.maxBid).toBe(1000);
+  });
+
   test('proving block shows progress and strikes; pending attempts are not public', () => {
     let s = teamsProving(4);
     s = submit(s, 'A', 'Bayern');
@@ -217,6 +227,19 @@ describe('public projection', () => {
       answerText: null,
     });
     expect(JSON.stringify(projectPublic(hidden))).not.toContain('Mallorca');
+  });
+
+  test('lastVerdict follows the order of judgement, not of submission', () => {
+    let s = submit(submit(teamsProving(4), 'A', 'Mallorca'), 'C', 'Hessen');
+    const [first, second] = s.round?.proving?.attempts ?? [];
+    s = step(s, { type: 'proof.judge', attemptId: second?.id ?? '', verdict: 'correct', answerId: 'he' });
+    s = step(s, { type: 'proof.judge', attemptId: first?.id ?? '', verdict: 'wrong' });
+    expect(projectPublic(s).proving?.lastVerdict).toEqual({
+      verdict: 'wrong',
+      text: 'Mallorca',
+      answerText: null,
+    });
+    expect(s.round?.proving?.lastJudgedAttemptId).toBe(first?.id);
   });
 
   test('ordered questions place reveals at their rank', () => {
