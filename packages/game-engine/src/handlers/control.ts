@@ -2,11 +2,25 @@ import type { Handlers } from './registry.ts';
 import { matchFor } from '../proving.ts';
 import { freeze, unfreeze } from '../timer.ts';
 import type { PlayerState, SideState } from '../types.ts';
-import { fail } from '../util.ts';
+import { addScore, fail, side } from '../util.ts';
 import { finishGame } from './finish.ts';
 
-// TODO(Task 7): `score.adjust {sideId, …}` (Seiten statt Spieler) wieder eintragen.
+/** Länge der Begründung einer Punktekorrektur (nach Trimmen). */
+export const ADJUST_REASON_MAX = 200;
+
 export const controlHandlers: Handlers = {
+  /** Punktekorrektur mit Begründung; die Begründung erhält nur die Regie. */
+  'score.adjust'(s, cmd, _ctx, out) {
+    const x = side(s, cmd.sideId);
+    const reason = cmd.reason.trim();
+    if (reason.length < 1 || reason.length > ADJUST_REASON_MAX)
+      fail('INVALID_PAYLOAD', `Begründung muss 1–${String(ADJUST_REASON_MAX)} Zeichen lang sein`);
+    addScore(s, out, x.id, cmd.delta, 'adjust');
+    const data = { sideId: x.id, delta: cmd.delta, score: x.score };
+    out.event('score.adjusted', { ...data, reason }, 'host');
+    out.event('score.adjusted', data);
+  },
+
   'game.pause'(s, _cmd, ctx, out) {
     const timerWasRunning = s.timer?.running === true && s.timer.durationMs !== null;
     if (s.timer) freeze(s.timer, ctx.now);

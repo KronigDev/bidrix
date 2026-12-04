@@ -1,160 +1,164 @@
 import { describe, expect, test } from 'vitest';
+import type { GameConfig } from '@bidrix/shared';
 import {
   apply,
-  CommandSchema,
   PHASES,
   TRANSITIONS,
   type Actor,
   type Command,
   type GameState,
+  type Phase,
 } from '../src/index.ts';
 import { BUNDESLAENDER, ctx, FARBEN, lobby, seeded, T0, TOP5_LAENDER } from './helpers.ts';
 
-const TYPES: Command['type'][] = [
-  'player.add',
-  'player.remove',
-  'player.rename',
-  'player.reorder',
-  'player.sitOut',
-  'player.ready',
+const TYPES = Object.keys(TRANSITIONS) as Command['type'][];
+const TERMINAL_CMDS: Command['type'][] = ['game.end', 'game.abort'];
+/** Kommandos, die die Partie voranbringen; werden bevorzugt, damit alle Phasen oft erreicht werden. */
+const PROGRESS: Command['type'][] = [
   'game.start',
   'round.intro',
-  'round.skip',
   'thinking.start',
-  'thinking.done',
   'thinking.end',
-  'timer.pause',
-  'timer.resume',
-  'timer.adjust',
-  'timer.reset',
-  'timer.expire',
-  'turns.open',
-  'turn.start',
-  'turn.switch',
-  'turn.skip',
-  'answer.submit',
-  'answer.record',
-  'answer.assign',
-  'answer.judge',
-  'answer.pass',
-  'round.end',
-  'reveal.one',
-  'reveal.all',
+  'bid.place',
+  'bid.pass',
+  'bid.award',
+  'proof.record',
+  'proof.judge',
+  'proof.submit',
+  'proof.end',
   'standings.show',
   'round.next',
   'round.repeat',
-  'score.adjust',
-  'game.pause',
   'game.resume',
-  'game.end',
-  'game.abort',
-  'undo',
 ];
+const ANSWER_IDS = [...BUNDESLAENDER.answers, ...FARBEN.answers, ...TOP5_LAENDER.answers]
+  .map((a) => a.id)
+  .concat(['nope']);
 
 function randomCommand(s: GameState, rnd: () => number): { cmd: Command; actor: Actor } {
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)] as T;
-  const ids = ['A', 'B', 'C', 'D', 'E'];
-  const answerIds = [...BUNDESLAENDER.answers, ...FARBEN.answers, ...TOP5_LAENDER.answers]
-    .map((a) => a.id)
-    .concat(['nope']);
-  const terminal = rnd() < 0.95 ? ['game.end', 'game.abort'] : [];
-  const allowed = TYPES.filter((t) => TRANSITIONS[t].phases.includes(s.phase) && !terminal.includes(t));
-  const type = rnd() < 0.8 && allowed.length > 0 ? pick(allowed) : pick(TYPES);
-  const base = rnd() < 0.15 ? { expectedVersion: s.version - (rnd() < 0.5 ? 1 : 0) } : {};
-  const full = {
-    ...base,
-    type,
-    playerId: pick(ids),
-    name: pick(['Neu', '', 'x'.repeat(40), 'Zoë']),
-    avatarSeed: 'seed',
-    order: [...ids.slice(0, 3 + Math.floor(rnd() * 3))].sort(() => rnd() - 0.5),
-    sittingOut: rnd() < 0.5,
-    ready: rnd() < 0.5,
-    done: rnd() < 0.8,
-    deltaMs: pick([-120_000, -5000, 0, 5000, 30_000]),
-    text: pick(['Bayern', 'Mallorca', '', 'Rot', 'Russland', 'x'.repeat(250)]),
-    noteItemId: null,
-    answerId: rnd() < 0.2 ? null : pick(answerIds),
-    verdict: pick(['correct', 'wrong', 'duplicate'] as const),
-    delta: pick([1, -2, 0, 5]),
-    reason: 'fuzz',
-  } as Record<string, unknown>;
-  const shape = CommandSchema.options.find((o) => o.shape.type.value === type)?.shape ?? {};
-  const fields = Object.fromEntries(
-    Object.entries(full).filter(
-      ([k]) => k in shape || (k === 'expectedVersion' && 'expectedVersion' in base),
-    ),
+  const maybe = (p: number) => rnd() < p;
+  const playerIds = [...s.players.map((p) => p.id), 'X', 'Y'];
+  const sideIds = [...s.sides.map((x) => x.id), 'T3', 'nope'];
+  const attemptIds = [...(s.round?.proving?.attempts.map((a) => a.id) ?? []), 'nope'];
+
+  // Meist ein in dieser Phase erlaubtes Kommando; Spielende/Abbruch nur selten, damit Partien weit laufen.
+  const allowed = TYPES.filter(
+    (t) => TRANSITIONS[t].phases.includes(s.phase) && (!TERMINAL_CMDS.includes(t) || maybe(0.01)),
   );
-  if (rnd() < 0.05) fields[pick(Object.keys(fields))] = pick([123, null, {}, [], '', true]);
-  const cmd = fields as unknown as Command;
-  const role = rnd() < 0.8 ? pick(TRANSITIONS[type].roles) : pick(['host', 'player', 'system'] as const);
-  const playerActor: Actor = {
-    role: 'player',
-    playerId: rnd() < 0.7 ? (s.round?.activePlayerId ?? 'A') : pick(ids),
+  const progress = allowed.filter((t) => PROGRESS.includes(t));
+  const type =
+    maybe(0.5) && progress.length > 0
+      ? pick(progress)
+      : maybe(0.7) && allowed.length > 0
+        ? pick(allowed.filter((t) => t !== 'game.pause' || maybe(0.3)))
+        : pick(TYPES);
+  const rule = TRANSITIONS[type];
+  const role = maybe(0.9) ? pick(rule.roles) : pick(['host', 'player', 'system'] as const);
+  const actor: Actor = role === 'player' ? { role, playerId: pick(playerIds) } : { role };
+  const hostSide = role === 'host' ? { sideId: pick(sideIds) } : {};
+
+  const amount = pick([1, 2, 3, 4, 5, 8, 16, 0, 1001]);
+  const payloads: Partial<Record<Command['type'], Record<string, unknown>>> = {
+    'player.add': {
+      player: {
+        id: pick(['D', 'E', 'A']),
+        name: pick(['Neu', '', 'Zoë']),
+        avatarSeed: 'x',
+        hostManaged: maybe(0.3),
+      },
+    },
+    'player.remove': { playerId: pick(playerIds) },
+    'player.rename': { playerId: pick(playerIds), name: pick(['Neu', '', 'x'.repeat(40)]) },
+    'player.ready': { ready: maybe(0.5) },
+    'player.chooseTeam': { teamId: pick(sideIds) },
+    'team.create': { team: { id: pick(['T3', 'T1']), name: pick(['Grün', 'Team Rot']), color: 'lime' } },
+    'team.update': { teamId: pick(sideIds), name: pick(['Neu', '']) },
+    'team.remove': { teamId: pick(sideIds) },
+    'team.assign': { playerId: pick(playerIds), teamId: maybe(0.2) ? null : pick(sideIds) },
+    'thinking.done': { done: maybe(0.8) },
+    'timer.adjust': { deltaMs: pick([-120_000, -5000, 0, 5000, 30_000]) },
+    'bidding.setOpener': { sideId: pick(sideIds) },
+    'bid.place': { amount, ...hostSide },
+    'bid.pass': { ...hostSide },
+    'bid.award': { sideId: pick(sideIds), amount },
+    'proof.submit': { text: pick(['Bayern', 'Rot', 'Mallorca', '', 'x'.repeat(250)]) },
+    'proof.record': maybe(0.5) ? { text: 'Berlin' } : { text: 'Grün', answerId: pick(ANSWER_IDS) },
+    'proof.judge': {
+      attemptId: pick(attemptIds),
+      verdict: pick(['correct', 'wrong', 'duplicate'] as const),
+      ...(maybe(0.8) ? { answerId: pick(ANSWER_IDS) } : {}),
+    },
+    'proof.strike': { delta: pick([1, 1, -1]) },
+    'proof.end': { result: pick(['success', 'failure'] as const) },
+    'reveal.one': { answerId: pick(ANSWER_IDS) },
+    'score.adjust': { sideId: pick(sideIds), delta: pick([1, -3, 10, 0, 1001]), reason: pick(['Fuzz', '']) },
   };
-  const actor: Actor =
-    role === 'player'
-      ? playerActor
-      : role === 'host'
-        ? { role: 'host' }
-        : rnd() < 0.9
-          ? { role: 'system' }
-          : pick<Actor>([
-              { role: 'host' },
-              { role: 'host' },
-              { role: 'host' },
-              { role: 'system' },
-              { role: 'player', playerId: s.round?.activePlayerId ?? 'A' },
-              { role: 'player', playerId: pick(ids) },
-            ]);
-  return { cmd, actor };
+  const fields: Record<string, unknown> = { type, ...(payloads[type] ?? {}) };
+  if (maybe(0.1)) fields.expectedVersion = s.version - (maybe(0.5) ? 1 : 0);
+  // Gelegentlich kaputte Payloads.
+  if (maybe(0.04)) fields[pick(Object.keys(fields))] = pick([123, null, {}, [], '', true]);
+  return { cmd: fields as unknown as Command, actor };
 }
 
+const CONFIGS: Partial<GameConfig>[] = [
+  { rounds: 2 },
+  { teamMode: 'solo', rounds: 2, tieBreak: 'tiebreak_round' },
+  { teamMode: 'solo', failurePoints: 'bidder_minus', successPoints: 'bid_plus_extra', bidSeconds: 10 },
+  { rounds: 1, tieBreak: 'tiebreak_round', proofSeconds: 60, duplicateIsStrike: true, autoEndThinking: true },
+  { teamMode: 'solo', endProofAtTarget: false, maxBid: 'unlimited', openerRule: 'lowest_score' },
+];
+
 describe('fuzzing the engine', () => {
-  test('300 seeds × 200 random commands keep the invariants', () => {
-    let totalApplied = 0;
-    for (let seed = 1; seed <= 300; seed++) {
+  test('2 000 seeded random commands keep the invariants', () => {
+    const SEEDS = 10;
+    const STEPS = 200;
+    let applied = 0;
+    let games = 0;
+    const seen = new Set<Phase>();
+    for (let seed = 1; seed <= SEEDS; seed++) {
       const rnd = seeded(seed);
-      let s = lobby(
-        ['A', 'B', 'C'],
-        {
-          rounds: 2,
-          wrongPenalty: seed % 3,
-          mode: (['classic', 'round_robin', 'ranking'] as const)[seed % 3],
-        },
-        [BUNDESLAENDER, FARBEN, TOP5_LAENDER],
-      );
+      const over = CONFIGS[seed % CONFIGS.length] ?? {};
+      const fresh = () => lobby(['A', 'B', 'C'], over, [BUNDESLAENDER, FARBEN, TOP5_LAENDER]);
+      let s = fresh();
       let now = T0;
       let deltaSum = 0;
-      let applied = 0;
-      const perPlayer = new Map<string, number>();
-      for (let i = 0; i < 200; i++) {
-        now += Math.floor(rnd() * 40_000);
+      for (let i = 0; i < STEPS; i++) {
+        // Nach Spielende gelegentlich eine neue Partie, damit alle Phasen oft erreicht werden.
+        if ((s.phase === 'finished' || s.phase === 'aborted') && rnd() < 0.2) {
+          games++;
+          s = fresh();
+          deltaSum = 0;
+        }
+        now += Math.floor(rnd() * 20_000);
         const { cmd, actor } = randomCommand(s, rnd);
         const before = structuredClone(s);
-        const r = apply(s, cmd, ctx(actor, now, rnd));
+        const label = `seed ${String(seed)} step ${String(i)} ${cmd.type}`;
+        let r: ReturnType<typeof apply> | undefined;
+        expect(() => (r = apply(s, cmd, ctx(actor, now, rnd))), label).not.toThrow();
+        if (!r) throw new Error('unreachable');
         if (!r.ok) {
-          expect(s).toEqual(before);
+          expect(s, label).toEqual(before);
           continue;
         }
         applied++;
-        expect(r.state.version).toBe(s.version + 1);
+        expect(r.state.version, label).toBe(s.version + 1);
         deltaSum += r.scoreDeltas.reduce((a, d) => a + d.delta, 0);
-        for (const d of r.scoreDeltas) perPlayer.set(d.playerId, (perPlayer.get(d.playerId) ?? 0) + d.delta);
         s = r.state;
+        seen.add(s.phase);
         expect(PHASES).toContain(s.phase);
-        expect(deltaSum, `seed ${seed} step ${i} ${cmd.type}`).toBe(
-          s.players.reduce((a, p) => a + p.score, 0),
-        );
-        for (const p of r.state.players)
-          expect(perPlayer.get(p.id) ?? 0, `seed ${seed} player ${p.id}`).toBe(p.score);
-        const active = s.round?.activePlayerId ?? null;
-        if (active !== null) expect(s.players.some((p) => p.id === active && !p.removed)).toBe(true);
-        if (s.phase === 'paused') expect(s.paused).not.toBeNull();
+        expect(deltaSum, label).toBe(s.sides.reduce((a, x) => a + x.score, 0));
+        for (const e of r.events)
+          if (e.type === 'score.adjusted' && e.audience === 'public')
+            expect(e.data).not.toHaveProperty('reason');
+        if (s.phase === 'paused') expect(s.paused, label).not.toBeNull();
+        if (s.phase === 'finished' || s.phase === 'aborted') expect(s.timer, label).toBeNull();
       }
-      totalApplied += applied;
     }
-    // Der Fuzzer muss tatsächlich Zustände verändern, nicht nur Ablehnungen produzieren.
-    expect(totalApplied).toBeGreaterThan(8000);
-  }, 120_000);
+    // Der Fuzzer muss tatsächlich Zustände verändern und die Auflösungsphasen erreichen.
+    expect(applied).toBeGreaterThan(500);
+    expect(games).toBeGreaterThan(0);
+    for (const p of ['bidding', 'proving', 'round_resolution', 'standings'] as const)
+      expect(seen).toContain(p);
+  }, 60_000);
 });

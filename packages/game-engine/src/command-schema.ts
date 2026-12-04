@@ -5,8 +5,8 @@ import { z } from 'zod';
  * Laufzeitschema aller Kommandos. `apply` validiert jedes Kommando hiermit, bevor ein Handler läuft;
  * damit sind Typfehler in Payloads von Clients ein `INVALID_PAYLOAD` und kein Absturz.
  *
- * Task 3: Lobby, Spieler, Teams; Task 4: Rundenablauf, Timer, Pause/Ende; Task 5: Bieten; Task 6: Beweis, Undo.
- * Korrekturkommandos folgen in Task 7.
+ * Task 3: Lobby, Spieler, Teams; Task 4: Rundenablauf, Timer, Pause/Ende; Task 5: Bieten; Task 6: Beweis, Undo;
+ * Task 7: Auflösung, Stand, Korrekturen.
  */
 const id = z.string().min(1).max(64);
 const base = { expectedVersion: z.int().min(0).optional() };
@@ -20,6 +20,13 @@ const name = z.string().max(200);
 export const MAX_BID = 1000;
 const amount = z.int().min(1).max(MAX_BID);
 const proofText = z.string().max(1000);
+/** Betrag einer Punktekorrektur: ganzzahlig, ≠ 0, höchstens ±1000. */
+export const MAX_ADJUST = 1000;
+const adjustDelta = z
+  .int()
+  .min(-MAX_ADJUST)
+  .max(MAX_ADJUST)
+  .refine((d) => d !== 0, { error: 'Korrektur darf nicht 0 sein' });
 
 export const CommandSchema = z.discriminatedUnion('type', [
   cmd('player.add', {
@@ -60,6 +67,14 @@ export const CommandSchema = z.discriminatedUnion('type', [
   }),
   cmd('proof.strike', { delta: z.union([z.literal(-1), z.literal(1)]) }),
   cmd('proof.end', { result: z.enum(['success', 'failure']) }),
+  cmd('round.end', {}),
+  cmd('reveal.one', { answerId: id }),
+  cmd('reveal.all', {}),
+  cmd('standings.show', {}),
+  cmd('round.next', {}),
+  cmd('round.repeat', {}),
+  // Begründung: der Handler trimmt und prüft 1–200 Zeichen.
+  cmd('score.adjust', { sideId: id, delta: adjustDelta, reason: z.string().max(1000) }),
   cmd('undo', {}),
   cmd('game.pause', {}),
   cmd('game.resume', {}),

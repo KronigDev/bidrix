@@ -1,56 +1,41 @@
+import type { TeamColor } from '@bidrix/shared';
+import { membersOf } from './sides.ts';
 import type { GameState } from './types.ts';
 
 export interface ResultRow {
-  playerId: string;
+  sideId: string;
   name: string;
-  avatarSeed: string;
+  color: TeamColor;
   score: number;
-  place: number;
-  correct: number;
-  wrong: number;
-  successRate: number;
-  perRound: number[];
-  /** Manuelle Korrekturen außerhalb der Rundenwertung: score = Σ perRound + adjustments. */
-  adjustments: number;
+  /** Platz mit geteilten Rängen („1, 1, 3“). */
+  rank: number;
+  /** Nicht entfernte Mitglieder der Seite (Einzelmodus: der Spieler selbst). */
+  memberNames: string[];
 }
 
 export interface Results {
-  ranking: ResultRow[];
+  rows: ResultRow[];
+  /** Seiten auf Platz 1. */
   winners: string[];
+  /** Mehr als ein Sieger (geteilter Sieg). */
+  tie: boolean;
 }
 
+/** Rangliste aller Seiten: Punkte absteigend, bei Gleichstand Seitenreihenfolge; gleiche Punkte = gleicher Rang. */
 export function computeResults(s: GameState): Results {
-  const rows = s.players
-    .filter((p) => !p.removed)
-    .map((p, i) => {
-      const judged = p.stats.correct + p.stats.wrong + p.stats.duplicates;
-      return {
-        i,
-        row: {
-          playerId: p.id,
-          name: p.name,
-          avatarSeed: p.avatarSeed,
-          score: p.score,
-          place: 0,
-          correct: p.stats.correct,
-          wrong: p.stats.wrong,
-          successRate: judged === 0 ? 0 : p.stats.correct / judged,
-          perRound: s.roundScores.map((r) => r.scores[p.id] ?? 0),
-          adjustments: 0,
-        },
-      };
-    })
-    .sort((a, b) => b.row.score - a.row.score || a.i - b.i)
-    .map(({ row }) => row);
-
-  for (const row of rows) row.adjustments = row.score - row.perRound.reduce((a, b) => a + b, 0);
-  rows.forEach((row, idx) => {
-    const prev = rows[idx - 1];
-    row.place = prev && prev.score === row.score ? prev.place : idx + 1;
+  const sorted = [...s.sides].sort((a, b) => b.score - a.score || a.position - b.position);
+  const rows: ResultRow[] = [];
+  sorted.forEach((x, i) => {
+    const prev = rows[i - 1];
+    rows.push({
+      sideId: x.id,
+      name: x.name,
+      color: x.color,
+      score: x.score,
+      rank: prev && prev.score === x.score ? prev.rank : i + 1,
+      memberNames: membersOf(s, x.id).map((p) => p.name),
+    });
   });
-  const top = rows[0]?.score;
-  return {
-    ranking: rows,
-    winners: rows.filter((r) => r.place === 1 && r.score === top).map((r) => r.playerId),
-  };
+  const winners = rows.filter((r) => r.rank === 1).map((r) => r.sideId);
+  return { rows, winners, tie: winners.length > 1 };
 }

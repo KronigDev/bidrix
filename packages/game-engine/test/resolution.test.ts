@@ -1,147 +1,350 @@
 import { describe, expect, test } from 'vitest';
-import { apply, computeResults, projectPlayer, projectPublic, type GameState } from '../src/index.ts';
+import type { GameConfig, Question } from '@bidrix/shared';
+import { apply, computeResults, type Command, type GameState } from '../src/index.ts';
 import {
-  answering,
+  as,
   BUNDESLAENDER,
   expectError,
   FARBEN,
   host,
-  judge,
-  ok,
+  lobby,
+  QUESTIONS,
+  run,
   step,
-  submit,
+  teamsProving,
+  toBidding,
   TOP5_LAENDER,
 } from './helpers.ts';
-import type { Question } from '@bidrix/shared';
 
-const scoreOf = (s: GameState, id: string) => s.players.find((p) => p.id === id)?.score;
+const FARBEN2: Question = { ...FARBEN, id: 'q-rgb2' };
 
-/** Runde 1: A=1, B=1, C=0, danach Runde beendet (alle gescheitert). */
-function tiedRound(over = {}, questions: Question[] = [BUNDESLAENDER, FARBEN]): GameState {
-  let s = answering({ rounds: 1, ...over }, questions);
-  s = ok(judge(submit(s, 'A', 'Bayern'), 'correct', 'by'));
-  s = ok(judge(submit(s, 'A', 'x'), 'wrong'));
-  s = ok(judge(submit(s, 'B', 'Berlin'), 'correct', 'be'));
-  s = ok(judge(submit(s, 'B', 'x'), 'wrong'));
-  s = ok(judge(submit(s, 'C', 'x'), 'wrong'));
-  s = ok(judge(submit(s, 'A', 'x'), 'wrong'));
-  expect(s.phase).toBe('round_resolution');
-  return s;
+const score = (s: GameState, id: string) => s.sides.find((x) => x.id === id)?.score;
+
+/** Spielt eine Runde ab `round_prep` per Zuschlag bis in den Stand (`standings`). */
+function playRound(s: GameState, sideId: string, amount: number, result: 'success' | 'failure'): GameState {
+  return run(
+    s,
+    { type: 'round.intro' },
+    { type: 'thinking.start' },
+    { type: 'thinking.end' },
+    { type: 'bid.award', sideId, amount },
+    { type: 'proof.end', result },
+    { type: 'standings.show' },
+  );
 }
 
-function playToStandings(s: GameState): GameState {
-  let t = s;
-  if (t.phase !== 'round_resolution') t = step(t, { type: 'round.end' });
-  return step(t, { type: 'standings.show' });
+/** Einzelmodus A, B, C; gestartet in `round_prep`. */
+function soloStarted(over: Partial<GameConfig> = {}, questions: Question[] = QUESTIONS): GameState {
+  return step(lobby(['A', 'B', 'C'], { teamMode: 'solo', ...over }, questions), { type: 'game.start' });
 }
 
-describe('resolution', () => {
-  test('reveal.one reveals without a finder and without points', () => {
-    const s0 = step(answering(), { type: 'round.end' });
-    expect(s0.round?.endReason).toBe('host');
-    const s = step(s0, { type: 'reveal.one', answerId: 'hb' });
-    expect(s.round?.reveals).toEqual([
-      { answerId: 'hb', byPlayerId: null, points: 0, at: expect.any(Number) as number },
-    ]);
-    expect(s.players.every((p) => p.score === 0)).toBe(true);
-    expectError(apply(s, { type: 'reveal.one', answerId: 'hb' }, host()), 'ALREADY_REVEALED');
-    expectError(apply(s, { type: 'reveal.one', answerId: 'zz' }, host()), 'NOT_FOUND');
+/** Teams: T1 beweist 4 erfolgreich → `round_resolution`. */
+const resolved = (over: Partial<GameConfig> = {}) =>
+  step(teamsProving(4, over), { type: 'proof.end', result: 'success' });
+
+describe('round.end', () => {
+  test.each(['round_intro', 'thinking', 'bidding'] as const)(
+    'from %s → round_resolution without scoring',
+    (phase) => {
+      const bidding = toBidding(['A', 'B', 'C'], {});
+      const intro = run(lobby(), { type: 'game.start' }, { type: 'round.intro' });
+      const s =
+        phase === 'round_intro'
+          ? intro
+          : phase === 'thinking'
+            ? step(intro, { type: 'thinking.start' })
+            : bidding;
+      const r = apply(s, { type: 'round.end' }, host());
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.state.phase).toBe('round_resolution');
+      expect(r.state.round?.outcome).toBeNull();
+      expect(r.state.timer).toBeNull();
+      expect(r.scoreDeltas).toEqual([]);
+    },
+  );
+
+  test('not allowed in proving or for players', () => {
+    expectError(apply(teamsProving(), { type: 'round.end' }, host()), 'INVALID_TRANSITION');
+    expectError(apply(toBidding(['A', 'B', 'C'], {}), { type: 'round.end' }, as('A')), 'FORBIDDEN');
+  });
+});
+
+describe('reveal', () => {
+  test('reveal.one reveals without a side and without points', () => {
+    const r = apply(resolved(), { type: 'reveal.one', answerId: 'by' }, host());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.state.round?.reveals).toContainEqual(
+      expect.objectContaining({ answerId: 'by', bySideId: null }),
+    );
+    expect(r.scoreDeltas).toEqual([]);
+    expect(r.events.map((e) => e.type)).toContain('answer.revealed');
   });
 
-  test('reveal.all reveals every remaining answer', () => {
-    let s = ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by'));
-    s = step(step(s, { type: 'round.end' }), { type: 'reveal.all' });
-    expect(s.round?.reveals).toHaveLength(16);
-    expect(s.round?.reveals.filter((r) => r.byPlayerId === 'A')).toHaveLength(1);
+  test('unknown answer → NOT_FOUND, revealed answer → ALREADY_REVEALED', () => {
+    const s = step(resolved(), { type: 'reveal.one', answerId: 'by' });
+    expectError(apply(s, { type: 'reveal.one', answerId: 'nope' }, host()), 'NOT_FOUND');
+    expectError(apply(s, { type: 'reveal.one', answerId: 'by' }, host()), 'ALREADY_REVEALED');
   });
 
-  test('standings.show records the round scores', () => {
-    const s = playToStandings(tiedRound());
+  test('reveal.all reveals every remaining answer once', () => {
+    const s = run(resolved(), { type: 'reveal.one', answerId: 'by' }, { type: 'reveal.all' });
+    const ids = s.round?.reveals.map((x) => x.answerId) ?? [];
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.sort()).toEqual(BUNDESLAENDER.answers.map((a) => a.id).sort());
+  });
+
+  test('only in round_resolution', () => {
+    expectError(apply(teamsProving(), { type: 'reveal.all' }, host()), 'INVALID_TRANSITION');
+  });
+});
+
+describe('standings and round.next', () => {
+  test('standings.show records the scores of all sides after the round', () => {
+    const s = step(resolved(), { type: 'standings.show' });
     expect(s.phase).toBe('standings');
-    expect(s.roundScores).toEqual([{ roundIndex: 0, questionIndex: 0, scores: { A: 1, B: 1, C: 0 } }]);
+    expect(s.roundScores).toEqual([{ roundIndex: 0, questionIndex: 0, scores: { T1: 4, T2: 0 } }]);
   });
 
-  test('round.next starts the next question until the configured rounds are played', () => {
-    let s = playToStandings(answering({ rounds: 2 }));
-    s = step(s, { type: 'round.next' });
+  test('round.next marks the question as used and prepares the next round', () => {
+    const s = step(step(resolved(), { type: 'standings.show' }), { type: 'round.next' });
     expect(s.phase).toBe('round_prep');
-    expect(s.round).toMatchObject({ index: 1, questionIndex: 1 });
+    expect(s.usedQuestions).toEqual([0]);
     expect(s.roundsPlayed).toBe(1);
-    for (const c of ['round.intro', 'thinking.start', 'thinking.end', 'turns.open'] as const)
-      s = step(s, { type: c });
-    s = step(playToStandings(step(s, { type: 'turn.start', playerId: 'B' })), { type: 'round.next' });
+    expect(s.round).toMatchObject({ index: 1, questionIndex: 1, tiebreak: false, sideIds: ['T1', 'T2'] });
+    expect(s.undoStack).toEqual([]);
+  });
+
+  test('a round ended by round.end counts as played', () => {
+    const s = run(
+      toBidding(['A', 'B', 'C'], {}),
+      { type: 'round.end' },
+      { type: 'standings.show' },
+      {
+        type: 'round.next',
+      },
+    );
+    expect(s.roundsPlayed).toBe(1);
+    expect(s.round?.questionIndex).toBe(1);
+  });
+
+  test('3 rounds played → finished; ties share the rank', () => {
+    let s = soloStarted();
+    s = step(playRound(s, 'A', 3, 'success'), { type: 'round.next' });
+    s = step(playRound(s, 'B', 3, 'success'), { type: 'round.next' });
+    s = playRound(s, 'C', 2, 'failure');
+    expect([score(s, 'A'), score(s, 'B'), score(s, 'C')]).toEqual([4, 4, 0]);
+    const r = apply(s, { type: 'round.next' }, host());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.state.phase).toBe('finished');
+    expect(r.state.timer).toBeNull();
+    expect(r.events.map((e) => e.type)).toContain('game.finished');
+    const res = computeResults(r.state);
+    expect(res.rows.map((x) => [x.sideId, x.rank])).toEqual([
+      ['A', 1],
+      ['B', 1],
+      ['C', 3],
+    ]);
+    expect(res.winners).toEqual(['A', 'B']);
+    expect(res.tie).toBe(true);
+    expect(r.state.roundScores.map((x) => x.roundIndex)).toEqual([0, 1, 2]);
+  });
+
+  test('the number of rounds is capped by the questions in the set', () => {
+    let s = soloStarted({ rounds: 5 }, [BUNDESLAENDER, FARBEN]);
+    s = step(playRound(s, 'A', 3, 'success'), { type: 'round.next' });
+    s = step(playRound(s, 'B', 2, 'success'), { type: 'round.next' });
     expect(s.phase).toBe('finished');
-    expect(s.roundsPlayed).toBe(2);
   });
 
   test('skipped questions do not count as played rounds', () => {
-    let s = answering({ rounds: 2 }, [BUNDESLAENDER, FARBEN, TOP5_LAENDER]);
-    s = step(playToStandings(s), { type: 'round.next' });
+    let s = soloStarted({ rounds: 2 });
     s = step(s, { type: 'round.skip' });
-    expect(s.round?.questionIndex).toBe(2);
+    expect(s.round?.questionIndex).toBe(1);
+    s = step(playRound(s, 'A', 3, 'success'), { type: 'round.next' });
     expect(s.phase).toBe('round_prep');
+    expect(s.round?.questionIndex).toBe(2);
+    s = step(playRound(s, 'B', 1, 'success'), { type: 'round.next' });
+    expect(s.phase).toBe('finished');
+  });
+});
+
+describe('tiebreak', () => {
+  test('tiebreak_round with a reserve question → extra round only for the leading sides', () => {
+    let s = soloStarted({ rounds: 2, tieBreak: 'tiebreak_round' });
+    s = step(playRound(s, 'A', 3, 'success'), { type: 'round.next' });
+    s = playRound(s, 'B', 3, 'success');
+    const r = apply(s, { type: 'round.next' }, host());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    s = r.state;
+    expect(s.phase).toBe('round_prep');
+    expect(s.tiebreakSideIds).toEqual(['A', 'B']);
+    expect(s.round).toMatchObject({ index: 2, questionIndex: 2, tiebreak: true, sideIds: ['A', 'B'] });
+    expect(r.events).toContainEqual(expect.objectContaining({ type: 'tiebreak.started' }));
+
+    // Nur die führenden Seiten bieten; C ist nicht Teil der Runde.
+    const bidding = run(s, { type: 'round.intro' }, { type: 'thinking.start' }, { type: 'thinking.end' });
+    expectError(apply(bidding, { type: 'bid.award', sideId: 'C', amount: 1 }, host()), 'NOT_ON_SIDE');
+
+    s = step(playRound(s, 'A', 2, 'success'), { type: 'round.next' });
+    expect(s.phase).toBe('finished');
+    expect(computeResults(s)).toMatchObject({ winners: ['A'], tie: false });
   });
 
-  test('round.repeat removes the round points and restarts the same question', () => {
-    let s = ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by'));
-    s = ok(judge(submit(s, 'A', 'Berlin'), 'correct', 'be'));
-    s = step(s, { type: 'round.end' });
-    const r = apply(s, { type: 'round.repeat' }, host());
+  test('the tiebreak repeats while the tie persists and questions remain', () => {
+    let s = soloStarted({ rounds: 1, tieBreak: 'tiebreak_round' }, [BUNDESLAENDER, FARBEN, FARBEN2]);
+    // Runde 1: niemand punktet (round.end) → alle drei gleichauf.
+    s = run(
+      s,
+      { type: 'round.intro' },
+      { type: 'round.end' },
+      { type: 'standings.show' },
+      { type: 'round.next' },
+    );
+    expect(s.tiebreakSideIds).toEqual(['A', 'B', 'C']);
+    // Stechrunde 1: A scheitert mit 1 → Gegner je ⌊1/2⌋ = 0 → weiterhin Gleichstand.
+    s = step(playRound(s, 'A', 1, 'failure'), { type: 'round.next' });
+    expect(s.phase).toBe('round_prep');
+    expect(s.round).toMatchObject({ index: 2, questionIndex: 2, tiebreak: true });
+    // Keine Frage mehr übrig → geteilter Sieg.
+    s = step(playRound(s, 'B', 1, 'failure'), { type: 'round.next' });
+    expect(s.phase).toBe('finished');
+    expect(computeResults(s)).toMatchObject({ winners: ['A', 'B', 'C'], tie: true });
+  });
+
+  test('without a reserve question the win is shared', () => {
+    let s = soloStarted({ rounds: 3, tieBreak: 'tiebreak_round' });
+    s = step(playRound(s, 'A', 3, 'success'), { type: 'round.next' });
+    s = step(playRound(s, 'B', 3, 'success'), { type: 'round.next' });
+    s = step(playRound(s, 'C', 1, 'success'), { type: 'round.next' });
+    expect(s.phase).toBe('finished');
+    expect(computeResults(s)).toMatchObject({ winners: ['A', 'B'], tie: true });
+  });
+
+  test('tieBreak shared never adds a round', () => {
+    let s = soloStarted({ rounds: 1 });
+    s = run(
+      s,
+      { type: 'round.intro' },
+      { type: 'round.end' },
+      { type: 'standings.show' },
+      { type: 'round.next' },
+    );
+    expect(s.phase).toBe('finished');
+    expect(s.tiebreakSideIds).toBeNull();
+  });
+});
+
+describe('round.repeat', () => {
+  test('reverses the awards with round_repeat deltas and replays the same question', () => {
+    const before = resolved();
+    expect(score(before, 'T1')).toBe(4);
+    const r = apply(before, { type: 'round.repeat' }, host());
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.scoreDeltas).toEqual([
-      { playerId: 'A', delta: -2, reason: 'round_repeat', roundIndex: 0, attemptId: null },
+      { sideId: 'T1', delta: -4, reason: 'round_repeat', roundIndex: 0, attemptId: null },
     ]);
-    expect(scoreOf(r.state, 'A')).toBe(0);
-    expect(r.state.players[0]?.stats.correct).toBe(0);
-    expect(r.state.phase).toBe('round_prep');
-    expect(r.state.round).toMatchObject({ index: 0, questionIndex: 0, reveals: [], attempts: [] });
-  });
-
-  test('round.repeat counts the repetition in the views so clients can start a fresh list', () => {
-    let s = step(ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by')), { type: 'round.end' });
-    expect(projectPlayer(s, 'A').roundRepeat).toBe(0);
-    s = step(s, { type: 'round.repeat' });
-    expect(projectPlayer(s, 'A')).toMatchObject({ roundNumber: 1, roundRepeat: 1 });
-    expect(projectPublic(s).roundRepeat).toBe(1);
-    s = step(step(s, { type: 'round.intro' }), { type: 'round.end' });
-    s = step(s, { type: 'round.repeat' });
-    expect(projectPublic(s).roundRepeat).toBe(2);
-  });
-
-  test('round.repeat after standings also drops the recorded round score', () => {
-    const s = step(playToStandings(tiedRound()), { type: 'round.repeat' });
-    expect(s.roundScores).toEqual([]);
-    expect(s.players.map((p) => p.score)).toEqual([0, 0, 0]);
-  });
-
-  test('tiebreak_round adds a sudden-death round for the tied leaders', () => {
-    const s = step(playToStandings(tiedRound({ tieBreak: 'tiebreak_round' })), { type: 'round.next' });
+    const s = r.state;
+    expect(score(s, 'T1')).toBe(0);
     expect(s.phase).toBe('round_prep');
-    expect(s.round).toMatchObject({ tiebreak: true, questionIndex: 1 });
-    expect(s.tiebreakPlayerIds).toEqual(['A', 'B']);
-  });
-
-  test('without a reserve question the tie is shared', () => {
-    const s = step(playToStandings(tiedRound({ tieBreak: 'tiebreak_round' }, [BUNDESLAENDER])), {
-      type: 'round.next',
-    });
-    expect(s.phase).toBe('finished');
-    expect(computeResults(s).winners).toEqual(['A', 'B']);
-  });
-
-  test('game.end finishes immediately and keeps the points', () => {
-    const s = step(ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by')), { type: 'game.end' });
-    expect(s.phase).toBe('finished');
-    expect(scoreOf(s, 'A')).toBe(1);
+    expect(s.usedQuestions).toEqual([]);
+    expect(s.round).toMatchObject({ index: 0, questionIndex: 0, repeats: 1, outcome: null, reveals: [] });
     expect(s.undoStack).toEqual([]);
-    expect(computeResults(s).ranking[0]?.perRound).toEqual([1]);
+    const again = step(s, { type: 'round.intro' });
+    expect(again.round).toMatchObject({ questionIndex: 0, repeats: 1 });
   });
 
-  test('game.abort marks the game as aborted', () => {
-    const s = step(answering(), { type: 'game.abort' });
+  test('after standings it also drops the recorded round score; failure awards are reversed too', () => {
+    const s = run(teamsProving(3), { type: 'proof.end', result: 'failure' }, { type: 'standings.show' });
+    expect(score(s, 'T2')).toBe(3);
+    const t = step(step(s, { type: 'round.repeat' }), { type: 'round.intro' });
+    expect(score(t, 'T2')).toBe(0);
+    expect(t.roundScores).toEqual([]);
+    const u = step(run(t, { type: 'thinking.start' }, { type: 'thinking.end' }), { type: 'round.end' });
+    expect(step(u, { type: 'round.repeat' }).round?.repeats).toBe(2);
+  });
+});
+
+describe('game.end / game.abort', () => {
+  test('game.end during proving finishes without scoring the open round', () => {
+    const r = apply(teamsProving(), { type: 'game.end' }, host());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.state.phase).toBe('finished');
+    expect(r.state.timer).toBeNull();
+    expect(r.scoreDeltas).toEqual([]);
+    expect(computeResults(r.state).tie).toBe(true);
+  });
+
+  test('game.abort marks the game as aborted; nothing is allowed afterwards', () => {
+    const s = step(resolved(), { type: 'game.abort' });
     expect(s.phase).toBe('aborted');
-    expect(s.timer).toBeNull();
-    expectError(apply(s, { type: 'game.start' }, host()), 'INVALID_TRANSITION');
+    expectError(apply(s, { type: 'standings.show' }, host()), 'INVALID_TRANSITION');
+  });
+});
+
+describe('score.adjust', () => {
+  const adjust = (sideId: string, delta: number, reason = 'Nachträglich anerkannt'): Command => ({
+    type: 'score.adjust',
+    sideId,
+    delta,
+    reason,
+  });
+
+  test('books an adjust delta with a host-only reason and a public event without it', () => {
+    const r = apply(resolved(), adjust('T2', 2), host());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(score(r.state, 'T2')).toBe(2);
+    expect(r.scoreDeltas).toEqual([
+      { sideId: 'T2', delta: 2, reason: 'adjust', roundIndex: 0, attemptId: null },
+    ]);
+    const hostEv = r.events.find((e) => e.type === 'score.adjusted' && e.audience === 'host');
+    const pubEv = r.events.find((e) => e.type === 'score.adjusted' && e.audience === 'public');
+    expect(hostEv?.data).toMatchObject({ sideId: 'T2', delta: 2, reason: 'Nachträglich anerkannt' });
+    expect(pubEv?.data).toMatchObject({ sideId: 'T2', delta: 2 });
+    expect(JSON.stringify(pubEv)).not.toContain('Nachträglich');
+  });
+
+  test('validates delta and reason; unknown side → NOT_FOUND; players are refused', () => {
+    const s = resolved();
+    expectError(apply(s, adjust('T2', 0), host()), 'INVALID_PAYLOAD');
+    expectError(apply(s, adjust('T2', 1001), host()), 'INVALID_PAYLOAD');
+    expectError(apply(s, adjust('T2', -1001), host()), 'INVALID_PAYLOAD');
+    expectError(apply(s, adjust('T2', 1.5), host()), 'INVALID_PAYLOAD');
+    expectError(apply(s, adjust('T2', 1, ''), host()), 'INVALID_PAYLOAD');
+    expectError(apply(s, adjust('T2', 1, '   '), host()), 'INVALID_PAYLOAD');
+    expectError(apply(s, adjust('T2', 1, 'x'.repeat(201)), host()), 'INVALID_PAYLOAD');
+    expectError(apply(s, adjust('T9', 1), host()), 'NOT_FOUND');
+    expectError(apply(s, adjust('T2', 1), as('A')), 'FORBIDDEN');
+    expect(score(step(s, adjust('T1', -1000)), 'T1')).toBe(-996);
+  });
+
+  test('allowed after the game is finished and while paused', () => {
+    const fin = step(resolved(), { type: 'game.end' });
+    expect(score(step(fin, adjust('T2', 5)), 'T2')).toBe(5);
+    const paused = step(resolved(), { type: 'game.pause' });
+    expect(score(step(paused, adjust('T2', -3)), 'T2')).toBe(-3);
+  });
+});
+
+describe('carry-over: questions are consumed in order', () => {
+  test('every played question ends up in usedQuestions exactly once', () => {
+    let s = soloStarted({ rounds: 3 });
+    for (const [sideId, amount] of [
+      ['A', 1],
+      ['B', 1],
+      ['C', 1],
+    ] as const) {
+      const qi = s.round?.questionIndex;
+      s = step(playRound(s, sideId, amount, 'success'), { type: 'round.next' });
+      expect(s.usedQuestions).toContain(qi);
+    }
+    expect(s.usedQuestions).toEqual([0, 1, 2]);
+    expect(s.questions[2]?.id).toBe(TOP5_LAENDER.id);
   });
 });
