@@ -30,6 +30,8 @@ export const PLAYER_COMMANDS = [
 export const TEAM_COLORS = ['coral', 'azure', 'lime', 'violet', 'amber', 'teal', 'rose', 'slate'] as const;
 export type TeamColor = (typeof TEAM_COLORS)[number];
 export const MAX_TEAMS = 8;
+/** Höchstzahl Mitglieder je Team (Spezifikation: 1–8 Mitglieder; leere Teams sind erlaubt). */
+export const TEAM_MEMBER_LIMIT = 8;
 export const MAX_TEAM_NOTE_ITEMS = 300;
 export const MAX_PRIVATE_NOTE_ITEMS = 200;
 

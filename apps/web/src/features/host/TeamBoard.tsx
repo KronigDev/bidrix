@@ -11,10 +11,10 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import type { PlayerState, SideState } from '@bidrix/game-engine';
-import { MAX_TEAMS } from '@bidrix/shared';
+import { MAX_TEAMS, TEAM_MEMBER_LIMIT } from '@bidrix/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Pencil, Plus, Shuffle, Trash2 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../lib/errors.ts';
@@ -28,7 +28,7 @@ import {
   toast,
   useMotionDuration,
 } from '../../ui/index.ts';
-import { autoFillTeams, TEAM_MEMBER_LIMIT } from './autoFill.ts';
+import { autoFillTeams } from './autoFill.ts';
 import { lobbyApi } from './lobbyApi.ts';
 import { PlayerCard, PlayerMenu, type PlayerActions } from './PlayerCard.tsx';
 import { nextTeamColor, TeamDialog } from './TeamDialog.tsx';
@@ -62,11 +62,13 @@ function DraggablePlayer({
   player,
   online,
   teams,
+  full,
   actions,
 }: {
   player: PlayerState;
   online: boolean;
   teams: SideState[];
+  full: ReadonlySet<string>;
   actions: PlayerActions;
 }) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: player.id });
@@ -78,7 +80,7 @@ function DraggablePlayer({
         online={online}
         ghost={isDragging}
         className="cursor-grab touch-manipulation"
-        menu={<PlayerMenu player={player} teams={teams} actions={actions} />}
+        menu={<PlayerMenu player={player} teams={teams} fullTeams={full} actions={actions} />}
         {...listeners}
       />
     </li>
@@ -122,12 +124,14 @@ function Drop({
 function Members({
   members,
   teams,
+  full,
   connected,
   actions,
   empty,
 }: {
   members: PlayerState[];
   teams: SideState[];
+  full: ReadonlySet<string>;
   connected: string[];
   actions: PlayerActions;
   empty: ReactNode;
@@ -141,6 +145,7 @@ function Members({
           player={p}
           online={connected.includes(p.id)}
           teams={teams}
+          full={full}
           actions={actions}
         />
       ))}
@@ -152,23 +157,29 @@ function TeamColumn({
   roomId,
   team,
   teams,
+  fullTeams,
   members,
   connected,
   actions,
   dragging,
+  onDeleted,
 }: {
   roomId: string;
   team: SideState;
   teams: SideState[];
+  fullTeams: ReadonlySet<string>;
   members: PlayerState[];
   connected: string[];
   actions: PlayerActions;
   dragging: boolean;
+  /** Nach dem Löschen: die Tafel setzt den Fokus, sobald die Spalte verschwunden ist. */
+  onDeleted: () => void;
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const remove = useMutation({
     mutationFn: () => lobbyApi.deleteTeam(roomId, team.id),
+    onSuccess: onDeleted,
     onError: (e) => toast(errorMessage(t, e), 'danger'),
   });
   const headingId = `team-${team.id}`;
@@ -176,7 +187,7 @@ function TeamColumn({
   return (
     <Drop teamId={team.id} dragging={dragging} full={full} aria-labelledby={headingId} data-team={team.color}>
       <header className="flex min-w-0 items-center gap-2">
-        <h3 id={headingId} className="min-w-0">
+        <h3 id={headingId} tabIndex={-1} className="min-w-0 rounded-full">
           <TeamChip color={team.color} name={team.name} />
         </h3>
         <span className="lx-num min-w-0 flex-1 truncate text-xs text-muted">
@@ -210,6 +221,7 @@ function TeamColumn({
       <Members
         members={members}
         teams={teams}
+        full={fullTeams}
         connected={connected}
         actions={actions}
         empty={
@@ -243,6 +255,29 @@ export function TeamBoard({ roomId, version, teams, players, connected, actions 
   const known = new Set(ordered.map((x) => x.id));
   const unassigned = view.filter((p) => p.sideId === null || !known.has(p.sideId));
   const fill = autoFillTeams(view, ordered);
+  const full = new Set(
+    ordered.filter((x) => view.filter((p) => p.sideId === x.id).length >= TEAM_MEMBER_LIMIT).map((x) => x.id),
+  );
+  const root = useRef<HTMLDivElement>(null);
+  // Fokus nach Tastaturaktionen, deren Auslöser verschwindet: Verschieben (Karte zieht in eine andere Spalte) und
+  // Team löschen (Spalte fällt weg, sobald der neue Zustand da ist). Läuft nach jedem Rendern, bis das Ziel steht.
+  const focusAfter = useRef<{ player: string } | { team: string; index: number } | null>(null);
+  useEffect(() => {
+    const want = focusAfter.current;
+    const el = root.current;
+    if (!want || !el) return;
+    if ('player' in want) {
+      const button = el.querySelector<HTMLElement>(`[data-player-menu="${want.player}"]`);
+      if (!button) return;
+      focusAfter.current = null;
+      button.focus();
+      return;
+    }
+    if (ordered.some((x) => x.id === want.team)) return;
+    focusAfter.current = null;
+    const next = ordered[want.index] ?? ordered[want.index - 1];
+    el.querySelector<HTMLElement>(next ? `#team-${next.id}` : '#unassigned-h')?.focus();
+  });
 
   const move = (playerId: string, teamId: string | null) => {
     const p = players.find((x) => x.id === playerId);
@@ -250,7 +285,14 @@ export function TeamBoard({ roomId, version, teams, players, connected, actions 
     if (p) setAnnounce(t('lobby.moved', { name: p.name, team: team?.name ?? t('lobby.noTeam') }));
     void moves.move({ playerId, teamId });
   };
-  const all: PlayerActions = { ...actions, onMove: move };
+  const all: PlayerActions = {
+    ...actions,
+    // Aus dem Menü (Tastatur): Fokus folgt dem Spieler in die neue Spalte.
+    onMove: (playerId, teamId) => {
+      focusAfter.current = { player: playerId };
+      move(playerId, teamId);
+    },
+  };
 
   const addTeam = useMutation({
     mutationFn: () =>
@@ -262,8 +304,9 @@ export function TeamBoard({ roomId, version, teams, players, connected, actions 
   });
   const autoFill = useMutation({
     mutationFn: () => moves.moveAll(fill),
-    onSuccess: (ok) => {
-      if (ok) toast(t('lobby.autoFillDone'), 'success');
+    onSuccess: ({ done, total, error }) => {
+      if (error === null) toast(t('lobby.autoFillDone'), 'success');
+      else toast(`${t('lobby.autoFillPartial', { done, total })} ${errorMessage(t, error)}`, 'danger');
     },
   });
 
@@ -291,7 +334,7 @@ export function TeamBoard({ roomId, version, teams, players, connected, actions 
         setActiveId(null);
       }}
     >
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+      <div ref={root} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
         <Drop
           teamId={null}
           dragging={dragging}
@@ -299,7 +342,7 @@ export function TeamBoard({ roomId, version, teams, players, connected, actions 
           className={cx(unassigned.length === 0 && !dragging && 'border-transparent bg-surface-2/60 py-2.5')}
         >
           <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h3 id="unassigned-h" className="text-sm font-semibold">
+            <h3 id="unassigned-h" tabIndex={-1} className="rounded-sm text-sm font-semibold">
               {t('lobby.unassigned')}{' '}
               <span className="lx-num ml-0.5 font-normal text-muted">{unassigned.length}</span>
             </h3>
@@ -328,6 +371,7 @@ export function TeamBoard({ roomId, version, teams, players, connected, actions 
                   player={p}
                   online={connected.includes(p.id)}
                   teams={ordered}
+                  full={full}
                   actions={all}
                 />
               ))}
@@ -336,12 +380,16 @@ export function TeamBoard({ roomId, version, teams, players, connected, actions 
         </Drop>
 
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3">
-          {ordered.map((team) => (
+          {ordered.map((team, index) => (
             <TeamColumn
               key={team.id}
               roomId={roomId}
               team={team}
               teams={ordered}
+              fullTeams={full}
+              onDeleted={() => {
+                focusAfter.current = { team: team.id, index };
+              }}
               members={view.filter((p) => p.sideId === team.id)}
               connected={connected}
               actions={all}

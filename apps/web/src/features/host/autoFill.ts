@@ -1,7 +1,5 @@
 import type { PlayerState, SideState } from '@bidrix/game-engine';
-
-/** Wie `MAX_TEAM_MEMBERS` in der Engine: ein Team hat höchstens acht Mitglieder. */
-export const TEAM_MEMBER_LIMIT = 8;
+import { TEAM_MEMBER_LIMIT } from '@bidrix/shared';
 
 export interface TeamAssignment {
   playerId: string;

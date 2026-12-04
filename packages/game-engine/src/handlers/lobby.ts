@@ -1,12 +1,9 @@
-import { MAX_TEAMS, TEAM_COLORS } from '@bidrix/shared';
+import { MAX_TEAMS, TEAM_COLORS, TEAM_MEMBER_LIMIT } from '@bidrix/shared';
 import type { Handlers } from './registry.ts';
 import { drawSeed, shuffleWithSeed } from '../questions.ts';
 import { prepareRound } from '../rounds.ts';
 import type { GameState, PlayerState, SideState } from '../types.ts';
 import { activePlayers, actorPlayerId, cleanName, cleanTeamName, fail, player, side } from '../util.ts';
-
-/** Höchstzahl Mitglieder je Team (Spezifikation: 1–8 Mitglieder; leere Teams sind erlaubt). */
-export const MAX_TEAM_MEMBERS = 8;
 
 function requireTeamMode(s: GameState): void {
   if (s.config.teamMode !== 'teams') fail('INVALID_TRANSITION', 'Nur im Teammodus');
@@ -23,8 +20,8 @@ function assignToTeam(s: GameState, p: PlayerState, teamId: string | null): void
   if (teamId !== null) {
     side(s, teamId);
     const members = s.players.filter((x) => !x.removed && x.sideId === teamId && x.id !== p.id).length;
-    if (members >= MAX_TEAM_MEMBERS)
-      fail('TEAM_LIMIT', `Ein Team hat höchstens ${String(MAX_TEAM_MEMBERS)} Mitglieder`);
+    if (members >= TEAM_MEMBER_LIMIT)
+      fail('TEAM_LIMIT', `Ein Team hat höchstens ${String(TEAM_MEMBER_LIMIT)} Mitglieder`);
   }
   p.sideId = teamId;
 }

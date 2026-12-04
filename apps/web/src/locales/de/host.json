@@ -234,7 +234,7 @@
     },
     "maxPlayers": "Höchstens Spieler",
     "allowLateJoin": "Späteres Beitreten erlauben",
-    "allowLateJoinHint": "Nur mit Teams: Neue landen im laufenden Spiel ohne Team, bis sie eines haben.",
+    "allowLateJoinHint": "Neue landen im laufenden Spiel ohne Team, bis sie eines haben.",
     "edit": "Regeln ändern",
     "editTitle": "Regeln ändern",
     "editHint": "Änderungen gelten sofort für diese Lobby.",
@@ -243,9 +243,14 @@
       "rounds_one": "{{count}} Runde",
       "rounds_other": "{{count}} Runden",
       "thinking": "Überlegen {{time}}",
-      "strikes": "{{count}} Kreuze",
-      "min": "{{n}} min"
-    }
+      "min": "{{n}} min",
+      "strikes_one": "{{count}} Kreuz",
+      "strikes_other": "{{count}} Kreuze"
+    },
+    "roundsHint": "Eine Frage je Runde; das Set braucht mindestens so viele.",
+    "autoEndThinkingHint": "Sobald jede Partei „fertig“ meldet, geht es ohne Warten zum Bieten.",
+    "showWrongAnswersPubliclyHint": "Falsche Begriffe erscheinen auf der Präsentation – sonst nur das Kreuz.",
+    "maxPlayersHint": "Spieler mit Gerät und Gäste zusammen."
   },
   "lobby": {
     "teams": "Teams",
@@ -345,7 +350,9 @@
     "closeRoom": "Raum schließen",
     "closeTitle": "Raum schließen?",
     "closeBody": "Alle Verbindungen werden getrennt. Ein laufendes Spiel endet ohne Wertung.",
-    "rules": "Regeln"
+    "rules": "Regeln",
+    "autoFillPartial": "{{done}} von {{total}} zugeordnet.",
+    "guestAssignFailed": "{{name}} ist dabei, aber noch ohne Team."
   },
   "room": {
     "back": "Zur Übersicht",

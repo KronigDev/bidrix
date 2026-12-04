@@ -234,7 +234,7 @@
     },
     "maxPlayers": "Maximum players",
     "allowLateJoin": "Allow late joining",
-    "allowLateJoinHint": "Teams only: newcomers join the running game without a team until they get one.",
+    "allowLateJoinHint": "Newcomers join the running game without a team until they get one.",
     "edit": "Change rules",
     "editTitle": "Change rules",
     "editHint": "Changes apply to this lobby right away.",
@@ -243,9 +243,14 @@
       "rounds_one": "{{count}} round",
       "rounds_other": "{{count}} rounds",
       "thinking": "thinking {{time}}",
-      "strikes": "{{count}} strikes",
-      "min": "{{n}} min"
-    }
+      "min": "{{n}} min",
+      "strikes_one": "{{count}} strike",
+      "strikes_other": "{{count}} strikes"
+    },
+    "roundsHint": "One question per round; the set needs at least that many.",
+    "autoEndThinkingHint": "Once every side reports “done”, bidding starts without waiting.",
+    "showWrongAnswersPubliclyHint": "Wrong answers appear on the presentation – otherwise only the strike.",
+    "maxPlayersHint": "Players with a device and guests combined."
   },
   "lobby": {
     "teams": "Teams",
@@ -345,7 +350,9 @@
     "closeRoom": "Close room",
     "closeTitle": "Close room?",
     "closeBody": "All connections are dropped. A running game ends without scoring.",
-    "rules": "Rules"
+    "rules": "Rules",
+    "autoFillPartial": "{{done}} of {{total}} assigned.",
+    "guestAssignFailed": "{{name}} is in, but has no team yet."
   },
   "room": {
     "back": "Back to overview",

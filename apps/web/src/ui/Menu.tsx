@@ -14,12 +14,15 @@ export function Menu({
   align = 'end',
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: {
   trigger: ReactNode;
   children: ReactNode;
   align?: 'start' | 'center' | 'end';
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** `preventDefault()` verhindert die Rückgabe des Fokus an den Auslöser (z. B. wenn er gerade umzieht). */
+  onCloseAutoFocus?: (e: Event) => void;
 }) {
   return (
     <RMenu.Root open={open} onOpenChange={onOpenChange}>
@@ -29,6 +32,7 @@ export function Menu({
           align={align}
           sideOffset={4}
           collisionPadding={8}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cx(
             'z-50 grid min-w-52 max-w-[min(20rem,calc(100vw-1rem))] gap-px rounded-md border border-line bg-surface p-1 text-ink shadow-pop',
             'origin-(--radix-dropdown-menu-content-transform-origin) transition-[opacity,scale] duration-(--lx-dur-fast) ease-out',
@@ -101,14 +105,18 @@ export function MenuRadioItem({
   value,
   children,
   disabled,
+  hint,
 }: {
   value: string;
   children: ReactNode;
   disabled?: boolean;
+  /** Kurzer Zusatz rechts, z. B. warum der Eintrag gesperrt ist; Teil des zugänglichen Namens. */
+  hint?: ReactNode;
 }) {
   return (
     <RMenu.RadioItem value={value} disabled={disabled} className={cx(itemClass, 'pr-8')}>
       {children}
+      {hint ? <span className="ml-auto pl-2 text-xs text-muted">{hint}</span> : null}
       <RMenu.ItemIndicator className="absolute right-2.5 inline-flex">
         <Check aria-hidden className="size-4 text-accent-ink" strokeWidth={2} />
       </RMenu.ItemIndicator>

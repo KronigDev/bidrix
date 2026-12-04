@@ -15,15 +15,22 @@ export function GuestForm({ roomId, teams }: { roomId: string; teams: SideState[
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [teamId, setTeamId] = useState('');
+  // Anlegen und Zuordnen getrennt: Ein Fehler beim Anlegen gehört ans Namensfeld, einer beim Zuordnen nicht – der
+  // Gast ist dann schon da (und landet unter „Ohne Team“).
   const add = useMutation({
-    mutationFn: async (v: { name: string; teamId: string }) => {
-      const r = await lobbyApi.addGuest(roomId, v.name);
-      if (v.teamId) await lobbyApi.assignTeam(roomId, r.participant.id, v.teamId);
-      return r.participant;
-    },
-    onSuccess: (p) => {
+    mutationFn: (v: { name: string; teamId: string }) => lobbyApi.addGuest(roomId, v.name),
+    onSuccess: async (r, v) => {
       setName('');
-      toast(t('lobby.guestAdded', { name: p.name }), 'success');
+      toast(t('lobby.guestAdded', { name: r.participant.name }), 'success');
+      if (!v.teamId) return;
+      try {
+        await lobbyApi.assignTeam(roomId, r.participant.id, v.teamId);
+      } catch (e) {
+        toast(
+          `${t('lobby.guestAssignFailed', { name: r.participant.name })} ${errorMessage(t, e)}`,
+          'danger',
+        );
+      }
     },
   });
   return (

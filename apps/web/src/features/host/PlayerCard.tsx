@@ -1,6 +1,6 @@
 import type { PlayerState, SideState } from '@bidrix/game-engine';
 import { Check, MoreHorizontal, Pencil, UserX, Wifi, WifiOff } from 'lucide-react';
-import { useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Avatar,
@@ -115,31 +115,42 @@ function RenameDialog({
 export function PlayerMenu({
   player,
   teams,
+  fullTeams,
   actions,
 }: {
   player: PlayerState;
   teams: SideState[] | null;
+  /** Teams mit voller Mitgliederzahl: im Menü gesperrt (mit Begründung). */
+  fullTeams?: ReadonlySet<string>;
   actions: PlayerActions;
 }) {
   const { t } = useTranslation();
   const [renaming, setRenaming] = useState(false);
   const [removing, setRemoving] = useState(false);
+  // Nach „Zu Team verschieben“ zieht die Karte um; den Fokus setzt die Teamtafel auf den neuen Menüknopf.
+  const moved = useRef(false);
   const { onMove } = actions;
+  const stop = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+  };
   return (
     <>
       <Menu
+        onCloseAutoFocus={(e) => {
+          if (!moved.current) return;
+          moved.current = false;
+          e.preventDefault();
+        }}
         trigger={
           <IconButton
             label={t('lobby.actionsFor', { name: player.name })}
             icon={<MoreHorizontal strokeWidth={1.5} />}
             size="sm"
-            // Ziehen startet nicht am Menüknopf.
-            onPointerDown={(e) => {
-              e.stopPropagation();
-            }}
-            onMouseDown={(e) => {
-              e.stopPropagation();
-            }}
+            data-player-menu={player.id}
+            // Ziehen (Maus, Touch, langes Drücken) startet nicht am Menüknopf.
+            onPointerDown={stop}
+            onMouseDown={stop}
+            onTouchStart={stop}
           />
         }
       >
@@ -150,11 +161,20 @@ export function PlayerMenu({
               value={player.sideId ?? NO_TEAM}
               onValueChange={(v) => {
                 const next = v === NO_TEAM ? null : v;
-                if (next !== player.sideId) onMove(player.id, next);
+                if (next === player.sideId) return;
+                moved.current = true;
+                onMove(player.id, next);
               }}
             >
               {teams.map((team) => (
-                <MenuRadioItem key={team.id} value={team.id}>
+                <MenuRadioItem
+                  key={team.id}
+                  value={team.id}
+                  disabled={team.id !== player.sideId && fullTeams?.has(team.id)}
+                  hint={
+                    team.id !== player.sideId && fullTeams?.has(team.id) ? t('lobby.teamFull') : undefined
+                  }
+                >
                   <span
                     aria-hidden
                     data-team={team.color}

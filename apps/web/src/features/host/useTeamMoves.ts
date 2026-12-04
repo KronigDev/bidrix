@@ -1,6 +1,7 @@
 import type { PlayerState } from '@bidrix/game-engine';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ApiError } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { toast } from '../../ui/index.ts';
 import type { TeamAssignment } from './autoFill.ts';
@@ -28,8 +29,9 @@ export function useTeamMoves(roomId: string, version: number) {
     [pending, version],
   );
 
+  /** Sendet eine Zuordnung; liefert `null` bei Erfolg, sonst den Fehler (ohne Meldung, wenn `quiet`). */
   const send = useCallback(
-    async (a: { playerId: string; teamId: string | null }): Promise<boolean> => {
+    async (a: { playerId: string; teamId: string | null }, quiet = false): Promise<unknown> => {
       const put = (v: Pending | null) => {
         setPending((cur) => {
           const next = new Map(cur);
@@ -42,22 +44,34 @@ export function useTeamMoves(roomId: string, version: number) {
       try {
         const r = await lobbyApi.assignTeam(roomId, a.playerId, a.teamId);
         put({ teamId: a.teamId, until: r.version });
-        return true;
+        return null;
       } catch (e) {
         put(null);
-        toast(errorMessage(t, e), 'danger');
-        return false;
+        if (!quiet) toast(errorMessage(t, e), 'danger');
+        return e;
       }
     },
     [roomId, t],
   );
 
-  /** Mehrere Zuordnungen nacheinander (der Server reiht sie ohnehin je Raum). */
+  /**
+   * Mehrere Zuordnungen nacheinander (der Server reiht sie ohnehin je Raum). Fehler werden gesammelt statt einzeln
+   * gemeldet; nach `TEAM_LIMIT` bricht die Reihe ab, weil die übrige Verteilung darauf aufbaute.
+   */
   const sendAll = useCallback(
-    async (list: TeamAssignment[]): Promise<boolean> => {
-      let ok = true;
-      for (const a of list) ok = (await send(a)) && ok;
-      return ok;
+    async (list: TeamAssignment[]): Promise<{ done: number; total: number; error: unknown }> => {
+      let done = 0;
+      let error: unknown = null;
+      for (const a of list) {
+        const e = await send(a, true);
+        if (e === null) {
+          done++;
+          continue;
+        }
+        error = e;
+        if (e instanceof ApiError && e.code === 'TEAM_LIMIT') break;
+      }
+      return { done, total: list.length, error };
     },
     [send],
   );

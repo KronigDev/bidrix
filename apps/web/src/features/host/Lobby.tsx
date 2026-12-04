@@ -54,8 +54,13 @@ export function Lobby({ room, view, presence, cmd }: Props) {
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
+    // Reihenfolge im DOM: Einladen → Tafel → Verwaltung. Klein untereinander (Code zuerst, um ihn zu teilen), ab lg
+    // rechts in einer Spalte neben der Tafel.
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-0">
+      <div className="lg:col-start-2 lg:row-start-1 lg:border-l lg:border-line lg:pl-8">
+        <InvitePanel room={room} part="invite" />
+      </div>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
           <p className="min-w-0">
             <span className="font-medium">{t('lobby.rules')}</span>
@@ -144,9 +149,9 @@ export function Lobby({ room, view, presence, cmd }: Props) {
           ) : null}
         </div>
       </div>
-      <aside className="lg:border-l lg:border-line lg:pl-8">
-        <InvitePanel room={room} />
-      </aside>
+      <div className="lg:col-start-2 lg:row-start-2 lg:border-l lg:border-line lg:pl-8 lg:pt-6">
+        <InvitePanel room={room} part="manage" />
+      </div>
     </div>
   );
 }

@@ -309,6 +309,31 @@ describe('lobby', () => {
     await waitFor(() => {
       expect(calls.find((c) => c.method === 'PATCH' && c.url === url)?.body).toEqual({ teamId: T2 });
     });
+    // Die Karte zieht in die neue Spalte; der Fokus folgt ihr auf den Menüknopf.
+    const team2 = screen.getByRole('region', { name: /^Team 2/u });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(within(team2).getByRole('button', { name: 'Aktionen für Anna' }));
+    });
+  });
+
+  test('a full team is disabled in the move menu with a reason', async () => {
+    const user = userEvent.setup();
+    const names = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'Zoe'];
+    const assign: Step[] = names
+      .slice(0, 8)
+      .map((_, i) => ({ type: 'team.assign', playerId: `p${String(i + 1)}`, teamId: T1 }));
+    const { push } = openRoom({ players: names, steps: [...TEAMS, ...assign] });
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Aktionen für Zoe' }));
+    const menu = await screen.findByRole('menu');
+    const team1 = within(menu).getByRole('menuitemradio', { name: /Team 1/u });
+    expect(team1.getAttribute('aria-disabled')).toBe('true');
+    expect(team1.textContent).toContain('Team voll');
+    expect(
+      within(menu)
+        .getByRole('menuitemradio', { name: /Team 2/u })
+        .getAttribute('aria-disabled'),
+    ).toBeNull();
   });
 
   test('remove player asks for confirmation then sends player.remove', async () => {
@@ -377,6 +402,31 @@ describe('lobby', () => {
     });
   });
 
+  test('after deleting a team the focus moves to the neighbouring team', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}/teams/${T2}`;
+    const { push, calls, sock } = openRoom({}, { [`DELETE ${url}`]: [200, { version: 5 }] });
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Team 2 löschen' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Löschen' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.method === 'DELETE' && c.url === url)).toBe(true);
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+    // Der Server sendet den Zustand ohne Team 2 (höhere Version).
+    act(() => {
+      sock.fire(SERVER_EVENTS.state, {
+        view: hostView(['Anna', 'Ben'], [...TEAMS, { type: 'team.remove', teamId: T2 }]),
+        serverNow: 0,
+      });
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Team 1' }));
+    });
+  });
+
   test('adds a guest player without a device to a team', async () => {
     const user = userEvent.setup();
     const url = `/api/rooms/${ROOM.id}/participants`;
@@ -396,6 +446,27 @@ describe('lobby', () => {
       expect(calls.find((c) => c.method === 'PATCH' && c.url === `${url}/g9`)?.body).toEqual({ teamId: T2 });
     });
     expect(calls.find((c) => c.method === 'POST' && c.url === url)?.body).toEqual({ name: 'Opa Kurt' });
+  });
+
+  test('a failed assignment keeps the new guest and says so', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}/participants`;
+    const { push } = openRoom(
+      {},
+      {
+        [`POST ${url}`]: [201, { version: 5, participant: { id: 'g9', name: 'Opa Kurt' } }],
+        [`PATCH ${url}/g9`]: err(409, 'TEAM_LIMIT'),
+      },
+    );
+    await push();
+    const form = await screen.findByRole('form', { name: 'Gast ohne Gerät' });
+    const name = within(form).getByLabelText('Name');
+    await user.type(name, 'Opa Kurt');
+    await user.selectOptions(within(form).getByLabelText('Team'), T2);
+    await user.click(within(form).getByRole('button', { name: 'Hinzufügen' }));
+    expect(await screen.findByText(/Opa Kurt ist dabei, aber noch ohne Team/u)).toBeTruthy();
+    expect((name as HTMLInputElement).value).toBe('');
+    expect(within(form).queryByRole('alert')).toBeNull();
   });
 
   test('a taken guest name shows the error at the field', async () => {
@@ -431,6 +502,22 @@ describe('lobby', () => {
       [p('p2'), { teamId: T2 }],
       [p('p3'), { teamId: T1 }],
     ]);
+  });
+
+  test('auto-fill stops at a team limit and reports once', async () => {
+    const user = userEvent.setup();
+    const p = (id: string) => `/api/rooms/${ROOM.id}/participants/${id}`;
+    const { push, calls } = openRoom(
+      { players: ['Anna', 'Ben', 'Cem'] },
+      { [`PATCH ${p('p1')}`]: [200, { version: 9 }], [`PATCH ${p('p2')}`]: err(409, 'TEAM_LIMIT') },
+    );
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Teams automatisch auffüllen' }));
+    expect(await screen.findByText(/1 von 3 zugeordnet/u)).toBeTruthy();
+    expect(calls.filter((c) => c.method === 'PATCH').map((c) => c.url)).toEqual([p('p1'), p('p2')]);
+    // Eine Sammelmeldung mit Grund, keine einzelne Fehlermeldung je Spieler.
+    expect(screen.getAllByText(/1 von 3 zugeordnet\. Die Grenze/u).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/^Die Grenze/u)).toHaveLength(0);
   });
 
   test('changing rules in the lobby patches the room config', async () => {

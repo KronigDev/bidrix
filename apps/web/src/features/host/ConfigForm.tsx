@@ -214,11 +214,11 @@ export function ConfigForm({ value, onChange, errors }: Props) {
   return (
     <div className="grid gap-7">
       <Group title={t('config.groups.flow')}>
-        {num('rounds', 1, 30)}
+        {num('rounds', 1, 30, t('config.roundsHint'))}
         {time('thinkingSeconds', t('config.thinkingHint'))}
         {choice('tieBreak')}
         <span aria-hidden className="hidden sm:block" />
-        {toggle('autoEndThinking')}
+        {toggle('autoEndThinking', 'config.autoEndThinkingHint')}
         {toggle('lockNotesAfterThinking', 'config.lockNotesHint')}
       </Group>
       <Group title={t('config.groups.bidding')}>
@@ -248,7 +248,7 @@ export function ConfigForm({ value, onChange, errors }: Props) {
         {choice('proofTimeoutBehavior')}
         {toggle('endProofAtTarget', 'config.endProofAtTargetHint')}
         {toggle('duplicateIsStrike', 'config.duplicateIsStrikeHint')}
-        {toggle('showWrongAnswersPublicly')}
+        {toggle('showWrongAnswersPublicly', 'config.showWrongAnswersPubliclyHint')}
       </Group>
       <Group title={t('config.groups.scoring')}>
         {choice('successPoints')}
@@ -260,8 +260,8 @@ export function ConfigForm({ value, onChange, errors }: Props) {
       </Group>
       <Group title={t('config.groups.players')}>
         {teams ? choice('teamSelection') : null}
-        {num('maxPlayers', 1, 64)}
-        {toggle('allowLateJoin', 'config.allowLateJoinHint')}
+        {num('maxPlayers', 1, 64, t('config.maxPlayersHint'))}
+        {teams ? toggle('allowLateJoin', 'config.allowLateJoinHint') : null}
       </Group>
     </div>
   );
