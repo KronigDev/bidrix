@@ -211,6 +211,59 @@ describe('a full team game', () => {
     expect(await w.games.active(tb.roomId)).toBeNull();
   });
 
+  test('a repeated round replaces its summary in the history', async () => {
+    const tb = await table(w);
+    // Runde 1, erster Anlauf: Gebot 1, gescheitert, Stand gezeigt – dann wiederholt.
+    await toProving(w, tb, 1);
+    await expectOk(tb.host({ type: 'proof.end', result: 'failure' }));
+    await expectOk(tb.host({ type: 'standings.show' }));
+    await expectOk(tb.host({ type: 'round.repeat' }));
+    let s = await tb.state();
+    expect(s.phase).toBe('round_prep');
+    expect(s.round?.index).toBe(0);
+    expect(s.sides.every((x) => x.score === 0)).toBe(true);
+
+    // Zweiter Anlauf derselben Runde: Gebot 1, ein richtiger Begriff → geschafft.
+    for (const type of ['round.intro', 'thinking.start', 'thinking.end'] as const)
+      await expectOk(tb.host({ type }));
+    s = await tb.state();
+    const second = s.round?.bidding?.turnSideId ?? '';
+    await expectOk(tb.host({ type: 'bid.place', amount: 1, sideId: second }));
+    while ((await tb.state()).phase === 'bidding') {
+      const cur = await tb.state();
+      await expectOk(tb.host({ type: 'bid.pass', sideId: cur.round?.bidding?.turnSideId ?? '' }));
+    }
+    s = await tb.state();
+    await expectOk(tb.host({ type: 'proof.record', text: 'Rot', answerId: answerId(s, 'Rot') }));
+    expect((await tb.state()).round?.outcome?.result).toBe('success');
+    for (const type of ['standings.show', 'round.next'] as const) await expectOk(tb.host({ type }));
+
+    // Runde 2: sofort gescheitert, Spielende.
+    for (const type of ['round.intro', 'thinking.start', 'thinking.end'] as const)
+      await expectOk(tb.host({ type }));
+    s = await tb.state();
+    await expectOk(tb.host({ type: 'bid.place', amount: 2, sideId: s.round?.bidding?.turnSideId ?? '' }));
+    for (const type of ['proof.end', 'standings.show', 'round.next'] as const)
+      await expectOk(tb.host(type === 'proof.end' ? { type, result: 'failure' } : { type }));
+    s = await tb.state();
+    expect(s.phase).toBe('finished');
+    await expectLedgerMatches(s);
+
+    // Zwei Zusammenfassungen für Runde 0 liegen in game_events; die Historie zeigt nur die der Wiederholung.
+    const shown = await rows<{ n: number }>(
+      "SELECT count(*)::int AS n FROM bidrix.game_events WHERE game_id = $1 AND command_type = 'standings.show' AND result->'round'->>'roundIndex' = '0'",
+      [s.id],
+    );
+    expect(shown[0]?.n).toBe(2);
+    const [history] = await rows<{
+      payload: { rounds: { bid: number; bidderName: string; result: string }[] };
+    }>('SELECT payload FROM bidrix.game_history WHERE game_id = $1', [s.id]);
+    const name = (id: string) => s.sides.find((x) => x.id === id)?.name;
+    expect(history?.payload.rounds).toHaveLength(2);
+    expect(history?.payload.rounds[0]).toMatchObject({ bid: 1, bidderName: name(second), result: 'success' });
+    expect(history?.payload.rounds[1]).toMatchObject({ bid: 2, result: 'failure' });
+  });
+
   test('undo after a success books an undo compensation and resets the attempt verdict', async () => {
     const tb = await table(w);
     const side = await toProving(w, tb, 1);

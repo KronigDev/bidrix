@@ -220,7 +220,7 @@ describe('host question catalog', () => {
 });
 
 describe('player broadcasts', () => {
-  test('all players get one identical view; only the first state after connecting names the player', async () => {
+  test('players on the same side (here: none yet) get one identical view; only the first state after connecting names the player', async () => {
     const r = await room();
     const anna = await join(r, 'Anna');
     const ben = await join(r, 'Ben');
@@ -237,6 +237,72 @@ describe('player broadcasts', () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     expect(a.playerId).toBeUndefined();
     expect('me' in a.view).toBe(false);
+  });
+});
+
+describe('per-side player views', () => {
+  test('a pending proof reaches only the proving side; the other team and unassigned players never see its text', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const ben = await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const [team1, team2] = (h.first.view as HostStateView).sides.map((x) => x.id);
+    for (const [p, teamId] of [
+      [anna, team1],
+      [ben, team2],
+    ] as const) {
+      expect((await host.patch(`/api/rooms/${r.id}/participants/${p.id}`, { teamId })).statusCode).toBe(200);
+    }
+    const pa = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const pb = await open({ kind: 'player', roomId: r.id }, ben.browser.cookieHeader());
+    let v = (await host.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game.version;
+    for (const cmd of [
+      { type: 'game.start' },
+      { type: 'round.intro' },
+      { type: 'thinking.start' },
+      { type: 'thinking.end' },
+      { type: 'bid.award', sideId: team1, amount: 2 },
+    ]) {
+      const a = await command(h.socket, { ...cmd, expectedVersion: v });
+      expect(a, cmd.type).toMatchObject({ ok: true });
+      v = a.version ?? v;
+    }
+    // Spätzugang im laufenden Spiel: ohne Team.
+    const cem = await join(r, 'Cem');
+    const pc = await open({ kind: 'player', roomId: r.id }, cem.browser.cookieHeader());
+    expect((pc.first.view as PlayersView).pendingProofsBySide).toEqual({});
+
+    const SECRET = 'Geheimbegriff';
+    const record = (socket: Socket) => {
+      const payloads: string[] = [];
+      const views: PlayersView[] = [];
+      socket.onAny((event: string, payload: unknown) => {
+        payloads.push(`${event}:${JSON.stringify(payload)}`);
+        if (event === 'game:state') views.push((payload as StateMsg<PlayersView>).view);
+      });
+      return { payloads, views };
+    };
+    const seenByAnna = record(pa.socket);
+    const seenByBen = record(pb.socket);
+    const seenByCem = record(pc.socket);
+    const annaSees = new Promise<PlayersView>((resolve) => {
+      pa.socket.on('game:state', (m: StateMsg<PlayersView>) => {
+        if (m.view.pendingProofsBySide[team1 ?? '']?.some((x) => x.text === SECRET)) resolve(m.view);
+      });
+    });
+    expect(await command(pa.socket, { type: 'proof.submit', text: SECRET })).toMatchObject({ ok: true });
+    const own = await annaSees;
+    expect(Object.keys(own.pendingProofsBySide)).toEqual([team1]);
+    expect(own.pendingProofsBySide[team1 ?? '']?.map(({ text, playerId }) => ({ text, playerId }))).toEqual([
+      { text: SECRET, playerId: anna.id },
+    ]);
+    await new Promise((res) => setTimeout(res, 200));
+    for (const seen of [seenByBen, seenByCem]) {
+      expect(seen.views.length).toBeGreaterThan(0);
+      for (const view of seen.views) expect(view.pendingProofsBySide).toEqual({});
+      expect(seen.payloads.join(' | ')).not.toContain(SECRET);
+    }
+    expect(seenByAnna.views.length).toBeGreaterThan(0);
   });
 });
 

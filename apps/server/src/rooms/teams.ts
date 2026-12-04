@@ -8,7 +8,7 @@ import { roomParticipants, roomTeams } from '../db/schema.ts';
 import type { ExecuteError, GameService, PersistHook } from '../game/service.ts';
 import { AppError } from '../http/errors.ts';
 import type { Actor } from '../question-sets/service.ts';
-import { cleanDisplayName, type RoomService } from './service.ts';
+import { cleanDisplayName, isUnique, type RoomService } from './service.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const color = z.enum(TEAM_COLORS);
@@ -54,6 +54,21 @@ function toAppError(error: ExecuteError, message?: string): AppError {
 }
 
 /**
+ * Eindeutigkeitsverletzungen der Datenbank (Team- oder Spielername schon vergeben, z. B. durch eine Zeile, die der
+ * Spielzustand nicht kennt) sind ein Namenskonflikt, kein Serverfehler. Die Transaktion wird trotzdem zurückgerollt.
+ */
+function nameConflictsAsTaken(persist: PersistHook): PersistHook {
+  return async (tx, after) => {
+    try {
+      return await persist(tx, after);
+    } catch (e) {
+      if (isUnique(e)) return 'NAME_TAKEN';
+      throw e;
+    }
+  };
+}
+
+/**
  * Verwaltung von Teams und Gastspielern durch die Regie. Jede Änderung schreibt die Datenbankzeile und führt das
  * passende Engine-Kommando in derselben Transaktion und Raum-Warteschlange aus (`GameService.executeManaged`):
  * lehnt die Engine ab, bleibt auch die Datenbank unverändert.
@@ -84,7 +99,7 @@ export class TeamService {
       actorRef: actor.id,
       actionId: randomUUID(),
       command,
-      ...(persist ? { persist } : {}),
+      ...(persist ? { persist: nameConflictsAsTaken(persist) } : {}),
     });
     if (!r.ok) throw toAppError(r.error, r.message);
     return { version: r.version };

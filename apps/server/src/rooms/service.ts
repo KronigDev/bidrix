@@ -111,7 +111,7 @@ export async function lobbyOf(
   };
 }
 
-function isUnique(e: unknown, constraint?: string): boolean {
+export function isUnique(e: unknown, constraint?: string): boolean {
   const err = e as { code?: string; constraint?: string; cause?: { code?: string; constraint?: string } };
   const code = err.code ?? err.cause?.code;
   const c = err.constraint ?? err.cause?.constraint;
@@ -374,8 +374,24 @@ export class RoomService {
         if (setChanged && patch.config?.questionIds === undefined) next = { ...next, questionIds: null };
         checkSelection(next, questions);
         const fresh = createGame({ id: game.state.id, config: next, questions, now: this.#d.now() });
-        // Teams und Teilnehmer aus der Datenbank: ein Wechsel des Spielmodus baut die Seiten neu auf.
-        const lobby = rebuildLobby(fresh, await lobbyOf(tx, room.id), game.state.players);
+        // Teams und Teilnehmer aus der Datenbank: ein Wechsel des Spielmodus baut die Seiten neu auf. Ein Raum, der im
+        // Einzelmodus angelegt wurde, hat noch keine Teams: dann entstehen die beiden Standardteams.
+        let current = await lobbyOf(tx, room.id);
+        if (next.teamMode === 'teams' && current.teams.length === 0) {
+          const now = new Date(this.#d.now());
+          await tx.insert(roomTeams).values(
+            DEFAULT_TEAMS.map((t, position) => ({
+              id: randomUUID(),
+              roomId: room.id,
+              name: t.name,
+              color: t.color,
+              position,
+              createdAt: now,
+            })),
+          );
+          current = await lobbyOf(tx, room.id);
+        }
+        const lobby = rebuildLobby(fresh, current, game.state.players);
         const state: GameState = { ...lobby, version: game.state.version + 1 };
         await tx
           .update(rooms)

@@ -184,6 +184,22 @@ describe('team routes', () => {
     expect(await dbTeams(solo.id)).toEqual([]);
   });
 
+  test('a unique violation in the database is a 409 NAME_TAKEN and rolls the game state back', async () => {
+    const room = await createRoom();
+    // Eine Zeile, die der Spielzustand nicht kennt: Die Engine nimmt den Namen an, die Datenbank nicht.
+    await t.db.pool.query(
+      "INSERT INTO bidrix.room_teams (id, room_id, name, color, position, created_at) VALUES ($1, $2, 'Geist', 'lime', 9, now())",
+      [crypto.randomUUID(), room.id],
+    );
+    const before = await state(room.id);
+    const r = await host.post(`/api/rooms/${room.id}/teams`, { name: 'geist', color: 'teal' });
+    expect(r.statusCode).toBe(409);
+    expect(errorCode(r)).toBe('NAME_TAKEN');
+    const after = await state(room.id);
+    expect(after.version).toBe(before.version);
+    expect(sidesOf(after)).toEqual(sidesOf(before));
+  });
+
   test('after the start teams can be renamed but not added or removed', async () => {
     const room = await createRoom();
     await startToThinking(room.id);
@@ -359,6 +375,27 @@ describe('team assignment', () => {
     await host.delete(`/api/rooms/${room.id}/teams/${team1?.id ?? ''}`);
     expect((await participants(room.id))[0]?.team_id).toBeNull();
     expect((await state(room.id)).players[0]?.sideId).toBeNull();
+  });
+
+  test('switching a room created in solo mode to team mode creates the two default teams', async () => {
+    const room = await createRoom({ config: { teamMode: 'solo' } });
+    expect(await dbTeams(room.id)).toEqual([]);
+    await join(room.code, 'Anna');
+    expect((await host.patch(`/api/rooms/${room.id}`, { config: { teamMode: 'teams' } })).statusCode).toBe(
+      200,
+    );
+    const teams = await dbTeams(room.id);
+    expect(teams.map(({ name, color, position }) => ({ name, color, position }))).toEqual([
+      { name: 'Team 1', color: 'coral', position: 0 },
+      { name: 'Team 2', color: 'azure', position: 1 },
+    ]);
+    const s = await state(room.id);
+    expect(sidesOf(s)).toEqual(teams);
+    expect(s.players[0]?.sideId).toBeNull();
+    // Erneut wechseln legt keine weiteren Teams an.
+    await host.patch(`/api/rooms/${room.id}`, { config: { teamMode: 'solo' } });
+    await host.patch(`/api/rooms/${room.id}`, { config: { teamMode: 'teams' } });
+    expect(await dbTeams(room.id)).toEqual(teams);
   });
 
   test('switching the room to solo mode and back rebuilds the sides from the database', async () => {
