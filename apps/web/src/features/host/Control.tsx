@@ -129,10 +129,19 @@ export function Control({ view, socket, cmd }: Props) {
   const live = view.phase !== 'paused';
   const pending = pendingAttempts(view);
   const ids = pending.map((a) => a.id);
-  // Wird der gewählte Versuch anders gewertet (Gerät, Klick, eigenes Urteil), rückt die Auswahl auf den nächsten in
-  // der bisherigen Reihenfolge – nicht an den Anfang. Zustand während des Renderns angleichen statt per Effekt.
+  // Verschwindet der gewählte Versuch, rückt die Auswahl auf den nächsten in der bisherigen Reihenfolge – nicht an
+  // den Anfang. Der Doppeldruckschutz greift immer; angesagt und markiert wird nur, wenn ein anderer Weg (zweites
+  // Gerät, Engine) gewertet hat – nach dem eigenen Urteil ist der Wechsel erwartet.
+  // Zustand während des Renderns angleichen statt per Effekt.
   const [prevIds, setPrevIds] = useState(ids);
-  const [autoMove, setAutoMove] = useState<{ n: number; to: string | null }>({ n: 0, to: null });
+  /** n: Zähler für den Schutz, a: Zähler der Ansagen, to: markierter Versuch (nur bei fremdem Urteil). */
+  const [autoMove, setAutoMove] = useState<{ n: number; a: number; to: string | null }>({
+    n: 0,
+    a: 0,
+    to: null,
+  });
+  /** Versuche, die dieses Pult selbst gewertet hat. */
+  const [ownJudged, setOwnJudged] = useState<ReadonlySet<string>>(() => new Set());
   if (prevIds.join('|') !== ids.join('|')) {
     setPrevIds(ids);
     const before = selectedId !== null && prevIds.includes(selectedId) ? selectedId : (prevIds[0] ?? null);
@@ -140,7 +149,8 @@ export function Control({ view, socket, cmd }: Props) {
       const next =
         prevIds.slice(prevIds.indexOf(before) + 1).find((id) => ids.includes(id)) ?? ids.at(-1) ?? null;
       setSelectedId(next);
-      setAutoMove((m) => ({ n: m.n + 1, to: next }));
+      const own = ownJudged.has(before);
+      setAutoMove((m) => (own ? { n: m.n + 1, a: m.a, to: null } : { n: m.n + 1, a: m.a + 1, to: next }));
     }
   }
   const selected = pending.find((a) => a.id === selectedId) ?? pending[0] ?? null;
@@ -158,6 +168,7 @@ export function Control({ view, socket, cmd }: Props) {
       const prev = locks.current.get(attemptId);
       if (prev !== undefined && viewRef.current.version <= prev) return;
       locks.current.set(attemptId, Number.POSITIVE_INFINITY);
+      setOwnJudged((s) => new Set(s).add(attemptId));
       const command = { type: 'proof.judge', attemptId, verdict, ...(answerId ? { answerId } : {}) };
       void runAck(command, `judge:${attemptId}`).then((ack) => {
         if (ack === null) {
@@ -167,7 +178,7 @@ export function Control({ view, socket, cmd }: Props) {
         else locks.current.delete(attemptId);
       });
     },
-    [runAck],
+    [runAck, setOwnJudged],
   );
 
   const openAssign = (attemptId: string) => {
@@ -317,7 +328,7 @@ export function Control({ view, socket, cmd }: Props) {
               selected={selected}
               onSelect={select}
               autoMovedTo={autoMove.to}
-              autoMoveCount={autoMove.n}
+              autoMoveCount={autoMove.a}
               assignFor={assignFor}
               onAssign={(id) => {
                 if (id) openAssign(id);

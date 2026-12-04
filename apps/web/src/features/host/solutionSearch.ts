@@ -13,7 +13,7 @@ export interface SearchHit {
   alias: string | null;
   revealed: boolean;
   score: number;
-  /** Exakt oder Wortanfang: Enter darf ihn ohne Auswahl übernehmen. Teilstring/Tippfehler nicht. */
+  /** Exakt oder (Wort-)Anfang. Ob Enter ihn ohne Auswahl übernimmt, entscheidet `autoTake`. */
   sure: boolean;
 }
 
@@ -77,4 +77,18 @@ export function searchAnswers(
   const tier = (h: SearchHit) => (h.score >= EXACT ? 0 : h.revealed ? 2 : 1);
   hits.sort((x, y) => tier(x) - tier(y) || y.score - x.score);
   return hits.slice(0, limit);
+}
+
+/** Mindestlänge der Eingabe, ab der ein Anfangstreffer ohne Auswahl übernommen wird. */
+export const AUTO_TAKE_MIN = 3;
+
+/**
+ * Treffer, den Enter ohne ↓-Auswahl übernimmt: ein exakter (gefaltet gleich Text oder Alias) – oder der EINZIGE
+ * sichere (Anfang/Wortanfang) bei mindestens drei Zeichen. Sonst keiner: Enter erfasst offen in den Eingang.
+ */
+export function autoTake(query: string, hits: readonly SearchHit[]): SearchHit | undefined {
+  const exact = hits.find((h) => h.score >= EXACT);
+  if (exact) return exact;
+  const sure = hits.filter((h) => h.sure);
+  return sure.length === 1 && fold(query).length >= AUTO_TAKE_MIN ? sure[0] : undefined;
 }

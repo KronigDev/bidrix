@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { availableActions, judgeCandidate } from '../src/features/host/actions.ts';
 import { SHORTCUT_GUARD_MS } from '../src/features/host/Control.tsx';
-import { searchAnswers } from '../src/features/host/solutionSearch.ts';
+import { autoTake, searchAnswers } from '../src/features/host/solutionSearch.ts';
 import { i18n } from '../src/lib/i18n.ts';
 import { SHORTCUTS } from '../src/lib/shortcuts.ts';
 import { FakeSocket } from './fake-socket.ts';
@@ -453,7 +453,6 @@ describe('proof desk', () => {
     });
     const next = within(inbox).getByRole('option', { selected: true });
     expect(next.textContent).toMatch(/Pasta/u);
-    expect(next.hasAttribute('data-auto')).toBe(true);
     await user.keyboard('f');
     expect(commands().filter((c) => c.type === 'proof.judge')).toHaveLength(1);
     vi.setSystemTime(5_000_000 + 301);
@@ -501,6 +500,42 @@ describe('proof desk', () => {
     expect(within(inbox).getByRole('option', { selected: true }).textContent).toMatch(/Pasta/u);
   });
 
+  test('Enter with an ambiguous short prefix records pending; a full name is taken', async () => {
+    const user = userEvent.setup();
+    const { commands } = await openControl(view(PROVING));
+    const field = screen.getByRole('combobox', { name: 'Begriff erfassen' });
+    await user.click(field);
+    // „g“ passt zu Gelb und Grün: nichts übernehmen.
+    await user.keyboard('g{Enter}');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'proof.record', text: 'g' });
+    });
+    await user.clear(field);
+    await user.keyboard('Grün{Enter}');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'proof.record', text: 'Grün', answerId: 'a4' });
+    });
+  });
+
+  test('own verdict: selection moves on quietly, but the double-press guard still holds', async () => {
+    const user = userEvent.setup();
+    const game = liveGame([...PROVING, submit('Pizza'), submit('Pasta')]);
+    const { commands } = await openControl(game.view, [], game);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(5_000_000);
+    await user.keyboard('f');
+    const inbox = screen.getByRole('listbox', { name: 'Eingang' });
+    await waitFor(() => {
+      expect(within(inbox).getAllByRole('option')).toHaveLength(1);
+    });
+    const sel = within(inbox).getByRole('option', { selected: true });
+    expect(sel.textContent).toMatch(/Pasta/u);
+    expect(sel.hasAttribute('data-auto')).toBe(false);
+    expect(screen.queryByText(/Auswahl weiter/u)).toBeNull();
+    await user.keyboard('f');
+    expect(commands().filter((c) => c.type === 'proof.judge')).toHaveLength(1);
+  });
+
   test('strikes can be adjusted and the proof ended with a chosen result', async () => {
     const user = userEvent.setup();
     const { commands } = await openControl(view(PROVING));
@@ -525,6 +560,21 @@ describe('proof desk', () => {
     const withRevealed = searchAnswers('r', answers, new Set(['a1']));
     expect(withRevealed.at(-1)?.answerId).toBe('a1');
     expect(searchAnswers('', answers, new Set())).toEqual([]);
+  });
+
+  test('auto-take: exact match, or the only sure hit from three characters on', () => {
+    const answers = ['Bayern', 'Berlin', 'Brandenburg'].map((text, i) => ({
+      id: `b${String(i)}`,
+      text,
+      aliases: i === 0 ? ['Freistaat Bayern'] : [],
+    }));
+    const take = (q: string) => autoTake(q, searchAnswers(q, answers, new Set()))?.text;
+    expect(take('b')).toBeUndefined();
+    expect(take('Be')).toBeUndefined();
+    expect(take('Ber')).toBe('Berlin');
+    expect(take('Berlin')).toBe('Berlin');
+    expect(take('freistaat bayern')).toBe('Bayern');
+    expect(take('erl')).toBeUndefined();
   });
 
   test('judge candidate: exact unrevealed first, then best unrevealed suggestion', () => {

@@ -13,7 +13,7 @@ import {
   pendingAttempts,
   sideOf,
 } from './actions.ts';
-import { searchAnswers, type SearchHit } from './solutionSearch.ts';
+import { autoTake, searchAnswers, type SearchHit } from './solutionSearch.ts';
 
 export type Verdict = 'correct' | 'wrong' | 'duplicate';
 
@@ -332,9 +332,9 @@ function Inbox({ view, selected, onSelect, judge, onAssign, autoMovedTo = null, 
 }
 
 /**
- * Freitext-Erfassung mit Lösungssuche, je ein Kommando (`proof.record` mit Urteil): Enter übernimmt einen sicheren
- * Treffer (exakt oder Wortanfang; aufgedeckt → „schon genannt“), sonst landet der Begriff offen im Eingang – unsichere
- * Treffer (Teilstring, Tippfehler) erst mit ↓ wählen. Shift+Enter erfasst als falsch.
+ * Freitext-Erfassung mit Lösungssuche, je ein Kommando (`proof.record` mit Urteil): Enter übernimmt einen exakten
+ * Treffer oder den einzigen Anfangstreffer ab drei Zeichen (`autoTake`; aufgedeckt → „schon genannt“), sonst landet
+ * der Begriff offen im Eingang – andere Treffer erst mit ↓ wählen. Shift+Enter erfasst als falsch.
  * Zuordnen (für einen offenen Versuch ohne Kandidaten): Enter wertet mit dem gewählten Treffer, Shift+Enter falsch.
  */
 function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props) {
@@ -351,7 +351,7 @@ function Capture({ view, runAck, judge, assignFor, onAssign, captureRef }: Props
   const hits = useMemo(() => searchAnswers(text, q?.answers ?? [], revealed), [text, q, revealed]);
   const target = assignFor ? pendingAttempts(view).find((a) => a.id === assignFor) : undefined;
   const assigning = target !== undefined;
-  const chosen = active >= 0 ? hits[Math.min(active, hits.length - 1)] : hits[0]?.sure ? hits[0] : undefined;
+  const chosen = active >= 0 ? hits[Math.min(active, hits.length - 1)] : autoTake(text, hits);
   const chosenIndex = chosen ? hits.indexOf(chosen) : -1;
 
   // Neuer Zuordnungsauftrag: Suchfeld leeren (Zustand während des Renderns angleichen statt per Effekt).
