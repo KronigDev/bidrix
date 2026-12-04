@@ -157,12 +157,13 @@ export function ControlSolutions({ view, selected, onPick, run }: Props) {
                   onClick={() => {
                     onPick(a.id);
                   }}
-                  aria-label={t(revealed ? 'control.pickDuplicate' : 'control.pickCorrect', {
-                    answer: a.text,
-                  })}
                   className="lx-press flex min-w-0 flex-1 items-center gap-2 rounded-sm"
                 >
                   {body}
+                  {/* Name = sichtbarer Inhalt + Aktion (WCAG 2.5.3 „Label in Name“), kein ersetzendes aria-label. */}
+                  <span className="sr-only">
+                    , {t(revealed ? 'control.pickDuplicate' : 'control.pickCorrect')}
+                  </span>
                 </button>
               ) : (
                 <span className="flex min-w-0 flex-1 items-center gap-2">{body}</span>

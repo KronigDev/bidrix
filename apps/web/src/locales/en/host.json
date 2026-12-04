@@ -469,8 +469,8 @@
     "solutions": "Answers",
     "found": "{{found}} named · {{revealed}} of {{total}} revealed",
     "pickHint": "Click an answer to judge “{{text}}” with it.",
-    "pickCorrect": "Judge “{{answer}}” correct",
-    "pickDuplicate": "Judge “{{answer}}” as already named",
+    "pickCorrect": "judge correct",
+    "pickDuplicate": "judge as already named",
     "status": {
       "open": "hidden",
       "revealed": "revealed",

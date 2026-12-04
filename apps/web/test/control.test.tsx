@@ -331,6 +331,27 @@ describe('proof desk', () => {
     });
   });
 
+  test('solution pick buttons: the accessible name starts with the visible text (WCAG 2.5.3)', async () => {
+    const user = userEvent.setup();
+    const v = view([...PROVING, submit('rot')]);
+    const [rot] = v.round?.proving?.attempts ?? [];
+    const { commands } = await openControl(v);
+    const solutions = screen.getByRole('region', { name: 'Lösungen' });
+    const pick = within(solutions).getByRole('button', { name: /^1\s*Rot.*als richtig werten$/u });
+    expect(pick.getAttribute('aria-label')).toBeNull();
+    // Kein aria-label, das den sichtbaren Text ersetzt: der Name ist der sichtbare Inhalt plus die Aktion.
+    for (const b of within(solutions).getAllByRole('button')) expect(b.getAttribute('aria-label')).toBeNull();
+    await user.click(pick);
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({
+        type: 'proof.judge',
+        attemptId: rot?.id,
+        verdict: 'correct',
+        answerId: 'a1',
+      });
+    });
+  });
+
   test('F judges wrong, D duplicate on a revealed match; a double press sends once', async () => {
     const user = userEvent.setup();
     const v = view([

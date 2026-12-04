@@ -469,8 +469,8 @@
     "solutions": "Lösungen",
     "found": "{{found}} genannt · {{revealed}} von {{total}} aufgedeckt",
     "pickHint": "Klick auf eine Lösung wertet „{{text}}“ damit.",
-    "pickCorrect": "„{{answer}}“ als richtig werten",
-    "pickDuplicate": "„{{answer}}“ als schon genannt werten",
+    "pickCorrect": "als richtig werten",
+    "pickDuplicate": "als schon genannt werten",
     "status": {
       "open": "verdeckt",
       "revealed": "aufgedeckt",
