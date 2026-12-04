@@ -172,7 +172,7 @@ export function NotesList({ notes, kind, label, maxChars, maxItems, submit, auth
             onChange={(e) => {
               setQuery(e.target.value);
             }}
-            className="h-11 pl-9 text-base"
+            className="h-11 scroll-mt-36 pl-9 text-base"
           />
         </div>
       ) : null}
@@ -293,7 +293,7 @@ function AddNote({
             setText(e.target.value);
           }}
           onPaste={onPaste}
-          className="h-12 text-base"
+          className="h-12 scroll-mt-36 text-base"
         />
         <IconButton
           type="submit"
@@ -440,7 +440,8 @@ function NoteRow({
             <span className="lx-state-pending ml-auto shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium text-muted">
               {t('player.notes.submittedBadge')}
             </span>
-          ) : (
+          ) : item.used ? null : (
+            // Durchgestrichene (schon verwendete) Einträge bleiben antippbar, werben aber nicht mehr dafür.
             <Send aria-hidden strokeWidth={1.75} className="ml-auto size-4 shrink-0 text-accent-ink" />
           )}
         </button>
@@ -570,7 +571,7 @@ function EditField({
       onBlur={() => {
         finish(text);
       }}
-      className="mr-1 h-10 min-w-0 flex-1 text-base"
+      className="mr-1 h-10 min-w-0 flex-1 scroll-mt-36 text-base"
     />
   );
 }

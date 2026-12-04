@@ -49,6 +49,7 @@ export function PlayerLists({ view, notes, team, submit }: ListsProps) {
       <div className="grid">
         <Tabs
           size="lg"
+          keepMounted
           label={t('player.lists.label')}
           value={tab}
           onValueChange={(v) => {

@@ -143,10 +143,14 @@ export class TeamNotesStore {
     this.#set(receiveState(this.#m, s));
   }
 
-  /** Optimistisch anwenden, senden, mit der Antwort abgleichen. */
-  async apply(op: TeamNoteOp): Promise<TeamNotesAck> {
-    const teamId = this.#m.teamId;
-    if (teamId === null) return { ok: false, error: 'FORBIDDEN' };
+  /**
+   * Optimistisch anwenden, senden, mit der Antwort abgleichen. `teamId`: das Team, für das die Operation gedacht war
+   * (beim Auslösen festgehalten). Hat der Spieler inzwischen das Team gewechselt, wird sie verworfen (`null`) – sie darf
+   * nie in der Liste des neuen Teams landen. Abgelehnte oder unbeantwortete Operationen fallen aus der Warteschlange.
+   */
+  async apply(op: TeamNoteOp, teamId: string | null = this.#m.teamId): Promise<TeamNotesAck | null> {
+    if (teamId === null || this.#m.teamId === null) return { ok: false, error: 'FORBIDDEN' };
+    if (teamId !== this.#m.teamId) return null;
     const opId = ++this.#seq;
     const used =
       op.kind === 'toggleUsed' ? !(this.#snap.items.find((i) => i.id === op.id)?.used ?? false) : undefined;

@@ -78,9 +78,9 @@ export function BidPad({ view, busy, onBid, onPass }: BidPadProps) {
           <button
             type="button"
             aria-label={t('player.bid.down', { step })}
-            disabled={!can || value === null || value - step < min}
+            disabled={!can || value === null || value <= min}
             onClick={() => {
-              setText(String(Math.max(min, base - step)));
+              if (value !== null) setText(String(Math.max(min, value - step)));
             }}
             className="lx-press grid size-14 place-items-center rounded-md border border-state text-ink transition-[background-color,transform] duration-(--lx-dur-fast) select-none hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 [&>svg]:size-6"
           >

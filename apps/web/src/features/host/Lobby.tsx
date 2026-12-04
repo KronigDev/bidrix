@@ -10,7 +10,7 @@ import type { PlayerActions } from './PlayerCard.tsx';
 import { PlayerList } from './PlayerList.tsx';
 import { RulesDialog } from './RulesDialog.tsx';
 import { TeamBoard } from './TeamBoard.tsx';
-import type { useCommand } from './useCommand.ts';
+import type { useCommand } from '../../lib/useCommand.ts';
 
 interface Props {
   room: RoomInfo;

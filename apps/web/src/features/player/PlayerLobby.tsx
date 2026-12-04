@@ -11,13 +11,11 @@ interface LobbyProps {
   readyBusy: boolean;
   /** Teamwahl; `null` = nicht möglich (Einzelmodus, Spiel läuft schon mit Team). */
   onChooseTeam: ((teamId: string) => void) | null;
-  /** Die Regie teilt ein (Server hat die Wahl abgelehnt). */
-  hostAssigns: boolean;
   teamBusy: boolean;
 }
 
 /** Lobby: eigene Plakette, Teamwahl als große Auswahlflächen, Bereit-Schalter, wer schon da ist. */
-export function PlayerLobby({ view, onReady, readyBusy, onChooseTeam, hostAssigns, teamBusy }: LobbyProps) {
+export function PlayerLobby({ view, onReady, readyBusy, onChooseTeam, teamBusy }: LobbyProps) {
   const { t } = useTranslation();
   const groupId = useId();
   const me = view.players.find((p) => p.id === view.me.playerId);
@@ -25,6 +23,8 @@ export function PlayerLobby({ view, onReady, readyBusy, onChooseTeam, hostAssign
   const mySide = sideOf(view, view.me.sideId);
   const teams = view.config.teamMode === 'teams';
   const inLobby = view.phase === 'lobby';
+  // Teilt die Regie ein, gibt es nichts zu tippen – nur den Hinweis (kein Umweg über eine Ablehnung).
+  const hostAssigns = view.config.teamSelection !== 'players';
 
   return (
     <div className="grid gap-6">
@@ -49,15 +49,13 @@ export function PlayerLobby({ view, onReady, readyBusy, onChooseTeam, hostAssign
         </div>
       ) : null}
 
-      {teams && onChooseTeam && view.sides.length > 0 ? (
-        <fieldset
-          className="grid gap-2"
-          aria-describedby={`${groupId}-hint`}
-          disabled={hostAssigns || teamBusy}
-        >
+      {teams && hostAssigns && !mySide ? <p className="text-muted">{t('player.lobby.hostAssigns')}</p> : null}
+
+      {teams && !hostAssigns && onChooseTeam && view.sides.length > 0 ? (
+        <fieldset className="grid gap-2" aria-describedby={`${groupId}-hint`} disabled={teamBusy}>
           <legend className="mb-1 font-display text-lg font-bold">{t('player.lobby.chooseTeam')}</legend>
           <p id={`${groupId}-hint`} className="-mt-1 mb-1 text-sm text-muted">
-            {hostAssigns ? t('player.lobby.hostAssigns') : t('player.lobby.chooseHint')}
+            {t('player.lobby.chooseHint')}
           </p>
           <div className="grid gap-2 xs:grid-cols-2">
             {view.sides.map((x) => {

@@ -199,14 +199,21 @@ function SubmitForm({ busy, onSubmit }: { busy: boolean; onSubmit: (text: string
           onChange={(e) => {
             setText(e.target.value);
           }}
-          className="h-12 text-base"
+          onFocus={(e) => {
+            // Die Bildschirmtastatur verkleinert das Fenster; das Feld nicht unter dem klebenden Spielstand verlieren.
+            const el = e.currentTarget;
+            window.setTimeout(() => {
+              if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+            }, 300);
+          }}
+          className="h-12 scroll-mt-36 text-base"
         />
+        {/* Bleibt aktiv (kein ausgegrauter Hauptknopf); ein leeres Feld wird beim Absenden ignoriert. */}
         <Button
           type="submit"
           variant="primary"
           size="lg"
           busy={busy}
-          disabled={!text.trim()}
           icon={<Send strokeWidth={1.75} />}
           className="shrink-0"
         >

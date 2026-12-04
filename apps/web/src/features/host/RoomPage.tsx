@@ -12,7 +12,7 @@ import { FormAlert } from '../public/AuthPanel.tsx';
 import { ConnectionBar, ConnectionEnd } from '../system/Reconnect.tsx';
 import type { RoomInfo } from './InvitePanel.tsx';
 import { Lobby } from './Lobby.tsx';
-import { useCommand } from './useCommand.ts';
+import { useCommand } from '../../lib/useCommand.ts';
 import { Control } from './Control.tsx';
 
 function Room({ id }: { id: string }) {

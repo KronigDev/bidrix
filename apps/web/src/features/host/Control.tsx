@@ -23,7 +23,7 @@ import type { RoomInfo } from './InvitePanel.tsx';
 import { PhaseBar } from './PhaseBar.tsx';
 import { ProofDesk, type Verdict } from './ProofDesk.tsx';
 import { ShortcutHelp } from './ShortcutHelp.tsx';
-import type { useCommand } from './useCommand.ts';
+import type { useCommand } from '../../lib/useCommand.ts';
 
 /** So lange schluckt das Pult P/R/F/D nach einem automatischen Wechsel von Auswahl oder Bietzug. */
 export const SHORTCUT_GUARD_MS = 300;

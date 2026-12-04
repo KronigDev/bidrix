@@ -1,5 +1,7 @@
 import type { TeamNotesAck, TeamNotesOpPayload, TeamNotesState } from '@bidrix/shared';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
+import { useTeamNotesApi } from '../src/features/player/TeamNotes.tsx';
 import {
   EMPTY_TEAM_NOTES,
   displayItems,
@@ -168,5 +170,96 @@ describe('team notes store', () => {
     store.receive(state(T1, 3, []));
     expect(calls).toBe(1);
     off();
+  });
+
+  test('an op meant for the old team is dropped after a team change', async () => {
+    const { store, sent } = setup();
+    store.scope(G, T2);
+    store.receive(state(T2, 1, [item(5, 'Blau')]));
+    expect(await store.apply({ kind: 'add', id: id(9), text: 'Gelb' }, T1)).toBeNull();
+    expect(sent).toEqual([]);
+    expect(store.getSnapshot().items.map((i) => i.text)).toEqual(['Blau']);
+  });
+
+  test('a timed-out op leaves the queue (the broadcast brings the real state)', async () => {
+    const { store, replies } = setup();
+    const done = store.apply({ kind: 'add', id: id(2), text: 'Gelb' });
+    replies[0]?.({ ok: false, error: 'TIMEOUT' });
+    await done;
+    expect(store.getSnapshot()).toMatchObject({ pending: 0, version: 1 });
+    expect(store.getSnapshot().items.map((i) => i.text)).toEqual(['Rot']);
+    // Der Server hatte sie doch angenommen: der Broadcast an alle (auch den Absender) zeigt sie.
+    store.receive(state(T1, 2, [item(1, 'Rot'), item(2, 'Gelb', false, 'p1')]));
+    expect(store.getSnapshot().items.map((i) => i.text)).toEqual(['Rot', 'Gelb']);
+  });
+
+  test('a newer state from someone else that lacks the pending op still shows it', async () => {
+    const { store, replies } = setup();
+    const done = store.apply({ kind: 'add', id: id(2), text: 'Gelb' });
+    store.receive(state(T1, 2, [item(1, 'Rot'), item(3, 'Grün')]));
+    expect(store.getSnapshot()).toMatchObject({ version: 2, pending: 1 });
+    expect(store.getSnapshot().items.map((i) => i.text)).toEqual(['Rot', 'Grün', 'Gelb']);
+    replies[0]?.({
+      ok: true,
+      state: state(T1, 3, [item(1, 'Rot'), item(3, 'Grün'), item(2, 'Gelb', false, 'p1')]),
+    });
+    await done;
+    expect(store.getSnapshot()).toMatchObject({ version: 3, pending: 0 });
+    expect(store.getSnapshot().items.map((i) => i.text)).toEqual(['Rot', 'Grün', 'Gelb']);
+  });
+});
+
+describe('team notes api (queued ops)', () => {
+  test('ops queued before a team change never reach the new team', async () => {
+    const sent: TeamNotesOpPayload[] = [];
+    const store = new TeamNotesStore((p) => {
+      sent.push(p);
+      return Promise.resolve({ ok: true, state: state(p.teamId ?? T1, sent.length + 1, []) });
+    });
+    store.setPlayer('p1');
+    store.scope(G, T1);
+    const { result } = renderHook(() => useTeamNotesApi(store, { editable: true, canToggle: true }));
+    act(() => {
+      result.current.add('Eins');
+      result.current.add('Zwei');
+      result.current.add('Drei');
+    });
+    // Die erste geht sofort raus, die übrigen warten im Abstand – dann wechselt der Spieler das Team.
+    await waitFor(() => {
+      expect(sent).toHaveLength(1);
+    });
+    act(() => {
+      store.scope(G, T2);
+    });
+    await new Promise((r) => setTimeout(r, 400));
+    expect(sent.map((p) => p.teamId)).toEqual([T1]);
+  });
+
+  test('retries once after RATE_LIMITED', async () => {
+    const sent: TeamNotesOpPayload[] = [];
+    const store = new TeamNotesStore((p) => {
+      sent.push(p);
+      return Promise.resolve(
+        sent.length === 1
+          ? { ok: false, error: 'RATE_LIMITED' }
+          : { ok: true, state: state(T1, 2, [item(2, 'Eins', false, 'p1')]) },
+      );
+    });
+    store.setPlayer('p1');
+    store.scope(G, T1);
+    const { result } = renderHook(() => useTeamNotesApi(store, { editable: true, canToggle: true }));
+    act(() => {
+      result.current.add('Eins');
+    });
+    await waitFor(
+      () => {
+        expect(sent).toHaveLength(2);
+      },
+      { timeout: 2500 },
+    );
+    expect(sent[1]?.teamId).toBe(T1);
+    await waitFor(() => {
+      expect(store.getSnapshot().items.map((i) => i.text)).toEqual(['Eins']);
+    });
   });
 });

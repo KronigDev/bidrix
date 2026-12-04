@@ -11,7 +11,14 @@ import { NotesList, type ListApi, type ListItem, type SubmitFromList } from './N
 /** Zeichengrenze eines Teamlisten-Eintrags (Server: `TeamNoteOpSchema`). */
 export const TEAM_NOTE_MAX_CHARS = 120;
 /** Abstand zwischen zwei gesendeten Operationen: der Server erlaubt 10 je Sekunde. */
-const OP_SPACING_MS = 105;
+const OP_SPACING_MS = 120;
+/** Wartezeit vor dem einen erneuten Versuch nach RATE_LIMITED (Fenster des Servers: 1 s). */
+const RATE_RETRY_MS = 1000;
+
+const sleep = (ms: number) =>
+  new Promise((r) => {
+    setTimeout(r, ms);
+  });
 
 interface TeamNotesOptions {
   editable: boolean;
@@ -31,15 +38,19 @@ export function useTeamNotesApi(store: TeamNotesStore, { editable, canToggle }: 
 
   const run = useCallback(
     (op: TeamNoteOp) => {
+      // Team beim Auslösen festhalten: nach einem Teamwechsel verwirft der Store die Operation.
+      const teamId = store.getSnapshot().teamId;
       chain.current = chain.current.then(async () => {
         const wait = lastSent.current + OP_SPACING_MS - Date.now();
-        if (wait > 0)
-          await new Promise((r) => {
-            setTimeout(r, wait);
-          });
+        if (wait > 0) await sleep(wait);
         lastSent.current = Date.now();
-        const ack = await store.apply(op);
-        if (!ack.ok) toast(errorMessage(t, { code: ack.error }), 'danger');
+        let ack = await store.apply(op, teamId);
+        if (ack && !ack.ok && ack.error === 'RATE_LIMITED') {
+          await sleep(RATE_RETRY_MS);
+          lastSent.current = Date.now();
+          ack = await store.apply(op, teamId);
+        }
+        if (ack && !ack.ok) toast(errorMessage(t, { code: ack.error }), 'danger');
       });
     },
     [store, t],

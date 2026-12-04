@@ -12,7 +12,7 @@ import { useSocketFactory } from '../../lib/socket-context.tsx';
 import { useGameSocket } from '../../lib/socket.ts';
 import type { TeamNotesStore } from '../../lib/team-notes.ts';
 import { Button, ConfirmDialog, Skeleton, Spinner, toast, Toaster } from '../../ui/index.ts';
-import { useCommand } from '../host/useCommand.ts';
+import { useCommand } from '../../lib/useCommand.ts';
 import { ConnectionBar, ConnectionEnd } from '../system/Reconnect.tsx';
 import { BidHistory, BidPad } from './BidPad.tsx';
 import type { ListItem, SubmitFromList } from './NotesList.tsx';
@@ -186,7 +186,6 @@ function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyPro
   const phase = effectivePhase(view);
   const f = form(view);
   const cmd = useCommand(send);
-  const [hostAssigns, setHostAssigns] = useState(false);
   const mySide = sideOf(view, view.me.sideId);
   const notes = useNotes(roomId, {
     notesIn,
@@ -220,12 +219,12 @@ function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyPro
   const inRound = ROUND_PHASES.includes(phase);
   const results = view.results;
   const solo = f === 'solo';
+  const teams = view.config.teamMode === 'teams';
+  // Wählbar nur, wenn die Spieler selbst wählen (sonst lehnt die Engine mit FORBIDDEN ab).
   const chooseTeam =
-    view.config.teamMode === 'teams' && (view.phase === 'lobby' || view.me.sideId === null)
+    teams && view.config.teamSelection === 'players' && (view.phase === 'lobby' || view.me.sideId === null)
       ? (teamId: string) => {
-          void cmd.runAck({ type: 'player.chooseTeam', teamId }, 'team').then((ack) => {
-            if (ack && !ack.ok && ack.error === 'FORBIDDEN') setHostAssigns(true);
-          });
+          void cmd.run({ type: 'player.chooseTeam', teamId }, 'team');
         }
       : null;
 
@@ -246,13 +245,12 @@ function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyPro
         ) : null}
 
         {phase === 'lobby' ||
-        (chooseTeam && phase !== 'finished' && phase !== 'aborted' && view.me.sideId === null) ? (
+        (teams && phase !== 'finished' && phase !== 'aborted' && view.me.sideId === null) ? (
           <PlayerLobby
             view={view}
             readyBusy={cmd.isBusy('player.ready')}
             onReady={(ready) => void cmd.run({ type: 'player.ready', ready })}
             onChooseTeam={chooseTeam}
-            hostAssigns={hostAssigns}
             teamBusy={cmd.isBusy('team')}
           />
         ) : null}

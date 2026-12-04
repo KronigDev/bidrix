@@ -148,6 +148,15 @@ describe('bidding', () => {
     expect(amount.value).toBe('6');
     await user.click(minus);
     expect(amount.value).toBe('4');
+    // Zwischenwert: „−“ bleibt aktiv und landet auf dem Minimum statt darunter.
+    await user.clear(amount);
+    await user.type(amount, '3');
+    expect((minus as HTMLButtonElement).disabled).toBe(false);
+    await user.click(minus);
+    expect(amount.value).toBe('2');
+    expect((minus as HTMLButtonElement).disabled).toBe(true);
+    await user.clear(amount);
+    await user.type(amount, '4');
     // Obergrenze = Länge der Lösungsliste (6).
     await user.click(screen.getByRole('button', { name: 'Gebot um 2 erhöhen' }));
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Gebot um 2 erhöhen' }).disabled).toBe(true);
@@ -288,6 +297,24 @@ describe('thinking and lists', () => {
     expect(screen.queryByRole('tablist', { name: 'Listen' })).toBeNull();
     expect(screen.getByRole('textbox', { name: 'Neue Antwort notieren' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ich bin fertig' })).toBeTruthy();
+  });
+
+  test('a half-typed note survives switching tabs', async () => {
+    const user = userEvent.setup();
+    const { connect } = renderPlayer();
+    await connect(state(THINKING));
+    await user.type(await screen.findByRole('textbox', { name: 'Neue Antwort notieren' }), 'Halb');
+    await user.click(screen.getByRole('tab', { name: /Teamliste/u }));
+    await user.type(screen.getByRole('textbox', { name: 'In die Teamliste schreiben' }), 'Team');
+    await user.click(screen.getByRole('tab', { name: /Meine Liste/u }));
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Neue Antwort notieren' }).value).toBe(
+      'Halb',
+    );
+    expect(screen.queryByRole('textbox', { name: 'In die Teamliste schreiben' })).toBeNull();
+    await user.click(screen.getByRole('tab', { name: /Teamliste/u }));
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'In die Teamliste schreiben' }).value).toBe(
+      'Team',
+    );
   });
 
   test('team list: server state, optimistic add, ack reconciles', async () => {
@@ -505,6 +532,14 @@ describe('lobby, standings and results', () => {
     await waitFor(() => {
       expect(commands()).toContainEqual({ type: 'player.ready', ready: true });
     });
+  });
+
+  test('lobby: when the host assigns teams there is nothing to tap, only the hint', async () => {
+    const { connect, commands } = renderPlayer();
+    await connect(state(SETUP.slice(0, 2), { teamSelection: 'host' }));
+    expect(await screen.findByText('Die Regie teilt die Teams ein.')).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(commands()).toEqual([]);
   });
 
   test('standings rank sides with shared ranks and mark the own side', async () => {

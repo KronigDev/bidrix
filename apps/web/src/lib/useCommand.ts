@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CommandAck } from '@bidrix/shared';
-import { errorMessage } from '../../lib/errors.ts';
-import type { Command } from '../../lib/socket.ts';
-import { toast } from '../../ui/index.ts';
+import { errorMessage } from './errors.ts';
+import type { Command } from './socket.ts';
+import { toast } from '../ui/index.ts';
 
 /** Sendet Kommandos, sperrt bis zum ACK (je Schlüssel) und meldet Fehler lokalisiert. */
 export function useCommand(send: (c: Command) => Promise<CommandAck>) {

@@ -14,6 +14,7 @@ export function Tabs({
   onValueChange,
   label,
   size = 'md',
+  keepMounted = false,
 }: {
   items: TabItem[];
   value?: string;
@@ -21,6 +22,11 @@ export function Tabs({
   label: string;
   /** `lg`: Spieleransicht – gleich breite Tabs, Trefferfläche ≥ 44 px. */
   size?: 'md' | 'lg';
+  /**
+   * Inaktive Inhalte bleiben gemountet (nur versteckt), damit Eingaben wie halb getippte Entwürfe einen Tabwechsel
+   * überleben. Nur mit gesteuertem `value`.
+   */
+  keepMounted?: boolean;
 }) {
   return (
     <RTabs.Root value={value} onValueChange={onValueChange} defaultValue={items[0]?.value}>
@@ -40,11 +46,22 @@ export function Tabs({
           </RTabs.Trigger>
         ))}
       </RTabs.List>
-      {items.map((t) => (
-        <RTabs.Content key={t.value} value={t.value} className="pt-4 focus-visible:outline-none">
-          {t.content}
-        </RTabs.Content>
-      ))}
+      {items.map((t) =>
+        keepMounted ? (
+          <RTabs.Content
+            key={t.value}
+            value={t.value}
+            forceMount
+            className="pt-4 focus-visible:outline-none data-[state=inactive]:hidden"
+          >
+            <div hidden={value !== t.value}>{t.content}</div>
+          </RTabs.Content>
+        ) : (
+          <RTabs.Content key={t.value} value={t.value} className="pt-4 focus-visible:outline-none">
+            {t.content}
+          </RTabs.Content>
+        ),
+      )}
     </RTabs.Root>
   );
 }
