@@ -1141,7 +1141,7 @@
     },
     {
       "id": "et-italienische-kaese-gu",
-      "prompt": "Nenne italienische Käse, deren Name EU-weit als g.U. oder g.g.A. geschützt ist (58, inkl. Ricotta; Stand Dezember 2026).",
+      "prompt": "Nenne die 58 italienischen Käsesorten, deren Name EU-weit als g.U. oder g.g.A. geschützt ist (einschließlich Ricotta; Stand Dezember 2026).",
       "category": "Käse",
       "description": "Eingetragene Käse (inkl. der beiden geschützten Ricotta) Italiens im EU-Register eAmbrosia. Gattungsnamen allein (z. B. „Pecorino“, „Provolone“, „Mozzarella“) zählen nicht – es gibt mehrere bzw. keinen geschützten Käse dieses Namens.",
       "hints": [

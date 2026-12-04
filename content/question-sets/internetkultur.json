@@ -393,7 +393,7 @@
       "category": "Betriebssysteme",
       "description": "Von Android 1.5 Cupcake bis Android 17 Cinnamon Bun (Stand Dezember 2026). Ab Android 10 sind die Namen nur noch intern, zählen aber. Die Versionsnummer allein reicht nicht.",
       "hints": ["Die Namen folgen dem Alphabet, beginnend bei C."],
-      "source": "Android Developers / android.com (Versionsgeschichte); Android Authority (u. a. „Android 17 codename confirmed“), GSMArena",
+      "source": "Android Developers / android.com (Versionsgeschichte); Android Authority (u. a. „Android 17 codename confirmed“), GSMArena; Android Developers, API diff level 37 (Build.VERSION_CODES.CINNAMON_BUN)",
       "asOf": "2026-12-04",
       "ordered": false,
       "mediaRef": null,
