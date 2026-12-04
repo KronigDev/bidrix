@@ -8,6 +8,7 @@ import {
   type RoundState,
   type ScoreDelta,
   type ScoreReason,
+  type SideState,
 } from './types.ts';
 
 /** Sammelt Nebenprodukte eines Kommandos. */
@@ -37,10 +38,10 @@ export function activePlayers(s: GameState): PlayerState[] {
   return s.players.filter((p) => !p.removed);
 }
 
-/** Spieler, die in der aktuellen Runde antworten dürfen. */
-export function eligible(s: GameState): PlayerState[] {
-  const tb = s.tiebreakPlayerIds;
-  return s.players.filter((p) => !p.removed && !p.sittingOut && (tb === null || tb.includes(p.id)));
+export function side(s: GameState, id: string): SideState {
+  const x = s.sides.find((t) => t.id === id);
+  if (!x) fail('NOT_FOUND', `Seite ${id} nicht gefunden`);
+  return x;
 }
 
 export function round(s: GameState): RoundState {
@@ -53,25 +54,36 @@ export function actorPlayerId(ctx: Ctx): string {
   return ctx.actor.playerId;
 }
 
+/** Bucht Punkte auf eine Seite und protokolliert die Buchung. */
 export function addScore(
   s: GameState,
   out: Out,
-  playerId: string,
+  sideId: string,
   delta: number,
   reason: ScoreReason,
   attemptId: string | null = null,
 ): void {
   if (delta === 0) return;
-  const p = s.players.find((x) => x.id === playerId);
-  if (!p) return;
-  p.score += delta;
-  out.scoreDeltas.push({ playerId, delta, reason, roundIndex: s.round?.index ?? null, attemptId });
+  const x = s.sides.find((t) => t.id === sideId);
+  if (!x) return;
+  x.score += delta;
+  out.scoreDeltas.push({ sideId, delta, reason, roundIndex: s.round?.index ?? null, attemptId });
 }
 
 export const NAME_MAX = 32;
 
-export function cleanName(name: string): string {
+function normalizeName(name: string, max: number): string {
   const n = name.normalize('NFKC').replace(/\s+/gu, ' ').trim();
-  if (n.length < 1 || n.length > NAME_MAX) fail('INVALID_PAYLOAD', 'Name muss 1–32 Zeichen lang sein');
+  if (n.length < 1 || n.length > max) fail('INVALID_PAYLOAD', `Name muss 1–${String(max)} Zeichen lang sein`);
   return n;
+}
+
+export function cleanName(name: string): string {
+  return normalizeName(name, NAME_MAX);
+}
+
+export const TEAM_NAME_MAX = 40;
+
+export function cleanTeamName(name: string): string {
+  return normalizeName(name, TEAM_NAME_MAX);
 }

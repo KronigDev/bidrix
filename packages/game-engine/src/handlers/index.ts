@@ -1,18 +1,9 @@
-import { controlHandlers } from './control.ts';
-import { judgeHandlers } from './judge.ts';
 import { lobbyHandlers } from './lobby.ts';
 import type { Handlers } from './registry.ts';
-import { resolutionHandlers } from './resolution.ts';
-import { roundHandlers } from './round.ts';
-import { timerHandlers } from './timer.ts';
-import { turnHandlers } from './turn.ts';
 
+// TODO(Task 4): roundHandlers (round.ts), timerHandlers (timer.ts), controlHandlers (control.ts) wieder eintragen,
+//   sobald sie auf Seiten umgestellt sind.
+// TODO(Task 7): resolutionHandlers (resolution.ts) und finish.ts wieder eintragen.
 export const HANDLERS: Handlers = {
   ...lobbyHandlers,
-  ...roundHandlers,
-  ...timerHandlers,
-  ...turnHandlers,
-  ...judgeHandlers,
-  ...resolutionHandlers,
-  ...controlHandlers,
 };

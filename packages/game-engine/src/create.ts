@@ -14,6 +14,8 @@ export function createGame(input: {
     // Genau die gewählten Fragen in Auswahlreihenfolge; gemischt wird erst beim Spielstart.
     questions: structuredClone(selectQuestions(input.questions, input.config.questionIds ?? null)),
     players: [],
+    sides: [],
+    sidesFrozen: false,
     phase: 'lobby',
     round: null,
     usedQuestions: [],
@@ -22,7 +24,7 @@ export function createGame(input: {
     paused: null,
     roundScores: [],
     undoStack: [],
-    tiebreakPlayerIds: null,
+    tiebreakSideIds: null,
     questionSeed: null,
     createdAt: input.now,
   };

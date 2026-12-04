@@ -1,4 +1,4 @@
-import type { ErrorCode, GameConfig, MatchResult, Phase, Question } from '@bidrix/shared';
+import type { ErrorCode, GameConfig, MatchResult, Phase, Question, TeamColor } from '@bidrix/shared';
 import type { z } from 'zod';
 import type { CommandSchema } from './command-schema.ts';
 
@@ -7,29 +7,33 @@ export { PHASES, type Phase } from '@bidrix/shared';
 export type Actor = { role: 'host' } | { role: 'player'; playerId: string } | { role: 'system' };
 export type Role = Actor['role'];
 
-export interface PlayerStats {
-  correct: number;
-  wrong: number;
-  duplicates: number;
-  passes: number;
-  timeouts: number;
-}
-
 export interface PlayerState {
   id: string;
   name: string;
   avatarSeed: string;
   joinOrder: number;
+  /** Seite des Spielers: Team-ID (Teammodus) bzw. eigene ID ab Spielstart (Einzelmodus); `null` = keine Seite. */
+  sideId: string | null;
   ready: boolean;
   thinkingDone: boolean;
-  sittingOut: boolean;
   removed: boolean;
+  /** Gastspieler ohne Gerät, handelt nur über die Regie. */
+  hostManaged: boolean;
+}
+
+/** Eine Partei: im Teammodus ein Team, im Einzelmodus ein Spieler (id = playerId, name = Spielername). */
+export interface SideState {
+  id: string;
+  name: string;
+  color: TeamColor;
+  /** Reihenfolge der Seiten (0-basiert, lückenlos). */
+  position: number;
   score: number;
-  stats: PlayerStats;
+  thinkingDone: boolean;
 }
 
 export interface TimerState {
-  kind: 'thinking' | 'answer';
+  kind: 'thinking' | 'bid' | 'proof';
   /** null = unbegrenzt */
   durationMs: number | null;
   /** Absolute Serverzeit, solange der Timer läuft. */
@@ -40,53 +44,86 @@ export interface TimerState {
   expired: boolean;
 }
 
-export type Verdict = 'pending' | 'correct' | 'wrong' | 'duplicate' | 'pass' | 'timeout';
+// ---------------------------------------------------------------------------------------------------------------
+// Rundenzustand. Form nach Plan (Task 4–6); Bieten, Beweisen und Ergebnis werden dort ausgefüllt.
+// ---------------------------------------------------------------------------------------------------------------
 
-export interface Attempt {
+export interface Bid {
+  sideId: string;
+  /** `null` = Pass */
+  amount: number | null;
+  source: 'player' | 'host';
+  playerId: string | null;
+  at: number;
+}
+
+export interface BiddingState {
+  turnSideId: string | null;
+  highBid: number | null;
+  highSideId: string | null;
+  passed: string[];
+  history: Bid[];
+}
+
+export type ProofVerdict = 'pending' | 'correct' | 'wrong' | 'duplicate';
+
+export interface ProofAttempt {
   id: string;
-  playerId: string;
+  sideId: string;
+  playerId: string | null;
   text: string;
   source: 'player' | 'host';
   noteItemId: string | null;
-  verdict: Verdict;
+  verdict: ProofVerdict;
   answerId: string | null;
-  points: number;
   at: number;
-  /**
-   * Antwortabgleich (nur Regie), einmal beim Erfassen des offenen Versuchs berechnet und bis zum
-   * Urteil zwischengespeichert, damit nicht jede Host-Projektion neu rechnet.
-   */
   match?: MatchResult;
+}
+
+export interface ProvingState {
+  sideId: string;
+  target: number;
+  correct: number;
+  strikes: number;
+  attempts: ProofAttempt[];
+}
+
+export interface Outcome {
+  result: 'success' | 'failure';
+  sideId: string;
+  bid: number;
+  correct: number;
+  strikes: number;
+  reason: 'target' | 'strikes' | 'timeout' | 'host';
+  awards: Record<string, number>;
 }
 
 export interface Reveal {
   answerId: string;
-  byPlayerId: string | null;
-  points: number;
+  /** Seite, die die Lösung im Beweis genannt hat; `null` = von der Regie aufgedeckt. */
+  bySideId: string | null;
   at: number;
 }
-
-export type RoundEndReason = 'all_found' | 'all_failed' | 'attempt_limit' | 'host';
 
 export interface RoundState {
   index: number;
   questionIndex: number;
   tiebreak: boolean;
-  order: string[];
-  activePlayerId: string | null;
-  failedSinceCorrect: string[];
-  wrongThisTurn: number;
-  attempts: Attempt[];
+  /** Seiten, die an dieser Runde teilnehmen (Positionsreihenfolge). */
+  sideIds: string[];
+  openerSideId: string | null;
+  bidding: BiddingState | null;
+  proving: ProvingState | null;
+  outcome: Outcome | null;
   reveals: Reveal[];
-  assignedAnswerId: string | null;
-  endReason: RoundEndReason | null;
-  /** Wie oft diese Runde per `round.repeat` neu begonnen wurde; fehlt bei älteren Spielständen (= 0). */
-  repeats?: number;
+  /** Wie oft diese Runde per `round.repeat` neu begonnen wurde. */
+  repeats: number;
 }
 
 export interface RoundScore {
   roundIndex: number;
   questionIndex: number;
+  /** Punktestand je Seite nach der Runde. */
   scores: Record<string, number>;
 }
 
@@ -96,6 +133,9 @@ export interface GameState {
   config: GameConfig;
   questions: Question[];
   players: PlayerState[];
+  sides: SideState[];
+  /** Ab `game.start`: keine Seiten mehr hinzufügen/entfernen. */
+  sidesFrozen: boolean;
   phase: Phase;
   round: RoundState | null;
   /** Indizes bereits gespielter oder übersprungener Fragen. */
@@ -105,7 +145,8 @@ export interface GameState {
   paused: { resumePhase: Phase; timerWasRunning: boolean } | null;
   roundScores: RoundScore[];
   undoStack: UndoEntry[];
-  tiebreakPlayerIds: string[] | null;
+  /** Seiten der Stechrunde (`null` = keine Stechrunde). */
+  tiebreakSideIds: string[] | null;
   /** Seed, mit dem `game.start` die Fragen gemischt hat (`null` = nicht gemischt). */
   questionSeed: number | null;
   createdAt: number;
@@ -126,10 +167,10 @@ export type Command = z.infer<typeof CommandSchema>;
 export type CommandType = Command['type'];
 export type CommandOf<T extends CommandType> = Extract<Command, { type: T }>;
 
-export type ScoreReason = 'correct' | 'penalty' | 'adjust' | 'undo' | 'round_repeat';
+export type ScoreReason = 'bid_success' | 'bid_failure' | 'adjust' | 'undo' | 'round_repeat';
 
 export interface ScoreDelta {
-  playerId: string;
+  sideId: string;
   delta: number;
   reason: ScoreReason;
   roundIndex: number | null;

@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { GameConfigSchema, type GameConfig, type Question } from '@bidrix/shared';
+import { GameConfigSchema, type GameConfig, type Question, type TeamColor } from '@bidrix/shared';
 import { apply, createGame } from '../src/index.ts';
 import type { Actor, ApplyResult, Command, Ctx, GameState } from '../src/index.ts';
 
@@ -54,7 +54,7 @@ export const TOP5_LAENDER: Question = {
   ordered: true,
   mediaRef: null,
   answers: ['Russland', 'Kanada', 'USA', 'China', 'Brasilien'].map((t, i) => ({
-    id: `r${i + 1}`,
+    id: `r${String(i + 1)}`,
     text: t,
     aliases: [],
     points: null,
@@ -75,6 +75,8 @@ export const FARBEN: Question = {
   answers: [plain('r', 'Rot'), plain('g', 'Grün'), plain('b', 'Blau')],
 };
 
+export const QUESTIONS: Question[] = [BUNDESLAENDER, FARBEN, TOP5_LAENDER];
+
 /** Deterministischer Zufall (mulberry32). */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;
@@ -89,18 +91,25 @@ export function seeded(seed: number): () => number {
 
 let ids = 0;
 export function ctx(actor: Actor, now = T0, random = seeded(42)): Ctx {
-  return { now, actor, random, newId: () => `id-${++ids}` };
+  return { now, actor, random, newId: () => `id-${String(++ids)}` };
+}
+/** Kontext für einen Akteur (`'host'`, `'system'` oder eine Spieler-ID). */
+export function ctxFor(actor: Actor | string, now = T0): Ctx {
+  if (typeof actor !== 'string') return ctx(actor, now);
+  if (actor === 'host') return ctx({ role: 'host' }, now);
+  if (actor === 'system') return ctx({ role: 'system' }, now);
+  return ctx({ role: 'player', playerId: actor }, now);
 }
 export const host = (now = T0): Ctx => ctx({ role: 'host' }, now);
 export const sys = (now = T0): Ctx => ctx({ role: 'system' }, now);
 export const as = (playerId: string, now = T0): Ctx => ctx({ role: 'player', playerId }, now);
 
 export function config(over: Partial<GameConfig> = {}): GameConfig {
-  return GameConfigSchema.parse({ turnOrder: 'join', ...over });
+  return GameConfigSchema.parse(over);
 }
 
 export function ok(r: ApplyResult): GameState {
-  if (!r.ok) throw new Error(`expected ok, got ${r.error}`);
+  if (!r.ok) throw new Error(`expected ok, got ${r.error}${r.message ? `: ${r.message}` : ''}`);
   return r.state;
 }
 
@@ -113,41 +122,56 @@ export function expectError(r: ApplyResult, code: string): void {
   if (!r.ok) expect(r.error).toBe(code);
 }
 
-export function lobby(
-  names: string[] = ['A', 'B', 'C'],
-  over: Partial<GameConfig> = {},
-  questions: Question[] = [BUNDESLAENDER, FARBEN, TOP5_LAENDER],
-): GameState {
-  let s = createGame({ id: 'g1', config: config(over), questions, now: T0 });
-  for (const n of names)
-    s = step(s, { type: 'player.add', playerId: n, name: `Spieler ${n}`, avatarSeed: n }, sys());
+/** Ein Schritt für `run`: Kommando der Regie oder `[Kommando, Kontext]`. */
+export type Step = Command | [Command, Ctx];
+
+/** Wendet Kommandos nacheinander an; wirft beim ersten Fehler. */
+export function run(state: GameState, ...steps: Step[]): GameState {
+  let s = state;
+  for (const st of steps) s = Array.isArray(st) ? step(s, st[0], st[1]) : step(s, st);
   return s;
 }
 
-/** Spiel bis zur Antwortphase von Runde 1 mit A als aktivem Spieler. */
-export function answering(over: Partial<GameConfig> = {}, questions?: Question[]): GameState {
-  let s = lobby(['A', 'B', 'C'], over, questions);
-  for (const c of [
-    { type: 'game.start' },
-    { type: 'round.intro' },
-    { type: 'thinking.start' },
-    { type: 'thinking.end' },
-    { type: 'turns.open' },
-  ] as Command[]) {
-    s = step(s, c);
+/** Leeres Spiel in der Lobby (ohne Spieler und Teams). */
+export function newGame(over: Partial<GameConfig> = {}, questions: Question[] = QUESTIONS): GameState {
+  return createGame({ id: 'g1', config: config(over), questions, now: T0 });
+}
+
+export const addPlayer = (id: string, hostManaged = false): Command => ({
+  type: 'player.add',
+  player: { id, name: `Spieler ${id}`, avatarSeed: id, hostManaged },
+});
+
+export const createTeam = (id: string, name: string, color: TeamColor): Command => ({
+  type: 'team.create',
+  team: { id, name, color },
+});
+
+/** Spieler per System (eigenes Gerät) hinzufügen. */
+export function withPlayers(s: GameState, names: string[]): GameState {
+  return run(s, ...names.map((n): Step => [addPlayer(n), sys()]));
+}
+
+/**
+ * Lobby mit Spielern. Im Teammodus (Standard) zusätzlich zwei Teams `T1` (Rot/coral) und `T2` (Blau/azure); die
+ * Spieler werden abwechselnd zugeordnet. Im Einzelmodus nur die Spieler.
+ */
+export function lobby(
+  names: string[] = ['A', 'B', 'C'],
+  over: Partial<GameConfig> = {},
+  questions: Question[] = QUESTIONS,
+): GameState {
+  let s = withPlayers(newGame(over, questions), names);
+  if (s.config.teamMode === 'teams') {
+    s = run(s, createTeam('T1', 'Team Rot', 'coral'), createTeam('T2', 'Team Blau', 'azure'));
+    s = run(
+      s,
+      ...names.map((n, i): Command => ({
+        type: 'team.assign',
+        playerId: n,
+        teamId: i % 2 === 0 ? 'T1' : 'T2',
+      })),
+    );
   }
-  return step(s, { type: 'turn.start', playerId: 'A' });
-}
-
-export function submit(s: GameState, playerId: string, text: string, now = T0): GameState {
-  return step(s, { type: 'answer.submit', text, noteItemId: null }, as(playerId, now));
-}
-
-export function judge(
-  s: GameState,
-  verdict: 'correct' | 'wrong' | 'duplicate',
-  answerId: string | null = null,
-  now = T0,
-): ApplyResult {
-  return apply(s, { type: 'answer.judge', verdict, answerId }, host(now));
+  return s;
 }

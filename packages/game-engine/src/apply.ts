@@ -15,7 +15,7 @@ import { Out } from './util.ts';
 export const UNDO_LIMIT = 50;
 
 /** Kommandos, die eine Undo-Grenze bilden: Phasenfortschritt und Rundenwechsel werden nicht rückgängig gemacht. */
-const UNDO_BARRIERS = new Set<Command['type']>([
+const UNDO_BARRIERS: ReadonlySet<string> = new Set([
   'game.start',
   'round.intro',
   'round.skip',
@@ -25,6 +25,12 @@ const UNDO_BARRIERS = new Set<Command['type']>([
   'game.end',
   'game.abort',
 ]);
+
+/**
+ * Kommandos, die die Menge der Seiten ändern. Die Übergangstabelle erlaubt sie nur in der Lobby (die Oberfläche
+ * blendet sie danach aus); kommen sie trotzdem, erklärt `SIDES_FROZEN` den Grund genauer als `INVALID_TRANSITION`.
+ */
+const SIDE_SET_COMMANDS = new Set<string>(['team.create', 'team.remove']);
 
 export function apply(state: GameState, input: Command, ctx: Ctx): ApplyResult {
   const parsed = CommandSchema.safeParse(input);
@@ -37,7 +43,10 @@ export function apply(state: GameState, input: Command, ctx: Ctx): ApplyResult {
   if (cmd.expectedVersion !== undefined && cmd.expectedVersion !== state.version) {
     return { ok: false, error: 'STALE_VERSION' };
   }
-  if (!rule.phases.includes(state.phase)) return { ok: false, error: 'INVALID_TRANSITION' };
+  if (!rule.phases.includes(state.phase)) {
+    if (state.sidesFrozen && SIDE_SET_COMMANDS.has(cmd.type)) return { ok: false, error: 'SIDES_FROZEN' };
+    return { ok: false, error: 'INVALID_TRANSITION' };
+  }
   const handler = HANDLERS[cmd.type] as Handler<typeof cmd.type> | undefined;
   if (!handler) return { ok: false, error: 'INVALID_TRANSITION' };
 
