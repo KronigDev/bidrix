@@ -106,6 +106,14 @@
     "NOTHING_TO_UNDO": "Es gibt nichts rückgängig zu machen.",
     "NOT_ENOUGH_PLAYERS": "Es braucht mindestens zwei Spieler.",
     "NOT_YOUR_TURN": "Du bist gerade nicht dran.",
-    "NOTES_LOCKED": "Notizen sind gerade gesperrt."
+    "NOTES_LOCKED": "Notizen sind gerade gesperrt.",
+    "NOT_ENOUGH_SIDES": "Es braucht mindestens zwei Teams bzw. Spieler.",
+    "TEAM_LIMIT": "Die Grenze für Teams oder Teammitglieder ist erreicht.",
+    "SIDES_FROZEN": "Teams sind ab Spielstart festgelegt.",
+    "BID_TOO_LOW": "Das Gebot ist zu niedrig.",
+    "BID_TOO_HIGH": "Das Gebot ist höher als erlaubt.",
+    "BID_STEP": "Das Gebot muss um mindestens den Mindestschritt steigen.",
+    "MUST_OPEN": "Die eröffnende Seite muss bieten – passen geht hier nicht.",
+    "NOT_ON_SIDE": "Du gehörst zu keiner Seite in diesem Spiel."
   }
 }

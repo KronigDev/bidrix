@@ -20,3 +20,4 @@ export { TeamChip } from './TeamChip.tsx';
 export { formatClock, remainingOf, Timer, type TimerLike } from './Timer.tsx';
 export { dismissToast, toast, Toaster, type ToastTone } from './Toast.tsx';
 export { Tooltip, TooltipProvider } from './Tooltip.tsx';
+export { Menu, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from './Menu.tsx';

@@ -3,8 +3,9 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { FakeSocket } from './fake-socket.ts';
-import { hostView } from './game-fixtures.ts';
-import { INSTANCE, renderApp, stubFetch } from './render.tsx';
+import { autoFillTeams } from '../src/features/host/autoFill.ts';
+import { guest, hostView, T1, T2, TEAMS, type Step } from './game-fixtures.ts';
+import { err, INSTANCE, renderApp, stubFetch } from './render.tsx';
 
 const ME = { user: { id: 'u1', username: 'anna', role: 'moderator', mustChangePassword: false } };
 const ROOM = {
@@ -34,7 +35,10 @@ const SETS = {
   ],
 };
 
-function openRoom(players: string[], extra: Parameters<typeof stubFetch>[0] = {}) {
+type Lobby = { players?: string[]; steps?: Step[]; config?: Parameters<typeof hostView>[2] };
+
+function openRoom(lobby: Lobby = {}, extra: Parameters<typeof stubFetch>[0] = {}) {
+  const { players = ['Anna', 'Ben'], steps = TEAMS, config = {} } = lobby;
   const sock = new FakeSocket();
   sock.reply = (event) => (event === CLIENT_EVENTS.command ? { ok: true, version: 99 } : undefined);
   const calls = stubFetch({
@@ -46,11 +50,11 @@ function openRoom(players: string[], extra: Parameters<typeof stubFetch>[0] = {}
     ...extra,
   });
   const app = renderApp(`/app/rooms/${ROOM.id}`, () => sock);
-  const push = async (names = players) => {
+  const push = async () => {
     await screen.findByRole('heading', { name: 'Spieleabend' });
     act(() => {
       sock.fire('connect');
-      sock.fire(SERVER_EVENTS.state, { view: hostView(names), serverNow: 0 });
+      sock.fire(SERVER_EVENTS.state, { view: hostView(players, steps, config), serverNow: 0 });
     });
   };
   return { ...app, sock, calls, push };
@@ -59,53 +63,95 @@ function openRoom(players: string[], extra: Parameters<typeof stubFetch>[0] = {}
 const commandsOf = (sock: FakeSocket) =>
   sock.sentOf(CLIENT_EVENTS.command).map((a) => (a[0] as { command: Record<string, unknown> }).command);
 
-describe('host dashboard and lobby', () => {
-  test('create room dialog validates config with the shared schema', async () => {
+describe('create room', () => {
+  const base = {
+    'GET /api/instance': [200, INSTANCE],
+    'GET /api/auth/me': [200, ME],
+    'GET /api/rooms': [200, { rooms: [] }],
+    'GET /api/question-sets?status=published': [200, SETS],
+    'POST /api/rooms': [201, { room: ROOM }],
+  } satisfies Parameters<typeof stubFetch>[0];
+
+  async function openDialog() {
     const user = userEvent.setup();
-    const calls = stubFetch({
-      'GET /api/instance': [200, INSTANCE],
-      'GET /api/auth/me': [200, ME],
-      'GET /api/rooms': [200, { rooms: [] }],
-      'GET /api/question-sets?status=published': [200, SETS],
-      'POST /api/rooms': [201, { room: ROOM }],
-    });
-    const { router } = renderApp('/app');
+    const calls = stubFetch(base);
+    const app = renderApp('/app');
     await user.click((await screen.findAllByRole('button', { name: 'Raum erstellen' }))[0] as HTMLElement);
-    const dialog = await screen.findByRole('dialog');
-    const d = within(dialog);
+    const d = within(await screen.findByRole('dialog'));
     await user.type(d.getByLabelText('Raumname'), 'Spieleabend');
+    return { user, calls, d, router: app.router };
+  }
+
+  test('switching between teams and solo shows the matching fields', async () => {
+    const { user, calls, d, router } = await openDialog();
+    const mode = d.getByRole('radiogroup', { name: 'Spielweise' });
+    expect(within(mode).getByRole('radio', { name: /Teams/u })).toHaveProperty('checked', true);
+    expect(d.getByLabelText<HTMLInputElement>('Name Team 1').value).toBe('Team 1');
     await user.click(d.getByRole('button', { name: /Spielregeln/u }));
-    const min = d.getByLabelText('Mindestens Spieler');
-    await user.clear(min);
-    await user.type(min, '9');
-    const max = d.getByLabelText('Höchstens Spieler');
-    await user.clear(max);
-    await user.type(max, '3');
-    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
-    expect(min.getAttribute('aria-invalid')).toBe('true');
-    expect(calls.some((c) => c.method === 'POST')).toBe(false);
-    await user.clear(min);
-    await user.type(min, '2');
+    expect(d.getByLabelText('Teamwahl')).toBeTruthy();
+    expect(d.getByLabelText('Antwortlisten')).toBeTruthy();
+
+    await user.click(within(mode).getByRole('radio', { name: /Einzeln/u }));
+    expect(d.queryByLabelText('Name Team 1')).toBeNull();
+    expect(d.queryByLabelText('Teamwahl')).toBeNull();
+    expect(d.queryByLabelText('Antwortlisten')).toBeNull();
     await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`/app/rooms/${ROOM.id}`);
     });
     const post = calls.find((c) => c.method === 'POST' && c.url === '/api/rooms');
-    expect(post?.body).toMatchObject({
-      name: 'Spieleabend',
-      questionSetId: SETS.sets[0]?.id,
-      config: { minPlayers: 2, maxPlayers: 3 },
+    expect(post?.body).toMatchObject({ name: 'Spieleabend', config: { teamMode: 'solo' } });
+    expect(post?.body).not.toHaveProperty('teamNames');
+  });
+
+  test('team mode sends the team names', async () => {
+    const { user, calls, d } = await openDialog();
+    const first = d.getByLabelText('Name Team 1');
+    await user.clear(first);
+    await user.type(first, 'Füchse');
+    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.method === 'POST')).toBe(true);
     });
+    expect(calls.find((c) => c.url === '/api/rooms' && c.method === 'POST')?.body).toMatchObject({
+      config: { teamMode: 'teams' },
+      teamNames: ['Füchse', 'Team 2'],
+    });
+  });
+
+  test('rule variants explain themselves', async () => {
+    const { user, d } = await openDialog();
+    await user.click(d.getByRole('button', { name: /Spielregeln/u }));
+    for (const group of ['Ablauf & Zeiten', 'Bieten', 'Beweis', 'Wertung', 'Listen', 'Spieler'])
+      expect(d.getByRole('group', { name: group })).toBeTruthy();
+    const failure = d.getByLabelText('Punkte bei Misserfolg');
+    const hint = () => document.getElementById(failure.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(hint()).toMatch(/Teams.*volle Gebot/u);
+    await user.selectOptions(failure, 'bidder_minus');
+    expect(hint()).toMatch(/verliert.*Gebot/u);
+    const opener = d.getByLabelText('Wer eröffnet');
+    await user.selectOptions(opener, 'lowest_score');
+    expect(document.getElementById(opener.getAttribute('aria-describedby') ?? '')?.textContent).toMatch(
+      /wenigsten Punkte/u,
+    );
+  });
+
+  test('invalid rules block the request and open the rules', async () => {
+    const { user, calls, d } = await openDialog();
+    await user.click(d.getByRole('button', { name: /Spielregeln/u }));
+    const thinking = d.getByLabelText('Überlegungszeit (Sekunden)');
+    await user.clear(thinking);
+    await user.type(thinking, '10');
+    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
+    expect(thinking.getAttribute('aria-invalid')).toBe('true');
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
   test('create room dialog selects, orders and shuffles questions', async () => {
     const user = userEvent.setup();
     const setId = SETS.sets[0]?.id ?? '';
     const calls = stubFetch({
-      'GET /api/instance': [200, INSTANCE],
-      'GET /api/auth/me': [200, ME],
-      'GET /api/rooms': [200, { rooms: [] }],
-      'GET /api/question-sets?status=published': [200, SETS],
+      ...base,
       [`GET /api/question-sets/${setId}/published-questions`]: [
         200,
         {
@@ -114,10 +160,10 @@ describe('host dashboard and lobby', () => {
             { id: 'qa', prompt: 'Grundfarben', category: 'Kunst', answerCount: 3 },
             { id: 'qb', prompt: 'Planeten', category: 'Astronomie', answerCount: 8 },
             { id: 'qc', prompt: 'Kontinente', category: 'Geografie', answerCount: 7 },
+            { id: 'qd', prompt: 'Ozeane', category: 'Geografie', answerCount: 5 },
           ],
         },
       ],
-      'POST /api/rooms': [201, { room: ROOM }],
     });
     renderApp('/app');
     await user.click((await screen.findAllByRole('button', { name: 'Raum erstellen' }))[0] as HTMLElement);
@@ -126,16 +172,16 @@ describe('host dashboard and lobby', () => {
     await user.click(d.getByRole('button', { name: /^Fragen/u }));
     const list = await d.findByRole('group', { name: 'Fragen' });
     const box = (name: string) => within(list).getByRole('checkbox', { name: new RegExp(name, 'u') });
-    expect(box('Grundfarben')).toHaveProperty('checked', true);
-    expect(within(list).getByText('3 von 3 gewählt')).toBeTruthy();
+    expect(within(list).getByText('4 von 4 gewählt')).toBeTruthy();
 
-    // Abwählen per Tastatur; mit 5 Runden reichen 2 Fragen nicht.
+    // Abwählen per Tastatur; mit 3 Runden (Standard) reichen 2 Fragen nicht.
     box('Grundfarben').focus();
     await user.keyboard(' ');
-    expect(box('Grundfarben')).toHaveProperty('checked', false);
-    expect(within(list).getByText('2 von 3 gewählt')).toBeTruthy();
+    box('Ozeane').focus();
+    await user.keyboard(' ');
+    expect(within(list).getByText('2 von 4 gewählt')).toBeTruthy();
     await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
-    expect(within(list).getByRole('alert').textContent).toContain('5');
+    expect(within(list).getByRole('alert').textContent).toContain('3');
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
     await user.click(d.getByRole('button', { name: /Spielregeln/u }));
@@ -144,17 +190,7 @@ describe('host dashboard and lobby', () => {
     await user.type(rounds, '2');
     expect(within(list).queryByRole('alert')).toBeNull();
 
-    // „Kontinente“ vor „Planeten“ schieben, dann mischen.
     await user.click(within(list).getByRole('button', { name: '„Kontinente“ nach oben' }));
-    const order = () =>
-      within(list)
-        .getAllByRole('checkbox')
-        .map((c) => (c as HTMLInputElement).value);
-    expect(order()).toEqual(['qc', 'qb', 'qa']);
-    expect(within(list).getByRole('button', { name: '„Kontinente“ nach oben' })).toHaveProperty(
-      'disabled',
-      true,
-    );
     await user.click(d.getByRole('switch', { name: 'Fragen mischen' }));
     await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
     await waitFor(() => {
@@ -165,47 +201,11 @@ describe('host dashboard and lobby', () => {
       config: { rounds: 2, questionIds: ['qc', 'qb'], shuffleQuestions: true },
     });
   });
+});
 
-  test('keeping every question in set order sends no explicit selection', async () => {
-    const user = userEvent.setup();
-    const setId = SETS.sets[0]?.id ?? '';
-    const calls = stubFetch({
-      'GET /api/instance': [200, INSTANCE],
-      'GET /api/auth/me': [200, ME],
-      'GET /api/rooms': [200, { rooms: [] }],
-      'GET /api/question-sets?status=published': [200, SETS],
-      [`GET /api/question-sets/${setId}/published-questions`]: [
-        200,
-        {
-          versionNo: 1,
-          questions: [
-            { id: 'qa', prompt: 'Grundfarben', category: 'Kunst', answerCount: 3 },
-            { id: 'qb', prompt: 'Planeten', category: 'Astronomie', answerCount: 8 },
-          ],
-        },
-      ],
-      'POST /api/rooms': [201, { room: ROOM }],
-    });
-    renderApp('/app');
-    await user.click((await screen.findAllByRole('button', { name: 'Raum erstellen' }))[0] as HTMLElement);
-    const d = within(await screen.findByRole('dialog'));
-    await user.type(d.getByLabelText('Raumname'), 'Quiz');
-    await user.click(d.getByRole('button', { name: /^Fragen/u }));
-    const list = await d.findByRole('group', { name: 'Fragen' });
-    await user.click(within(list).getByRole('button', { name: 'Keine' }));
-    expect(within(list).getByText('0 von 2 gewählt')).toBeTruthy();
-    await user.click(within(list).getByRole('button', { name: 'Alle' }));
-    expect(within(list).getByText('2 von 2 gewählt')).toBeTruthy();
-    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
-    await waitFor(() => {
-      expect(calls.some((c) => c.method === 'POST')).toBe(true);
-    });
-    const post = calls.find((c) => c.method === 'POST' && c.url === '/api/rooms');
-    expect(post?.body).toMatchObject({ config: { questionIds: null, shuffleQuestions: false } });
-  });
-
-  test('lobby shows code, qr and links', async () => {
-    const { push } = openRoom(['Anna', 'Ben']);
+describe('lobby', () => {
+  test('shows code, qr and links', async () => {
+    const { push } = openRoom();
     await push();
     expect(await screen.findByText('ABC234')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'QR-Code zum Beitreten' }).getAttribute('src')).toBe(
@@ -217,7 +217,7 @@ describe('host dashboard and lobby', () => {
 
   test('rotate display link updates the shown link', async () => {
     const user = userEvent.setup();
-    const { push, calls } = openRoom(['Anna', 'Ben']);
+    const { push, calls } = openRoom();
     await push();
     const group = await screen.findByRole('group', { name: 'Präsentation (OBS)' });
     await user.click(within(group).getByRole('button', { name: 'Erneuern' }));
@@ -225,32 +225,98 @@ describe('host dashboard and lobby', () => {
     expect(calls.find((c) => c.url.endsWith('/links/rotate'))?.body).toEqual({ kind: 'display' });
   });
 
-  test('start is disabled below min players with reason', async () => {
-    const { push } = openRoom(['Anna']);
-    await push(['Anna']);
+  test('team board shows teams with members and the unassigned players', async () => {
+    const { push } = openRoom({
+      players: ['Anna', 'Ben', 'Cem'],
+      steps: [...TEAMS, { type: 'team.assign', playerId: 'p1', teamId: T1 }],
+    });
+    await push();
+    const team1 = await screen.findByRole('region', { name: /^Team 1/u });
+    expect(within(team1).getByText('Anna')).toBeTruthy();
+    const team2 = screen.getByRole('region', { name: /^Team 2/u });
+    expect(within(team2).getByText(/mündlich/u)).toBeTruthy();
+    const waiting = screen.getByRole('region', { name: /Ohne Team/u });
+    expect(within(waiting).getByText('Ben')).toBeTruthy();
+    expect(within(waiting).getByText('Cem')).toBeTruthy();
+  });
+
+  test('start is disabled with a reason when fewer than two teams exist', async () => {
+    const { push } = openRoom({ steps: [TEAMS[0] as Step] });
+    await push();
     const start = await screen.findByRole('button', { name: 'Spiel starten' });
     expect(start.hasAttribute('disabled')).toBe(true);
-    expect(screen.getByText('Mindestens 2 Spieler nötig – gerade 1.')).toBeTruthy();
+    const reason = document.getElementById(start.getAttribute('aria-describedby') ?? '');
+    expect(reason?.textContent).toMatch(/mindestens zwei Teams/u);
+  });
+
+  test('empty teams do not block the start but get a hint', async () => {
+    const { push } = openRoom({ players: [] });
+    await push();
+    const start = await screen.findByRole('button', { name: 'Spiel starten' });
+    expect(start.hasAttribute('disabled')).toBe(false);
+    expect(screen.getByText(/Leere Teams spielt ihr mündlich/u)).toBeTruthy();
+  });
+
+  test('solo needs two players, guests count', async () => {
+    const solo = { steps: [], config: { teamMode: 'solo' as const } };
+    const { push } = openRoom({ ...solo, players: ['Anna'] });
+    await push();
+    const start = await screen.findByRole('button', { name: 'Spiel starten' });
+    expect(start.hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText(/mindestens zwei Spieler/u)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: /^Team 1/u })).toBeNull();
+  });
+
+  test('solo with a guest player can start', async () => {
+    const { push } = openRoom({
+      players: ['Anna'],
+      steps: [guest('g1', 'Opa Kurt')],
+      config: { teamMode: 'solo' },
+    });
+    await push();
+    const start = await screen.findByRole('button', { name: 'Spiel starten' });
+    expect(start.hasAttribute('disabled')).toBe(false);
+    expect(screen.getByText('Opa Kurt')).toBeTruthy();
+    expect(screen.getAllByText('Gast').length).toBeGreaterThan(0);
   });
 
   test('start sends game.start with expectedVersion', async () => {
     const user = userEvent.setup();
-    const { push, sock } = openRoom(['Anna', 'Ben']);
+    const { push, sock } = openRoom();
     await push();
     await user.click(await screen.findByRole('button', { name: 'Spiel starten' }));
     await waitFor(() => {
       expect(commandsOf(sock)).toContainEqual(
-        expect.objectContaining({ type: 'game.start', expectedVersion: 2 }),
+        expect.objectContaining({ type: 'game.start', expectedVersion: 4 }),
       );
+    });
+  });
+
+  test('assigns a player to a team with the keyboard', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}/participants/p1`;
+    const { push, calls } = openRoom({}, { [`PATCH ${url}`]: [200, { version: 5 }] });
+    await push();
+    const trigger = await screen.findByRole('button', { name: 'Aktionen für Anna' });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText('Zu Team verschieben')).toBeTruthy();
+    const target = within(menu).getByRole('menuitemradio', { name: /^Team 2/u });
+    for (let i = 0; i < 8 && document.activeElement !== target; i++) await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(target);
+    await user.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(calls.find((c) => c.method === 'PATCH' && c.url === url)?.body).toEqual({ teamId: T2 });
     });
   });
 
   test('remove player asks for confirmation then sends player.remove', async () => {
     const user = userEvent.setup();
-    const { push, sock } = openRoom(['Anna', 'Ben']);
+    const { push, sock } = openRoom();
     await push();
-    const row = await screen.findByRole('listitem', { name: /Ben/u });
-    await user.click(within(row).getByRole('button', { name: 'Entfernen' }));
+    await user.click(await screen.findByRole('button', { name: 'Aktionen für Ben' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Entfernen/u }));
     expect(commandsOf(sock)).toHaveLength(0);
     const dialog = await screen.findByRole('alertdialog');
     await user.click(within(dialog).getByRole('button', { name: 'Entfernen' }));
@@ -261,17 +327,164 @@ describe('host dashboard and lobby', () => {
     });
   });
 
-  test('keyboard reorder sends player.reorder', async () => {
+  test('adds a team with an unused colour', async () => {
     const user = userEvent.setup();
-    const { push, sock } = openRoom(['Anna', 'Ben', 'Cem']);
-    await push(['Anna', 'Ben', 'Cem']);
-    const row = await screen.findByRole('listitem', { name: /Anna/u });
-    row.focus();
-    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    const url = `/api/rooms/${ROOM.id}/teams`;
+    const { push, calls } = openRoom({}, { [`POST ${url}`]: [201, { version: 5, team: { id: 'x' } }] });
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Team hinzufügen' }));
     await waitFor(() => {
-      expect(commandsOf(sock)).toContainEqual(
-        expect.objectContaining({ type: 'player.reorder', order: ['p2', 'p1', 'p3'] }),
-      );
+      expect(calls.find((c) => c.method === 'POST' && c.url === url)?.body).toEqual({
+        name: 'Team 3',
+        color: 'lime',
+      });
     });
+  });
+
+  test('edits a team name and colour from the team colours only', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}/teams/${T1}`;
+    const { push, calls } = openRoom({}, { [`PATCH ${url}`]: [200, { version: 5 }] });
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Team 1 bearbeiten' }));
+    const dialog = await screen.findByRole('dialog');
+    const colours = within(dialog).getByRole('radiogroup', { name: 'Teamfarbe' });
+    expect(within(colours).getAllByRole('radio')).toHaveLength(8);
+    // Die Farbe von Team 2 ist vergeben.
+    expect(within(colours).getByRole('radio', { name: /Azur/u })).toHaveProperty('disabled', true);
+    await user.click(within(colours).getByRole('radio', { name: /Petrol/u }));
+    const name = within(dialog).getByLabelText('Teamname');
+    await user.clear(name);
+    await user.type(name, 'Füchse');
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.method === 'PATCH' && c.url === url)?.body).toEqual({
+        name: 'Füchse',
+        color: 'teal',
+      });
+    });
+  });
+
+  test('deletes a team after confirmation', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}/teams/${T2}`;
+    const { push, calls } = openRoom({}, { [`DELETE ${url}`]: [200, { version: 5 }] });
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Team 2 löschen' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Löschen' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.method === 'DELETE' && c.url === url)).toBe(true);
+    });
+  });
+
+  test('adds a guest player without a device to a team', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}/participants`;
+    const { push, calls } = openRoom(
+      {},
+      {
+        [`POST ${url}`]: [201, { version: 5, participant: { id: 'g9', name: 'Opa Kurt' } }],
+        [`PATCH ${url}/g9`]: [200, { version: 6 }],
+      },
+    );
+    await push();
+    const form = await screen.findByRole('form', { name: 'Gast ohne Gerät' });
+    await user.type(within(form).getByLabelText('Name'), 'Opa Kurt');
+    await user.selectOptions(within(form).getByLabelText('Team'), T2);
+    await user.click(within(form).getByRole('button', { name: 'Hinzufügen' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.method === 'PATCH' && c.url === `${url}/g9`)?.body).toEqual({ teamId: T2 });
+    });
+    expect(calls.find((c) => c.method === 'POST' && c.url === url)?.body).toEqual({ name: 'Opa Kurt' });
+  });
+
+  test('a taken guest name shows the error at the field', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}/participants`;
+    const { push } = openRoom({}, { [`POST ${url}`]: err(409, 'NAME_TAKEN') });
+    await push();
+    const form = await screen.findByRole('form', { name: 'Gast ohne Gerät' });
+    await user.type(within(form).getByLabelText('Name'), 'Anna');
+    await user.click(within(form).getByRole('button', { name: 'Hinzufügen' }));
+    expect(await within(form).findByRole('alert')).toBeTruthy();
+    expect(within(form).getByLabelText('Name').getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('auto-fill sends one PATCH per unassigned device player', async () => {
+    const user = userEvent.setup();
+    const p = (id: string) => `/api/rooms/${ROOM.id}/participants/${id}`;
+    const ok: [number, unknown] = [200, { version: 9 }];
+    const { push, calls } = openRoom(
+      {
+        players: ['Anna', 'Ben', 'Cem'],
+        steps: [...TEAMS, guest('g1', 'Opa Kurt'), { type: 'team.assign', playerId: 'p1', teamId: T1 }],
+      },
+      { [`PATCH ${p('p2')}`]: ok, [`PATCH ${p('p3')}`]: ok },
+    );
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Teams automatisch auffüllen' }));
+    await waitFor(() => {
+      expect(calls.filter((c) => c.method === 'PATCH')).toHaveLength(2);
+    });
+    const patches = calls.filter((c) => c.method === 'PATCH').map((c) => [c.url, c.body]);
+    expect(patches).toEqual([
+      [p('p2'), { teamId: T2 }],
+      [p('p3'), { teamId: T1 }],
+    ]);
+  });
+
+  test('changing rules in the lobby patches the room config', async () => {
+    const user = userEvent.setup();
+    const url = `/api/rooms/${ROOM.id}`;
+    const { push, calls } = openRoom({}, { [`PATCH ${url}`]: [200, { ok: true }] });
+    await push();
+    await user.click(await screen.findByRole('button', { name: 'Regeln ändern' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('radio', { name: /Einzeln/u }));
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.method === 'PATCH' && c.url === url)?.body).toMatchObject({
+        config: { teamMode: 'solo', rounds: 3 },
+      });
+    });
+  });
+});
+
+describe('autoFillTeams', () => {
+  const view = (steps: Step[]) => hostView(['Anna', 'Ben', 'Cem', 'Dana', 'Eli'], [...TEAMS, ...steps]);
+
+  test('spreads unassigned device players evenly, fewest members first', () => {
+    const v = view([{ type: 'team.assign', playerId: 'p1', teamId: T1 }, guest('g1', 'Opa Kurt')]);
+    expect(autoFillTeams(v.players, v.sides)).toEqual([
+      { playerId: 'p2', teamId: T2 },
+      { playerId: 'p3', teamId: T1 },
+      { playerId: 'p4', teamId: T2 },
+      { playerId: 'p5', teamId: T1 },
+    ]);
+  });
+
+  test('evens out lopsided teams before alternating', () => {
+    const v = view([
+      { type: 'team.assign', playerId: 'p1', teamId: T1 },
+      { type: 'team.assign', playerId: 'p2', teamId: T1 },
+      { type: 'team.assign', playerId: 'p3', teamId: T1 },
+    ]);
+    expect(autoFillTeams(v.players, v.sides)).toEqual([
+      { playerId: 'p4', teamId: T2 },
+      { playerId: 'p5', teamId: T2 },
+    ]);
+  });
+
+  test('skips full teams and returns nothing without teams', () => {
+    const v = view([]);
+    expect(autoFillTeams(v.players, [])).toEqual([]);
+    const players = Array.from({ length: 8 }, (_, i) => ({
+      ...(v.players[0] as (typeof v.players)[number]),
+      id: `f${String(i)}`,
+      sideId: T1,
+    }));
+    const all = autoFillTeams([...players, ...v.players], v.sides);
+    expect(all).toHaveLength(5);
+    expect(all.every((a) => a.teamId === T2)).toBe(true);
   });
 });

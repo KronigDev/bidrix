@@ -56,98 +56,271 @@
       "spareHint": "Questions beyond the number of rounds serve as replacements when skipping and for a tiebreak.",
       "shuffle": "Shuffle questions",
       "shuffleHint": "Random order, fixed when the game starts."
-    }
+    },
+    "mode": "Play as",
+    "teamName": "Name team {{n}}",
+    "teamNamesHint": "Add more teams in the lobby.",
+    "teamNamesDistinct": "Team names must be different."
   },
   "config": {
     "groups": {
-      "mode": "Mode & rounds",
-      "time": "Time",
-      "points": "Points",
-      "flow": "Flow",
-      "display": "Display",
+      "flow": "Flow & time",
+      "bidding": "Bidding",
+      "proof": "Proof",
+      "scoring": "Scoring",
+      "lists": "Lists",
       "players": "Players"
     },
-    "mode": "Game mode",
-    "modes": {
-      "classic": "Classic – a hit keeps the turn",
-      "round_robin": "Round robin – every answer passes on",
-      "ranking": "Ranking – position counts"
+    "teamMode": "Play as",
+    "teamModes": {
+      "teams": {
+        "label": "Teams",
+        "hint": "Teams bid together and share their points."
+      },
+      "solo": {
+        "label": "Solo",
+        "hint": "Every player is a side of their own."
+      }
     },
     "rounds": "Rounds",
+    "seconds": "{{n}} s",
+    "unlimited": "No time limit",
     "thinkingSeconds": "Thinking time (seconds)",
-    "answerSeconds": "Answer time (seconds)",
-    "unlimited": "Unlimited",
-    "timeoutBehavior": "When time runs out",
-    "timeout": {
-      "auto": "Count as wrong automatically",
-      "manual": "Host decides"
-    },
+    "thinkingHint": "30 to 1800 seconds.",
     "autoEndThinking": "Thinking ends when everyone is done",
     "lockNotesAfterThinking": "Lock lists after thinking",
-    "pointsPerAnswer": "Points per correct answer",
-    "wrongPenalty": "Penalty per wrong answer",
-    "rankScoring": "Scoring by rank",
-    "rank": {
-      "flat": "Same for every position",
-      "ascending": "Points = position (lower positions score more)",
-      "descending": "Top positions score more"
-    },
+    "lockNotesHint": "Nobody can add anything afterwards.",
     "tieBreak": "On a tie",
     "tie": {
-      "shared": "Share the place",
-      "tiebreak_round": "Tiebreak round"
+      "shared": {
+        "label": "Share the win",
+        "hint": "Everyone tied at the top wins together."
+      },
+      "tiebreak_round": {
+        "label": "Tiebreak round",
+        "hint": "A reserve question decides between the tied sides."
+      }
     },
-    "maxWrongPerTurn": "Wrong attempts per turn",
-    "duplicateBehavior": "For an answer already given",
-    "duplicate": {
-      "next": "Next player's turn",
-      "retry": "One more try"
+    "openerRule": "Who opens",
+    "opener": {
+      "rotate": {
+        "label": "In turn",
+        "hint": "Each round the next side opens."
+      },
+      "lowest_score": {
+        "label": "Whoever trails",
+        "hint": "The side with the fewest points opens."
+      },
+      "random": {
+        "label": "Random",
+        "hint": "A draw decides who opens."
+      },
+      "host": {
+        "label": "Host picks",
+        "hint": "You choose who opens before each bidding round."
+      }
     },
-    "turnOrder": "Turn order",
-    "order": {
-      "manual": "Manual",
-      "random": "Random",
-      "join": "By join order",
-      "rotate": "Rotating",
-      "score": "By score"
+    "minBid": "Minimum bid",
+    "minBidHint": "The opening bid must be at least this high.",
+    "bidIncrement": "Raise by at least",
+    "bidIncrementHint": "Every new bid is at least this much above the last.",
+    "maxBid": "Maximum bid",
+    "maxBidOptions": {
+      "answer_count": {
+        "label": "Length of the list",
+        "hint": "Nobody can bid more than there are answers; bidding them all ends the bidding at once."
+      },
+      "unlimited": {
+        "label": "Unlimited",
+        "hint": "Bids above the list length are allowed – they are bound to fail."
+      }
     },
-    "maxAttemptsPerRound": "Maximum attempts per round",
-    "maxAttemptsHint": "Leave empty for unlimited.",
-    "disconnectBehavior": "When the active player disconnects",
-    "disconnect": {
-      "wait": "Wait",
-      "skip": "Skip after 15 s"
+    "bidSeconds": "Bid time per turn (seconds)",
+    "bidSecondsHint": "5 to 300 seconds.",
+    "bidTimeoutBehavior": "When bid time runs out",
+    "bidTimeout": {
+      "pass": {
+        "label": "Side passes",
+        "hint": "A side that doesn't bid in time drops out. For the opening bid, you decide."
+      },
+      "manual": {
+        "label": "Host decides",
+        "hint": "Time runs out, but you enter the bid or pass yourself."
+      }
     },
-    "fuzzyThreshold": "Typo tolerance",
-    "fuzzyHint": "0.5 = lenient, 1 = exact.",
-    "showAnswerCount": "Show the number of answers sought",
+    "proofSeconds": "Proof time (seconds)",
+    "proofSecondsHint": "Total time for the proof, 30 to 1800 seconds.",
+    "proofTimeoutBehavior": "When proof time runs out",
+    "proofTimeout": {
+      "fail": {
+        "label": "Failed",
+        "hint": "The bidding side did not make its bid."
+      },
+      "manual": {
+        "label": "Host decides",
+        "hint": "You end the proof yourself as success or failure."
+      }
+    },
+    "maxStrikes": "Strikes until failure",
+    "maxStrikesHint": "The original: 3 wrong answers.",
+    "duplicateIsStrike": "A repeated answer counts as a strike",
+    "duplicateIsStrikeHint": "Otherwise an answer already given has no effect.",
+    "endProofAtTarget": "Proof ends when the bid is reached",
+    "endProofAtTargetHint": "Off: keep going until you end it – for extra points.",
     "showWrongAnswersPublicly": "Show wrong answers publicly",
-    "minPlayers": "Minimum players",
+    "fuzzyThreshold": "Typo tolerance",
+    "fuzzyHint": "0.5 = lenient, 1 = exact. You still check every suggestion.",
+    "successPoints": "Points on success",
+    "success": {
+      "bid": {
+        "label": "The bid",
+        "hint": "The bidding side gets exactly its bid."
+      },
+      "bid_plus_extra": {
+        "label": "Bid plus extras",
+        "hint": "Every further correct answer after the bid is worth one more point."
+      }
+    },
+    "failurePoints": "Points on failure",
+    "failure": {
+      "auto": {
+        "label": "By play mode",
+        "hint": "Teams: every opposing side gets the full bid. Solo: each gets half the bid (rounded down)."
+      },
+      "opponents_full": {
+        "label": "Opponents: full bid",
+        "hint": "Every other side gets the full bid."
+      },
+      "opponents_half": {
+        "label": "Opponents: half bid",
+        "hint": "Every other side gets half the bid (rounded down)."
+      },
+      "none": {
+        "label": "No points",
+        "hint": "Nobody scores – the chance is simply gone."
+      },
+      "bidder_minus": {
+        "label": "Bidder loses",
+        "hint": "The bidding side loses its bid; the others get nothing."
+      }
+    },
+    "listMode": "Answer lists",
+    "listModes": {
+      "private_and_team": {
+        "label": "Own and team list",
+        "hint": "Everyone keeps notes, plus one shared team list."
+      },
+      "team_only": {
+        "label": "Team list only",
+        "hint": "The team writes in one shared list."
+      },
+      "private_only": {
+        "label": "Own lists only",
+        "hint": "Everyone keeps their own notes, no shared list."
+      }
+    },
+    "showAnswerCount": "Show the length of the answer list",
+    "showAnswerCountHint": "“Top 30” is what bids are based on – turn off for experts only.",
+    "teamSelection": "Team choice",
+    "teamSelections": {
+      "players": {
+        "label": "Players choose",
+        "hint": "Players pick a team in the lobby; you can still move them."
+      },
+      "host": {
+        "label": "Host assigns",
+        "hint": "Only you assign players to teams."
+      }
+    },
     "maxPlayers": "Maximum players",
     "allowLateJoin": "Allow late joining",
+    "allowLateJoinHint": "Teams only: newcomers join the running game without a team until they get one.",
     "edit": "Change rules",
-    "summary": "{{rounds}} rounds · {{mode}} · thinking {{thinking}} · answering {{answer}}"
+    "editTitle": "Change rules",
+    "editHint": "Changes apply to this lobby right away.",
+    "saved": "Rules saved",
+    "summary": {
+      "rounds_one": "{{count}} round",
+      "rounds_other": "{{count}} rounds",
+      "thinking": "thinking {{time}}",
+      "strikes": "{{count}} strikes",
+      "min": "{{n}} min"
+    }
   },
   "lobby": {
+    "teams": "Teams",
+    "teamsCount_one": "{{count}} team",
+    "teamsCount_other": "{{count}} teams",
     "players": "Players",
-    "playersCount": "{{count}} of at most {{max}}",
+    "playersCount": "{{count}} players, at most {{max}}",
     "noPlayers": "Nobody here yet",
-    "noPlayersBody": "Share the code or the QR code. Players appear here as soon as they join.",
+    "noPlayersBody": "Share the code or the QR code. Players appear here as soon as they join – or add guests without a device.",
     "ready": "ready",
-    "notReady": "not ready",
     "online": "connected",
     "offline": "disconnected",
-    "rename": "Rename",
+    "guest": "Guest",
+    "guestHint": "Plays without a device – you enter for them.",
+    "actionsFor": "Actions for {{name}}",
+    "moveTo": "Move to team",
+    "noTeam": "No team",
+    "unassigned": "No team",
+    "unassignedEmpty": "Every player has a team.",
+    "unassignedHint": "Drag players into a team or use the menu next to their name.",
+    "dropHere": "Drop here",
+    "emptyTeam": "Nobody yet – plays out loud through the host.",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "teamFull": "Team full",
+    "rename": "Rename …",
     "renameTitle": "Rename player",
     "newName": "New name",
     "remove": "Remove",
+    "removeItem": "Remove …",
     "removeTitle": "Remove {{name}}?",
-    "removeBody": "The player leaves the room immediately and can't rejoin from the same device.",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
-    "reorderHint": "Change the order by dragging or with Alt + arrow keys.",
+    "removeBody": "The player leaves the room immediately and cannot rejoin from the same device.",
+    "addTeam": "Add team",
+    "teamDefault": "Team {{n}}",
+    "teamLimit": "At most {{max}} teams.",
+    "editTeam": "Edit {{name}}",
+    "editTeamTitle": "Edit team",
+    "teamName": "Team name",
+    "teamColor": "Team colour",
+    "colorTaken": "taken by {{name}}",
+    "deleteTeam": "Delete {{name}}",
+    "deleteTeamTitle": "Delete {{name}}?",
+    "deleteTeamBody": "Its members go back to “No team”.",
+    "delete": "Delete",
+    "colors": {
+      "coral": "Coral",
+      "azure": "Azure",
+      "lime": "Lime",
+      "violet": "Violet",
+      "amber": "Amber",
+      "teal": "Teal",
+      "rose": "Rose",
+      "slate": "Slate"
+    },
+    "autoFill": "Fill teams automatically",
+    "autoFillHint_one": "Spreads {{count}} player without a team evenly.",
+    "autoFillHint_other": "Spreads {{count}} players without a team evenly.",
+    "autoFillDone": "Teams filled",
+    "moved": "{{name}} → {{team}}",
+    "guestForm": "Guest without a device",
+    "guestFormHint": "For anyone playing without a phone. You enter their bids and answers.",
+    "guestName": "Name",
+    "guestTeam": "Team",
+    "guestAdd": "Add",
+    "guestAdded": "{{name}} is in",
     "start": "Start game",
-    "startBlocked": "At least {{min}} players needed – currently {{count}}.",
+    "startNeedsTeams": "Starting needs at least two teams.",
+    "startNeedsPlayers": "Starting needs at least two players – currently {{count}}.",
+    "emptyTeamsHint": "Empty teams play out loud: you enter their bids and answers at the control desk.",
+    "unassignedWarning_one": "{{count}} player has no team yet and won't play.",
+    "unassignedWarning_other": "{{count}} players have no team yet and won't play.",
+    "mode": {
+      "teams": "Teams",
+      "solo": "Solo"
+    },
     "invite": "Invite",
     "code": "Room code",
     "joinUrl": "Join link",
@@ -163,7 +336,7 @@
     "rotated": "New link created – the old one no longer works.",
     "access": "Access",
     "locked": "Lock room",
-    "lockedHint": "Locked: nobody can join anymore.",
+    "lockedHint": "Locked: nobody can join.",
     "pin": "PIN",
     "pinSet": "PIN set",
     "pinNone": "No PIN",
@@ -172,8 +345,7 @@
     "closeRoom": "Close room",
     "closeTitle": "Close room?",
     "closeBody": "All connections are dropped. A running game ends without scoring.",
-    "rules": "Rules",
-    "set": "Question set"
+    "rules": "Rules"
   },
   "room": {
     "back": "Back to overview",

@@ -56,98 +56,271 @@
       "spareHint": "Fragen über die Rundenzahl hinaus dienen als Ersatz beim Überspringen und für ein Stechen.",
       "shuffle": "Fragen mischen",
       "shuffleHint": "Zufällige Reihenfolge, festgelegt beim Spielstart."
-    }
+    },
+    "mode": "Spielweise",
+    "teamName": "Name Team {{n}}",
+    "teamNamesHint": "Weitere Teams legst du in der Lobby an.",
+    "teamNamesDistinct": "Die Teamnamen müssen verschieden sein."
   },
   "config": {
     "groups": {
-      "mode": "Modus & Runden",
-      "time": "Zeit",
-      "points": "Punkte",
-      "flow": "Ablauf",
-      "display": "Anzeige",
+      "flow": "Ablauf & Zeiten",
+      "bidding": "Bieten",
+      "proof": "Beweis",
+      "scoring": "Wertung",
+      "lists": "Listen",
       "players": "Spieler"
     },
-    "mode": "Spielmodus",
-    "modes": {
-      "classic": "Klassisch – wer trifft, bleibt dran",
-      "round_robin": "Reihum – jede Antwort wechselt",
-      "ranking": "Rangliste – Platz zählt"
+    "teamMode": "Spielweise",
+    "teamModes": {
+      "teams": {
+        "label": "Teams",
+        "hint": "Teams bieten gemeinsam und teilen sich die Punkte."
+      },
+      "solo": {
+        "label": "Einzeln",
+        "hint": "Jeder Spieler ist eine eigene Partei."
+      }
     },
     "rounds": "Runden",
+    "seconds": "{{n}} s",
+    "unlimited": "Ohne Zeitlimit",
     "thinkingSeconds": "Überlegungszeit (Sekunden)",
-    "answerSeconds": "Antwortzeit (Sekunden)",
-    "unlimited": "Unbegrenzt",
-    "timeoutBehavior": "Bei Zeitablauf",
-    "timeout": {
-      "auto": "Automatisch als falsch werten",
-      "manual": "Moderation entscheidet"
-    },
+    "thinkingHint": "30 bis 1800 Sekunden.",
     "autoEndThinking": "Überlegen endet, wenn alle fertig sind",
     "lockNotesAfterThinking": "Listen nach dem Überlegen sperren",
-    "pointsPerAnswer": "Punkte je richtiger Antwort",
-    "wrongPenalty": "Abzug je falscher Antwort",
-    "rankScoring": "Wertung nach Rang",
-    "rank": {
-      "flat": "Gleich für alle Plätze",
-      "ascending": "Punkte = Platz (hintere Plätze bringen mehr)",
-      "descending": "Vordere Plätze bringen mehr"
-    },
+    "lockNotesHint": "Danach kann niemand mehr nachtragen.",
     "tieBreak": "Bei Gleichstand",
     "tie": {
-      "shared": "Platz teilen",
-      "tiebreak_round": "Stechrunde"
+      "shared": {
+        "label": "Sieg teilen",
+        "hint": "Alle Punktgleichen an der Spitze gewinnen gemeinsam."
+      },
+      "tiebreak_round": {
+        "label": "Stechrunde",
+        "hint": "Eine Reservefrage entscheidet zwischen den Punktgleichen."
+      }
     },
-    "maxWrongPerTurn": "Falsche Versuche pro Zug",
-    "duplicateBehavior": "Bei bereits genannter Antwort",
-    "duplicate": {
-      "next": "Nächster ist dran",
-      "retry": "Noch ein Versuch"
+    "openerRule": "Wer eröffnet",
+    "opener": {
+      "rotate": {
+        "label": "Reihum",
+        "hint": "Jede Runde eröffnet die nächste Partei."
+      },
+      "lowest_score": {
+        "label": "Wer hinten liegt",
+        "hint": "Die Partei mit den wenigsten Punkten eröffnet."
+      },
+      "random": {
+        "label": "Zufällig",
+        "hint": "Das Los bestimmt, wer eröffnet."
+      },
+      "host": {
+        "label": "Regie wählt",
+        "hint": "Du bestimmst vor jeder Bietrunde, wer eröffnet."
+      }
     },
-    "turnOrder": "Reihenfolge",
-    "order": {
-      "manual": "Manuell",
-      "random": "Zufällig",
-      "join": "Nach Beitritt",
-      "rotate": "Rotierend",
-      "score": "Nach Punktestand"
+    "minBid": "Mindestgebot",
+    "minBidHint": "Das Eröffnungsgebot muss mindestens so hoch sein.",
+    "bidIncrement": "Erhöhen um mindestens",
+    "bidIncrementHint": "Jedes neue Gebot liegt so viel über dem letzten.",
+    "maxBid": "Höchstgebot",
+    "maxBidOptions": {
+      "answer_count": {
+        "label": "Länge der Liste",
+        "hint": "Mehr als alle Lösungen kann niemand bieten; wer alle bietet, beendet das Bieten sofort."
+      },
+      "unlimited": {
+        "label": "Unbegrenzt",
+        "hint": "Auch Gebote über der Listenlänge sind erlaubt – sie scheitern sicher."
+      }
     },
-    "maxAttemptsPerRound": "Höchstzahl Versuche je Runde",
-    "maxAttemptsHint": "Leer lassen für unbegrenzt.",
-    "disconnectBehavior": "Wenn der aktive Spieler die Verbindung verliert",
-    "disconnect": {
-      "wait": "Warten",
-      "skip": "Nach 15 s überspringen"
+    "bidSeconds": "Bietzeit je Zug (Sekunden)",
+    "bidSecondsHint": "5 bis 300 Sekunden.",
+    "bidTimeoutBehavior": "Wenn die Bietzeit abläuft",
+    "bidTimeout": {
+      "pass": {
+        "label": "Partei passt",
+        "hint": "Wer nicht rechtzeitig bietet, steigt aus. Beim Eröffnen entscheidest du."
+      },
+      "manual": {
+        "label": "Regie entscheidet",
+        "hint": "Die Zeit läuft ab, aber du erfasst Gebot oder Pass selbst."
+      }
     },
+    "proofSeconds": "Beweiszeit (Sekunden)",
+    "proofSecondsHint": "Gesamtzeit für den Beweis, 30 bis 1800 Sekunden.",
+    "proofTimeoutBehavior": "Wenn die Beweiszeit abläuft",
+    "proofTimeout": {
+      "fail": {
+        "label": "Gescheitert",
+        "hint": "Die bietende Partei hat ihr Gebot nicht erfüllt."
+      },
+      "manual": {
+        "label": "Regie entscheidet",
+        "hint": "Du beendest den Beweis selbst als Erfolg oder Misserfolg."
+      }
+    },
+    "maxStrikes": "Kreuze bis zum Scheitern",
+    "maxStrikesHint": "Im Original: 3 falsche Begriffe.",
+    "duplicateIsStrike": "Doppelt genannt zählt als Kreuz",
+    "duplicateIsStrikeHint": "Sonst bleibt ein schon genannter Begriff ohne Folgen.",
+    "endProofAtTarget": "Beweis endet beim Erreichen des Gebots",
+    "endProofAtTargetHint": "Aus: weiter, bis du beendest – für Extrapunkte.",
+    "showWrongAnswersPublicly": "Falsche Begriffe öffentlich zeigen",
     "fuzzyThreshold": "Toleranz für Tippfehler",
-    "fuzzyHint": "0,5 = großzügig, 1 = exakt.",
-    "showAnswerCount": "Anzahl gesuchter Antworten anzeigen",
-    "showWrongAnswersPublicly": "Falsche Antworten öffentlich zeigen",
-    "minPlayers": "Mindestens Spieler",
+    "fuzzyHint": "0,5 = großzügig, 1 = exakt. Vorschläge prüfst du trotzdem selbst.",
+    "successPoints": "Punkte bei Erfolg",
+    "success": {
+      "bid": {
+        "label": "Das Gebot",
+        "hint": "Die bietende Partei bekommt genau ihr Gebot."
+      },
+      "bid_plus_extra": {
+        "label": "Gebot plus Extras",
+        "hint": "Jeder weitere richtige Begriff nach dem Gebot zählt einen Punkt mehr."
+      }
+    },
+    "failurePoints": "Punkte bei Misserfolg",
+    "failure": {
+      "auto": {
+        "label": "Nach Spielweise",
+        "hint": "Teams: jede Gegnerpartei bekommt das volle Gebot. Einzeln: jede bekommt das halbe Gebot (abgerundet)."
+      },
+      "opponents_full": {
+        "label": "Gegner: volles Gebot",
+        "hint": "Jede andere Partei bekommt das volle Gebot."
+      },
+      "opponents_half": {
+        "label": "Gegner: halbes Gebot",
+        "hint": "Jede andere Partei bekommt das halbe Gebot (abgerundet)."
+      },
+      "none": {
+        "label": "Keine Punkte",
+        "hint": "Niemand bekommt etwas – nur die Chance ist weg."
+      },
+      "bidder_minus": {
+        "label": "Bieter verliert",
+        "hint": "Die bietende Partei verliert ihr Gebot; die anderen bekommen nichts."
+      }
+    },
+    "listMode": "Antwortlisten",
+    "listModes": {
+      "private_and_team": {
+        "label": "Eigene und Teamliste",
+        "hint": "Jeder notiert für sich, das Team zusätzlich gemeinsam."
+      },
+      "team_only": {
+        "label": "Nur Teamliste",
+        "hint": "Das Team schreibt in einer gemeinsamen Liste."
+      },
+      "private_only": {
+        "label": "Nur eigene Listen",
+        "hint": "Jeder notiert für sich, ohne gemeinsame Liste."
+      }
+    },
+    "showAnswerCount": "Länge der Lösungsliste zeigen",
+    "showAnswerCountHint": "„Top 30“ ist die Grundlage zum Bieten – aus nur für Profis.",
+    "teamSelection": "Teamwahl",
+    "teamSelections": {
+      "players": {
+        "label": "Spieler wählen selbst",
+        "hint": "Spieler suchen sich in der Lobby ein Team aus; du kannst umsortieren."
+      },
+      "host": {
+        "label": "Regie teilt ein",
+        "hint": "Nur du ordnest Spieler Teams zu."
+      }
+    },
     "maxPlayers": "Höchstens Spieler",
     "allowLateJoin": "Späteres Beitreten erlauben",
+    "allowLateJoinHint": "Nur mit Teams: Neue landen im laufenden Spiel ohne Team, bis sie eines haben.",
     "edit": "Regeln ändern",
-    "summary": "{{rounds}} Runden · {{mode}} · Überlegen {{thinking}} · Antworten {{answer}}"
+    "editTitle": "Regeln ändern",
+    "editHint": "Änderungen gelten sofort für diese Lobby.",
+    "saved": "Regeln gespeichert",
+    "summary": {
+      "rounds_one": "{{count}} Runde",
+      "rounds_other": "{{count}} Runden",
+      "thinking": "Überlegen {{time}}",
+      "strikes": "{{count}} Kreuze",
+      "min": "{{n}} min"
+    }
   },
   "lobby": {
+    "teams": "Teams",
+    "teamsCount_one": "{{count}} Team",
+    "teamsCount_other": "{{count}} Teams",
     "players": "Spieler",
-    "playersCount": "{{count}} von höchstens {{max}}",
+    "playersCount": "{{count}} Spieler, höchstens {{max}}",
     "noPlayers": "Noch niemand da",
-    "noPlayersBody": "Teile den Code oder den QR-Code. Spieler erscheinen hier, sobald sie beitreten.",
+    "noPlayersBody": "Teile den Code oder den QR-Code. Spieler erscheinen hier, sobald sie beitreten – oder du legst Gäste ohne Gerät an.",
     "ready": "bereit",
-    "notReady": "nicht bereit",
     "online": "verbunden",
     "offline": "getrennt",
-    "rename": "Umbenennen",
+    "guest": "Gast",
+    "guestHint": "Spielt ohne Gerät – du erfasst für ihn.",
+    "actionsFor": "Aktionen für {{name}}",
+    "moveTo": "Zu Team verschieben",
+    "noTeam": "Ohne Team",
+    "unassigned": "Ohne Team",
+    "unassignedEmpty": "Alle Spieler haben ein Team.",
+    "unassignedHint": "Ziehe Spieler in ein Team oder nutze das Menü am Namen.",
+    "dropHere": "Hierher ziehen",
+    "emptyTeam": "Noch niemand – spielt mündlich über die Regie.",
+    "members_one": "{{count}} Mitglied",
+    "members_other": "{{count}} Mitglieder",
+    "teamFull": "Team voll",
+    "rename": "Umbenennen …",
     "renameTitle": "Spieler umbenennen",
     "newName": "Neuer Name",
     "remove": "Entfernen",
+    "removeItem": "Entfernen …",
     "removeTitle": "{{name}} entfernen?",
     "removeBody": "Der Spieler verlässt den Raum sofort und kann mit demselben Gerät nicht wieder beitreten.",
-    "moveUp": "Nach oben",
-    "moveDown": "Nach unten",
-    "reorderHint": "Reihenfolge per Ziehen oder mit Alt + Pfeiltasten ändern.",
+    "addTeam": "Team hinzufügen",
+    "teamDefault": "Team {{n}}",
+    "teamLimit": "Höchstens {{max}} Teams.",
+    "editTeam": "{{name}} bearbeiten",
+    "editTeamTitle": "Team bearbeiten",
+    "teamName": "Teamname",
+    "teamColor": "Teamfarbe",
+    "colorTaken": "vergeben an {{name}}",
+    "deleteTeam": "{{name}} löschen",
+    "deleteTeamTitle": "{{name}} löschen?",
+    "deleteTeamBody": "Mitglieder kommen zurück zu „Ohne Team“.",
+    "delete": "Löschen",
+    "colors": {
+      "coral": "Koralle",
+      "azure": "Azur",
+      "lime": "Limette",
+      "violet": "Veilchen",
+      "amber": "Bernstein",
+      "teal": "Petrol",
+      "rose": "Rose",
+      "slate": "Schiefer"
+    },
+    "autoFill": "Teams automatisch auffüllen",
+    "autoFillHint_one": "Verteilt {{count}} Spieler ohne Team gleichmäßig.",
+    "autoFillHint_other": "Verteilt {{count}} Spieler ohne Team gleichmäßig.",
+    "autoFillDone": "Teams aufgefüllt",
+    "moved": "{{name}} → {{team}}",
+    "guestForm": "Gast ohne Gerät",
+    "guestFormHint": "Für alle, die ohne Handy mitspielen. Du erfasst ihre Gebote und Begriffe.",
+    "guestName": "Name",
+    "guestTeam": "Team",
+    "guestAdd": "Hinzufügen",
+    "guestAdded": "{{name}} ist dabei",
     "start": "Spiel starten",
-    "startBlocked": "Mindestens {{min}} Spieler nötig – gerade {{count}}.",
+    "startNeedsTeams": "Für den Start braucht es mindestens zwei Teams.",
+    "startNeedsPlayers": "Für den Start braucht es mindestens zwei Spieler – gerade {{count}}.",
+    "emptyTeamsHint": "Leere Teams spielt ihr mündlich: Du erfasst ihre Gebote und Begriffe am Regiepult.",
+    "unassignedWarning_one": "{{count}} Spieler hat noch kein Team und spielt so nicht mit.",
+    "unassignedWarning_other": "{{count}} Spieler haben noch kein Team und spielen so nicht mit.",
+    "mode": {
+      "teams": "Teams",
+      "solo": "Einzeln"
+    },
     "invite": "Einladen",
     "code": "Raumcode",
     "joinUrl": "Beitrittslink",
@@ -172,8 +345,7 @@
     "closeRoom": "Raum schließen",
     "closeTitle": "Raum schließen?",
     "closeBody": "Alle Verbindungen werden getrennt. Ein laufendes Spiel endet ohne Wertung.",
-    "rules": "Regeln",
-    "set": "Fragenset"
+    "rules": "Regeln"
   },
   "room": {
     "back": "Zur Übersicht",

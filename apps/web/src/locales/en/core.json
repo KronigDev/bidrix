@@ -106,6 +106,14 @@
     "NOTHING_TO_UNDO": "There is nothing to undo.",
     "NOT_ENOUGH_PLAYERS": "At least two players are needed.",
     "NOT_YOUR_TURN": "It's not your turn.",
-    "NOTES_LOCKED": "Notes are currently locked."
+    "NOTES_LOCKED": "Notes are currently locked.",
+    "NOT_ENOUGH_SIDES": "At least two teams or players are needed.",
+    "TEAM_LIMIT": "The limit for teams or team members has been reached.",
+    "SIDES_FROZEN": "Teams are fixed once the game has started.",
+    "BID_TOO_LOW": "The bid is too low.",
+    "BID_TOO_HIGH": "The bid is higher than allowed.",
+    "BID_STEP": "The bid must rise by at least the minimum step.",
+    "MUST_OPEN": "The opening side has to bid – passing isn't possible here.",
+    "NOT_ON_SIDE": "You are not on a side in this game."
   }
 }

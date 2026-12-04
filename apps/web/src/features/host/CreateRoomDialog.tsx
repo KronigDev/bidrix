@@ -8,7 +8,7 @@ import { api } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { Button, Dialog, Field, Input, Select, Switch } from '../../ui/index.ts';
 import { FormAlert } from '../public/AuthPanel.tsx';
-import { ConfigForm, validateConfig, type ConfigErrors } from './ConfigForm.tsx';
+import { ConfigForm, ModeChoice, validateConfig, type ConfigErrors } from './ConfigForm.tsx';
 import {
   ALL_QUESTIONS,
   normalizeChoice,
@@ -46,7 +46,12 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [questionsOpen, setQuestionsOpen] = useState(false);
   const [choice, setChoice] = useState<QuestionChoice>(ALL_QUESTIONS);
-  const [formErr, setFormErr] = useState<{ name?: string; pin?: string }>({});
+  const [teamNames, setTeamNames] = useState<[string, string]>(() => [
+    t('lobby.teamDefault', { n: 1 }),
+    t('lobby.teamDefault', { n: 2 }),
+  ]);
+  const [formErr, setFormErr] = useState<{ name?: string; pin?: string; teams?: string }>({});
+  const teamMode = config.teamMode === 'teams';
   const chosen = setId || sets.data?.[0]?.id || '';
   const questions = usePublishedQuestions(chosen);
   const allIds = questions.data?.map((q) => q.id);
@@ -65,6 +70,9 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
     const fe: typeof formErr = {};
     if (!name.trim()) fe.name = t('errors.VALIDATION');
     if (pin && !/^\d{4,12}$/u.test(pin)) fe.pin = t('createRoom.pinHint');
+    const names = teamNames.map((n) => n.trim()) as [string, string];
+    if (teamMode && (!names[0] || !names[1] || names[0].toLowerCase() === names[1].toLowerCase()))
+      fe.teams = t('createRoom.teamNamesDistinct');
     setFormErr(fe);
     const v = validateConfig({
       ...config,
@@ -86,6 +94,7 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
       questionSetId: chosen,
       config: v.config,
       spectatorsEnabled: spectators,
+      ...(teamMode ? { teamNames: names } : {}),
       ...(pin ? { pin } : {}),
     });
   };
@@ -155,6 +164,36 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
                 hint={t('createRoom.spectatorsHint')}
               />
             </div>
+          </div>
+          <div className="grid gap-4 border-t border-line pt-5">
+            <ModeChoice
+              value={config.teamMode}
+              onChange={(m) => {
+                setConfig({ ...config, teamMode: m });
+              }}
+            />
+            {teamMode ? (
+              <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                {([0, 1] as const).map((i) => (
+                  <Field
+                    key={i}
+                    label={t('createRoom.teamName', { n: i + 1 })}
+                    error={i === 1 ? (formErr.teams ?? null) : null}
+                  >
+                    <Input
+                      value={teamNames[i]}
+                      maxLength={40}
+                      onChange={(e) => {
+                        const next: [string, string] = [...teamNames];
+                        next[i] = e.target.value;
+                        setTeamNames(next);
+                      }}
+                    />
+                  </Field>
+                ))}
+                <p className="text-[0.8125rem] text-muted sm:col-span-2">{t('createRoom.teamNamesHint')}</p>
+              </div>
+            ) : null}
           </div>
           <div className="grid gap-3">
             <button
