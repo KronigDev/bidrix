@@ -215,6 +215,23 @@
   .lx-press:active:not(:disabled) {
     transform: scale(0.97);
   }
+  /* Beweis-Fortschritt (Spieler): der Ring wächst mit jeder richtigen Antwort – Bewegung auf dem Schirm, daher
+     in-out; bei reduzierter Bewegung springt er (globale Regel lässt nur Opazität/Farben übergehen). */
+  .lx-ring-progress {
+    transition:
+      stroke-dashoffset var(--lx-dur-stage) var(--lx-ease-in-out),
+      opacity var(--lx-dur-fast) var(--lx-ease-out);
+  }
+  /* Neues Kreuz: das X erscheint mit leichtem Einrasten (nie aus scale(0)); der Slot färbt sich per Übergang. */
+  .lx-strike-x {
+    transition:
+      opacity var(--lx-dur-base) var(--lx-ease-out),
+      transform var(--lx-dur-base) var(--lx-ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

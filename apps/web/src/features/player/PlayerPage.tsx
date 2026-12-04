@@ -1,4 +1,5 @@
 import type { Phase, PlayerView } from '@bidrix/game-engine';
+import { fold } from '@bidrix/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Pause } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -8,16 +9,21 @@ import { api, ApiError } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { clearNotes, notesScope, useNotes, type NoteItem } from '../../lib/notes.ts';
 import { useSocketFactory } from '../../lib/socket-context.tsx';
-import { useGameSocket, type Command } from '../../lib/socket.ts';
-import { Button, ConfirmDialog, Skeleton, Spinner, toast } from '../../ui/index.ts';
+import { useGameSocket } from '../../lib/socket.ts';
+import type { TeamNotesStore } from '../../lib/team-notes.ts';
+import { Button, ConfirmDialog, Skeleton, Spinner, toast, Toaster } from '../../ui/index.ts';
+import { useCommand } from '../host/useCommand.ts';
 import { ConnectionBar, ConnectionEnd } from '../system/Reconnect.tsx';
-import { AnswerBar, EMPTY_DRAFT, type AnswerDraft } from './AnswerBar.tsx';
-import { Board, QuestionBlock } from './Board.tsx';
-import { NotesList } from './NotesList.tsx';
+import { BidHistory, BidPad } from './BidPad.tsx';
+import type { ListItem, SubmitFromList } from './NotesList.tsx';
+import { PlayerLists } from './PlayerLists.tsx';
 import { PlayerLobby } from './PlayerLobby.tsx';
-import { AttemptLine, effectivePhase, PlayerHeader, TURN_PHASES, TurnBanner } from './PlayerStatus.tsx';
+import { effectivePhase, form, sideOf, StatusBand } from './PlayerStatus.tsx';
+import { ProofPanel } from './ProofPanel.tsx';
 import { Results } from './Results.tsx';
+import { Outcome, QuestionBlock } from './RoundInfo.tsx';
 import { Standings } from './Standings.tsx';
+import { useTeamNotesApi } from './TeamNotes.tsx';
 
 interface PlayMe {
   participant: { id: string; name: string; avatarSeed: string };
@@ -25,21 +31,21 @@ interface PlayMe {
   roomName: string;
 }
 
-/** Phasen, in denen Frage, Tafel und die eigene Liste zu sehen sind. */
-const ROUND_PHASES: readonly Phase[] = [
-  'round_intro',
-  'thinking',
-  'thinking_done',
-  'player_select',
-  'answering',
-  'answer_submitted',
-  'answer_review',
-  'round_resolution',
-];
+/** Phasen, in denen Frage und Listen zu sehen sind. */
+const ROUND_PHASES: readonly Phase[] = ['round_intro', 'thinking', 'bidding', 'proving', 'round_resolution'];
+/** Nach der Überlegungszeit erlaubt der Server bei gesperrter Teamliste noch das Abhaken. */
+const TEAM_TOGGLE_PHASES: readonly Phase[] = ['bidding', 'proving', 'round_resolution', 'standings'];
 const TERMINAL = ['closed', 'kicked', 'replaced', 'denied'];
 
 function Screen({ children }: { children: ReactNode }) {
-  return <div className="flex min-h-dvh flex-col bg-bg text-ink">{children}</div>;
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+      {children}
+      {/* Eigene Route ohne App-Rahmen: Fehlermeldungen (abgelehnte Gebote, gesperrte Listen) brauchen hier ihren Toaster. */}
+      <Toaster closeLabel={t('common.close')} />
+    </div>
+  );
 }
 
 /** `/play/:roomId` – Spieleransicht, mobil zuerst. Ohne Teilnehmer-Sitzung geht es zum Beitreten. */
@@ -79,7 +85,8 @@ export function PlayerPage() {
   return <PlayerGame roomId={roomId} roomName={me.data.roomName} />;
 }
 
-function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) {
+/** Verbundene Spieleransicht eines Raums (auch von der Dev-Seite dev/player.html genutzt). */
+export function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const connect = useSocketFactory();
@@ -113,7 +120,7 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
   return (
     <Screen>
       {game.view ? (
-        <PlayerHeader
+        <StatusBand
           view={game.view}
           roomName={roomName}
           status={game.status}
@@ -131,6 +138,7 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
           send={game.send}
           notesIn={game.notesIn}
           saveNotes={game.saveNotes}
+          teamNotes={game.teamNotes}
         />
       ) : (
         <div
@@ -160,85 +168,92 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
 interface BodyProps {
   roomId: string;
   view: PlayerView;
-  send: (c: Command) => Promise<{ ok: true; version: number } | { ok: false; error: string }>;
+  send: Parameters<typeof useCommand>[0];
   notesIn: NoteItem[] | null;
   saveNotes: Parameters<typeof useNotes>[1]['saveNotes'];
+  teamNotes: TeamNotesStore;
 }
 
-type Busy = 'ready' | 'done' | 'submit' | 'pass' | null;
+const norm = (s: string) => fold(s.trim());
 
 /**
- * Inhalt je Phase. Bleibt über Broadcasts hinweg gemountet; Eingaben (Antwortentwurf, Notizfeld) liegen in
- * stabilen Komponenten und werden durch neue Ansichten nie zurückgesetzt.
+ * Inhalt je Phase. Bleibt über Broadcasts hinweg gemountet; Eingaben (Gebot, Notizfeld, Begriff) liegen in
+ * stabilen Komponenten und werden durch neue Ansichten nie zurückgesetzt. Kommandos sperren je Schlüssel bis zur
+ * Bestätigung (kein doppeltes Gebot durch Doppeltippen).
  */
-function GameBody({ roomId, view, send, notesIn, saveNotes }: BodyProps) {
+function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyProps) {
   const { t } = useTranslation();
   const phase = effectivePhase(view);
-  const meId = view.me.playerId;
-  const me = view.players.find((p) => p.id === meId);
-  const [draft, setDraft] = useState<AnswerDraft>(EMPTY_DRAFT);
-  const [busy, setBusy] = useState<Busy>(null);
+  const f = form(view);
+  const cmd = useCommand(send);
+  const [hostAssigns, setHostAssigns] = useState(false);
+  const mySide = sideOf(view, view.me.sideId);
   const notes = useNotes(roomId, {
     notesIn,
     saveNotes,
-    editable: view.me.notesEditable,
+    editable: view.me.notesEditable.private,
     scope: notesScope(view),
   });
+  const team = useTeamNotesApi(teamNotes, {
+    editable: view.me.notesEditable.team,
+    canToggle: view.me.sideId !== null && TEAM_TOGGLE_PHASES.includes(phase),
+  });
 
-  const myTurn = view.activePlayerId === meId && TURN_PHASES.includes(phase);
-  useTurnCue(myTurn);
+  useTurnCue(view.me.canBid);
 
-  const run = async (kind: Exclude<Busy, null>, command: Command): Promise<boolean> => {
-    setBusy(kind);
-    try {
-      const ack = await send(command);
-      if (!ack.ok) toast(errorMessage(t, { code: ack.error }), 'danger');
-      return ack.ok;
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const submit = async () => {
-    const ok = await run('submit', {
-      type: 'answer.submit',
-      text: draft.text.trim(),
-      noteItemId: draft.noteItemId,
-    });
-    if (ok) setDraft(EMPTY_DRAFT);
-  };
+  const pending = view.me.sideId ? (view.pendingProofsBySide[view.me.sideId] ?? []) : [];
+  const pendingTexts = new Set(pending.map((a) => norm(a.text)));
+  const submitProof = (text: string, noteItemId?: string) =>
+    cmd.run(
+      { type: 'proof.submit', text, ...(noteItemId ? { noteItemId } : {}) },
+      noteItemId ? `proof:${noteItemId}` : 'proof:text',
+    );
+  const submit: SubmitFromList | null = view.me.canSubmitProof
+    ? {
+        onSubmit: (item: ListItem) => {
+          void submitProof(item.text, item.id);
+        },
+        isSubmitted: (item: ListItem) => pendingTexts.has(norm(item.text)) || cmd.isBusy(`proof:${item.id}`),
+      }
+    : null;
 
   const inRound = ROUND_PHASES.includes(phase);
   const results = view.results;
+  const solo = f === 'solo';
+  const chooseTeam =
+    view.config.teamMode === 'teams' && (view.phase === 'lobby' || view.me.sideId === null)
+      ? (teamId: string) => {
+          void cmd.runAck({ type: 'player.chooseTeam', teamId }, 'team').then((ack) => {
+            if (ack && !ack.ok && ack.error === 'FORBIDDEN') setHostAssigns(true);
+          });
+        }
+      : null;
 
   return (
     <>
       <div aria-live="assertive" className="sr-only">
-        {myTurn ? t('player.turn.mine') : ''}
+        {view.me.canBid ? t(`player.band.turn.mine.${f}`) : ''}
       </div>
-      <TurnBanner view={view} />
-      <main
-        className={
-          view.me.canAnswer
-            ? 'mx-auto grid w-full max-w-2xl gap-5 px-4 pt-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))]'
-            : 'mx-auto grid w-full max-w-2xl gap-5 px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))]'
-        }
-      >
+      <main className="mx-auto grid w-full max-w-2xl gap-6 px-4 pt-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:max-w-5xl">
         {view.phase === 'paused' ? (
           <p
             role="status"
-            className="flex items-center gap-2 rounded-sm bg-warning-soft px-3 py-2 text-sm font-medium text-warning"
+            className="flex items-center gap-2 rounded-md bg-warning-soft px-3 py-2.5 text-sm font-medium text-warning"
           >
-            <Pause aria-hidden strokeWidth={1.5} className="size-4" />
+            <Pause aria-hidden strokeWidth={1.75} className="size-4" />
             {t('player.paused')}
           </p>
         ) : null}
 
-        {phase === 'lobby' ? (
+        {phase === 'lobby' ||
+        (chooseTeam && phase !== 'finished' && phase !== 'aborted' && view.me.sideId === null) ? (
           <PlayerLobby
             view={view}
-            busy={busy === 'ready'}
-            onReady={(ready) => void run('ready', { type: 'player.ready', ready })}
+            readyBusy={cmd.isBusy('player.ready')}
+            onReady={(ready) => void cmd.run({ type: 'player.ready', ready })}
+            onChooseTeam={chooseTeam}
+            hostAssigns={hostAssigns}
+            teamBusy={cmd.isBusy('team')}
           />
         ) : null}
 
@@ -251,58 +266,65 @@ function GameBody({ roomId, view, send, notesIn, saveNotes }: BodyProps) {
         ) : null}
 
         {inRound ? (
-          <>
-            <QuestionBlock view={view} />
-            <AttemptLine view={view} />
-            {phase === 'round_resolution' ? (
-              <p className="text-sm text-muted">{t('player.resolution')}</p>
-            ) : null}
-            <Board view={view} />
-            {phase === 'thinking' && me ? (
-              <div className="grid gap-1.5">
-                <Button
-                  variant={me.thinkingDone ? 'secondary' : 'primary'}
-                  size="lg"
-                  aria-pressed={me.thinkingDone}
-                  busy={busy === 'done'}
-                  icon={me.thinkingDone ? <Check strokeWidth={2} /> : undefined}
-                  onClick={() =>
-                    // Erst ausstehende Notizen sichern: die Moderation kann gleich danach das Überlegen beenden.
-                    // Scheitert das Speichern, sagen wir es offen; „Fertig“ geht trotzdem raus, der Hook speichert erneut.
-                    void notes.flush().then((saved) => {
-                      if (!saved) toast(t('player.notes.saveFailed'), 'danger');
-                      return run('done', { type: 'thinking.done', done: !me.thinkingDone });
-                    })
-                  }
-                  className={me.thinkingDone ? 'w-full border-success text-success' : 'w-full'}
-                >
-                  {t('player.done.button')}
-                </Button>
-                {me.thinkingDone ? <p className="text-xs text-muted">{t('player.done.hint')}</p> : null}
-              </div>
-            ) : null}
-            <NotesList
-              notes={notes}
-              canUse={view.me.canAnswer}
-              onUse={(item) => {
-                setDraft({ text: item.text, noteItemId: item.id });
-              }}
-            />
-          </>
+          <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-8">
+            <div className="grid gap-6">
+              <QuestionBlock view={view} />
+              {(phase === 'thinking' || phase === 'round_intro') && mySide ? (
+                <div className="grid gap-1.5">
+                  <Button
+                    variant={mySide.thinkingDone ? 'secondary' : 'primary'}
+                    size="xl"
+                    aria-pressed={mySide.thinkingDone}
+                    disabled={phase !== 'thinking'}
+                    busy={cmd.isBusy('thinking.done')}
+                    icon={mySide.thinkingDone ? <Check strokeWidth={2.25} /> : undefined}
+                    onClick={() =>
+                      // Erst ausstehende Notizen sichern: die Regie kann gleich danach das Überlegen beenden.
+                      void notes.flush().then((saved) => {
+                        if (!saved) toast(t('player.notes.saveFailed'), 'danger');
+                        return cmd.run({ type: 'thinking.done', done: !mySide.thinkingDone });
+                      })
+                    }
+                    className={mySide.thinkingDone ? 'w-full border-success text-success' : 'w-full'}
+                  >
+                    {t(`player.done.${f}`)}
+                  </Button>
+                  {mySide.thinkingDone ? (
+                    <p className="text-center text-sm text-muted">{t(`player.done.hint.${f}`)}</p>
+                  ) : null}
+                </div>
+              ) : null}
+              {phase === 'bidding' ? (
+                <>
+                  <BidPad
+                    view={view}
+                    busy={cmd.isBusy('bid')}
+                    onBid={(amount) => void cmd.run({ type: 'bid.place', amount }, 'bid')}
+                    onPass={() => void cmd.run({ type: 'bid.pass' }, 'bid')}
+                  />
+                  <BidHistory view={view} />
+                </>
+              ) : null}
+              {phase === 'proving' ? (
+                <ProofPanel
+                  view={view}
+                  busy={cmd.isBusy('proof:text')}
+                  onSubmit={(text) => submitProof(text)}
+                />
+              ) : null}
+              {phase === 'round_resolution' ? <Outcome view={view} /> : null}
+            </div>
+            <PlayerLists view={view} notes={notes} team={team} submit={submit} />
+          </div>
         ) : null}
 
-        {phase === 'standings' && results ? <Standings results={results} meId={meId} /> : null}
-        {phase === 'finished' && results ? <Results results={results} meId={meId} /> : null}
+        {phase === 'standings' && results ? (
+          <Standings results={results} sideId={view.me.sideId} solo={solo} />
+        ) : null}
+        {phase === 'finished' && results ? (
+          <Results results={results} sideId={view.me.sideId} solo={solo} />
+        ) : null}
       </main>
-      {view.me.canAnswer ? (
-        <AnswerBar
-          draft={draft}
-          onDraft={setDraft}
-          busy={busy === 'submit' || busy === 'pass' ? busy : null}
-          onSubmit={() => void submit()}
-          onPass={() => void run('pass', { type: 'answer.pass' })}
-        />
-      ) : null}
     </>
   );
 }

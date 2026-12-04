@@ -1,5 +1,6 @@
 import { Tabs as RTabs } from 'radix-ui';
 import type { ReactNode } from 'react';
+import { cx } from './cx.ts';
 
 interface TabItem {
   value: string;
@@ -12,11 +13,14 @@ export function Tabs({
   value,
   onValueChange,
   label,
+  size = 'md',
 }: {
   items: TabItem[];
   value?: string;
   onValueChange?: (v: string) => void;
   label: string;
+  /** `lg`: Spieleransicht – gleich breite Tabs, Trefferfläche ≥ 44 px. */
+  size?: 'md' | 'lg';
 }) {
   return (
     <RTabs.Root value={value} onValueChange={onValueChange} defaultValue={items[0]?.value}>
@@ -25,7 +29,12 @@ export function Tabs({
           <RTabs.Trigger
             key={t.value}
             value={t.value}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors duration-(--lx-dur-fast) hover:text-ink data-[state=active]:border-accent data-[state=active]:font-semibold data-[state=active]:text-ink"
+            className={cx(
+              '-mb-px border-b-2 border-transparent font-medium text-muted transition-colors duration-(--lx-dur-fast) select-none hover:text-ink data-[state=active]:border-accent data-[state=active]:font-semibold data-[state=active]:text-ink',
+              size === 'lg'
+                ? 'inline-flex min-h-12 flex-1 items-center justify-center gap-2 px-3 text-base'
+                : 'px-3 py-2 text-sm',
+            )}
           >
             {t.label}
           </RTabs.Trigger>

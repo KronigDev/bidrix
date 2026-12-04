@@ -114,6 +114,7 @@
     "BID_TOO_HIGH": "The bid is higher than allowed.",
     "BID_STEP": "The bid must rise by at least the minimum step.",
     "MUST_OPEN": "The opening side has to bid – passing isn't possible here.",
-    "NOT_ON_SIDE": "You are not on a side in this game."
+    "NOT_ON_SIDE": "You are not on a side in this game.",
+    "NOTES_FULL": "The list is full."
   }
 }

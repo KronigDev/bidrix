@@ -4,30 +4,69 @@
     "loadError": "Der Raum konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
     "waitingForState": "Warte auf den Spielstand …",
-    "round": "Runde {{n}} von {{total}}",
-    "tiebreak": "Stechen",
-    "score": "Deine Punkte",
     "connected": "Verbunden",
     "phase": {
       "lobby": "Lobby",
       "round_prep": "Vorbereitung",
       "round_intro": "Neue Frage",
       "thinking": "Überlegen",
-      "thinking_done": "Überlegungszeit vorbei",
-      "player_select": "Reihenfolge",
-      "answering": "Antworten",
-      "answer_submitted": "Antwort wird geprüft",
-      "answer_review": "Antwort wird geprüft",
+      "bidding": "Bieten",
+      "proving": "Beweisen",
       "round_resolution": "Auflösung",
       "standings": "Zwischenstand",
       "finished": "Spielende",
       "paused": "Pause",
       "aborted": "Abgebrochen"
     },
-    "timer": {
-      "thinking": "Überlegungszeit",
-      "answer": "Antwortzeit",
-      "announce": "Noch {{n}} Sekunden"
+    "band": {
+      "label": "Spielstand",
+      "round": "Runde {{n}} von {{total}}",
+      "tiebreak": "Stechen",
+      "noLimit": "Ohne Zeitlimit",
+      "wanted": "Gesucht",
+      "wantedUnknown": "?",
+      "highBid": "Höchstgebot",
+      "noBid": "–",
+      "proof": "Beweis",
+      "result": "Ergebnis",
+      "place": "Platz",
+      "placeOf": "von {{total}}",
+      "score": {
+        "team": "Eure Punkte",
+        "solo": "Deine Punkte"
+      },
+      "turn": {
+        "mine": {
+          "team": "Ihr seid dran",
+          "solo": "Du bist dran"
+        },
+        "other": "{{name}} ist dran",
+        "opener": "Die Regie wählt, wer eröffnet",
+        "done": "{{done}} von {{total}} fertig",
+        "proving": {
+          "mine": {
+            "team": "Ihr beweist euer Gebot",
+            "solo": "Du beweist dein Gebot"
+          },
+          "other": {
+            "team": "{{name}} beweisen",
+            "solo": "{{name}} beweist"
+          }
+        },
+        "success": "{{name}}: geschafft",
+        "failure": "{{name}}: gescheitert",
+        "prep": "Die nächste Frage kommt gleich",
+        "lobby": "Warte auf den Start",
+        "paused": "Kurze Pause",
+        "standings": "Gleich geht’s weiter",
+        "finished": "Danke fürs Mitspielen"
+      },
+      "timer": {
+        "thinking": "Überlegungszeit",
+        "bid": "Bietzeit",
+        "proof": "Beweiszeit",
+        "announce": "Noch {{n}} Sekunden"
+      }
     },
     "leave": {
       "button": "Raum verlassen",
@@ -36,67 +75,129 @@
       "confirm": "Verlassen",
       "cancel": "Bleiben"
     },
-    "turn": {
-      "mine": "Du bist dran",
-      "mineHint": "Tippe eine Antwort aus deiner Liste an oder schreib sie unten hinein.",
-      "reviewing": "Deine Antwort wird geprüft.",
-      "other": "{{name}} ist dran"
-    },
-    "attempt": {
-      "pending": "{{name}} hat geantwortet – wird geprüft",
-      "correct": "{{name}}: richtig",
-      "wrong": "{{name}}: falsch",
-      "duplicate": "{{name}}: schon genannt",
-      "pass": "{{name}} hat gepasst",
-      "timeout": "{{name}}: Zeit abgelaufen",
-      "mine": {
-        "pending": "Deine Antwort wird geprüft",
-        "correct": "Deine Antwort ist richtig",
-        "wrong": "Deine Antwort ist falsch",
-        "duplicate": "Deine Antwort wurde schon genannt",
-        "pass": "Du hast gepasst",
-        "timeout": "Deine Zeit ist abgelaufen"
-      },
-      "quoted": "„{{text}}“"
-    },
     "lobby": {
       "title": "Gleich geht’s los",
-      "body": "Die Moderation startet das Spiel. Melde dich bereit, damit sie Bescheid weiß.",
+      "body": "Die Regie startet das Spiel. Sag kurz Bescheid, dass du bereit bist.",
       "ready": "Ich bin bereit",
+      "chooseTeam": "Dein Team",
+      "chooseHint": "Tippe ein Team an, um beizutreten.",
+      "hostAssigns": "Die Regie teilt die Teams ein.",
+      "noTeam": "Noch ohne Team",
+      "members": "{{count}} dabei",
+      "empty": "noch leer",
       "players": "Im Raum ({{count}})",
       "isReady": "bereit",
       "waiting": "wartet",
       "you": "du"
     },
-    "prep": "Die nächste Frage wird vorbereitet.",
-    "resolution": "Runde vorbei – die übrigen Antworten werden aufgedeckt.",
+    "prep": "Die Regie bereitet die nächste Frage vor.",
     "paused": "Das Spiel ist pausiert.",
     "aborted": "Das Spiel wurde abgebrochen.",
     "question": {
-      "answerCount": "{{count}} Antworten gesucht",
+      "wanted": "Top {{count}}",
       "hints": "Hinweise"
     },
-    "board": {
-      "title": "Gefundene Antworten",
-      "hidden": "verdeckt",
-      "foundBy": "von {{name}}",
-      "duplicate": "schon genannt",
-      "empty": "Noch nichts aufgedeckt."
+    "done": {
+      "team": "Wir sind fertig",
+      "solo": "Ich bin fertig",
+      "hint": {
+        "team": "Fertig gemeldet – ihr könnt trotzdem weiter notieren.",
+        "solo": "Fertig gemeldet – du kannst trotzdem weiter notieren."
+      }
+    },
+    "bid": {
+      "title": "Bieten",
+      "amount": "Gebot",
+      "down": "Gebot um {{step}} senken",
+      "up": "Gebot um {{step}} erhöhen",
+      "submit": "{{amount}} bieten",
+      "pass": "Passen",
+      "range": "Mindestens {{min}} · höchstens {{max}}",
+      "rangeOpen": "Mindestens {{min}}",
+      "invalid": {
+        "empty": "Gib eine Zahl ein.",
+        "low": "Mindestens {{min}}.",
+        "high": "Höchstens {{max}}."
+      },
+      "reason": {
+        "turn": {
+          "team": "{{name}} ist dran – ihr wartet.",
+          "solo": "{{name}} ist dran – du wartest."
+        },
+        "passed": {
+          "team": "Ihr habt gepasst.",
+          "solo": "Du hast gepasst."
+        },
+        "opener": "Die Regie wählt, wer eröffnet.",
+        "noSide": "Du bist in keinem Team – schau einfach zu.",
+        "passOpening": "Passen geht erst nach dem Eröffnungsgebot."
+      },
+      "history": "Gebote",
+      "passed": "Pass",
+      "timeout": "Zeit abgelaufen",
+      "byHost": "Regie",
+      "award": "Zuschlag"
+    },
+    "proof": {
+      "title": "Beweis",
+      "mine": {
+        "team": "Ihr müsst {{count}} Begriffe nennen.",
+        "solo": "Du musst {{count}} Begriffe nennen."
+      },
+      "other": {
+        "team": "{{name}} beweisen ihr Gebot.",
+        "solo": "{{name}} beweist das Gebot."
+      },
+      "ring": "{{correct}} von {{target}} richtig",
+      "remaining": "Noch {{count}}",
+      "reached": "Gebot erreicht",
+      "strikes": "{{count}} von {{max}} Kreuzen",
+      "verdict": {
+        "correct": "Richtig: {{text}}",
+        "correctPlain": "Richtig",
+        "wrong": "Falsch: „{{text}}“",
+        "wrongPlain": "Falsch",
+        "duplicate": "Schon genannt: {{text}}",
+        "duplicatePlain": "Schon genannt"
+      },
+      "input": "Begriff einreichen",
+      "placeholder": "Begriff tippen",
+      "send": "Einreichen",
+      "fromList": "Oder tippe einen Eintrag in deiner Liste an.",
+      "pending": "Wartet auf die Regie",
+      "byHost": "Regie",
+      "sent": "Eingereicht: {{text}}"
+    },
+    "outcome": {
+      "success": {
+        "team": "{{name}} haben {{correct}} von {{bid}} geschafft.",
+        "solo": "{{name}} hat {{correct}} von {{bid}} geschafft."
+      },
+      "failure": {
+        "team": "{{name}} sind gescheitert ({{correct}} von {{bid}}).",
+        "solo": "{{name}} ist gescheitert ({{correct}} von {{bid}})."
+      },
+      "award": {
+        "team": "{{points}} Punkte für euch",
+        "solo": "{{points}} Punkte für dich"
+      },
+      "revealed": "Aufgedeckt ({{count}})"
+    },
+    "lists": {
+      "label": "Listen",
+      "private": "Meine Liste",
+      "team": "Teamliste"
     },
     "notes": {
-      "title": "Deine Liste",
       "count": "{{count}} Einträge",
-      "add": "Neue Antwort notieren",
-      "addPlaceholder": "Antwort tippen, Enter fügt hinzu",
       "addButton": "Hinzufügen",
       "pasteHint": "Mehrere Zeilen einfügen legt mehrere Einträge an.",
-      "empty": "Noch leer. Schreib alles auf, was dir einfällt – nur du siehst diese Liste.",
-      "lockedEmpty": "Du hast in dieser Runde nichts notiert.",
-      "locked": "Liste ist gesperrt – du kannst Einträge weiter nutzen und abhaken.",
       "full": "Die Liste ist voll ({{max}} Einträge).",
-      "search": "In deiner Liste suchen",
+      "search": "In der Liste suchen",
       "noMatch": "Kein Eintrag passt.",
-      "use": "{{text}} als Antwort übernehmen",
+      "submit": "{{text}} einreichen",
+      "submitted": "{{text}} ist eingereicht",
+      "submittedBadge": "eingereicht",
       "markUsed": "{{text}} als verwendet markieren",
       "used": "verwendet",
       "edit": "{{text}} bearbeiten",
@@ -106,8 +207,7 @@
       "down": "{{text}} nach unten",
       "drag": "{{text}} verschieben",
       "saving": "Speichert …",
-      "saved": "Gespeichert",
-      "private": "Nur für dich sichtbar",
+      "by": "von {{name}}",
       "dnd": {
         "instructions": "Leertaste zum Aufnehmen, Pfeiltasten zum Verschieben, Leertaste zum Ablegen, Escape zum Abbrechen. Alternativ Alt + Pfeil hoch/runter.",
         "start": "{{text}} aufgenommen.",
@@ -115,32 +215,42 @@
         "end": "{{text}} auf Position {{pos}} abgelegt.",
         "cancel": "Verschieben abgebrochen."
       },
-      "saveFailed": "Deine Liste ist noch nicht gespeichert – wird erneut versucht."
-    },
-    "done": {
-      "button": "Fertig",
-      "hint": "Fertig gemeldet. Du kannst trotzdem weiter notieren."
-    },
-    "answer": {
-      "label": "Deine Antwort",
-      "placeholder": "Antwort eingeben",
-      "submit": "Abgeben",
-      "pass": "Passen",
-      "fromNote": "Aus deiner Liste",
-      "clear": "Antwort leeren"
+      "saveFailed": "Deine Liste ist noch nicht gespeichert – wird erneut versucht.",
+      "private": {
+        "add": "Neue Antwort notieren",
+        "addPlaceholder": "Antwort tippen, Enter fügt hinzu",
+        "empty": "Noch leer. Schreib alles auf, was dir einfällt.",
+        "lockedEmpty": "Du hast in dieser Runde nichts notiert.",
+        "locked": "Liste ist gesperrt – du kannst Einträge weiter abhaken.",
+        "hint": "Nur du siehst diese Liste."
+      },
+      "team": {
+        "add": "In die Teamliste schreiben",
+        "addPlaceholder": "Begriff fürs Team, Enter fügt hinzu",
+        "empty": "Noch leer. Alle im Team schreiben hier gemeinsam.",
+        "lockedEmpty": "Euer Team hat in dieser Runde nichts notiert.",
+        "locked": "Teamliste ist gesperrt – abhaken geht weiter.",
+        "lockedFully": "Teamliste ist gesperrt.",
+        "hint": "Dein Team sieht und ändert diese Liste live."
+      }
     },
     "standings": {
       "title": "Zwischenstand",
       "final": "Endstand",
-      "you": "du",
+      "you": {
+        "team": "ihr",
+        "solo": "du"
+      },
       "points": "{{count}} Pkt."
     },
     "results": {
       "place": "Platz {{place}} von {{total}}",
-      "won": "Du hast gewonnen.",
-      "stats": "{{correct}} richtig · {{wrong}} falsch",
+      "won": {
+        "team": "Ihr habt gewonnen!",
+        "solo": "Du hast gewonnen!"
+      },
+      "tie": "Geteilter Sieg!",
       "points": "{{count}} Punkte"
-    },
-    "pointsShort": "Pkt."
+    }
   }
 }

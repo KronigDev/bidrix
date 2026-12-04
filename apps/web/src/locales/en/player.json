@@ -4,99 +4,200 @@
     "loadError": "The room could not be loaded.",
     "retry": "Try again",
     "waitingForState": "Waiting for the game state …",
-    "round": "Round {{n}} of {{total}}",
-    "tiebreak": "Tiebreak",
-    "score": "Your points",
     "connected": "Connected",
     "phase": {
       "lobby": "Lobby",
       "round_prep": "Preparing",
       "round_intro": "New question",
       "thinking": "Thinking",
-      "thinking_done": "Thinking time over",
-      "player_select": "Turn order",
-      "answering": "Answering",
-      "answer_submitted": "Answer under review",
-      "answer_review": "Answer under review",
+      "bidding": "Bidding",
+      "proving": "Proving",
       "round_resolution": "Reveal",
       "standings": "Standings",
       "finished": "Game over",
       "paused": "Paused",
       "aborted": "Aborted"
     },
-    "timer": {
-      "thinking": "Thinking time",
-      "answer": "Answer time",
-      "announce": "{{n}} seconds left"
+    "band": {
+      "label": "Game status",
+      "round": "Round {{n}} of {{total}}",
+      "tiebreak": "Tiebreak",
+      "noLimit": "No time limit",
+      "wanted": "Wanted",
+      "wantedUnknown": "?",
+      "highBid": "High bid",
+      "noBid": "–",
+      "proof": "Proof",
+      "result": "Result",
+      "place": "Place",
+      "placeOf": "of {{total}}",
+      "score": {
+        "team": "Your points",
+        "solo": "Your points"
+      },
+      "turn": {
+        "mine": {
+          "team": "Your turn",
+          "solo": "Your turn"
+        },
+        "other": "{{name}}’s turn",
+        "opener": "The host picks who opens",
+        "done": "{{done}} of {{total}} done",
+        "proving": {
+          "mine": {
+            "team": "You’re proving your bid",
+            "solo": "You’re proving your bid"
+          },
+          "other": {
+            "team": "{{name}} are proving",
+            "solo": "{{name}} is proving"
+          }
+        },
+        "success": "{{name}}: made it",
+        "failure": "{{name}}: failed",
+        "prep": "The next question is coming",
+        "lobby": "Waiting for the start",
+        "paused": "Short break",
+        "standings": "More in a moment",
+        "finished": "Thanks for playing"
+      },
+      "timer": {
+        "thinking": "Thinking time",
+        "bid": "Bidding time",
+        "proof": "Proof time",
+        "announce": "{{n}} seconds left"
+      }
     },
     "leave": {
       "button": "Leave room",
       "title": "Leave the room?",
-      "body": "You will stop playing. You need the room code to come back.",
+      "body": "You won’t play along any more. To come back you need the room code.",
       "confirm": "Leave",
       "cancel": "Stay"
     },
-    "turn": {
-      "mine": "Your turn",
-      "mineHint": "Tap an answer from your list or type it below.",
-      "reviewing": "Your answer is being reviewed.",
-      "other": "{{name}}’s turn"
-    },
-    "attempt": {
-      "pending": "{{name}} answered – under review",
-      "correct": "{{name}}: correct",
-      "wrong": "{{name}}: wrong",
-      "duplicate": "{{name}}: already named",
-      "pass": "{{name}} passed",
-      "timeout": "{{name}}: time’s up",
-      "mine": {
-        "pending": "Your answer is being reviewed",
-        "correct": "Your answer is correct",
-        "wrong": "Your answer is wrong",
-        "duplicate": "Your answer was already named",
-        "pass": "You passed",
-        "timeout": "Your time ran out"
-      },
-      "quoted": "“{{text}}”"
-    },
     "lobby": {
       "title": "Starting soon",
-      "body": "The host starts the game. Mark yourself ready so they know.",
+      "body": "The host starts the game. Let them know you’re ready.",
       "ready": "I’m ready",
+      "chooseTeam": "Your team",
+      "chooseHint": "Tap a team to join it.",
+      "hostAssigns": "The host assigns the teams.",
+      "noTeam": "No team yet",
+      "members": "{{count}} in",
+      "empty": "still empty",
       "players": "In the room ({{count}})",
       "isReady": "ready",
       "waiting": "waiting",
       "you": "you"
     },
-    "prep": "The next question is being prepared.",
-    "resolution": "Round over – the remaining answers are being revealed.",
+    "prep": "The host is preparing the next question.",
     "paused": "The game is paused.",
     "aborted": "The game was aborted.",
     "question": {
-      "answerCount": "{{count}} answers wanted",
+      "wanted": "Top {{count}}",
       "hints": "Hints"
     },
-    "board": {
-      "title": "Answers found",
-      "hidden": "hidden",
-      "foundBy": "by {{name}}",
-      "duplicate": "already named",
-      "empty": "Nothing revealed yet."
+    "done": {
+      "team": "We’re done",
+      "solo": "I’m done",
+      "hint": {
+        "team": "Marked as done – you can still keep notes.",
+        "solo": "Marked as done – you can still keep notes."
+      }
+    },
+    "bid": {
+      "title": "Bidding",
+      "amount": "Bid",
+      "down": "Lower bid by {{step}}",
+      "up": "Raise bid by {{step}}",
+      "submit": "Bid {{amount}}",
+      "pass": "Pass",
+      "range": "At least {{min}} · at most {{max}}",
+      "rangeOpen": "At least {{min}}",
+      "invalid": {
+        "empty": "Enter a number.",
+        "low": "At least {{min}}.",
+        "high": "At most {{max}}."
+      },
+      "reason": {
+        "turn": {
+          "team": "It’s {{name}}’s turn – you wait.",
+          "solo": "It’s {{name}}’s turn – you wait."
+        },
+        "passed": {
+          "team": "Your team has passed.",
+          "solo": "You have passed."
+        },
+        "opener": "The host picks who opens.",
+        "noSide": "You’re not on a team – just watch.",
+        "passOpening": "You can pass only after the opening bid."
+      },
+      "history": "Bids",
+      "passed": "Pass",
+      "timeout": "Time ran out",
+      "byHost": "Host",
+      "award": "Awarded"
+    },
+    "proof": {
+      "title": "Proof",
+      "mine": {
+        "team": "Your team has to name {{count}} terms.",
+        "solo": "You have to name {{count}} terms."
+      },
+      "other": {
+        "team": "{{name}} are proving their bid.",
+        "solo": "{{name}} is proving the bid."
+      },
+      "ring": "{{correct}} of {{target}} correct",
+      "remaining": "{{count}} to go",
+      "reached": "Bid reached",
+      "strikes": "{{count}} of {{max}} strikes",
+      "verdict": {
+        "correct": "Correct: {{text}}",
+        "correctPlain": "Correct",
+        "wrong": "Wrong: “{{text}}”",
+        "wrongPlain": "Wrong",
+        "duplicate": "Already named: {{text}}",
+        "duplicatePlain": "Already named"
+      },
+      "input": "Submit a term",
+      "placeholder": "Type a term",
+      "send": "Submit",
+      "fromList": "Or tap an entry in your list.",
+      "pending": "Waiting for the host",
+      "byHost": "Host",
+      "sent": "Submitted: {{text}}"
+    },
+    "outcome": {
+      "success": {
+        "team": "{{name}} made {{correct}} of {{bid}}.",
+        "solo": "{{name}} made {{correct}} of {{bid}}."
+      },
+      "failure": {
+        "team": "{{name}} failed ({{correct}} of {{bid}}).",
+        "solo": "{{name}} failed ({{correct}} of {{bid}})."
+      },
+      "award": {
+        "team": "{{points}} points for your team",
+        "solo": "{{points}} points for you"
+      },
+      "revealed": "Revealed ({{count}})"
+    },
+    "lists": {
+      "label": "Lists",
+      "private": "My list",
+      "team": "Team list"
     },
     "notes": {
-      "title": "Your list",
       "count": "{{count}} entries",
-      "add": "Note a new answer",
-      "addPlaceholder": "Type an answer, Enter adds it",
       "addButton": "Add",
       "pasteHint": "Pasting several lines adds several entries.",
-      "empty": "Still empty. Write down everything you can think of – only you can see this list.",
-      "lockedEmpty": "You didn’t note anything this round.",
-      "locked": "List is locked – you can still use and tick off entries.",
       "full": "The list is full ({{max}} entries).",
-      "search": "Search your list",
+      "search": "Search the list",
       "noMatch": "No entry matches.",
-      "use": "Use {{text}} as answer",
+      "submit": "Submit {{text}}",
+      "submitted": "{{text}} has been submitted",
+      "submittedBadge": "submitted",
       "markUsed": "Mark {{text}} as used",
       "used": "used",
       "edit": "Edit {{text}}",
@@ -106,41 +207,50 @@
       "down": "Move {{text}} down",
       "drag": "Move {{text}}",
       "saving": "Saving …",
-      "saved": "Saved",
-      "private": "Only visible to you",
+      "by": "by {{name}}",
       "dnd": {
-        "instructions": "Press space to pick up, arrow keys to move, space to drop, Escape to cancel. Alternatively Alt + arrow up/down.",
+        "instructions": "Space to pick up, arrow keys to move, space to drop, Escape to cancel. Alternatively Alt + arrow up/down.",
         "start": "Picked up {{text}}.",
         "over": "{{text}} over position {{pos}}.",
-        "end": "{{text}} dropped at position {{pos}}.",
-        "cancel": "Move cancelled."
+        "end": "Dropped {{text}} at position {{pos}}.",
+        "cancel": "Moving cancelled."
       },
-      "saveFailed": "Your list is not saved yet – retrying."
-    },
-    "done": {
-      "button": "Done",
-      "hint": "Marked as done. You can keep adding notes."
-    },
-    "answer": {
-      "label": "Your answer",
-      "placeholder": "Type an answer",
-      "submit": "Submit",
-      "pass": "Pass",
-      "fromNote": "From your list",
-      "clear": "Clear answer"
+      "saveFailed": "Your list isn’t saved yet – retrying.",
+      "private": {
+        "add": "Note a new answer",
+        "addPlaceholder": "Type an answer, Enter adds it",
+        "empty": "Still empty. Write down everything that comes to mind.",
+        "lockedEmpty": "You didn’t note anything this round.",
+        "locked": "The list is locked – you can still tick entries off.",
+        "hint": "Only you can see this list."
+      },
+      "team": {
+        "add": "Write to the team list",
+        "addPlaceholder": "A term for the team, Enter adds it",
+        "empty": "Still empty. Everyone on the team writes here together.",
+        "lockedEmpty": "Your team didn’t note anything this round.",
+        "locked": "The team list is locked – ticking off still works.",
+        "lockedFully": "The team list is locked.",
+        "hint": "Your team sees and edits this list live."
+      }
     },
     "standings": {
       "title": "Standings",
       "final": "Final standings",
-      "you": "you",
+      "you": {
+        "team": "you",
+        "solo": "you"
+      },
       "points": "{{count}} pts"
     },
     "results": {
       "place": "Place {{place}} of {{total}}",
-      "won": "You won.",
-      "stats": "{{correct}} correct · {{wrong}} wrong",
+      "won": {
+        "team": "You won!",
+        "solo": "You won!"
+      },
+      "tie": "Shared win!",
       "points": "{{count}} points"
-    },
-    "pointsShort": "pts"
+    }
   }
 }

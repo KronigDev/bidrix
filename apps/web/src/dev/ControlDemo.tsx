@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Control } from '../features/host/Control.tsx';
 import type { RoomInfo } from '../features/host/InvitePanel.tsx';
 import type { Command, GameEvent, GameSocketApi } from '../lib/socket.ts';
+import { TeamNotesStore } from '../lib/team-notes.ts';
 import { Toaster } from '../ui/index.ts';
 import data from './control-views.json';
 
@@ -51,6 +52,7 @@ const socket: GameSocketApi<HostView> = {
   notesIn: null,
   send,
   saveNotes: () => Promise.resolve({ ok: true }),
+  teamNotes: new TeamNotesStore(() => Promise.resolve({ ok: false, error: 'FORBIDDEN' })),
 };
 const cmd = {
   run: (c: Command) => send(c).then(() => true),

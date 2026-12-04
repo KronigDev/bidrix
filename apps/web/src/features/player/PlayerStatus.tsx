@@ -1,29 +1,23 @@
-import type { Phase, PlayerView, PublicAttempt } from '@bidrix/game-engine';
-import {
-  Check,
-  CircleDashed,
-  Hourglass,
-  LogOut,
-  Pause,
-  Repeat2,
-  SkipForward,
-  Wifi,
-  WifiOff,
-  X,
-} from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { Phase, PlayerView, PublicSide } from '@bidrix/game-engine';
+import { Gavel, LogOut, Pause, Wifi, WifiOff } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConnStatus } from '../../lib/socket.ts';
-import { cx, IconButton, Timer } from '../../ui/index.ts';
-
-export const TURN_PHASES: readonly Phase[] = ['answering', 'answer_submitted', 'answer_review'];
+import { cx, formatClock, IconButton, remainingOf, TeamChip, type TimerLike } from '../../ui/index.ts';
 
 /** Phase für die Darstellung: Pausen zeigen den Inhalt der unterbrochenen Phase. */
 export function effectivePhase(view: PlayerView): Phase {
   return view.phase === 'paused' ? (view.pausedFrom ?? 'paused') : view.phase;
 }
 
-interface HeaderProps {
+export const sideOf = (view: PlayerView, id: string | null | undefined): PublicSide | undefined =>
+  id ? view.sides.find((x) => x.id === id) : undefined;
+
+/** Wählt die Wir-/Du-Form: Teamtexte sprechen das Team an („ihr“), Einzeltexte den Spieler („du“). */
+export const form = (view: PlayerView): 'team' | 'solo' =>
+  view.config.teamMode === 'solo' ? 'solo' : 'team';
+
+interface BandProps {
   view: PlayerView;
   roomName: string;
   status: ConnStatus;
@@ -31,143 +25,253 @@ interface HeaderProps {
   onLeave: () => void;
 }
 
-/** Kopf: Runde, Phase, Timer, eigene Punkte, Verbindung, Verlassen. Bleibt oben haften. */
-export function PlayerHeader({ view, roomName, status, serverOffsetMs, onLeave }: HeaderProps) {
+/**
+ * Statusband auf der Tafel: Phase und Runde, die große Zahl der Phase (gesucht, Höchstgebot, Beweis, Platz), Zeit,
+ * wer dran ist und der eigene Stand. Bleibt oben haften (nicht bei niedrigen Fenstern, z. B. Telefon quer); der obere
+ * Rand reicht unter die Notch.
+ */
+export function StatusBand({ view, roomName, status, serverOffsetMs, onLeave }: BandProps) {
   const { t } = useTranslation();
-  const me = view.players.find((p) => p.id === view.me.playerId);
+  const phase = effectivePhase(view);
+  const f = form(view);
+  const mine = sideOf(view, view.me.sideId);
   const live = status === 'live';
+  const figure = useBandFigure(view);
+  const showTimer = ['round_intro', 'thinking', 'bidding', 'proving'].includes(phase);
+
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 pr-1 pl-4">
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-sm font-semibold">
-            {view.roundNumber !== null
-              ? t('player.round', { n: view.roundNumber, total: view.totalRounds })
-              : roomName}
-            {view.tiebreak ? <span className="font-normal text-muted"> · {t('player.tiebreak')}</span> : null}
+    <header
+      role="region"
+      aria-label={t('player.band.label')}
+      className="lx-board sticky top-0 z-20 bg-board pt-[env(safe-area-inset-top)] text-board-ink [@media(max-height:520px)]:static"
+    >
+      <div className="mx-auto max-w-2xl px-4 md:max-w-5xl">
+        <div className="flex h-12 items-center gap-2">
+          <p className="min-w-0 flex-1 truncate text-sm">
+            <span className="font-semibold">
+              {view.phase === 'paused' ? (
+                <span className="inline-flex items-center gap-1">
+                  <Pause aria-hidden strokeWidth={2} className="size-3.5" />
+                  {t('player.phase.paused')}
+                </span>
+              ) : (
+                t(`player.phase.${view.phase}`)
+              )}
+            </span>
+            <span className="text-board-muted">
+              {' · '}
+              {view.roundNumber !== null
+                ? t('player.band.round', { n: view.roundNumber, total: view.totalRounds })
+                : roomName}
+              {view.tiebreak ? ` · ${t('player.band.tiebreak')}` : ''}
+            </span>
           </p>
-          <p className="truncate text-xs text-muted">
-            {view.phase === 'paused' ? (
-              <span className="inline-flex items-center gap-1 font-medium text-warning">
-                <Pause aria-hidden strokeWidth={1.5} className="size-3" />
-                {t('player.phase.paused')}
-              </span>
+          <span
+            role="img"
+            aria-label={live ? t('player.connected') : t(`realtime.${status}`)}
+            title={live ? t('player.connected') : t(`realtime.${status}`)}
+            className="grid size-8 shrink-0 place-items-center"
+          >
+            {live ? (
+              <Wifi aria-hidden strokeWidth={1.75} className="size-4" />
             ) : (
-              t(`player.phase.${view.phase}`)
+              <WifiOff aria-hidden strokeWidth={2} className="size-4" />
             )}
-          </p>
-        </div>
-        {view.timer ? (
-          <Timer
-            timer={view.timer}
-            serverOffsetMs={serverOffsetMs}
-            label={t(`player.timer.${view.timer.kind}`)}
-            announce={(n) => t('player.timer.announce', { n })}
-            className="text-xl"
+          </span>
+          <IconButton
+            label={t('player.leave.button')}
+            icon={<LogOut strokeWidth={1.75} />}
+            onClick={onLeave}
+            className="-mr-2 size-11 text-board-ink hover:bg-surface-2"
           />
+        </div>
+
+        {figure || showTimer ? (
+          <div className="flex items-end justify-between gap-4 pb-3">
+            {figure ? (
+              <div className="grid min-w-0 gap-1">
+                <p className="text-xs font-semibold tracking-wide text-board-muted uppercase">
+                  {figure.label}
+                </p>
+                <p className="flex min-w-0 items-center gap-2.5">
+                  <span className="lx-figure text-[2.75rem]">{figure.value}</span>
+                  {figure.side ? (
+                    <TeamChip
+                      color={figure.side.color}
+                      name={figure.side.name}
+                      size="sm"
+                      className="min-w-0 ring-1 ring-board-ink/25"
+                    />
+                  ) : null}
+                  {figure.suffix ? <span className="text-sm text-board-muted">{figure.suffix}</span> : null}
+                </p>
+              </div>
+            ) : (
+              <span />
+            )}
+            {showTimer ? <BandClock view={view} serverOffsetMs={serverOffsetMs} /> : null}
+          </div>
         ) : null}
-        {me ? (
-          <p className="grid shrink-0 justify-items-end leading-none">
-            <span className="sr-only">{`${t('player.score')}: ${String(me.score)}`}</span>
-            <span aria-hidden className="lx-num font-display text-xl font-semibold">
-              {me.score}
-            </span>
-            <span aria-hidden className="text-[0.6875rem] text-faint">
-              {t('player.pointsShort')}
-            </span>
-          </p>
-        ) : null}
-        <span
-          role="img"
-          aria-label={live ? t('player.connected') : t(`realtime.${status}`)}
-          title={live ? t('player.connected') : t(`realtime.${status}`)}
-          className={cx('grid size-8 shrink-0 place-items-center', live ? 'text-success' : 'text-warning')}
-        >
-          {live ? (
-            <Wifi aria-hidden strokeWidth={1.5} className="size-4" />
-          ) : (
-            <WifiOff aria-hidden strokeWidth={1.5} className="size-4" />
-          )}
-        </span>
-        <IconButton
-          label={t('player.leave.button')}
-          icon={<LogOut strokeWidth={1.5} />}
-          onClick={onLeave}
-          className="size-11"
-        />
+
+        <div className="flex min-h-11 items-center justify-between gap-3 border-t border-line py-1.5 text-sm">
+          <TurnLine view={view} />
+          {mine ? (
+            <p className="flex shrink-0 items-baseline gap-1.5">
+              <span className="text-board-muted">{t(`player.band.score.${f}`)}</span>
+              <span className="lx-num font-display text-lg font-bold">{mine.score}</span>
+            </p>
+          ) : null}
+        </div>
       </div>
     </header>
   );
 }
 
-/** Zustand „Du bist dran“: Tafelfläche oben; sonst eine ruhige Zeile mit dem aktiven Spieler. */
-export function TurnBanner({ view }: { view: PlayerView }) {
+interface Figure {
+  label: string;
+  value: ReactNode;
+  side?: PublicSide;
+  suffix?: string;
+}
+
+function useBandFigure(view: PlayerView): Figure | null {
   const { t } = useTranslation();
   const phase = effectivePhase(view);
-  if (!TURN_PHASES.includes(phase) || view.activePlayerId === null) return null;
-  const mine = view.activePlayerId === view.me.playerId;
-  if (mine) {
-    return (
-      <div className="lx-board bg-board text-board-ink">
-        <div className="mx-auto max-w-2xl px-4 py-4">
-          <p className="font-display text-2xl font-semibold">{t('player.turn.mine')}</p>
-          <p className="mt-1 text-sm text-board-muted">
-            {view.me.canAnswer ? t('player.turn.mineHint') : t('player.turn.reviewing')}
-          </p>
-        </div>
-      </div>
-    );
+  switch (phase) {
+    case 'round_intro':
+    case 'thinking': {
+      const n = view.question?.answerCount ?? null;
+      return {
+        label: t('player.band.wanted'),
+        value: n === null ? t('player.band.wantedUnknown') : t('player.question.wanted', { count: n }),
+      };
+    }
+    case 'bidding': {
+      const b = view.bidding;
+      return {
+        label: t('player.band.highBid'),
+        value: b?.highBid ?? t('player.band.noBid'),
+        side: sideOf(view, b?.highSideId),
+      };
+    }
+    case 'proving': {
+      const p = view.proving;
+      if (!p) return null;
+      return {
+        label: t('player.band.proof'),
+        value: `${String(p.correct)}/${String(p.target)}`,
+        side: sideOf(view, p.sideId),
+      };
+    }
+    case 'round_resolution': {
+      const o = view.outcome;
+      if (!o) return null;
+      return {
+        label: t('player.band.result'),
+        value: `${String(o.correct)}/${String(o.bid)}`,
+        side: sideOf(view, o.sideId),
+      };
+    }
+    // Spielende: die Ergebnis-Tafel darunter zeigt den Platz groß.
+    case 'standings': {
+      const row = view.results?.rows.find((r) => r.sideId === view.me.sideId);
+      if (!row || !view.results) return null;
+      return {
+        label: t('player.band.place'),
+        value: `${String(row.rank)}.`,
+        suffix: t('player.band.placeOf', { total: view.results.rows.length }),
+      };
+    }
+    default:
+      return null;
   }
-  const name = view.players.find((p) => p.id === view.activePlayerId)?.name ?? '';
+}
+
+/** Wer ist dran bzw. was gerade passiert – mit Form (Symbol, Gewicht), nicht nur Farbe. */
+function TurnLine({ view }: { view: PlayerView }) {
+  const { t } = useTranslation();
+  const phase = effectivePhase(view);
+  const f = form(view);
+  let text: string;
+  let strong = false;
+  if (view.phase === 'paused') text = t('player.band.turn.paused');
+  else if (phase === 'lobby') text = t('player.band.turn.lobby');
+  else if (phase === 'round_prep') text = t('player.band.turn.prep');
+  else if (phase === 'round_intro' || phase === 'thinking') {
+    const done = view.sides.filter((x) => x.thinkingDone).length;
+    text = t('player.band.turn.done', { done, total: view.sides.length });
+  } else if (phase === 'bidding') {
+    const turn = sideOf(view, view.bidding?.turnSideId);
+    if (view.me.canBid) {
+      text = t(`player.band.turn.mine.${f}`);
+      strong = true;
+    } else if (turn) text = t('player.band.turn.other', { name: turn.name });
+    else text = t('player.band.turn.opener');
+  } else if (phase === 'proving') {
+    const side = sideOf(view, view.proving?.sideId);
+    if (side && side.id === view.me.sideId) {
+      text = t(`player.band.turn.proving.mine.${f}`);
+      strong = true;
+    } else text = t(`player.band.turn.proving.other.${f}`, { name: side?.name ?? '' });
+  } else if (phase === 'round_resolution' && view.outcome) {
+    const side = sideOf(view, view.outcome.sideId);
+    text = t(`player.band.turn.${view.outcome.result}`, { name: side?.name ?? '' });
+  } else if (phase === 'finished') text = t('player.band.turn.finished');
+  else text = t('player.band.turn.standings');
+
   return (
-    <div className="border-b border-line bg-surface">
-      <p className="mx-auto max-w-2xl px-4 py-2.5 text-sm font-medium">{t('player.turn.other', { name })}</p>
-    </div>
+    <p className={cx('flex min-w-0 items-center gap-1.5', strong ? 'font-bold' : 'font-medium')}>
+      {strong ? <Gavel aria-hidden strokeWidth={2} className="size-4 shrink-0" /> : null}
+      <span className="truncate">{text}</span>
+    </p>
   );
 }
 
-const VERDICT_ICON: Record<PublicAttempt['verdict'], ReactNode> = {
-  pending: <Hourglass strokeWidth={1.5} />,
-  correct: <Check strokeWidth={2} />,
-  wrong: <X strokeWidth={2} />,
-  duplicate: <Repeat2 strokeWidth={1.5} />,
-  pass: <SkipForward strokeWidth={1.5} />,
-  timeout: <CircleDashed strokeWidth={1.5} />,
-};
-
-const VERDICT_TONE: Record<PublicAttempt['verdict'], string> = {
-  pending: 'text-muted border-dashed',
-  correct: 'text-success',
-  wrong: 'text-danger',
-  duplicate: 'text-warning lx-state-conflict',
-  pass: 'text-muted',
-  timeout: 'text-muted',
-};
-
-/** Letzter Versuch der Runde – Status der eigenen Antwort bzw. was zuletzt passiert ist. */
-export function AttemptLine({ view }: { view: PlayerView }) {
+/**
+ * Restzeit auf der Tafel. Eigene Darstellung statt `ui/Timer`: dessen Dringlichkeitsfarbe (Karmin) läge auf Orange
+ * unter 3:1. Hier kippt die Uhr in den letzten 10 Sekunden in ein Tinte-Schild (Form + Kontrast).
+ */
+function BandClock({ view, serverOffsetMs }: { view: PlayerView; serverOffsetMs: number }) {
   const { t } = useTranslation();
-  const a = view.lastAttempt;
-  if (!a) return null;
-  const mine = a.playerId === view.me.playerId;
-  const name = view.players.find((p) => p.id === a.playerId)?.name ?? '';
-  const label = mine ? t(`player.attempt.mine.${a.verdict}`) : t(`player.attempt.${a.verdict}`, { name });
-  const text = a.answerText ?? a.text;
+  const timer: TimerLike | null = view.timer;
+  const running = timer?.running ?? false;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => {
+      setNow(Date.now());
+    }, 250);
+    return () => {
+      clearInterval(id);
+    };
+  }, [running]);
+
+  if (!timer || timer.durationMs === null) {
+    return <p className="shrink-0 pb-1 text-sm font-medium text-board-muted">{t('player.band.noLimit')}</p>;
+  }
+  const ms = remainingOf(timer, serverOffsetMs, now);
+  const secs = ms === null ? null : Math.ceil(ms / 1000);
+  const urgent = running && secs !== null && secs <= 10;
+  const cue = running && (secs === 10 || secs === 5) ? t('player.band.timer.announce', { n: secs }) : '';
+  const label = t(`player.band.timer.${timer.kind}`);
   return (
-    <p
-      role="status"
-      className={cx(
-        'lx-plate flex items-center gap-2 px-3 py-2 text-sm font-medium [&>svg]:size-4 [&>svg]:shrink-0',
-        VERDICT_TONE[a.verdict],
-      )}
-    >
-      {VERDICT_ICON[a.verdict]}
-      <span className="min-w-0 text-ink">
-        {label}
-        {text ? (
-          <span className="font-normal text-muted"> – {t('player.attempt.quoted', { text })}</span>
-        ) : null}
+    <div className="grid shrink-0 justify-items-end gap-1">
+      <p className="text-xs font-semibold tracking-wide text-board-muted uppercase">{label}</p>
+      <span
+        role="timer"
+        aria-label={label}
+        aria-live="off"
+        className={cx(
+          'lx-figure rounded-sm px-1.5 text-[2.25rem] transition-colors duration-(--lx-dur-fast)',
+          urgent && 'bg-board-ink text-board',
+          !running && 'opacity-70',
+        )}
+      >
+        {ms === null ? '∞' : formatClock(ms)}
       </span>
-    </p>
+      <span className="sr-only" aria-live="assertive">
+        {cue}
+      </span>
+    </div>
   );
 }

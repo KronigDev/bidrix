@@ -2,7 +2,14 @@ import { act, renderHook } from '@testing-library/react';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '@bidrix/shared';
 import { describe, expect, test, vi } from 'vitest';
 import { offsetFromSamples } from '../src/lib/clock.ts';
-import { playerViewOf, type PlayersView } from '@bidrix/game-engine';
+import {
+  playerViewOf,
+  projectPlayersFor,
+  projectPublic,
+  type PlayersView,
+  type PlayerView,
+} from '@bidrix/game-engine';
+import { gameState, type Step } from './game-fixtures.ts';
 import { composePlayerView, GameClient, useGameSocket } from '../src/lib/socket.ts';
 import { FakeSocket } from './fake-socket.ts';
 
@@ -152,35 +159,82 @@ describe('game socket', () => {
   });
 
   test('players build `me` from the shared view exactly like the engine', () => {
-    const base = { gameId: 'g1', version: 3, phase: 'answering' } as unknown as PlayersView;
-    for (const answeringPlayerId of ['p1', 'p2', null])
-      for (const notesEditable of [true, false])
-        for (const id of ['p1', 'p2']) {
-          const shared = { ...base, answeringPlayerId, notesEditable };
-          expect(composePlayerView(shared, id)).toEqual(playerViewOf(shared, id));
+    const FOX = '7e1a0000-0000-4000-8000-0000000000f0';
+    const OWL = '7e1a0000-0000-4000-8000-0000000000e0';
+    const setup: Step[] = [
+      { type: 'team.create', team: { id: FOX, name: 'Füchse', color: 'coral' } },
+      { type: 'team.create', team: { id: OWL, name: 'Eulen', color: 'azure' } },
+      { type: 'team.assign', playerId: 'p1', teamId: FOX },
+      { type: 'team.assign', playerId: 'p2', teamId: OWL },
+      { type: 'game.start' },
+      { type: 'round.intro' },
+      { type: 'thinking.start' },
+      { type: 'thinking.end' },
+    ];
+    const stages: Step[][] = [
+      setup.slice(0, 4),
+      setup,
+      [...setup, [{ type: 'bid.place', amount: 2 }, 'p1']],
+      [...setup, [{ type: 'bid.place', amount: 2 }, 'p1'], [{ type: 'bid.pass' }, 'p2']],
+      [
+        ...setup,
+        [{ type: 'bid.place', amount: 2 }, 'p1'],
+        [{ type: 'bid.pass' }, 'p2'],
+        [{ type: 'proof.submit', text: 'Rot' }, 'p1'],
+      ],
+    ];
+    for (const steps of stages)
+      for (const config of [{}, { listMode: 'private_only' as const }]) {
+        const s = gameState(['Mia', 'Otto', 'Ida'], steps, config);
+        for (const sideId of [FOX, OWL, null]) {
+          const shared = projectPlayersFor(projectPublic(s), s, sideId);
+          for (const id of ['p1', 'p2', 'p3'])
+            expect(composePlayerView(shared, id)).toEqual(playerViewOf(shared, id));
         }
+      }
   });
 
   test('a player broadcast that arrives before the own first state waits for the player id', () => {
     const sock = new FakeSocket();
-    const client = new GameClient<V & { me?: unknown }>({ kind: 'player', roomId: 'r1' }, () => sock, {
+    const client = new GameClient<PlayerView>({ kind: 'player', roomId: 'r1' }, () => sock, {
       syncSamples: 0,
     });
-    const shared = (version: number) => ({ ...view(version), answeringPlayerId: 'p1', notesEditable: false });
+    const shared = (version: number): PlayersView => ({
+      ...projectPlayersFor(projectPublic(gameState(['Mia', 'Otto'])), gameState(['Mia', 'Otto']), 'p1'),
+      version,
+    });
     sock.fire(SERVER_EVENTS.state, { view: shared(6), serverNow: 0, events: [{ type: 'e' }] });
     expect(client.getSnapshot().view).toBeNull();
     sock.fire(SERVER_EVENTS.state, { view: shared(5), serverNow: 0, events: [], playerId: 'p1' });
-    expect(client.getSnapshot().view).toEqual({
-      ...view(6),
-      me: { playerId: 'p1', canAnswer: true, notesEditable: false },
-    });
+    expect(client.getSnapshot().view).toMatchObject({ version: 6, me: { playerId: 'p1' } });
     expect(client.getSnapshot().events).toEqual([{ type: 'e' }]);
+  });
+
+  test('team notes follow the side of the latest applied player state', () => {
+    const sock = new FakeSocket();
+    const client = new GameClient<PlayerView>({ kind: 'player', roomId: 'r1' }, () => sock, {
+      syncSamples: 0,
+    });
+    const T = '7e1a0000-0000-4000-8000-0000000000f0';
+    const s = gameState(
+      ['Mia', 'Otto'],
+      [
+        { type: 'team.create', team: { id: T, name: 'Füchse', color: 'coral' } },
+        { type: 'team.assign', playerId: 'p1', teamId: T },
+      ],
+    );
+    const item = { id: '00000000-0000-4000-8000-000000000001', text: 'Rot', used: false, byPlayerId: 'p2' };
+    // Vor dem ersten Zustand: kein Team bekannt → verworfen.
+    sock.fire(SERVER_EVENTS.teamNotes, { teamId: T, version: 1, items: [item] });
+    expect(client.teamNotes.getSnapshot().items).toEqual([]);
     sock.fire(SERVER_EVENTS.state, {
-      view: { ...shared(7), answeringPlayerId: 'p2' },
+      view: projectPlayersFor(projectPublic(s), s, T),
       serverNow: 0,
       events: [],
+      playerId: 'p1',
     });
-    expect(client.getSnapshot().view).toMatchObject({ version: 7, me: { playerId: 'p1', canAnswer: false } });
+    sock.fire(SERVER_EVENTS.teamNotes, { teamId: T, version: 2, items: [item] });
+    expect(client.teamNotes.getSnapshot()).toMatchObject({ teamId: T, version: 2, items: [item] });
   });
 
   test('server offset from time sync median', async () => {

@@ -15,9 +15,21 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { ArrowDown, ArrowUp, Check, GripVertical, Lock, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  GripVertical,
+  Lock,
+  Pencil,
+  Plus,
+  Search,
+  Send,
+  Trash2,
+} from 'lucide-react';
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -26,26 +38,56 @@ import {
   type SubmitEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NOTE_MAX_CHARS, NOTES_MAX, type NoteItem, type useNotes } from '../../lib/notes.ts';
+import type { NoteItem } from '../../lib/notes.ts';
 import { cx, IconButton, Input } from '../../ui/index.ts';
 
-export type NotesApi = ReturnType<typeof useNotes>;
+/** Eintrag einer Liste; Teamlisten nennen den Verfasser. */
+export type ListItem = NoteItem & { byPlayerId?: string };
+
+/**
+ * Gemeinsame Schnittstelle der privaten Liste (`useNotes`) und der Teamliste (`useTeamNotesApi`).
+ * `canToggle: false` sperrt auch das Abhaken (Teamliste außerhalb der erlaubten Phasen).
+ */
+export interface ListApi {
+  items: ListItem[];
+  locked: boolean;
+  saving: boolean;
+  canToggle?: boolean;
+  add: (text: string) => void;
+  addMany: (text: string) => void;
+  update: (id: string, text: string) => void;
+  toggleUsed: (id: string) => void;
+  remove: (id: string) => void;
+  reorder: (from: number, to: number) => void;
+}
+
+/** Einreichen aus der Liste (Beweisphase der eigenen Seite): ein Tippen reicht den Eintrag ein. */
+export interface SubmitFromList {
+  onSubmit: (item: ListItem) => void;
+  isSubmitted: (item: ListItem) => boolean;
+}
 
 const SEARCH_FROM = 15;
 
 interface NotesListProps {
-  notes: NotesApi;
-  /** Aktiver Spieler in der Antwortphase: Antippen übernimmt den Eintrag. */
-  canUse: boolean;
-  onUse: (item: NoteItem) => void;
+  notes: ListApi;
+  kind: 'private' | 'team';
+  /** Zugänglicher Name der Liste („Meine Liste“, „Teamliste“). */
+  label: string;
+  maxChars: number;
+  maxItems: number;
+  submit?: SubmitFromList | null;
+  /** Name des Verfassers (Teamliste); `null` = selbst oder unbekannt. */
+  authorOf?: (item: ListItem) => string | null;
 }
 
 /** Fokus nach dem Umsortieren wiederherstellen: React verschiebt DOM-Knoten, dabei kann der Fokus verloren gehen. */
 type FocusTarget = { id: string; role: string } | null;
 
-export function NotesList({ notes, canUse, onUse }: NotesListProps) {
+export function NotesList({ notes, kind, label, maxChars, maxItems, submit, authorOf }: NotesListProps) {
   const { t } = useTranslation();
   const { items, locked, saving } = notes;
+  const canToggle = notes.canToggle ?? true;
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const focusTarget = useRef<FocusTarget>(null);
@@ -97,12 +139,10 @@ export function NotesList({ notes, canUse, onUse }: NotesListProps) {
   };
 
   return (
-    <section aria-labelledby="notes-title" className="grid gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="notes-title" className="text-base font-semibold">
-          {t('player.notes.title')}
-        </h2>
-        <p className="lx-num text-xs text-faint">
+    <div className="grid gap-3">
+      <div className="flex items-baseline justify-between gap-3 text-xs">
+        <p className="text-faint">{t(`player.notes.${kind}.hint`)}</p>
+        <p className="lx-num shrink-0 text-faint">
           {t('player.notes.count', { count: items.length })}
           {!locked && saving ? <span className="ml-2">{t('player.notes.saving')}</span> : null}
         </p>
@@ -111,7 +151,9 @@ export function NotesList({ notes, canUse, onUse }: NotesListProps) {
       {locked ? (
         <p className="flex items-start gap-2 text-sm text-muted">
           <Lock aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0" />
-          {t('player.notes.locked')}
+          {canToggle || kind === 'private'
+            ? t(`player.notes.${kind}.locked`)
+            : t('player.notes.team.lockedFully')}
         </p>
       ) : null}
 
@@ -137,7 +179,7 @@ export function NotesList({ notes, canUse, onUse }: NotesListProps) {
 
       {items.length === 0 ? (
         <p className="rounded-sm border border-dashed border-line-strong px-4 py-5 text-sm text-muted">
-          {t(locked ? 'player.notes.lockedEmpty' : 'player.notes.empty')}
+          {t(locked ? `player.notes.${kind}.lockedEmpty` : `player.notes.${kind}.empty`)}
         </p>
       ) : visible.length === 0 ? (
         <p className="px-1 py-3 text-sm text-muted">{t('player.notes.noMatch')}</p>
@@ -154,8 +196,8 @@ export function NotesList({ notes, canUse, onUse }: NotesListProps) {
           <SortableContext items={visible.map((i) => i.id)} strategy={verticalListSortingStrategy}>
             <ul
               ref={listRef}
-              aria-label={t('player.notes.title')}
-              className="divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface"
+              aria-label={label}
+              className="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface"
             >
               {visible.map((item, idx) => (
                 <NoteRow
@@ -165,13 +207,13 @@ export function NotesList({ notes, canUse, onUse }: NotesListProps) {
                   last={idx === visible.length - 1}
                   locked={locked}
                   reorderable={reorderable}
-                  canUse={canUse}
+                  submit={submit ?? null}
+                  canToggle={canToggle}
+                  author={authorOf?.(item) ?? null}
+                  maxChars={maxChars}
                   editing={editing === item.id}
                   onEdit={(on) => {
                     setEditing(on ? item.id : null);
-                  }}
-                  onUse={() => {
-                    onUse(item);
                   }}
                   onMove={(delta, role) => {
                     move(item.id, delta, role);
@@ -184,17 +226,28 @@ export function NotesList({ notes, canUse, onUse }: NotesListProps) {
         </DndContext>
       )}
 
-      {!locked ? <AddNote notes={notes} /> : null}
-    </section>
+      {!locked ? <AddNote notes={notes} kind={kind} maxChars={maxChars} maxItems={maxItems} /> : null}
+    </div>
   );
 }
 
 /** Eingabe für neue Einträge: Enter fügt hinzu, mehrzeiliges Einfügen legt mehrere an, Fokus bleibt im Feld. */
-function AddNote({ notes }: { notes: NotesApi }) {
+function AddNote({
+  notes,
+  kind,
+  maxChars,
+  maxItems,
+}: {
+  notes: ListApi;
+  kind: 'private' | 'team';
+  maxChars: number;
+  maxItems: number;
+}) {
   const { t } = useTranslation();
+  const hintId = useId();
   const [text, setText] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const full = notes.items.length >= NOTES_MAX;
+  const full = notes.items.length >= maxItems;
   const count = notes.items.length;
   const prevCount = useRef(count);
 
@@ -226,11 +279,11 @@ function AddNote({ notes }: { notes: NotesApi }) {
       <div className="flex gap-2">
         <Input
           ref={inputRef}
-          aria-label={t('player.notes.add')}
-          aria-describedby="notes-paste-hint"
-          placeholder={t('player.notes.addPlaceholder')}
+          aria-label={t(`player.notes.${kind}.add`)}
+          aria-describedby={hintId}
+          placeholder={t(`player.notes.${kind}.addPlaceholder`)}
           value={text}
-          maxLength={NOTE_MAX_CHARS}
+          maxLength={maxChars}
           disabled={full}
           enterKeyHint="enter"
           autoComplete="off"
@@ -253,25 +306,27 @@ function AddNote({ notes }: { notes: NotesApi }) {
           className="size-12 border border-line bg-surface"
         />
       </div>
-      <p id="notes-paste-hint" className="text-xs text-faint">
-        {full ? t('player.notes.full', { max: NOTES_MAX }) : t('player.notes.pasteHint')}
+      <p id={hintId} className="text-xs text-faint">
+        {full ? t('player.notes.full', { max: maxItems }) : t('player.notes.pasteHint')}
       </p>
     </form>
   );
 }
 
 interface NoteRowProps {
-  item: NoteItem;
+  item: ListItem;
   first: boolean;
   last: boolean;
   locked: boolean;
   reorderable: boolean;
-  canUse: boolean;
+  submit: SubmitFromList | null;
+  canToggle: boolean;
+  author: string | null;
+  maxChars: number;
   editing: boolean;
   onEdit: (on: boolean) => void;
-  onUse: () => void;
   onMove: (delta: number, role: string) => void;
-  notes: NotesApi;
+  notes: ListApi;
 }
 
 function NoteRow({
@@ -280,10 +335,12 @@ function NoteRow({
   last,
   locked,
   reorderable,
-  canUse,
+  submit,
+  canToggle,
+  author,
+  maxChars,
   editing,
   onEdit,
-  onUse,
   onMove,
   notes,
 }: NoteRowProps) {
@@ -291,6 +348,8 @@ function NoteRow({
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.id, disabled: !reorderable });
   const editable = !locked;
+  const canUse = submit !== null;
+  const submitted = submit?.isSubmitted(item) ?? false;
 
   const onKeyDown = (e: KeyboardEvent<HTMLLIElement>) => {
     if (!reorderable || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -327,11 +386,17 @@ function NoteRow({
         <span className="w-3 shrink-0" />
       )}
 
-      <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
+      <label
+        className={cx(
+          'grid size-11 shrink-0 place-items-center',
+          canToggle ? 'cursor-pointer' : 'opacity-50',
+        )}
+      >
         <input
           type="checkbox"
           data-focus="used"
           checked={item.used}
+          disabled={!canToggle}
           aria-label={t('player.notes.markUsed', { text: item.text })}
           onChange={() => {
             notes.toggleUsed(item.id);
@@ -353,6 +418,7 @@ function NoteRow({
       {editing && editable ? (
         <EditField
           initial={item.text}
+          maxChars={maxChars}
           onDone={(text) => {
             if (text !== null) notes.update(item.id, text);
             onEdit(false);
@@ -362,11 +428,21 @@ function NoteRow({
         <button
           type="button"
           data-focus="main"
-          aria-label={t('player.notes.use', { text: item.text })}
-          onClick={onUse}
-          className="min-h-11 min-w-0 flex-1 px-1 py-2 text-left text-base hover:text-accent-ink"
+          aria-label={t(submitted ? 'player.notes.submitted' : 'player.notes.submit', { text: item.text })}
+          disabled={submitted}
+          onClick={() => {
+            submit.onSubmit(item);
+          }}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-1 py-2 text-left text-base enabled:hover:text-accent-ink disabled:cursor-default"
         >
-          <NoteText item={item} />
+          <NoteText item={item} author={author} />
+          {submitted ? (
+            <span className="lx-state-pending ml-auto shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium text-muted">
+              {t('player.notes.submittedBadge')}
+            </span>
+          ) : (
+            <Send aria-hidden strokeWidth={1.75} className="ml-auto size-4 shrink-0 text-accent-ink" />
+          )}
         </button>
       ) : editable ? (
         <button
@@ -378,11 +454,11 @@ function NoteRow({
           }}
           className="min-h-11 min-w-0 flex-1 cursor-text px-1 py-2 text-left text-base"
         >
-          <NoteText item={item} />
+          <NoteText item={item} author={author} />
         </button>
       ) : (
         <span className="min-w-0 flex-1 px-1 py-2 text-base">
-          <NoteText item={item} />
+          <NoteText item={item} author={author} />
         </span>
       )}
 
@@ -439,18 +515,31 @@ function NoteRow({
   );
 }
 
-function NoteText({ item }: { item: NoteItem }) {
+function NoteText({ item, author }: { item: ListItem; author: string | null }) {
   const { t } = useTranslation();
   return (
-    <span className={cx('block break-words', item.used && 'text-muted line-through decoration-1')}>
-      {item.text}
-      {item.used ? <span className="sr-only"> ({t('player.notes.used')})</span> : null}
+    <span className="block min-w-0">
+      <span className={cx('block break-words', item.used && 'text-muted line-through decoration-1')}>
+        {item.text}
+        {item.used ? <span className="sr-only"> ({t('player.notes.used')})</span> : null}
+      </span>
+      {author ? (
+        <span className="block text-xs text-faint">{t('player.notes.by', { name: author })}</span>
+      ) : null}
     </span>
   );
 }
 
 /** Inline-Bearbeitung: Enter übernimmt, Escape bricht ab, Verlassen des Feldes übernimmt. */
-function EditField({ initial, onDone }: { initial: string; onDone: (text: string | null) => void }) {
+function EditField({
+  initial,
+  maxChars,
+  onDone,
+}: {
+  initial: string;
+  maxChars: number;
+  onDone: (text: string | null) => void;
+}) {
   const { t } = useTranslation();
   const [text, setText] = useState(initial);
   const done = useRef(false);
@@ -465,7 +554,7 @@ function EditField({ initial, onDone }: { initial: string; onDone: (text: string
       data-focus="main"
       aria-label={t('player.notes.editField')}
       value={text}
-      maxLength={NOTE_MAX_CHARS}
+      maxLength={maxChars}
       onChange={(e) => {
         setText(e.target.value);
       }}

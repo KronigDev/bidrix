@@ -7,12 +7,17 @@ import {
   type HandshakeAuth,
   type NotesAck,
   type PresencePayload,
+  type TeamNotesAck,
+  type TeamNotesOpPayload,
+  type TeamNotesState,
   type TimeSyncAck,
 } from '@bidrix/shared';
+import type { PlayersView, PlayerView } from '@bidrix/game-engine';
 import { io } from 'socket.io-client';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { offsetFromSamples, type ClockSample } from './clock.ts';
 import type { NoteItem } from './notes.ts';
+import { TeamNotesStore } from './team-notes.ts';
 import { uuid } from './uuid.ts';
 
 /** Minimaler Socket-Vertrag – Socket.IO im Browser, ein Fake in Tests. */
@@ -79,25 +84,44 @@ const gameKey = (v: VersionedView) => v.gameId ?? v.id;
 const CATALOGS_KEPT = 4;
 
 interface WireState {
-  view: VersionedView & { catalogKey?: string; answeringPlayerId?: string | null; notesEditable?: boolean };
+  view: VersionedView & { catalogKey?: string };
   serverNow: number;
   events?: GameEvent[];
   playerId?: string;
 }
 
 /**
- * Spieler: Der Server sendet allen Spielern eines Raums dieselbe Ansicht (`PlayersView`); `me` entsteht hier durch
- * reine Zuordnung wie `playerViewOf` in der Engine (ein Test prüft die Gleichheit).
+ * Spieler: Der Server sendet allen Mitgliedern einer Seite dieselbe Ansicht (`PlayersView`); `me` entsteht hier durch
+ * reine Zuordnung wie `playerViewOf` in der Engine (ein Test prüft die Gleichheit). Offene Beweisversuche bleiben
+ * nur für die eigene Seite erhalten.
  */
-export function composePlayerView<T extends { answeringPlayerId?: string | null; notesEditable?: boolean }>(
-  shared: T,
-  playerId: string,
-) {
-  const { answeringPlayerId = null, notesEditable = false, ...pub } = shared;
+export function composePlayerView(view: PlayersView, playerId: string): PlayerView {
+  const sideId = view.players.find((p) => p.id === playerId)?.sideId ?? null;
+  const own = sideId === null ? undefined : view.pendingProofsBySide[sideId];
+  const b = view.bidding;
+  const canBid = view.phase === 'bidding' && sideId !== null && b !== null && b.turnSideId === sideId;
   return {
-    ...pub,
-    me: { playerId, canAnswer: answeringPlayerId !== null && answeringPlayerId === playerId, notesEditable },
+    ...view,
+    pendingProofsBySide: sideId !== null && own ? { [sideId]: own } : {},
+    me: {
+      playerId,
+      sideId,
+      canBid,
+      canPass: canBid && b.highBid !== null,
+      canSubmitProof: view.phase === 'proving' && sideId !== null && view.proving?.sideId === sideId,
+      minBid: b?.minNextBid ?? null,
+      maxBid: b?.maxBid ?? null,
+      notesEditable: {
+        private: view.notesEditable.private,
+        team: view.notesEditable.team && sideId !== null,
+      },
+    },
   };
+}
+
+/** Team, dessen gemeinsame Liste der Spieler gerade sieht (`null`: Einzelmodus, nur private Listen, kein Team). */
+export function teamListOf(v: PlayerView): string | null {
+  return v.config.teamMode === 'teams' && v.config.listMode !== 'private_only' ? v.me.sideId : null;
 }
 
 export class GameClient<V extends VersionedView> {
@@ -121,6 +145,8 @@ export class GameClient<V extends VersionedView> {
   #parked: WireState | null = null;
   /** Spieler: eigene Teilnehmer-ID aus dem ersten Zustand nach dem Verbinden. */
   #playerId: string | null = null;
+  /** Spieler: gemeinsame Teamliste der eigenen Seite. */
+  readonly teamNotes = new TeamNotesStore((p) => this.#sendTeamOp(p));
 
   constructor(auth: GameAuth, factory: SocketFactory = defaultFactory, opts: ClientOptions = {}) {
     this.#auth = auth;
@@ -198,6 +224,9 @@ export class GameClient<V extends VersionedView> {
     s.on(SERVER_EVENTS.notes, (p: { items: NoteItem[] }) => {
       this.#set({ notesIn: p.items });
     });
+    s.on(SERVER_EVENTS.teamNotes, (p: TeamNotesState) => {
+      this.teamNotes.receive(p);
+    });
     s.on(SERVER_EVENTS.closed, () => {
       this.#terminal('closed');
     });
@@ -224,13 +253,16 @@ export class GameClient<V extends VersionedView> {
       }
       v = { ...rest, questions } as unknown as V;
     } else if (this.#auth.kind === 'player') {
-      if (payload.playerId) this.#playerId = payload.playerId;
+      if (payload.playerId) {
+        this.#playerId = payload.playerId;
+        this.teamNotes.setPlayer(payload.playerId);
+      }
       if (this.#playerId === null) {
         // Ein Broadcast kann vor dem ersten eigenen Zustand ankommen; er wartet auf die Teilnehmer-ID.
         this.#parked = payload;
         return;
       }
-      v = composePlayerView(rest, this.#playerId) as unknown as V;
+      v = composePlayerView(rest as unknown as PlayersView, this.#playerId) as unknown as V;
       const parked = this.#parked;
       if (parked && parked !== payload) {
         this.#parked = null;
@@ -252,6 +284,11 @@ export class GameClient<V extends VersionedView> {
       return;
     }
     this.#set({ view: v, events: log });
+    // Erst nach dem Zustand: die Teamliste gehört immer zur Seite des zuletzt übernommenen Zustands.
+    if (this.#auth.kind === 'player') {
+      const pv = v as unknown as PlayerView;
+      this.teamNotes.scope(pv.gameId, teamListOf(pv));
+    }
   }
 
   #ask<T>(event: string, payload?: unknown): Promise<T | typeof TIMEOUT> {
@@ -301,6 +338,13 @@ export class GameClient<V extends VersionedView> {
     return r === TIMEOUT ? { ok: false, error: 'TIMEOUT' } : r;
   }
 
+  /** Eine Operation auf der Teamliste; ohne Verbindung sofort abgelehnt (kein Puffern, keine Wiederholung). */
+  async #sendTeamOp(payload: TeamNotesOpPayload): Promise<TeamNotesAck> {
+    if (this.#snap.status !== 'live') return { ok: false, error: 'TIMEOUT' };
+    const r = await this.#ask<TeamNotesAck>(CLIENT_EVENTS.teamNotes, payload);
+    return r === TIMEOUT ? { ok: false, error: 'TIMEOUT' } : r;
+  }
+
   async syncTime(): Promise<void> {
     const samples: ClockSample[] = [];
     for (let i = 0; i < this.#opts.syncSamples; i++) {
@@ -324,6 +368,8 @@ export class GameClient<V extends VersionedView> {
 export interface GameSocketApi<V> extends GameSnapshot<V> {
   send: (command: Command) => Promise<CommandAck>;
   saveNotes: (items: NoteItem[]) => Promise<NotesAck>;
+  /** Nur Spieler: gemeinsame Teamliste der eigenen Seite. */
+  teamNotes: TeamNotesStore;
 }
 
 /** React-Hook um GameClient; baut die Verbindung beim Mount auf und schließt sie beim Unmount. */
@@ -346,5 +392,6 @@ export function useGameSocket<V extends VersionedView>(
     ...snap,
     send: (c) => client.send(c),
     saveNotes: (items) => client.saveNotes(items),
+    teamNotes: client.teamNotes,
   };
 }

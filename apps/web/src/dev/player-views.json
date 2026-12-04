@@ -1,0 +1,1680 @@
+{
+  "startedAt": 1796412600000,
+  "me": "p-mia",
+  "teamIds": {
+    "fox": "7e1a0000-0000-4000-8000-0000000000f0",
+    "owl": "7e1a0000-0000-4000-8000-0000000000e0"
+  },
+  "views": {
+    "lobby": {
+      "gameId": "demo",
+      "version": 16,
+      "phase": "lobby",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "teams",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": null,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": null,
+      "slots": null,
+      "revealed": [],
+      "sides": [
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000f0",
+          "name": "Füchse",
+          "color": "coral",
+          "score": 0,
+          "memberIds": ["p-cem"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000e0",
+          "name": "Eulen",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-otto", "p-lea"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000d0",
+          "name": "Dachse",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-jan"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": null,
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": true,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": true,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": null,
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": null,
+      "proving": null,
+      "outcome": null,
+      "timer": null,
+      "results": null,
+      "pendingProofsBySide": {},
+      "notesEditable": {
+        "private": false,
+        "team": false
+      }
+    },
+    "thinking": {
+      "gameId": "demo",
+      "version": 19,
+      "phase": "thinking",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "teams",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": 1,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": {
+        "prompt": "Nenne die häufigsten Farben in Flaggen der Welt.",
+        "category": "Geografie",
+        "description": null,
+        "hints": ["Mehrfarbige Flaggen zählen je Farbe"],
+        "source": null,
+        "asOf": null,
+        "ordered": false,
+        "answerCount": 12,
+        "mediaRef": null
+      },
+      "slots": [
+        {
+          "index": 0,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 1,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 2,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 3,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 4,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 5,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 6,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 7,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 8,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 9,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 10,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 11,
+          "rank": null,
+          "revealed": null
+        }
+      ],
+      "revealed": [],
+      "sides": [
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000f0",
+          "name": "Füchse",
+          "color": "coral",
+          "score": 0,
+          "memberIds": ["p-mia", "p-cem"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000e0",
+          "name": "Eulen",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-otto", "p-lea"],
+          "thinkingDone": true,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000d0",
+          "name": "Dachse",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-jan", "p-ida"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": null,
+      "proving": null,
+      "outcome": null,
+      "timer": {
+        "kind": "thinking",
+        "durationMs": 300000,
+        "deadlineAt": 1796413026000,
+        "remainingMs": null,
+        "running": true,
+        "expired": false
+      },
+      "results": null,
+      "pendingProofsBySide": {},
+      "notesEditable": {
+        "private": true,
+        "team": true
+      }
+    },
+    "bidding-turn": {
+      "gameId": "demo",
+      "version": 20,
+      "phase": "bidding",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "teams",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": 1,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": {
+        "prompt": "Nenne die häufigsten Farben in Flaggen der Welt.",
+        "category": "Geografie",
+        "description": null,
+        "hints": ["Mehrfarbige Flaggen zählen je Farbe"],
+        "source": null,
+        "asOf": null,
+        "ordered": false,
+        "answerCount": 12,
+        "mediaRef": null
+      },
+      "slots": [
+        {
+          "index": 0,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 1,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 2,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 3,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 4,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 5,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 6,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 7,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 8,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 9,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 10,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 11,
+          "rank": null,
+          "revealed": null
+        }
+      ],
+      "revealed": [],
+      "sides": [
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000f0",
+          "name": "Füchse",
+          "color": "coral",
+          "score": 0,
+          "memberIds": ["p-cem", "p-otto"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": true
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000e0",
+          "name": "Eulen",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-mia", "p-lea"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": true,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000d0",
+          "name": "Dachse",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-jan", "p-ida"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": {
+        "turnSideId": "7e1a0000-0000-4000-8000-0000000000e0",
+        "highBid": 4,
+        "highSideId": "7e1a0000-0000-4000-8000-0000000000f0",
+        "maxBid": 12,
+        "minNextBid": 5,
+        "history": [
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+            "amount": 4,
+            "source": "player",
+            "playerId": "p-otto",
+            "at": 1796412740000
+          }
+        ]
+      },
+      "proving": null,
+      "outcome": null,
+      "timer": {
+        "kind": "bid",
+        "durationMs": 45000,
+        "deadlineAt": 1796412785000,
+        "remainingMs": null,
+        "running": true,
+        "expired": false
+      },
+      "results": null,
+      "pendingProofsBySide": {},
+      "notesEditable": {
+        "private": false,
+        "team": false
+      }
+    },
+    "bidding-wait": {
+      "gameId": "demo",
+      "version": 21,
+      "phase": "bidding",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "teams",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": 1,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": {
+        "prompt": "Nenne die häufigsten Farben in Flaggen der Welt.",
+        "category": "Geografie",
+        "description": null,
+        "hints": ["Mehrfarbige Flaggen zählen je Farbe"],
+        "source": null,
+        "asOf": null,
+        "ordered": false,
+        "answerCount": 12,
+        "mediaRef": null
+      },
+      "slots": [
+        {
+          "index": 0,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 1,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 2,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 3,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 4,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 5,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 6,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 7,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 8,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 9,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 10,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 11,
+          "rank": null,
+          "revealed": null
+        }
+      ],
+      "revealed": [],
+      "sides": [
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000f0",
+          "name": "Füchse",
+          "color": "coral",
+          "score": 0,
+          "memberIds": ["p-cem", "p-otto"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000e0",
+          "name": "Eulen",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-mia", "p-lea"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": true
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000d0",
+          "name": "Dachse",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-jan", "p-ida"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": true,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": {
+        "turnSideId": "7e1a0000-0000-4000-8000-0000000000d0",
+        "highBid": 6,
+        "highSideId": "7e1a0000-0000-4000-8000-0000000000e0",
+        "maxBid": 12,
+        "minNextBid": 7,
+        "history": [
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+            "amount": 4,
+            "source": "player",
+            "playerId": "p-otto",
+            "at": 1796412740000
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+            "amount": 6,
+            "source": "player",
+            "playerId": "p-mia",
+            "at": 1796412747000
+          }
+        ]
+      },
+      "proving": null,
+      "outcome": null,
+      "timer": {
+        "kind": "bid",
+        "durationMs": 45000,
+        "deadlineAt": 1796412792000,
+        "remainingMs": null,
+        "running": true,
+        "expired": false
+      },
+      "results": null,
+      "pendingProofsBySide": {},
+      "notesEditable": {
+        "private": false,
+        "team": false
+      }
+    },
+    "proving-own": {
+      "gameId": "demo",
+      "version": 29,
+      "phase": "proving",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "teams",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": 1,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": {
+        "prompt": "Nenne die häufigsten Farben in Flaggen der Welt.",
+        "category": "Geografie",
+        "description": null,
+        "hints": ["Mehrfarbige Flaggen zählen je Farbe"],
+        "source": null,
+        "asOf": null,
+        "ordered": false,
+        "answerCount": 12,
+        "mediaRef": null
+      },
+      "slots": [
+        {
+          "index": 0,
+          "rank": null,
+          "revealed": {
+            "answerId": "a1",
+            "text": "Rot",
+            "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+          }
+        },
+        {
+          "index": 1,
+          "rank": null,
+          "revealed": {
+            "answerId": "a6",
+            "text": "Blau",
+            "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+          }
+        },
+        {
+          "index": 2,
+          "rank": null,
+          "revealed": {
+            "answerId": "a3",
+            "text": "Gelb",
+            "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+          }
+        },
+        {
+          "index": 3,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 4,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 5,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 6,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 7,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 8,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 9,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 10,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 11,
+          "rank": null,
+          "revealed": null
+        }
+      ],
+      "revealed": [
+        {
+          "answerId": "a1",
+          "text": "Rot",
+          "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+        },
+        {
+          "answerId": "a6",
+          "text": "Blau",
+          "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+        },
+        {
+          "answerId": "a3",
+          "text": "Gelb",
+          "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+        }
+      ],
+      "sides": [
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000f0",
+          "name": "Füchse",
+          "color": "coral",
+          "score": 0,
+          "memberIds": ["p-cem", "p-otto"],
+          "thinkingDone": false,
+          "passed": true,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000e0",
+          "name": "Eulen",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-mia", "p-lea"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": true
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000d0",
+          "name": "Dachse",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-jan", "p-ida"],
+          "thinkingDone": false,
+          "passed": true,
+          "isTurn": false,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": {
+        "turnSideId": null,
+        "highBid": 7,
+        "highSideId": "7e1a0000-0000-4000-8000-0000000000e0",
+        "maxBid": 12,
+        "minNextBid": 8,
+        "history": [
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+            "amount": 4,
+            "source": "player",
+            "playerId": "p-otto",
+            "at": 1796412740000
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+            "amount": 7,
+            "source": "player",
+            "playerId": "p-mia",
+            "at": 1796412747000
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+            "amount": null,
+            "source": "player",
+            "playerId": "p-jan",
+            "at": 1796412754000
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+            "amount": null,
+            "source": "player",
+            "playerId": "p-otto",
+            "at": 1796412761000
+          }
+        ]
+      },
+      "proving": {
+        "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+        "target": 7,
+        "correct": 3,
+        "strikes": 1,
+        "maxStrikes": 3,
+        "remaining": 4,
+        "lastVerdict": {
+          "verdict": "wrong",
+          "text": "Türkis",
+          "answerText": null
+        }
+      },
+      "outcome": null,
+      "timer": null,
+      "results": null,
+      "pendingProofsBySide": {
+        "7e1a0000-0000-4000-8000-0000000000e0": [
+          {
+            "id": "id-5",
+            "text": "Schwarz",
+            "playerId": "p-lea"
+          },
+          {
+            "id": "id-6",
+            "text": "Weiß",
+            "playerId": "p-mia"
+          }
+        ]
+      },
+      "notesEditable": {
+        "private": false,
+        "team": false
+      }
+    },
+    "proving-other": {
+      "gameId": "demo",
+      "version": 27,
+      "phase": "proving",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "teams",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": 1,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": {
+        "prompt": "Nenne die häufigsten Farben in Flaggen der Welt.",
+        "category": "Geografie",
+        "description": null,
+        "hints": ["Mehrfarbige Flaggen zählen je Farbe"],
+        "source": null,
+        "asOf": null,
+        "ordered": false,
+        "answerCount": 12,
+        "mediaRef": null
+      },
+      "slots": [
+        {
+          "index": 0,
+          "rank": null,
+          "revealed": {
+            "answerId": "a1",
+            "text": "Rot",
+            "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+          }
+        },
+        {
+          "index": 1,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 2,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 3,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 4,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 5,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 6,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 7,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 8,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 9,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 10,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 11,
+          "rank": null,
+          "revealed": null
+        }
+      ],
+      "revealed": [
+        {
+          "answerId": "a1",
+          "text": "Rot",
+          "bySideId": "7e1a0000-0000-4000-8000-0000000000e0"
+        }
+      ],
+      "sides": [
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000f0",
+          "name": "Füchse",
+          "color": "coral",
+          "score": 0,
+          "memberIds": ["p-mia", "p-cem"],
+          "thinkingDone": false,
+          "passed": true,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000e0",
+          "name": "Eulen",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-otto", "p-lea"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": true
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000d0",
+          "name": "Dachse",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-jan", "p-ida"],
+          "thinkingDone": false,
+          "passed": true,
+          "isTurn": false,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": {
+        "turnSideId": null,
+        "highBid": 5,
+        "highSideId": "7e1a0000-0000-4000-8000-0000000000e0",
+        "maxBid": 12,
+        "minNextBid": 6,
+        "history": [
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+            "amount": 3,
+            "source": "player",
+            "playerId": "p-mia",
+            "at": 1796412740000
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+            "amount": 5,
+            "source": "player",
+            "playerId": "p-otto",
+            "at": 1796412747000
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+            "amount": null,
+            "source": "player",
+            "playerId": "p-jan",
+            "at": 1796412754000
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+            "amount": null,
+            "source": "player",
+            "playerId": "p-mia",
+            "at": 1796412761000
+          }
+        ]
+      },
+      "proving": {
+        "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+        "target": 5,
+        "correct": 1,
+        "strikes": 2,
+        "maxStrikes": 3,
+        "remaining": 4,
+        "lastVerdict": {
+          "verdict": "wrong",
+          "text": "Lila",
+          "answerText": null
+        }
+      },
+      "outcome": null,
+      "timer": null,
+      "results": null,
+      "pendingProofsBySide": {},
+      "notesEditable": {
+        "private": false,
+        "team": false
+      }
+    },
+    "results": {
+      "gameId": "demo",
+      "version": 26,
+      "phase": "finished",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "teams",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": 1,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": null,
+      "slots": null,
+      "revealed": [],
+      "sides": [
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000f0",
+          "name": "Füchse",
+          "color": "coral",
+          "score": 3,
+          "memberIds": ["p-mia", "p-cem"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000e0",
+          "name": "Eulen",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-otto", "p-lea"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "7e1a0000-0000-4000-8000-0000000000d0",
+          "name": "Dachse",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-jan", "p-ida"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": null,
+      "proving": null,
+      "outcome": {
+        "result": "success",
+        "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+        "bid": 3,
+        "correct": 3,
+        "strikes": 0,
+        "reason": "target",
+        "awards": {
+          "7e1a0000-0000-4000-8000-0000000000f0": 3
+        }
+      },
+      "timer": null,
+      "results": {
+        "rows": [
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000f0",
+            "name": "Füchse",
+            "color": "coral",
+            "score": 3,
+            "rank": 1,
+            "memberNames": ["Mia", "Cem"]
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000e0",
+            "name": "Eulen",
+            "color": "azure",
+            "score": 0,
+            "rank": 2,
+            "memberNames": ["Otto", "Lea"]
+          },
+          {
+            "sideId": "7e1a0000-0000-4000-8000-0000000000d0",
+            "name": "Dachse",
+            "color": "lime",
+            "score": 0,
+            "rank": 2,
+            "memberNames": ["Jan", "Ida"]
+          }
+        ],
+        "winners": ["7e1a0000-0000-4000-8000-0000000000f0"],
+        "tie": false
+      },
+      "pendingProofsBySide": {},
+      "notesEditable": {
+        "private": false,
+        "team": false
+      }
+    },
+    "solo": {
+      "gameId": "demo",
+      "version": 10,
+      "phase": "thinking",
+      "pausedFrom": null,
+      "config": {
+        "teamMode": "solo",
+        "rounds": 3,
+        "thinkingSeconds": 300,
+        "bidSeconds": 45,
+        "proofSeconds": null,
+        "maxStrikes": 3,
+        "minBid": 1,
+        "bidIncrement": 1,
+        "showAnswerCount": true,
+        "listMode": "private_and_team"
+      },
+      "roundNumber": 1,
+      "roundRepeat": 0,
+      "totalRounds": 3,
+      "tiebreak": false,
+      "question": {
+        "prompt": "Nenne die häufigsten Farben in Flaggen der Welt.",
+        "category": "Geografie",
+        "description": null,
+        "hints": ["Mehrfarbige Flaggen zählen je Farbe"],
+        "source": null,
+        "asOf": null,
+        "ordered": false,
+        "answerCount": 12,
+        "mediaRef": null
+      },
+      "slots": [
+        {
+          "index": 0,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 1,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 2,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 3,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 4,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 5,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 6,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 7,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 8,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 9,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 10,
+          "rank": null,
+          "revealed": null
+        },
+        {
+          "index": 11,
+          "rank": null,
+          "revealed": null
+        }
+      ],
+      "revealed": [],
+      "sides": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "color": "coral",
+          "score": 0,
+          "memberIds": ["p-mia"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "color": "azure",
+          "score": 0,
+          "memberIds": ["p-cem"],
+          "thinkingDone": true,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "color": "lime",
+          "score": 0,
+          "memberIds": ["p-otto"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "color": "violet",
+          "score": 0,
+          "memberIds": ["p-lea"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "color": "amber",
+          "score": 0,
+          "memberIds": ["p-jan"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "color": "teal",
+          "score": 0,
+          "memberIds": ["p-ida"],
+          "thinkingDone": false,
+          "passed": false,
+          "isTurn": false,
+          "isBidder": false
+        }
+      ],
+      "players": [
+        {
+          "id": "p-mia",
+          "name": "Mia",
+          "avatarSeed": "Mia",
+          "sideId": "p-mia",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-cem",
+          "name": "Cem",
+          "avatarSeed": "Cem",
+          "sideId": "p-cem",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-otto",
+          "name": "Otto",
+          "avatarSeed": "Otto",
+          "sideId": "p-otto",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-lea",
+          "name": "Lea",
+          "avatarSeed": "Lea",
+          "sideId": "p-lea",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-jan",
+          "name": "Jan",
+          "avatarSeed": "Jan",
+          "sideId": "p-jan",
+          "ready": false,
+          "hostManaged": false
+        },
+        {
+          "id": "p-ida",
+          "name": "Ida",
+          "avatarSeed": "Ida",
+          "sideId": "p-ida",
+          "ready": false,
+          "hostManaged": false
+        }
+      ],
+      "bidding": null,
+      "proving": null,
+      "outcome": null,
+      "timer": {
+        "kind": "thinking",
+        "durationMs": 300000,
+        "deadlineAt": 1796412963000,
+        "remainingMs": null,
+        "running": true,
+        "expired": false
+      },
+      "results": null,
+      "pendingProofsBySide": {},
+      "notesEditable": {
+        "private": true,
+        "team": false
+      }
+    }
+  }
+}

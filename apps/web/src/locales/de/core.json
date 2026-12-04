@@ -114,6 +114,7 @@
     "BID_TOO_HIGH": "Das Gebot ist höher als erlaubt.",
     "BID_STEP": "Das Gebot muss um mindestens den Mindestschritt steigen.",
     "MUST_OPEN": "Die eröffnende Seite muss bieten – passen geht hier nicht.",
-    "NOT_ON_SIDE": "Du gehörst zu keiner Seite in diesem Spiel."
+    "NOT_ON_SIDE": "Du gehörst zu keiner Seite in diesem Spiel.",
+    "NOTES_FULL": "Die Liste ist voll."
   }
 }
