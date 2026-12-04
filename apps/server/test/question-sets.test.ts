@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -176,6 +177,35 @@ describe('import and export', () => {
     const a = (await mia.get(`/api/question-sets/${id}`)).json<SetDetail>();
     const b = (await mia.get(`/api/question-sets/${id2}`)).json<SetDetail>();
     expect(strip(b)).toEqual(strip(a));
+  });
+
+  test('imports a real listrix file, exports it as bidrix, and warns about short lists', async () => {
+    const listrix = JSON.parse(
+      readFileSync(new URL('./fixtures/listrix-deutschland.json', import.meta.url), 'utf8'),
+    ) as { format: string; questions: Record<string, unknown>[] };
+    expect(listrix.format).toBe('listrix.question-set');
+    // Felder, die Bidrix nicht mehr kennt, werden beim Listrix-Import angenommen und verworfen.
+    listrix.questions[0] = { ...listrix.questions[0], answerSeconds: 45, thinkingSeconds: 20 };
+    const r = await mia.post('/api/question-sets/import/json', listrix);
+    expect(r.statusCode).toBe(201);
+    const body = r.json<{ id: string; warnings: { path: string; message: string }[] }>();
+    expect(body.warnings).toContainEqual({
+      path: 'questions.2',
+      code: 'TOO_FEW_ANSWERS',
+      message: 'Zu wenige Antworten zum Bieten',
+    });
+    expect(body.warnings.some((w) => w.path === 'questions.0')).toBe(false);
+    const exported = (await mia.get(`/api/question-sets/${body.id}/export`)).json<QuestionSetFile>();
+    expect(exported.format).toBe('bidrix.question-set');
+    expect(exported.questions[0]).not.toHaveProperty('answerSeconds');
+    expect(exported.questions[0]?.thinkingSeconds).toBe(30);
+    expect(exported.questions).toHaveLength(listrix.questions.length);
+  });
+
+  test('the bidrix format stays strict about listrix-only fields', async () => {
+    const bad = { ...sampleFile() } as Record<string, unknown>;
+    bad.questions = sampleFile().questions.map((q) => ({ ...q, answerSeconds: 30 }));
+    expect((await mia.post('/api/question-sets/import/json', bad)).statusCode).toBe(400);
   });
 
   test('csv preview reports the line of a missing answer', async () => {

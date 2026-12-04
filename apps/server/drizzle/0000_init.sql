@@ -164,13 +164,10 @@ CREATE TABLE "bidrix"."questions" (
 	"source" varchar(500),
 	"as_of" date,
 	"thinking_seconds" integer,
-	"answer_seconds" integer,
 	"inherit_thinking" boolean DEFAULT true NOT NULL,
-	"inherit_answer" boolean DEFAULT true NOT NULL,
 	"ordered" boolean DEFAULT false NOT NULL,
 	"media_ref" varchar(500),
-	CONSTRAINT "questions_thinking_check" CHECK ("bidrix"."questions"."thinking_seconds" is null or "bidrix"."questions"."thinking_seconds" between 10 and 600),
-	CONSTRAINT "questions_answer_check" CHECK ("bidrix"."questions"."answer_seconds" is null or "bidrix"."questions"."answer_seconds" between 5 and 300)
+	CONSTRAINT "questions_thinking_check" CHECK ("bidrix"."questions"."thinking_seconds" is null or "bidrix"."questions"."thinking_seconds" between 30 and 1800)
 );
 --> statement-breakpoint
 CREATE TABLE "bidrix"."room_participants" (

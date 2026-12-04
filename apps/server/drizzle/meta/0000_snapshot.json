@@ -1,5 +1,5 @@
 {
-  "id": "148a402d-32b9-46f0-9c2d-db9d352995bd",
+  "id": "61927aa0-5457-4c16-8a16-0d12ca68a2bb",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1443,21 +1443,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "answer_seconds": {
-          "name": "answer_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "inherit_thinking": {
           "name": "inherit_thinking",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "inherit_answer": {
-          "name": "inherit_answer",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -1522,11 +1509,7 @@
       "checkConstraints": {
         "questions_thinking_check": {
           "name": "questions_thinking_check",
-          "value": "\"bidrix\".\"questions\".\"thinking_seconds\" is null or \"bidrix\".\"questions\".\"thinking_seconds\" between 10 and 600"
-        },
-        "questions_answer_check": {
-          "name": "questions_answer_check",
-          "value": "\"bidrix\".\"questions\".\"answer_seconds\" is null or \"bidrix\".\"questions\".\"answer_seconds\" between 5 and 300"
+          "value": "\"bidrix\".\"questions\".\"thinking_seconds\" is null or \"bidrix\".\"questions\".\"thinking_seconds\" between 30 and 1800"
         }
       },
       "isRLSEnabled": false

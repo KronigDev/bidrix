@@ -1,4 +1,4 @@
-import { QuestionSchema, QuestionSetFileSchema } from '@bidrix/shared';
+import { QuestionSchema, QuestionSetFileSchema, questionSetWarnings } from '@bidrix/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { currentAuth, requireUser } from '../auth/guards.ts';
@@ -116,7 +116,7 @@ export function registerQuestionSets(app: FastifyInstance, db: Db): void {
     s.post('/api/question-sets/import/json', async (req, reply) => {
       const file = parseBody(QuestionSetFileSchema, req.body);
       const id = await importFile(db, actorOf(req).id, file);
-      return reply.status(201).send({ id });
+      return reply.status(201).send({ id, warnings: questionSetWarnings(file) });
     });
 
     s.post('/api/question-sets/import/csv/preview', (req) =>

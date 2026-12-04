@@ -12,7 +12,13 @@ import {
 } from '../src/protocol.ts';
 import { DEFAULT_GAME_CONFIG, GameConfigSchema } from '../src/schemas/game-config.ts';
 import { selectQuestions, unknownQuestionIds } from '../src/schemas/question-selection.ts';
-import { QuestionSchema, QuestionSetFileSchema, type Question } from '../src/schemas/question.ts';
+import {
+  BidrixQuestionSetFileSchema,
+  QuestionSchema,
+  QuestionSetFileSchema,
+  questionSetWarnings,
+  type Question,
+} from '../src/schemas/question.ts';
 
 const question = (over: Partial<Question> = {}): unknown => ({
   id: 'q1',
@@ -208,6 +214,83 @@ describe('QuestionSetFileSchema', () => {
     };
     expect(QuestionSetFileSchema.safeParse(file).success).toBe(true);
     expect(QuestionSetFileSchema.safeParse({ ...file, format: 'other' }).success).toBe(false);
+  });
+
+  const listrix = () => ({
+    format: 'listrix.question-set',
+    version: 1,
+    title: 'Altes Set',
+    description: '',
+    category: 'Geografie',
+    difficulty: 'easy',
+    tags: [],
+    language: 'de',
+    legacyMode: 'rounds',
+    questions: [
+      {
+        ...(question() as object),
+        answerSeconds: 45,
+        thinkingSeconds: 20,
+        answers: [{ id: 'a1', text: 'Rot', aliases: [], points: 5, rank: null }],
+      },
+    ],
+  });
+
+  test('accepts listrix files, ignores dropped fields and converts to the bidrix format', () => {
+    const r = QuestionSetFileSchema.safeParse(listrix());
+    expect(r.success).toBe(true);
+    if (!r.success) return;
+    expect(r.data.format).toBe('bidrix.question-set');
+    const q = r.data.questions[0];
+    expect(q).not.toHaveProperty('answerSeconds');
+    expect(q?.answers[0]?.points).toBeNull();
+    expect(q?.thinkingSeconds).toBe(30);
+    expect(BidrixQuestionSetFileSchema.safeParse(r.data).success).toBe(true);
+  });
+
+  test('bidrix format stays strict about listrix-only fields', () => {
+    const f = { ...listrix(), format: 'bidrix.question-set' };
+    expect(QuestionSetFileSchema.safeParse(f).success).toBe(false);
+  });
+
+  test('listrix files still get the collision check with a path', () => {
+    const f = listrix();
+    f.questions[0]?.answers.push({ id: 'a2', text: 'ROT', aliases: [], points: 5, rank: null });
+    const r = QuestionSetFileSchema.safeParse(f);
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0]?.path.join('.')).toBe('questions.0.answers');
+  });
+});
+
+describe('questionSetWarnings', () => {
+  const answers = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `a${String(i)}`,
+      text: `Antwort ${String(i)}`,
+      aliases: [],
+      points: null,
+      rank: null,
+    }));
+  const file = (n: number) =>
+    BidrixQuestionSetFileSchema.parse({
+      format: 'bidrix.question-set',
+      version: 1,
+      title: 'T',
+      description: '',
+      category: 'K',
+      difficulty: 'easy',
+      tags: [],
+      language: 'de',
+      questions: [{ ...(question() as object), answers: answers(n) }],
+    });
+
+  test('warns below ten answers, with path and exact text', () => {
+    expect(questionSetWarnings(file(9))).toEqual([
+      { path: 'questions.0', code: 'TOO_FEW_ANSWERS', message: 'Zu wenige Antworten zum Bieten' },
+    ]);
+  });
+  test('no warning from ten answers on', () => {
+    expect(questionSetWarnings(file(10))).toEqual([]);
   });
 });
 

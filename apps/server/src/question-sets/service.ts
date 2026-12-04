@@ -143,7 +143,6 @@ export async function loadQuestions(db: Executor, setId: string): Promise<Questi
     source: q.source,
     asOf: q.asOf,
     ...(q.inheritThinking ? {} : { thinkingSeconds: q.thinkingSeconds }),
-    ...(q.inheritAnswer ? {} : { answerSeconds: q.answerSeconds }),
     ordered: q.ordered,
     mediaRef: q.mediaRef,
     answers: answersBy.get(q.id) ?? [],
@@ -166,10 +165,7 @@ export async function writeQuestions(tx: Executor, setId: string, list: Question
         source: q.source,
         asOf: q.asOf,
         thinkingSeconds: q.thinkingSeconds ?? null,
-        // Bidrix kennt keine Antwortzeit je Frage; die Spalten räumt Task 12 (Fragensets) auf.
-        answerSeconds: null,
         inheritThinking: q.thinkingSeconds === undefined,
-        inheritAnswer: true,
         ordered: q.ordered,
         mediaRef: q.mediaRef,
       })

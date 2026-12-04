@@ -192,6 +192,10 @@ describe('question-set api for assistants', () => {
     expect((await api('POST', '/api/v1/question-sets/validate', tk, sampleFile())).json()).toEqual({
       valid: true,
       errors: [],
+      warnings: [
+        { path: 'questions.0', code: 'TOO_FEW_ANSWERS', message: 'Zu wenige Antworten zum Bieten' },
+        { path: 'questions.1', code: 'TOO_FEW_ANSWERS', message: 'Zu wenige Antworten zum Bieten' },
+      ],
       questionCount: 2,
     });
     const after = await t.db.pool.query<{ n: number }>('SELECT count(*)::int AS n FROM bidrix.question_sets');

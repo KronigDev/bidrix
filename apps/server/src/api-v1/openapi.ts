@@ -1,10 +1,10 @@
-import { QuestionSchema, QuestionSetFileSchema } from '@bidrix/shared';
+import { BidrixQuestionSetFileSchema, QuestionSchema } from '@bidrix/shared';
 import { z } from 'zod';
 
 /** JSON Schema des Austauschformats, erzeugt aus dem Zod-Schema (Quelle der Wahrheit). */
 export function questionSetJsonSchema(): Record<string, unknown> {
   return {
-    ...z.toJSONSchema(QuestionSetFileSchema, {
+    ...z.toJSONSchema(BidrixQuestionSetFileSchema, {
       target: 'draft-2020-12',
       io: 'input',
       unrepresentable: 'any',
@@ -88,7 +88,10 @@ export function openApiDocument(serverUrl: string): Record<string, unknown> {
           security: read,
           requestBody: fileBody,
           responses: {
-            '200': { description: '{ valid, errors: [{ path, message }], questionCount }' },
+            '200': {
+              description:
+                '{ valid, errors: [{ path, message }], warnings: [{ path, code, message }], questionCount }',
+            },
             ...errors,
           },
         },

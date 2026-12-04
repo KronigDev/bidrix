@@ -162,9 +162,7 @@ export const questions = bidrix.table(
     source: varchar('source', { length: 500 }),
     asOf: date('as_of', { mode: 'string' }),
     thinkingSeconds: integer('thinking_seconds'),
-    answerSeconds: integer('answer_seconds'),
     inheritThinking: boolean('inherit_thinking').notNull().default(true),
-    inheritAnswer: boolean('inherit_answer').notNull().default(true),
     ordered: boolean('ordered').notNull().default(false),
     mediaRef: varchar('media_ref', { length: 500 }),
   },
@@ -172,9 +170,8 @@ export const questions = bidrix.table(
     uniqueIndex('questions_set_position_key').on(t.setId, t.position),
     check(
       'questions_thinking_check',
-      sql`${t.thinkingSeconds} is null or ${t.thinkingSeconds} between 10 and 600`,
+      sql`${t.thinkingSeconds} is null or ${t.thinkingSeconds} between 30 and 1800`,
     ),
-    check('questions_answer_check', sql`${t.answerSeconds} is null or ${t.answerSeconds} between 5 and 300`),
   ],
 );
 

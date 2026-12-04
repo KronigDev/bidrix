@@ -122,11 +122,12 @@ const TEXTS: Record<PromptLang, Texts> = {
   de: {
     anyTopic: 'ein Thema deiner Wahl',
     intro: (o, topic) =>
-      `Erstelle ein Fragenset für das Listenquiz Bidrix zum Thema: ${topic}.\n` +
+      `Erstelle ein Fragenset für das Bietquiz „Wer bietet mehr?“ (Bidrix) zum Thema: ${topic}.\n` +
       `Umfang: ${String(o.questionCount)} Fragen mit jeweils etwa ${String(o.answersPerQuestion)} gültigen Antworten. ` +
       'Schreibe alle Texte auf Deutsch.\n' +
-      'Bei Bidrix nennen Spieler reihum Antworten, die auf einer Liste stehen; jede Frage braucht deshalb eine ' +
-      'vollständige, eindeutige Liste.',
+      'Bei Bidrix bieten Teams, wie viele Antworten einer Liste sie nennen können („Ich nenne 12!“), und müssen ' +
+      'das danach beweisen. Jede Frage braucht deshalb eine geschlossene, vollständige Liste: eine Top-N-Liste ' +
+      '(z. B. „Die 20 größten Städte Deutschlands“) oder eine feste Menge (z. B. „Alle 16 Bundesländer“).',
     formatHead: '## Format',
     formatBody:
       'Austauschformat `bidrix.question-set`, Version 1 (`"format": "bidrix.question-set"`, `"version": 1`). ' +
@@ -136,15 +137,19 @@ const TEXTS: Record<PromptLang, Texts> = {
       'für den Standardwert) und `rank` (Platz in der Rangfolge oder null).',
     rulesHead: '## Regeln',
     rules: [
+      'Bietformat: Jede Frage hat mindestens 20 Antworten (ideal 20–50), sonst lohnt sich das Bieten nicht; ' +
+        'unter 10 Antworten warnt Bidrix. Die Liste muss abgeschlossen sein, damit eine Antwort eindeutig richtig ' +
+        'oder falsch ist; „Nenne beliebige …“-Fragen sind ungeeignet.',
       'Erfinde keine Fakten. Nimm nur Antworten auf, die du sicher belegen kannst; lass eine Frage lieber weg.',
-      'Gib in `source` die Quelle an (z. B. Organisation, Statistik oder Nachschlagewerk).',
-      'Setze `asOf` (JJJJ-MM-TT) bei allem, was sich ändern kann (Rekorde, Bevölkerung, Mitgliedschaften); sonst null.',
+      'Gib bei jeder Frage in `source` die Quelle an (z. B. Organisation, Statistik oder Nachschlagewerk).',
+      'Setze `asOf` (JJJJ-MM-TT, Datenstand) bei allem, was sich ändern kann (Rekorde, Bevölkerung, ' +
+        'Mitgliedschaften, Top-N-Listen); sonst null.',
       'Trage in `aliases` übliche Schreibweisen, Abkürzungen und Synonyme ein. Innerhalb einer Frage darf kein Text ' +
         'und kein Alias bei zwei Antworten vorkommen (Groß-/Kleinschreibung und Satzzeichen zählen nicht).',
       'Ranking nur mit `rank`: Bei einer Rangfolge setze `"ordered": true` und gib jeder Antwort einen eindeutigen ' +
         '`rank` ab 1. Ohne Rangfolge gilt `"ordered": false` und `"rank": null`.',
       'IDs müssen innerhalb einer Frage eindeutig sein (z. B. `a1`, `a2`), Fragen-IDs innerhalb des Sets (`q1`, `q2`).',
-      'Formuliere Fragen so, dass die Liste abgeschlossen ist (z. B. „Nenne die …“ mit klarer Abgrenzung).',
+      'Nenne in der Frage die Listengröße oder die Abgrenzung (z. B. „Nenne die 20 …“, „Nenne alle …“).',
     ],
     schemaHead: '## JSON Schema',
     exampleHead: '## Gültiges Beispiel',
@@ -166,11 +171,12 @@ const TEXTS: Record<PromptLang, Texts> = {
   en: {
     anyTopic: 'a topic of your choice',
     intro: (o, topic) =>
-      `Create a question set for the list quiz Bidrix on the topic: ${topic}.\n` +
+      `Create a question set for the bidding quiz "Wer bietet mehr?" (Bidrix) on the topic: ${topic}.\n` +
       `Size: ${String(o.questionCount)} questions with about ${String(o.answersPerQuestion)} valid answers each. ` +
       'Write all texts in English.\n' +
-      'In Bidrix players take turns naming answers that are on a list, so every question needs a complete, ' +
-      'unambiguous list.',
+      'In Bidrix teams bid on how many answers of a list they can name ("I can name 12!") and then have to prove ' +
+      'it. Every question therefore needs a closed, complete list: a top-N list (e.g. "The 20 largest cities in ' +
+      'Germany") or a fixed set (e.g. "All 16 federal states").',
     formatHead: '## Format',
     formatBody:
       'Exchange format `bidrix.question-set`, version 1 (`"format": "bidrix.question-set"`, `"version": 1`). ' +
@@ -180,15 +186,19 @@ const TEXTS: Record<PromptLang, Texts> = {
       'the default) and `rank` (position in the ranking or null).',
     rulesHead: '## Rules',
     rules: [
+      'Bidding format: every question has at least 20 answers (ideally 20-50), otherwise bidding is pointless; ' +
+        'Bidrix warns below 10 answers. The list must be closed so an answer is clearly right or wrong; ' +
+        '"name any ..." questions are unsuitable.',
       'Do not invent facts. Only include answers you can reliably back up; rather leave a question out.',
-      'Put the source in `source` (e.g. organisation, statistic or reference work).',
-      'Set `asOf` (YYYY-MM-DD) for anything that can change (records, population, memberships); otherwise null.',
+      'Put the source in `source` for every question (e.g. organisation, statistic or reference work).',
+      'Set `asOf` (YYYY-MM-DD, date of the data) for anything that can change (records, population, ' +
+        'memberships, top-N lists); otherwise null.',
       'Put common spellings, abbreviations and synonyms in `aliases`. Within a question no text or alias may belong ' +
         'to two answers (case and punctuation are ignored).',
       'Ranking only with `rank`: for a ranking set `"ordered": true` and give every answer a unique `rank` starting ' +
         'at 1. Without a ranking use `"ordered": false` and `"rank": null`.',
       'IDs must be unique within a question (e.g. `a1`, `a2`), question IDs within the set (`q1`, `q2`).',
-      'Phrase questions so the list is closed (e.g. "Name the …" with a clear boundary).',
+      'State the list size or boundary in the question (e.g. "Name the 20 ...", "Name all ...").',
     ],
     schemaHead: '## JSON Schema',
     exampleHead: '## Valid example',

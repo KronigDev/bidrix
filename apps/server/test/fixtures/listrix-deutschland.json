@@ -1,0 +1,758 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Deutschland",
+  "description": "Listen rund um Deutschland: Bundesländer, Landeshauptstädte, Nachbarstaaten, Städte, Inseln und Staatsoberhäupter. Zahlen zu Fläche und Bevölkerung nach Destatis (Stand 31.12.2024).",
+  "category": "Deutschland",
+  "difficulty": "easy",
+  "tags": ["Deutschland", "Geografie", "Politik", "Bundesländer"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "de-bundeslaender",
+      "prompt": "Nenne alle 16 deutschen Bundesländer.",
+      "category": "Politik",
+      "description": null,
+      "hints": ["Drei davon sind Stadtstaaten."],
+      "source": "Statistisches Bundesamt (Destatis), Gemeindeverzeichnis: Bundesländer mit Hauptstädten nach Fläche, Bevölkerung und Bevölkerungsdichte am 31.12.2024; https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Baden-Württemberg",
+          "aliases": ["BW"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bayern",
+          "aliases": ["Freistaat Bayern", "BY"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Brandenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bremen",
+          "aliases": ["Freie Hansestadt Bremen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Hamburg",
+          "aliases": ["Freie und Hansestadt Hamburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Hessen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Mecklenburg-Vorpommern",
+          "aliases": ["MV", "Meck-Pomm", "Mecklenburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Niedersachsen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Nordrhein-Westfalen",
+          "aliases": ["NRW"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Rheinland-Pfalz",
+          "aliases": ["RLP"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Saarland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Sachsen",
+          "aliases": ["Freistaat Sachsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Sachsen-Anhalt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Schleswig-Holstein",
+          "aliases": ["SH"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Thüringen",
+          "aliases": ["Freistaat Thüringen"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landeshauptstaedte",
+      "prompt": "Nenne die Landeshauptstädte aller 16 deutschen Bundesländer.",
+      "category": "Geografie",
+      "description": "Bei den Stadtstaaten Berlin, Hamburg und Bremen ist die Stadt selbst die Hauptstadt.",
+      "hints": ["Drei Antworten sind zugleich Namen von Bundesländern."],
+      "source": "Statistisches Bundesamt (Destatis), Gemeindeverzeichnis: Bundesländer mit Hauptstädten nach Fläche, Bevölkerung und Bevölkerungsdichte am 31.12.2024; https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Stuttgart",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "München",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Potsdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bremen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Hamburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Wiesbaden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Schwerin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Hannover",
+          "aliases": ["Hanover"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Mainz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Saarbrücken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Dresden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Magdeburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Kiel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Erfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-nachbarstaaten",
+      "prompt": "Nenne alle 9 Nachbarstaaten Deutschlands.",
+      "category": "Geografie",
+      "description": null,
+      "hints": [],
+      "source": "deutschland.de (Auswärtiges Amt / Frankfurter Societäts-Medien): Deutschlands neun Nachbarn; https://www.deutschland.de/de/topic/politik/deutschland-neun-nachbarn-fakten",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-flaechengroesste-bundeslaender",
+      "prompt": "Nenne die 5 flächengrößten deutschen Bundesländer – sortiert nach Fläche, absteigend.",
+      "category": "Geografie",
+      "description": null,
+      "hints": [],
+      "source": "Statistisches Bundesamt (Destatis), Gemeindeverzeichnis: Bundesländer mit Hauptstädten nach Fläche, Bevölkerung und Bevölkerungsdichte am 31.12.2024; https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html",
+      "asOf": "2024-12-31",
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bayern",
+          "aliases": ["Freistaat Bayern", "BY"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Niedersachsen",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Baden-Württemberg",
+          "aliases": ["BW"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Nordrhein-Westfalen",
+          "aliases": ["NRW"],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Brandenburg",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        }
+      ]
+    },
+    {
+      "id": "de-bevoelkerungsreichste-bundeslaender",
+      "prompt": "Nenne die 5 bevölkerungsreichsten deutschen Bundesländer – sortiert nach Einwohnerzahl, absteigend (Stand 31.12.2024).",
+      "category": "Gesellschaft",
+      "description": null,
+      "hints": [],
+      "source": "Statistisches Bundesamt (Destatis), Gemeindeverzeichnis: Bundesländer mit Hauptstädten nach Fläche, Bevölkerung und Bevölkerungsdichte am 31.12.2024; https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html",
+      "asOf": "2024-12-31",
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Nordrhein-Westfalen",
+          "aliases": ["NRW"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Bayern",
+          "aliases": ["Freistaat Bayern", "BY"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Baden-Württemberg",
+          "aliases": ["BW"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Niedersachsen",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Hessen",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        }
+      ]
+    },
+    {
+      "id": "de-groesste-staedte",
+      "prompt": "Nenne die 10 einwohnerreichsten Städte Deutschlands (Stand 31.12.2024).",
+      "category": "Gesellschaft",
+      "description": "Bevölkerung auf Grundlage des Zensus 2022. Knapp dahinter folgen Essen und Dresden.",
+      "hints": ["Vier davon haben mehr als eine Million Einwohner."],
+      "source": "Statistisches Bundesamt (Destatis), Gemeindeverzeichnis: Städte (Alle Gemeinden mit Stadtrecht) nach Fläche, Bevölkerung und Bevölkerungsdichte am 31.12.2024; https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/05-staedte.html",
+      "asOf": "2024-12-31",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Hamburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "München",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Köln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Frankfurt am Main",
+          "aliases": ["Frankfurt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Stuttgart",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Leipzig",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Dortmund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Bremen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-neue-laender",
+      "prompt": "Nenne die 5 Länder, die laut Einigungsvertrag am 3. Oktober 1990 Länder der Bundesrepublik Deutschland wurden (ohne Berlin).",
+      "category": "Geschichte",
+      "description": "Die sogenannten „neuen Länder“.",
+      "hints": [],
+      "source": "Einigungsvertrag, Art. 1 (Länder); Bundesministerium der Justiz, gesetze-im-internet.de; https://www.gesetze-im-internet.de/einigvtr/art_1.html",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Brandenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Mecklenburg-Vorpommern",
+          "aliases": ["MV", "Meck-Pomm", "Mecklenburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Sachsen",
+          "aliases": ["Freistaat Sachsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Sachsen-Anhalt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Thüringen",
+          "aliases": ["Freistaat Thüringen"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-bundespraesidenten",
+      "prompt": "Nenne alle 12 Bundespräsidenten der Bundesrepublik Deutschland – in chronologischer Reihenfolge (Stand 2026).",
+      "category": "Politik",
+      "description": "Stand Dezember 2026: Frank-Walter Steinmeier ist amtierender Bundespräsident (seit 2017). Kommissarische Amtsführungen durch Bundesratspräsidenten zählen nicht.",
+      "hints": [],
+      "source": "Der Bundespräsident: Ehemalige Bundespräsidenten; https://www.bundespraesident.de/DE/amt-und-aufgaben/ehemalige-bundespraesidenten/ehemalige-bundespraesidenten_node.html",
+      "asOf": "2026-12-03",
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Theodor Heuss",
+          "aliases": ["Heuss"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Heinrich Lübke",
+          "aliases": ["Lübke"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Gustav Heinemann",
+          "aliases": ["Heinemann"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Walter Scheel",
+          "aliases": ["Scheel"],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Karl Carstens",
+          "aliases": ["Carstens"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Richard von Weizsäcker",
+          "aliases": ["Weizsäcker", "von Weizsäcker"],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Roman Herzog",
+          "aliases": ["Herzog"],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Johannes Rau",
+          "aliases": ["Rau"],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Horst Köhler",
+          "aliases": ["Köhler"],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Christian Wulff",
+          "aliases": ["Wulff"],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Joachim Gauck",
+          "aliases": ["Gauck"],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Frank-Walter Steinmeier",
+          "aliases": ["Steinmeier"],
+          "points": null,
+          "rank": 12
+        }
+      ]
+    },
+    {
+      "id": "de-ostfriesische-inseln",
+      "prompt": "Nenne die 7 bewohnten Ostfriesischen Inseln.",
+      "category": "Geografie",
+      "description": "Von West nach Ost aufgelistet. Unbewohnte Inseln wie Memmert oder Minsener Oog zählen nicht.",
+      "hints": ["Merksatz: „Welcher Seemann liegt bei Nanni im Bett?“ (von Ost nach West)"],
+      "source": "WDR Planet Wissen: Nordsee – Ostfriesische Inseln; https://www.planet-wissen.de/kultur/nordsee/die_ostfriesischen_inseln/index.html",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Borkum",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Juist",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Norderney",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Baltrum",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Langeoog",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Spiekeroog",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Wangerooge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-freistaaten",
+      "prompt": "Nenne die 3 deutschen Bundesländer, die sich in ihrer Landesverfassung als „Freistaat“ bezeichnen.",
+      "category": "Politik",
+      "description": null,
+      "hints": [],
+      "source": "Verfassung des Freistaates Bayern; Verfassung des Freistaates Sachsen; Verfassung des Freistaats Thüringen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bayern",
+          "aliases": ["Freistaat Bayern", "BY"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Sachsen",
+          "aliases": ["Freistaat Sachsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Thüringen",
+          "aliases": ["Freistaat Thüringen"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

@@ -64,8 +64,8 @@ describe('production entry point', () => {
     const sets = await t.db.pool.query<{ n: number }>(
       'SELECT count(*)::int AS n FROM bidrix.question_sets WHERE seed_key IS NOT NULL',
     );
-    // TODO(Task 12/13): content/question-sets is empty after the fork; Task 20 restores the >= 5 expectation.
-    expect(sets.rows[0]?.n).toBeGreaterThanOrEqual(0);
+    // Vorerst liefert nur die Beispieldatei; Task 20 importiert die echten Sets.
+    expect(sets.rows[0]?.n).toBeGreaterThanOrEqual(1);
     const hb = await t.db.pool.query<{ at: Date | null }>(
       'SELECT last_heartbeat_at AS at FROM bidrix.instance_settings',
     );

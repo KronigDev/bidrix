@@ -1,4 +1,4 @@
-import { QuestionSchema, QuestionSetFileSchema } from '@bidrix/shared';
+import { QuestionSchema, QuestionSetFileSchema, questionSetWarnings } from '@bidrix/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { currentAuth, requireUser } from '../auth/guards.ts';
@@ -98,10 +98,16 @@ export function registerApiV1(app: FastifyInstance, deps: ApiV1Deps): void {
     s.post('/api/v1/question-sets/validate', readOpts, (req) => {
       const r = QuestionSetFileSchema.safeParse(req.body);
       return r.success
-        ? { valid: true, errors: [], questionCount: r.data.questions.length }
+        ? {
+            valid: true,
+            errors: [],
+            warnings: questionSetWarnings(r.data),
+            questionCount: r.data.questions.length,
+          }
         : {
             valid: false,
             errors: r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+            warnings: [],
             questionCount: null,
           };
     });
@@ -109,7 +115,7 @@ export function registerApiV1(app: FastifyInstance, deps: ApiV1Deps): void {
     s.post('/api/v1/question-sets', writeOpts, async (req, reply) => {
       const file = parseBody(QuestionSetFileSchema, req.body);
       const id = await importFile(db, actor(req).id, file);
-      return reply.status(201).send({ id, status: 'draft' });
+      return reply.status(201).send({ id, status: 'draft', warnings: questionSetWarnings(file) });
     });
 
     s.get<IdParams>('/api/v1/question-sets/:id', readOpts, (req) =>
