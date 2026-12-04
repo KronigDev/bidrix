@@ -326,6 +326,30 @@ describe('ops static checks', () => {
     expect(restore).toMatch(/Keine Bestätigung: ohne Terminal ist --confirm/u);
   });
 
+  test('restore brings the app up even when its container does not exist (after compose down)', () => {
+    // `start` scheitert ohne Container; `up` legt ihn an und lässt bidrix-migrate vorher laufen.
+    for (const [file, call] of [
+      ['scripts/ops/restore.sh', '$COMPOSE up -d --wait bidrix-app'],
+      ['scripts/ops/restore.ps1', 'Invoke-Compose up -d --wait bidrix-app'],
+    ] as const) {
+      const text = read(file);
+      expect(text).toContain(call);
+      expect(text).not.toMatch(/\bstart bidrix-app\b/u);
+    }
+  });
+
+  test('database names and passwords never reach a shell or process list unchecked', () => {
+    const lib = read('scripts/ops/lib.sh');
+    expect(lib).toMatch(/require_ident "\$database"/u);
+    expect(lib).toMatch(/require_ident "\$APP_ROLE"/u);
+    expect(lib).not.toMatch(/-v db='\$database'/u);
+    expect(read('scripts/ops/restore.sh')).toMatch(/require_ident "\$target"/u);
+    const roles = read('docker/postgres-init/10-roles.sh');
+    expect(roles).toContain('\\getenv owner_pw BIDRIX_DB_OWNER_PASSWORD');
+    expect(roles).toContain('\\getenv pw BIDRIX_DB_APP_PASSWORD');
+    expect(roles).not.toMatch(/-v \w*pw=/u);
+  });
+
   test('shell scripts are committed as executable', () => {
     const r = spawnSync('git', ['ls-files', '-s', 'scripts/ops', 'docker/postgres-init'], {
       cwd: ROOT,

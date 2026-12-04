@@ -1,8 +1,7 @@
 # Bidrix – nur die Datenbank für die lokale Entwicklung (pnpm dev). Nicht für den Betrieb verwenden.
 # Port nur auf 127.0.0.1, Standard 55433 (kollidiert nicht mit einem lokalen PostgreSQL oder Listrix auf 5432).
-# Auch hier gibt es keine festen Passwörter – vorher setzen (Werte frei wählbar, z. B. `openssl rand -hex 16`):
-#   export BIDRIX_DEV_DB_SUPERUSER_PASSWORD=… BIDRIX_DEV_DB_OWNER_PASSWORD=… BIDRIX_DEV_DB_APP_PASSWORD=…
-#   docker compose -f compose.dev.yaml up -d --wait
+# Auch hier gibt es keine festen Passwörter: einmalig in .env.dev ablegen (nicht committet, siehe README.md), dann
+#   docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
 # Start, Migration und Server siehe README.md → Entwicklung.
 name: bidrix-dev
 

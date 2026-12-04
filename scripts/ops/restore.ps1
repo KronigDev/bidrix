@@ -43,6 +43,8 @@ try {
 
   $target = (& docker compose exec -T $Service printenv POSTGRES_DB).Trim()
   if (-not $target) { throw 'Zieldatenbank konnte nicht ermittelt werden' }
+  if ($target -notmatch '^[a-z_][a-z0-9_]{0,62}$') { throw "Ungueltiger Datenbankname: $target" }
+  if ($AppRole -notmatch '^[a-z_][a-z0-9_]{0,62}$') { throw "Ungueltiger Rollenname: $AppRole" }
   Write-Host "Wiederherstellung von $File"
   Write-Host "Ziel: Datenbank `"$target`" (Compose-Projekt in $((Get-Location).Path))"
   Write-Host 'ALLE aktuellen Daten dieser Datenbank werden ersetzt.'
@@ -66,7 +68,7 @@ try {
   Write-Host "Lege Datenbank `"$target`" neu an ..."
   # Eigentuemer wird wieder der Owner (kein Superuser); aeltere Volumes ohne BIDRIX_DB_OWNER_USER: der Superuser.
   Invoke-Compose exec -T $Service sh -c 'dropdb --force -U $POSTGRES_USER $POSTGRES_DB && createdb -U $POSTGRES_USER -O ${BIDRIX_DB_OWNER_USER:-$POSTGRES_USER} $POSTGRES_DB'
-  $acl = "REVOKE ALL ON DATABASE $target FROM PUBLIC;`nGRANT CONNECT, TEMPORARY ON DATABASE $target TO $AppRole;`n"
+  $acl = "REVOKE ALL ON DATABASE `"$target`" FROM PUBLIC;`nGRANT CONNECT, TEMPORARY ON DATABASE `"$target`" TO `"$AppRole`";`n"
   $acl | & docker compose exec -T $Service sh -c 'psql -v ON_ERROR_STOP=1 --no-psqlrc -q -U $POSTGRES_USER -d $POSTGRES_DB'
   if ($LASTEXITCODE -ne 0) { throw 'Datenbankrechte konnten nicht gesetzt werden' }
 
@@ -81,8 +83,8 @@ finally {
   & docker compose exec -T $Service rm -f $inner
 }
 
-Write-Host 'Migrationen auf aktuellen Stand ...'
-Invoke-Compose run --rm bidrix-migrate
-Write-Host 'Starte bidrix-app ...'
-Invoke-Compose start bidrix-app
+# `up` statt `start`: funktioniert auch, wenn der App-Container nach `docker compose down` nicht mehr existiert.
+# bidrix-migrate laeuft dabei als Abhaengigkeit (idempotent).
+Write-Host 'Migrationen und Start von bidrix-app ...'
+Invoke-Compose up -d --wait bidrix-app
 Write-Host 'Wiederherstellung abgeschlossen.'

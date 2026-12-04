@@ -200,10 +200,19 @@ scripts/ops/backup.sh
 BACKUP_DIR=/srv/backups/bidrix BACKUP_KEEP=30 scripts/ops/backup.sh
 ```
 
-Automatisch, z. B. täglich um 03:15 per Cron des Hosts:
+Automatisch, z. B. täglich um 03:15 per Cron des Hosts. Die Skripte rufen `docker compose` im aktuellen Verzeichnis
+auf; Compose braucht dort `compose.yaml` **und** die Variablen aus `.env` (sonst bricht es wegen der Pflichtvariablen
+ab). Liegt `.env` neben `compose.yaml` (Installation oben, z. B. `/opt/bidrix`), genügt `cd`:
 
 ```cron
 15 3 * * * cd /opt/bidrix && BACKUP_DIR=/srv/backups/bidrix scripts/ops/backup.sh >>/var/log/bidrix-backup.log 2>&1
+```
+
+Liegt `.env` woanders (z. B. beim automatischen Deployment unten: Checkout `/opt/bidrix/app`, `.env` in
+`/opt/bidrix/.env`), den Compose-Aufruf über `BIDRIX_COMPOSE` mitgeben:
+
+```cron
+15 3 * * * cd /opt/bidrix/app && BIDRIX_COMPOSE="docker compose --env-file /opt/bidrix/.env" BACKUP_DIR=/srv/backups/bidrix scripts/ops/backup.sh >>/var/log/bidrix-backup.log 2>&1
 ```
 
 Oder als systemd-Timer (`/etc/systemd/system/bidrix-backup.service` und `.timer`, dann
@@ -215,6 +224,8 @@ Oder als systemd-Timer (`/etc/systemd/system/bidrix-backup.service` und `.timer`
 Type=oneshot
 WorkingDirectory=/opt/bidrix
 Environment=BACKUP_DIR=/srv/backups/bidrix BACKUP_KEEP=30
+# nur wenn .env nicht neben compose.yaml liegt:
+# Environment="BIDRIX_COMPOSE=docker compose --env-file /opt/bidrix/.env"
 ExecStart=/opt/bidrix/scripts/ops/backup.sh
 
 # bidrix-backup.timer
@@ -225,8 +236,7 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-Die Skripte lesen `.env` über `docker compose` (für die Variablenersetzung in `compose.yaml`); sie müssen daher im
-Verzeichnis mit `compose.yaml` und `.env` laufen. Unter Windows (Docker Desktop) laufen die `.sh`-Skripte in Git Bash;
+Für Restore und Probe-Restore gilt dasselbe (`BIDRIX_COMPOSE` wird von allen Skripten ausgewertet). Unter Windows (Docker Desktop) laufen die `.sh`-Skripte in Git Bash;
 alternativ `backup.ps1`/`restore.ps1`.
 
 Sichere Aufbewahrung:
@@ -265,7 +275,9 @@ Ablauf und Schutzmechanismen:
 3. Der aktuelle Zustand wird automatisch nach `backups/pre-restore/` gesichert (abschaltbar mit `--no-safety-backup`).
 4. `bidrix-app` wird gestoppt, die Datenbank gelöscht und neu angelegt, das Backup in **einer** Transaktion
    eingespielt (`--exit-on-error --single-transaction`).
-5. `bidrix-migrate` hebt ein älteres Backup auf den aktuellen Schemastand und setzt die Rechte, dann startet die App.
+5. `docker compose up -d --wait bidrix-app`: `bidrix-migrate` hebt ein älteres Backup auf den aktuellen Schemastand
+   und setzt die Rechte, dann startet die App. Weil `up` statt `start` verwendet wird, funktioniert das auch, wenn der
+   App-Container nicht existiert (nach `docker compose down`, auf einem neuen Server).
 
 Schlägt Schritt 4 fehl, ist die Datenbank leer; das Sicherheitsbackup aus Schritt 3 lässt sich mit demselben Skript
 einspielen.
@@ -275,9 +287,13 @@ einspielen.
 ```sh
 docker compose down
 docker volume rm bidrix-db-data             # falls noch ein defektes Volume existiert
-docker compose up -d bidrix-db               # neue, leere DB mit denselben Passwörtern aus .env
-scripts/ops/restore.sh /pfad/zum/letzten/backup.dump --no-safety-backup
+docker compose up -d --wait bidrix-db        # neue, leere DB mit denselben Passwörtern aus .env
+scripts/ops/restore.sh /pfad/zum/letzten/backup.dump --confirm bidrix --no-safety-backup
+# → migriert und startet bidrix-app (healthy); Ablauf im Ops-Drill getestet, siehe docs/STATUS.md
 ```
+
+**Achtung:** `docker compose down -v` löscht zusätzlich die Volumes `bidrix-db-data` und `bidrix-data` – also die
+gesamte Datenbank. Für normales Stoppen und Updates immer `docker compose down` **ohne** `-v` verwenden.
 
 ### Umzug auf einen anderen Server
 
@@ -296,11 +312,19 @@ nicht `Secure` – vertretbar nur in einem vertrauenswürdigen Heimnetz.
 
 ### HTTPS im LAN (ohne Internet)
 
-Let's Encrypt braucht einen öffentlich erreichbaren Namen; im reinen LAN stattdessen eine **lokale CA**:
+Let's Encrypt braucht einen öffentlich erreichbaren Namen; im reinen LAN stattdessen eine **lokale CA**. Wie bei
+öffentlichen Installationen steht der Proxy vor der App, daher in `.env`:
 
-- **Caddy mit interner CA:** `tls internal` im Caddyfile (Beispiel unten). Caddy erzeugt eine eigene Root-CA; deren
-  Zertifikat (`/data/caddy/pki/authorities/local/root.crt` im Caddy-Container) einmal auf den Geräten als
-  vertrauenswürdig importieren.
+```dotenv
+BIDRIX_PUBLIC_ORIGIN=https://quiz.lan
+BIDRIX_BIND=127.0.0.1   # App nur noch über den Proxy erreichbar (Proxy läuft direkt auf dem Host)
+TRUST_PROXY=1           # genau ein Proxy-Hop
+```
+
+- **Caddy mit interner CA:** `tls internal` im Caddyfile (Beispiel unten). Caddy erzeugt eine eigene Root-CA, deren
+  Zertifikat einmal auf den Geräten als vertrauenswürdig importiert wird: bei Caddy als Paket/systemd-Dienst unter
+  `/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt`, im offiziellen Caddy-Container unter
+  `/data/caddy/pki/authorities/local/root.crt`.
 - **mkcert:** `mkcert -install` auf dem Admin-Rechner, dann `mkcert quiz.lan 192.168.1.20` erzeugt Zertifikat und
   Schlüssel für nginx/Traefik. Die Root-CA (`mkcert -CAROOT`) auf allen Geräten importieren, die Bidrix aufrufen
   (Handys: als Profil bzw. unter „Sicherheit → Zertifikate“). Den CA-Schlüssel nie weitergeben.
@@ -310,9 +334,15 @@ Let's Encrypt braucht einen öffentlich erreichbaren Namen; im reinen LAN stattd
 ```caddyfile
 quiz.lan {
     tls internal
-    reverse_proxy 127.0.0.1:8090
+    reverse_proxy 127.0.0.1:8090   # Caddy direkt auf dem Host
 }
 ```
+
+`127.0.0.1:8090` gilt nur, wenn der Proxy **auf dem Host** läuft. Läuft Caddy/nginx selbst als Container, zeigt
+`127.0.0.1` auf diesen Container: dann den Proxy-Container mit `bidrix_frontend` verbinden
+(`docker network connect bidrix_frontend caddy`) und `reverse_proxy bidrix-app:8080` verwenden; `TRUST_PROXY` auf den
+IP-Bereich des Netzes setzen (`docker network inspect bidrix_frontend`, z. B. `172.18.0.0/16`). `BIDRIX_BIND` ist dann
+egal bzw. der Port kann ganz entfallen (`ports: !reset []` in einer `compose.override.yaml`).
 
 ### Öffentlich erreichbar: HTTPS ist Pflicht
 
@@ -411,7 +441,10 @@ Bidrix und Listrix laufen auf demselben Host ohne gemeinsame Ressourcen:
 Beide Stacks in eigenen Verzeichnissen mit eigener `.env` betreiben; `docker compose` immer im jeweiligen Verzeichnis
 aufrufen (die Betriebsskripte tun das über das aktuelle Verzeichnis). Hinter einem gemeinsamen Reverse Proxy je eine
 eigene Subdomain verwenden (z. B. `bieten.example.org` → `127.0.0.1:8090`, `listen.example.org` → `127.0.0.1:8080`).
-Ist 8090 belegt, `BIDRIX_PORT` ändern und `BIDRIX_PUBLIC_ORIGIN` anpassen. Der Parallelbetrieb ist im Ops-Drill
+Ist 8090 belegt, `BIDRIX_PORT` ändern und `BIDRIX_PUBLIC_ORIGIN` anpassen.
+
+Je Host läuft **eine** Bidrix-Instanz: Projektname, Containernamen und Volumes (`bidrix-db-data`, `bidrix-data`) sind
+fest vergeben. Eine zweite Instanz mit anderem `-p` würde dieselben Volumes verwenden und ist nicht vorgesehen. Der Parallelbetrieb ist im Ops-Drill
 vom 2026-12-04 nachgewiesen (`docs/STATUS.md`).
 
 ## Offline-Betrieb
@@ -422,7 +455,9 @@ nach außen. Internet wird nur zum **Bauen** gebraucht (Basis-Images und npm-Pak
 
 ```sh
 # auf einem Rechner mit Internet
-docker compose build && docker save bidrix:local postgres:19.0-alpine3.24 | gzip > bidrix-images.tar.gz
+docker compose pull bidrix-db              # Postgres-Image (per Digest fixiert) lokal vorhanden machen
+docker compose build
+docker save bidrix:local postgres:19.0-alpine3.24 | gzip > bidrix-images.tar.gz
 # auf dem Offline-Host (Repository-Checkout + .env vorhanden)
 gunzip -c bidrix-images.tar.gz | docker load
 docker compose up -d --no-build

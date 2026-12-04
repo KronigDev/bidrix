@@ -3,6 +3,7 @@
 #   scripts/ops/restore.sh <backup.dump> [--confirm <datenbankname>] [--no-safety-backup]
 # Ablauf: Prüfsumme + Archiv prüfen → Bestätigung → Sicherheitsbackup des Ist-Zustands → App stoppen →
 #         Datenbank löschen und neu anlegen → pg_restore (eine Transaktion) → Migrationen → App starten.
+# Funktioniert auch nach `docker compose down` + `docker compose up -d bidrix-db` (nur die DB läuft).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -37,6 +38,7 @@ done
 verify_archive "$file"
 target="$(db_name)"
 [ -n "$target" ] || die "Zieldatenbank konnte nicht ermittelt werden"
+require_ident "$target"
 
 info "Wiederherstellung von $file"
 info "Ziel: Datenbank \"$target\" (Compose-Projekt im aktuellen Verzeichnis: $(basename "$PWD"))"
@@ -70,8 +72,8 @@ if ! db_sh 'exec pg_restore -U "$POSTGRES_USER" --role="${BIDRIX_DB_OWNER_USER:-
   die "pg_restore fehlgeschlagen. Die Datenbank ist leer; das Sicherheitsbackup liegt in $BACKUP_DIR/pre-restore."
 fi
 
-info "Migrationen auf aktuellen Stand …"
-$COMPOSE run --rm bidrix-migrate >/dev/null
-info "Starte bidrix-app …"
-$COMPOSE start bidrix-app >/dev/null
+# `up` statt `start`: funktioniert auch, wenn der App-Container nach `docker compose down` nicht mehr existiert.
+# bidrix-migrate läuft dabei als Abhängigkeit (idempotent) und hebt ein älteres Backup auf den aktuellen Schemastand.
+info "Migrationen und Start von bidrix-app …"
+$COMPOSE up -d --wait bidrix-app >/dev/null
 info "Wiederherstellung abgeschlossen."

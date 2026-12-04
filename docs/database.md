@@ -134,7 +134,7 @@ Regeln:
 - **Manuell / Entwicklung:**
 
   ```sh
-  MIGRATION_DATABASE_URL=postgres://bidrix_owner:<passwort>@127.0.0.1:5432/bidrix \
+  MIGRATION_DATABASE_URL=postgres://bidrix_owner:<passwort>@127.0.0.1:55433/bidrix \
   DB_RUNTIME_ROLE=bidrix_app node apps/server/src/migrate-cli.ts
   ```
 

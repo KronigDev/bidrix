@@ -123,3 +123,44 @@ Bidrix- oder Listrix-Volume bzw. -Netz bleibt zurück. Das Image `bidrix:local` 
 
 `npx -y pnpm@12.26.0 exec vitest run scripts/ops` → 20 Tests grün (Backup/Restore gegen echtes PostgreSQL plus
 statische Prüfungen von Compose, Dockerfile, `.env.example` und Skripten).
+
+### Nachtrag: Restore nach `docker compose down` (dokumentierter Pfad bei Datenbankverlust)
+
+Befund aus dem Review: `restore.sh`/`restore.ps1` endeten mit `docker compose start bidrix-app`, was nach
+`docker compose down` scheitert (kein Container). Beide Skripte verwenden jetzt `docker compose up -d --wait bidrix-app`
+(startet `bidrix-migrate` als Abhängigkeit, idempotent). Außerdem liest `10-roles.sh` die Passwörter jetzt per
+`\getenv`; der Drill lief mit diesem Init-Skript auf einem frischen Volume (App meldet sich per SCRAM als `bidrix_app` an
+→ healthy).
+
+Diesmal ohne Listrix (der Parallelbetrieb ist oben nachgewiesen); `destiny-postgres` unberührt.
+
+1. Frischer Stack: `docker compose -p bidrix up -d --build --wait` → `bidrix-app`, `bidrix-db` healthy; DB-Log:
+   `Rollen bidrix_owner (Owner, kein Superuser) und bidrix_app (Runtime) angelegt.`
+2. Spiel mit einer **echten Runde** über Socket.IO (Regie, zwei Spieler, Seiten „Team 1“, „Team 2“):
+   `game.start` → `round.intro` → `thinking.start` → `thinking.end` (Phase `bidding`) → `bid.place` 2 für Team 1 →
+   `bidding.close` (Phase `proving`) → 2× `proof.record` mit richtigen Antworten (Beweis erfüllt, Phase
+   `round_resolution`) → `standings.show` → `game.end` (Phase `finished`). Historie: Team 1 Platz 1 mit 2 Punkten,
+   Team 2 mit 0; `payload.rounds` enthält 1 Runde (`bid: 2`, `result: success`, `correct: 2`).
+   Zeilen: `users 1, question_sets 15, rooms 1, game_sessions 1, game_history 1, game_events 12`.
+3. `BACKUP_DIR=<scratch>/backups2 bash scripts/ops/backup.sh` → `bidrix-20261204T211110Z.dump` (510463 Bytes), Exit 0.
+4. Wie in „Nach Datenbankverlust“ beschrieben:
+
+   ```sh
+   docker compose -p bidrix down
+   docker volume rm bidrix-db-data
+   docker compose -p bidrix up -d --wait bidrix-db        # nur bidrix-db läuft, kein bidrix-app-Container
+   bash scripts/ops/restore.sh <dump> --confirm bidrix --no-safety-backup
+   # Stoppe bidrix-app … / Lege Datenbank "bidrix" neu an … / Spiele Backup ein …
+   # Migrationen und Start von bidrix-app … (bidrix-migrate Exited, bidrix-app Healthy)
+   # Wiederherstellung abgeschlossen.   (Exit 0)
+   ```
+
+5. Danach `bidrix-app` healthy auf 8090; Zeilen identisch mit Schritt 2 (inklusive 1 Runde im Historien-Payload);
+   API: Login `drilladmin` (admin), 15 Sets, Raum „Ops-Drill“ `finished`, Historie 1 Eintrag.
+6. `docker compose -p bidrix down -v`; Containerliste vorher/nachher identisch, keine Bidrix-Volumes/-Netze übrig.
+
+Beobachtung (nicht Teil dieses Tasks): Die Spalte `game_history.rounds` (in `/api/history` als `rounds`) zeigt `0`,
+obwohl der Payload die gespielte Runde enthält – `roundsPlayed` zählt offenbar erst mit `round.next`. Wird das Spiel
+aus der Rangliste der ersten Runde beendet, steht dort 0.
+
+Tests nach den Änderungen: `vitest run scripts/ops` → 22 Tests grün; `pnpm lint` grün.

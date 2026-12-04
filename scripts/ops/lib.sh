@@ -63,10 +63,20 @@ verify_archive() {
   db pg_restore --list <"$file" >/dev/null 2>&1 || die "Kein gültiges pg_dump-Archiv: $file"
 }
 
-# Setzt die Datenbank-Rechte wie das Init-Skript (nach CREATE DATABASE nötig).
+# Nur einfache PostgreSQL-Bezeichner zulassen: sie werden in Shell-Befehle im Container eingesetzt.
+require_ident() {
+  case "$1" in
+    '' | [!a-z_]* | *[!a-z0-9_]*) die "Ungültiger Bezeichner: \"$1\" (erlaubt: a-z, 0-9, _)" ;;
+  esac
+}
+
+# Setzt die Datenbank-Rechte wie das Init-Skript (nach CREATE DATABASE nötig). Datenbank und Rolle sind geprüfte
+# Bezeichner; im SQL werden sie zusätzlich per format(%I) gequotet.
 apply_database_acl() {
   local database="$1"
-  db_sh "psql -v ON_ERROR_STOP=1 --no-psqlrc -q -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -v db='$database' -v role='$APP_ROLE'" <<'SQL'
+  require_ident "$database"
+  require_ident "$APP_ROLE"
+  db_sh "psql -v ON_ERROR_STOP=1 --no-psqlrc -q -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -v db=$database -v role=$APP_ROLE" <<'SQL'
 SELECT format('REVOKE ALL ON DATABASE %I FROM PUBLIC', :'db') \gexec
 SELECT format('GRANT CONNECT, TEMPORARY ON DATABASE %I TO %I', :'db', :'role')
 WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'role') \gexec

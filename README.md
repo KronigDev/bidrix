@@ -401,13 +401,22 @@ npx -y pnpm@12.26.0 install   # oder pnpm install mit pnpm 12.26.0
 
 Für einen lokalen Server wird ein PostgreSQL mit den Rollen `bidrix_owner` und `bidrix_app` benötigt.
 `compose.dev.yaml` startet es mit demselben Image und Init-Skript wie der Produktionsstack (nur auf
-`127.0.0.1:55433`, anderer Port über `BIDRIX_DEV_DB_PORT`). Feste Passwörter gibt es auch hier nicht:
+`127.0.0.1:55433`, anderer Port über `BIDRIX_DEV_DB_PORT`). Feste Passwörter gibt es auch hier nicht. Die Passwörter
+werden beim ersten Start ins Volume geschrieben und müssen danach gleich bleiben – deshalb einmalig in einer
+`.env.dev` ablegen (von `.gitignore` erfasst, wird nicht committet):
 
 ```sh
-export BIDRIX_DEV_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 16)
-export BIDRIX_DEV_DB_OWNER_PASSWORD=$(openssl rand -hex 16)
-export BIDRIX_DEV_DB_APP_PASSWORD=$(openssl rand -hex 16)
-docker compose -f compose.dev.yaml up -d --wait
+# einmalig
+cat > .env.dev <<EOF
+BIDRIX_DEV_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 16)
+BIDRIX_DEV_DB_OWNER_PASSWORD=$(openssl rand -hex 16)
+BIDRIX_DEV_DB_APP_PASSWORD=$(openssl rand -hex 16)
+EOF
+chmod 600 .env.dev
+
+# jedes Mal
+docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
+set -a && . ./.env.dev && set +a   # Passwörter für die folgenden Befehle in die Shell laden
 
 MIGRATION_DATABASE_URL=postgres://bidrix_owner:$BIDRIX_DEV_DB_OWNER_PASSWORD@127.0.0.1:55433/bidrix \
   node apps/server/src/migrate-cli.ts
