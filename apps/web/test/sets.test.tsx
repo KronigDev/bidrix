@@ -76,6 +76,22 @@ function validFile() {
 }
 
 describe('ai prompt', () => {
+  test('embedded json schema is bidrix only', () => {
+    const p = buildAiPrompt({
+      lang: 'de',
+      topic: 'Flüsse',
+      questionCount: 3,
+      answersPerQuestion: 20,
+      origin: 'https://quiz.example',
+      mode: 'json',
+    });
+    expect(p).not.toContain('listrix.question-set');
+    expect(p).toContain('bidrix.question-set');
+    const m = /## JSON Schema\n```json\n(.*)\n```/u.exec(p);
+    expect(m).not.toBeNull();
+    expect(JSON.parse(m?.[1] ?? '{}')).not.toHaveProperty('oneOf');
+  });
+
   test('ai prompt contains format, rules, example and api calls only in api mode', () => {
     const base = {
       lang: 'de' as const,

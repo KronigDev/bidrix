@@ -1,4 +1,4 @@
-import { QuestionSetFileSchema, type QuestionSetFile } from '@bidrix/shared';
+import { BidrixQuestionSetFileSchema, type QuestionSetFile } from '@bidrix/shared';
 import { z } from 'zod';
 
 /**
@@ -93,7 +93,7 @@ export function exampleFile(lang: PromptLang): QuestionSetFile {
 }
 
 function jsonSchema(): string {
-  const schema = z.toJSONSchema(QuestionSetFileSchema, {
+  const schema = z.toJSONSchema(BidrixQuestionSetFileSchema, {
     target: 'draft-2020-12',
     io: 'input',
     unrepresentable: 'any',

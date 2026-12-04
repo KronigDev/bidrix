@@ -33,37 +33,35 @@ function checkQuestion(
   q: { ordered: boolean; answers: { id: string; text: string; aliases: string[]; rank: number | null }[] },
   ctx: z.core.$RefinementCtx,
 ): void {
-  {
-    const seen = new Map<string, string>();
-    const ids = new Set<string>();
-    for (const a of q.answers) {
-      if (ids.has(a.id))
-        ctx.addIssue({ code: 'custom', message: `Doppelte Antwort-ID ${a.id}`, path: ['answers'] });
-      ids.add(a.id);
-      // Dieselbe Faltung wie die Antworterkennung: was dort gleich aussieht, darf nur einer Antwort gehören.
-      for (const form of new Set([a.text, ...a.aliases].map(fold))) {
-        const owner = seen.get(form);
-        if (owner !== undefined && owner !== a.id) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `„${form}“ ist mehrfach vergeben: Antworten ${owner} und ${a.id}`,
-            path: ['answers'],
-          });
-        }
-        seen.set(form, a.id);
-      }
-    }
-    if (q.ordered) {
-      const ranks = q.answers.map((a) => a.rank);
-      if (ranks.some((r) => r === null)) {
+  const seen = new Map<string, string>();
+  const ids = new Set<string>();
+  for (const a of q.answers) {
+    if (ids.has(a.id))
+      ctx.addIssue({ code: 'custom', message: `Doppelte Antwort-ID ${a.id}`, path: ['answers'] });
+    ids.add(a.id);
+    // Dieselbe Faltung wie die Antworterkennung: was dort gleich aussieht, darf nur einer Antwort gehören.
+    for (const form of new Set([a.text, ...a.aliases].map(fold))) {
+      const owner = seen.get(form);
+      if (owner !== undefined && owner !== a.id) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Geordnete Fragen brauchen einen Rang je Antwort',
+          message: `„${form}“ ist mehrfach vergeben: Antworten ${owner} und ${a.id}`,
           path: ['answers'],
         });
-      } else if (new Set(ranks).size !== ranks.length) {
-        ctx.addIssue({ code: 'custom', message: 'Ränge müssen eindeutig sein', path: ['answers'] });
       }
+      seen.set(form, a.id);
+    }
+  }
+  if (q.ordered) {
+    const ranks = q.answers.map((a) => a.rank);
+    if (ranks.some((r) => r === null)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Geordnete Fragen brauchen einen Rang je Antwort',
+        path: ['answers'],
+      });
+    } else if (new Set(ranks).size !== ranks.length) {
+      ctx.addIssue({ code: 'custom', message: 'Ränge müssen eindeutig sein', path: ['answers'] });
     }
   }
 }
