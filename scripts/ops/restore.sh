@@ -3,6 +3,7 @@
 #   scripts/ops/restore.sh <backup.dump> [--confirm <datenbankname>] [--no-safety-backup]
 # Ablauf: Prüfsumme + Archiv prüfen → Bestätigung → Sicherheitsbackup des Ist-Zustands → App stoppen →
 #         Datenbank löschen und neu anlegen → pg_restore (eine Transaktion) → Migrationen → App starten.
+set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 usage() {

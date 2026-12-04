@@ -3,6 +3,7 @@
 #   scripts/ops/backup.sh            → ./backups/bidrix-<UTC-Zeit>.dump (+ .sha256)
 # Danach wird das Archiv mit pg_restore --list geprüft und auf BACKUP_KEEP Dateien rotiert.
 # Ein Backup ist erst mit verify-backup.sh (Probe-Restore) nachweislich wiederherstellbar.
+set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 case "$BACKUP_KEEP" in

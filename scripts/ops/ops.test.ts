@@ -61,54 +61,54 @@ const dumps = (d = dir) =>
     .filter((f) => f.endsWith('.dump'))
     .sort();
 
-beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'bidrix-backup-')).replace(/\\/gu, '/');
-  // Wie compose.yaml: Bootstrap-Superuser `postgres`, Owner und Runtime-Rolle aus dem Init-Skript.
-  const created = run('docker', [
-    'create',
-    '-e',
-    'POSTGRES_USER=postgres',
-    '-e',
-    `POSTGRES_PASSWORD=${randomBytes(16).toString('hex')}`,
-    '-e',
-    'POSTGRES_DB=bidrix',
-    '-e',
-    'BIDRIX_DB_OWNER_USER=bidrix_owner',
-    '-e',
-    `BIDRIX_DB_OWNER_PASSWORD=${randomBytes(16).toString('hex')}`,
-    '-e',
-    `BIDRIX_DB_APP_PASSWORD=${randomBytes(16).toString('hex')}`,
-    PG_IMAGE,
-  ]);
-  if (created.status !== 0) throw new Error(`docker create failed: ${created.stderr}`);
-  container = created.stdout.trim();
-  const copied = run('docker', ['cp', `${INIT}.`, `${container}:/docker-entrypoint-initdb.d/`]);
-  if (copied.status !== 0) throw new Error(`docker cp failed: ${copied.stderr}`);
-  const started = run('docker', ['start', container]);
-  if (started.status !== 0) throw new Error(`docker start failed: ${started.stderr}`);
-  // Erst bereit, wenn der endgültige Server über TCP lauscht (der Init-Server lauscht nur auf dem Socket).
-  for (let i = 0; i < 120; i++) {
-    if (
-      run('docker', ['exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'bidrix'])
-        .status === 0
-    )
-      break;
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  // Wie die Migration: Schema und Tabellen legt der Owner an (lokaler Socket, kein Superuser).
-  sql(`CREATE SCHEMA bidrix;
-       CREATE TABLE bidrix.probe (id int PRIMARY KEY, label text NOT NULL);
-       GRANT USAGE ON SCHEMA bidrix TO bidrix_app;
-       GRANT SELECT, INSERT, UPDATE, DELETE ON bidrix.probe TO bidrix_app;
-       INSERT INTO bidrix.probe VALUES (1, 'original');`);
-}, 120_000);
-
-afterAll(() => {
-  if (container) run('docker', ['rm', '-f', container]);
-  if (dir) rmSync(dir, { recursive: true, force: true });
-});
-
 describe('ops backup and restore', { timeout: 120_000 }, () => {
+  beforeAll(async () => {
+    dir = mkdtempSync(join(tmpdir(), 'bidrix-backup-')).replace(/\\/gu, '/');
+    // Wie compose.yaml: Bootstrap-Superuser `postgres`, Owner und Runtime-Rolle aus dem Init-Skript.
+    const created = run('docker', [
+      'create',
+      '-e',
+      'POSTGRES_USER=postgres',
+      '-e',
+      `POSTGRES_PASSWORD=${randomBytes(16).toString('hex')}`,
+      '-e',
+      'POSTGRES_DB=bidrix',
+      '-e',
+      'BIDRIX_DB_OWNER_USER=bidrix_owner',
+      '-e',
+      `BIDRIX_DB_OWNER_PASSWORD=${randomBytes(16).toString('hex')}`,
+      '-e',
+      `BIDRIX_DB_APP_PASSWORD=${randomBytes(16).toString('hex')}`,
+      PG_IMAGE,
+    ]);
+    if (created.status !== 0) throw new Error(`docker create failed: ${created.stderr}`);
+    container = created.stdout.trim();
+    const copied = run('docker', ['cp', `${INIT}.`, `${container}:/docker-entrypoint-initdb.d/`]);
+    if (copied.status !== 0) throw new Error(`docker cp failed: ${copied.stderr}`);
+    const started = run('docker', ['start', container]);
+    if (started.status !== 0) throw new Error(`docker start failed: ${started.stderr}`);
+    // Erst bereit, wenn der endgültige Server über TCP lauscht (der Init-Server lauscht nur auf dem Socket).
+    for (let i = 0; i < 120; i++) {
+      if (
+        run('docker', ['exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'bidrix'])
+          .status === 0
+      )
+        break;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    // Wie die Migration: Schema und Tabellen legt der Owner an (lokaler Socket, kein Superuser).
+    sql(`CREATE SCHEMA bidrix;
+         CREATE TABLE bidrix.probe (id int PRIMARY KEY, label text NOT NULL);
+         GRANT USAGE ON SCHEMA bidrix TO bidrix_app;
+         GRANT SELECT, INSERT, UPDATE, DELETE ON bidrix.probe TO bidrix_app;
+         INSERT INTO bidrix.probe VALUES (1, 'original');`);
+  }, 120_000);
+
+  afterAll(() => {
+    if (container) run('docker', ['rm', '-f', container]);
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
   let backup = '';
 
   test('backup writes a verified dump with checksum and rotates old ones', () => {
@@ -185,5 +185,158 @@ describe('ops backup and restore', { timeout: 120_000 }, () => {
     expect(r.stdout).toMatch(/bidrix\.probe\s*\|?\s*1/u);
     expect(r.stdout).toContain('Backup OK');
     expect(sql(`SELECT count(*) FROM pg_database WHERE datname LIKE 'bidrix_verify%'`)).toBe('0');
+  });
+});
+
+/**
+ * Statische Prüfungen des Compose-Stacks und der Betriebsskripte (ohne Docker): keine Standardpasswörter, Pflicht-
+ * variablen mit `:?`, keine Host-Ports für Datenbanken, eindeutige Namen neben Listrix, strikte Shell-Skripte.
+ */
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/gu, '\n');
+
+/** Text eines Top-Level-Blocks (`services:`, `volumes:` …) bzw. eines Dienstes darin (zwei Leerzeichen Einzug). */
+function block(yaml: string, key: string, indent = ''): string {
+  const lines = yaml.split('\n');
+  const start = lines.findIndex((l) => l === `${indent}${key}:`);
+  if (start < 0) return '';
+  const body: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() !== '' && !line.startsWith(`${indent} `) && !line.trimStart().startsWith('#')) break;
+    body.push(line);
+  }
+  return body.join('\n');
+}
+
+/** Namen der direkten Kinder eines Blocks mit gegebenem Einzug. */
+const children = (text: string, indent: string) =>
+  [...text.matchAll(new RegExp(`^${indent}([A-Za-z0-9_-]+):`, 'gmu'))].map((m) => m[1] ?? '');
+
+const COMPOSE_FILES = ['compose.yaml', 'compose.dev.yaml'] as const;
+
+describe('ops static checks', () => {
+  test.each(COMPOSE_FILES)('%s has no literal or defaulted passwords', (file) => {
+    const yaml = read(file);
+    const secretLines = yaml.split('\n').filter((l) => /^\s+[A-Z0-9_]*PASSWORD:/u.test(l));
+    expect(secretLines.length).toBeGreaterThanOrEqual(3);
+    for (const line of secretLines) {
+      // Wert muss vollständig eine Pflichtvariable sein: ${NAME:?Meldung}
+      expect(line, line).toMatch(/PASSWORD:\s*\$\{[A-Z0-9_]+:\?[^}]+\}\s*$/u);
+    }
+    // Nirgends ein Standardwert für Passwörter, auch nicht in URLs.
+    expect(yaml).not.toMatch(/\$\{[A-Z0-9_]*PASSWORD[A-Z0-9_]*:?-/u);
+    for (const m of yaml.matchAll(/\$\{([A-Z0-9_]*PASSWORD[A-Z0-9_]*)([^}]*)\}/gu)) {
+      expect(m[2], m[0]).toMatch(/^:\?/u);
+    }
+    expect(yaml).not.toMatch(/postgres:\/\/[^:\s]+:(?!\$\{)[^@\s]+@/u);
+  });
+
+  test('compose.yaml requires the public origin and all secrets with :?', () => {
+    const yaml = read('compose.yaml');
+    for (const name of [
+      'BIDRIX_DB_SUPERUSER_PASSWORD',
+      'BIDRIX_DB_OWNER_PASSWORD',
+      'BIDRIX_DB_APP_PASSWORD',
+      'BIDRIX_PUBLIC_ORIGIN',
+    ]) {
+      expect(yaml).toContain(`\${${name}:?`);
+    }
+  });
+
+  test('database services publish no host port in production; dev binds to loopback only', () => {
+    const prod = block(block(read('compose.yaml'), 'services'), 'bidrix-db', '  ');
+    expect(prod).not.toBe('');
+    expect(prod).not.toMatch(/^\s+ports:/mu);
+    expect(prod).toMatch(/^\s+networks: \[backend\]/mu);
+    expect(block(read('compose.yaml'), 'networks')).toMatch(/backend:\n\s+internal: true/u);
+
+    const dev = block(block(read('compose.dev.yaml'), 'services'), 'bidrix-dev-db', '  ');
+    const ports = [...dev.matchAll(/^\s+- '([^']+)'$/gmu)].map((m) => m[1] ?? '');
+    expect(ports).toHaveLength(1);
+    expect(ports[0]).toMatch(/^127\.0\.0\.1:/u);
+    // Nicht 5432 als Standard: dort läuft typischerweise schon ein PostgreSQL (z. B. Listrix-Entwicklung).
+    expect(ports[0]).not.toMatch(/:-5432\}/u);
+  });
+
+  test('all names are prefixed bidrix and differ from Listrix', () => {
+    for (const file of COMPOSE_FILES) {
+      const yaml = read(file);
+      expect(yaml).toMatch(/^name: bidrix(-dev)?$/mu);
+      const services = children(block(yaml, 'services'), '  ');
+      expect(services.length).toBeGreaterThan(0);
+      for (const s of services) expect(s).toMatch(/^bidrix-/u);
+      for (const v of children(block(yaml, 'volumes'), '  ')) expect(v).toMatch(/^bidrix-/u);
+      for (const m of yaml.matchAll(/^\s+(?:container_name|name): (\S+)$/gmu))
+        expect(m[1]).toMatch(/^bidrix-/u);
+      const code = yaml
+        .split('\n')
+        .filter((l) => !l.trimStart().startsWith('#'))
+        .join('\n');
+      expect(code.toLowerCase()).not.toContain('listrix');
+    }
+    // Host-Port der App: konfigurierbar, Standard 8090 (Listrix: 8080).
+    expect(read('compose.yaml')).toContain("'${BIDRIX_BIND:-0.0.0.0}:${BIDRIX_PORT:-8090}:8080'");
+  });
+
+  test('both containers have healthchecks; the app runs as non-root with pinned pnpm', () => {
+    const services = block(read('compose.yaml'), 'services');
+    expect(block(services, 'bidrix-db', '  ')).toMatch(/healthcheck:\n\s+test: .*pg_isready/u);
+    const dockerfile = read('docker/Dockerfile');
+    expect(dockerfile).toMatch(/^HEALTHCHECK /mu);
+    expect(dockerfile).toContain('/api/ready');
+    expect(dockerfile).toMatch(/^ARG PNPM_VERSION=12\.26\.0$/mu);
+    expect(dockerfile).toMatch(/pnpm install --prod --frozen-lockfile/u);
+    const runtime = dockerfile.slice(dockerfile.lastIndexOf('AS runtime'));
+    expect(runtime).toMatch(/^USER node$/mu);
+    expect(runtime).not.toMatch(/^USER root$/mu);
+  });
+
+  test('.env.example has empty secrets and documents a generator', () => {
+    const env = read('.env.example');
+    for (const name of [
+      'BIDRIX_DB_SUPERUSER_PASSWORD',
+      'BIDRIX_DB_OWNER_PASSWORD',
+      'BIDRIX_DB_APP_PASSWORD',
+    ]) {
+      expect(env).toMatch(new RegExp(`^${name}=$`, 'mu'));
+    }
+    expect(env).toMatch(/openssl rand/u);
+    const gitignore = read('.gitignore');
+    expect(gitignore).toMatch(/^\.env$/mu);
+    expect(gitignore).toMatch(/^!\.env\.example$/mu);
+  });
+
+  test.each(['backup.sh', 'restore.sh', 'verify-backup.sh', 'lib.sh'])(
+    '%s runs with set -euo pipefail',
+    (name) => {
+      expect(read(`scripts/ops/${name}`)).toMatch(/^set -euo pipefail$/mu);
+    },
+  );
+
+  test('backup writes a timestamped pg_dump custom-format archive', () => {
+    const backup = read('scripts/ops/backup.sh');
+    expect(backup).toMatch(/pg_dump [^\n]*--format=custom/u);
+    expect(backup).toContain('name="bidrix-$(date -u +%Y%m%dT%H%M%SZ).dump"');
+  });
+
+  test('restore refuses to run without an explicit confirmation', () => {
+    const restore = read('scripts/ops/restore.sh');
+    expect(restore).toContain('--confirm');
+    expect(restore).toMatch(/\[ "\$confirm" = "\$target" \] \|\| die/u);
+    expect(restore).toMatch(/Keine Bestätigung: ohne Terminal ist --confirm/u);
+  });
+
+  test('shell scripts are committed as executable', () => {
+    const r = spawnSync('git', ['ls-files', '-s', 'scripts/ops', 'docker/postgres-init'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+    if (r.status !== 0) return; // kein Git-Checkout (z. B. Tarball): nichts zu prüfen
+    const modes = r.stdout
+      .split('\n')
+      .filter((l) => l.endsWith('.sh'))
+      .map((l) => l.split(/\s+/u));
+    expect(modes.length).toBeGreaterThanOrEqual(5);
+    for (const [mode, , , path] of modes) expect(mode, path).toBe('100755');
   });
 });

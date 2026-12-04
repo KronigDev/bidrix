@@ -400,16 +400,19 @@ npx -y pnpm@12.26.0 install   # oder pnpm install mit pnpm 12.26.0
 ```
 
 Für einen lokalen Server wird ein PostgreSQL mit den Rollen `bidrix_owner` und `bidrix_app` benötigt.
-`compose.dev.yaml` startet es mit demselben Image und Init-Skript wie der Produktionsstack (feste
-Entwicklungspasswörter, nur auf `127.0.0.1:5432`; bei belegtem Port `BIDRIX_DEV_DB_PORT=55432` setzen und die Ports
-in den URLs unten anpassen):
+`compose.dev.yaml` startet es mit demselben Image und Init-Skript wie der Produktionsstack (nur auf
+`127.0.0.1:55433`, anderer Port über `BIDRIX_DEV_DB_PORT`). Feste Passwörter gibt es auch hier nicht:
 
 ```sh
+export BIDRIX_DEV_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 16)
+export BIDRIX_DEV_DB_OWNER_PASSWORD=$(openssl rand -hex 16)
+export BIDRIX_DEV_DB_APP_PASSWORD=$(openssl rand -hex 16)
 docker compose -f compose.dev.yaml up -d --wait
 
-MIGRATION_DATABASE_URL=postgres://bidrix_owner:dev_owner@127.0.0.1:5432/bidrix node apps/server/src/migrate-cli.ts
+MIGRATION_DATABASE_URL=postgres://bidrix_owner:$BIDRIX_DEV_DB_OWNER_PASSWORD@127.0.0.1:55433/bidrix \
+  node apps/server/src/migrate-cli.ts
 
-PUBLIC_ORIGIN=http://localhost:5173 DATABASE_URL=postgres://bidrix_app:dev_app@127.0.0.1:5432/bidrix \
+PUBLIC_ORIGIN=http://localhost:5173 DATABASE_URL=postgres://bidrix_app:$BIDRIX_DEV_DB_APP_PASSWORD@127.0.0.1:55433/bidrix \
   node apps/server/src/main.ts      # Server auf :8080, Setup-Token im Log
 pnpm dev                            # Vite auf http://localhost:5173, leitet /api und /socket.io an :8080 weiter
 ```

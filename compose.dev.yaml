@@ -1,23 +1,26 @@
-# Bidrix – nur die Datenbank für die lokale Entwicklung (pnpm dev). Nicht für den Betrieb verwenden:
-# feste Entwicklungspasswörter, Port nur auf 127.0.0.1. Start, Migration und Server siehe README.md → Entwicklung.
+# Bidrix – nur die Datenbank für die lokale Entwicklung (pnpm dev). Nicht für den Betrieb verwenden.
+# Port nur auf 127.0.0.1, Standard 55433 (kollidiert nicht mit einem lokalen PostgreSQL oder Listrix auf 5432).
+# Auch hier gibt es keine festen Passwörter – vorher setzen (Werte frei wählbar, z. B. `openssl rand -hex 16`):
+#   export BIDRIX_DEV_DB_SUPERUSER_PASSWORD=… BIDRIX_DEV_DB_OWNER_PASSWORD=… BIDRIX_DEV_DB_APP_PASSWORD=…
 #   docker compose -f compose.dev.yaml up -d --wait
+# Start, Migration und Server siehe README.md → Entwicklung.
 name: bidrix-dev
 
 services:
   bidrix-dev-db:
     # Gleiches Image und gleiches Init-Skript wie im Produktionsstack (compose.yaml).
     image: postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    container_name: bidrix-dev-db
     environment:
       POSTGRES_DB: bidrix
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: dev_superuser
+      POSTGRES_PASSWORD: ${BIDRIX_DEV_DB_SUPERUSER_PASSWORD:?BIDRIX_DEV_DB_SUPERUSER_PASSWORD fehlt – siehe README.md → Entwicklung}
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
       BIDRIX_DB_OWNER_USER: bidrix_owner
-      BIDRIX_DB_OWNER_PASSWORD: dev_owner
-      BIDRIX_DB_APP_PASSWORD: dev_app
+      BIDRIX_DB_OWNER_PASSWORD: ${BIDRIX_DEV_DB_OWNER_PASSWORD:?BIDRIX_DEV_DB_OWNER_PASSWORD fehlt – siehe README.md → Entwicklung}
+      BIDRIX_DB_APP_PASSWORD: ${BIDRIX_DEV_DB_APP_PASSWORD:?BIDRIX_DEV_DB_APP_PASSWORD fehlt – siehe README.md → Entwicklung}
     ports:
-      # Anderer Host-Port, falls 5432 belegt ist: BIDRIX_DEV_DB_PORT=55432 docker compose -f compose.dev.yaml up -d
-      - '127.0.0.1:${BIDRIX_DEV_DB_PORT:-5432}:5432'
+      - '127.0.0.1:${BIDRIX_DEV_DB_PORT:-55433}:5432'
     volumes:
       - bidrix-dev-db-data:/var/lib/postgresql
       - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
@@ -29,3 +32,4 @@ services:
 
 volumes:
   bidrix-dev-db-data:
+    name: bidrix-dev-db-data

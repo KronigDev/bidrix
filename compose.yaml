@@ -1,6 +1,8 @@
 # Bidrix – Produktionsstack. Vorher .env aus .env.example anlegen (siehe docs/operations.md), dann:
 #   docker compose up -d --build
 # Die Datenbank hat keinen Host-Port und hängt nur im internen Netz `backend`.
+# Läuft konfliktfrei neben Listrix: eigener Projektname, eigene Container-, Volume- und Netznamen (bidrix-*/bidrix_*),
+# eigener Host-Port (Standard 8090; Listrix: 8080). Es gibt bewusst keine Standardpasswörter.
 name: bidrix
 
 x-hardening: &hardening
@@ -18,6 +20,7 @@ x-app-image: &app-image
 services:
   bidrix-db:
     <<: *hardening
+    container_name: bidrix-db
     # Offizielles Image, Version und Digest fixiert; Major-Upgrade siehe docs/operations.md.
     image: postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     environment:
@@ -54,6 +57,7 @@ services:
   # Einmaliger Lauf vor jedem App-Start: Migrationen mit Owner-Rechten, danach DML-Rechte für die Runtime-Rolle.
   bidrix-migrate:
     <<: [*hardening, *app-image]
+    container_name: bidrix-migrate
     restart: 'no'
     command: ['node', 'src/migrate-cli.ts']
     environment:
@@ -70,6 +74,7 @@ services:
 
   bidrix-app:
     <<: [*hardening, *app-image]
+    container_name: bidrix-app
     environment:
       PUBLIC_ORIGIN: ${BIDRIX_PUBLIC_ORIGIN:?BIDRIX_PUBLIC_ORIGIN fehlt – z. B. http://192.168.1.20:8090}
       DATABASE_URL: postgres://bidrix_app:${BIDRIX_DB_APP_PASSWORD:?BIDRIX_DB_APP_PASSWORD fehlt}@bidrix-db:5432/bidrix
@@ -108,9 +113,12 @@ services:
         limits:
           memory: ${BIDRIX_APP_MEMORY_LIMIT:-512m}
 
+# Feste Namen, unabhängig vom Projektnamen – kollidieren nicht mit listrix-db-data/listrix-data.
 volumes:
   bidrix-db-data:
+    name: bidrix-db-data
   bidrix-data:
+    name: bidrix-data
 
 networks:
   # Kein Weg nach außen: nur App, Migration und Datenbank.

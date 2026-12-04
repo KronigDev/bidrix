@@ -12,8 +12,9 @@ Sicherheitsannahmen.
 | `bidrix-db`      | offizielles `postgres:19.0-alpine` (Digest) | Datenbank; **kein Host-Port**, nur im internen Netz `backend` erreichbar                   |
 | `bidrix-migrate` | wie `bidrix-app`                            | läuft vor jedem App-Start einmal: Migrationen mit Owner-Rechten, danach Rechte für die App |
 
-Volumes: `bidrix-db-data` (Datenbank) und `bidrix-data` (Setup-Token-Datei). Netze: `backend` (`internal: true`,
-kein Weg nach außen) und `frontend` (nur die App, für den veröffentlichten Port).
+Compose-Projekt `bidrix`, Container `bidrix-db`, `bidrix-migrate` und `bidrix-app`. Volumes (feste Namen):
+`bidrix-db-data` (Datenbank) und `bidrix-data` (Setup-Token-Datei). Netze: `bidrix_backend` (`internal: true`, kein
+Weg nach außen) und `bidrix_frontend` (nur die App, für den veröffentlichten Port).
 
 Datenbank-Benutzer:
 
@@ -147,6 +148,12 @@ Migrationen laufen automatisch und idempotent vor jedem App-Start. Schlägt eine
 (`docker compose logs bidrix-migrate`); die alte Datenbank bleibt unverändert, weil jede Migration in einer
 Transaktion läuft. Zurück zur alten Version: alten Stand auschecken und das Backup von vorher einspielen.
 
+Mitgelieferte Fragensets nach einem Update: Der Seed beim Start legt neue Sets an und aktualisiert unveränderte
+(`SEED_CONTENT=true`), er **löscht aber nie**. Ein Set, das eine spätere Bidrix-Version nicht mehr mitliefert, bleibt in
+bestehenden Datenbanken erhalten (samt Historie, die darauf verweist); bei Bedarf in der Verwaltung archivieren oder
+löschen. Ein von Administratoren gelöschtes mitgeliefertes Set wird nicht erneut angelegt, ein von Hand bearbeitetes
+nicht überschrieben.
+
 Statt lokal zu bauen kann ein Release-Image verwendet werden: `BIDRIX_IMAGE=ghcr.io/<owner>/bidrix:<version>` in
 `.env`, dann `docker compose pull bidrix-app && docker compose up -d --no-build`.
 
@@ -165,7 +172,7 @@ Das Datenverzeichnis ist nicht zwischen Major-Versionen kompatibel. Verfahren pe
 scripts/ops/backup.sh                          # 1. Backup mit der alten Version
 scripts/ops/verify-backup.sh backups/<datei>    # 2. Backup prüfen
 docker compose down                            # 3. Stack stoppen (Volumes bleiben)
-docker volume rm bidrix_bidrix-db-data       # 4. altes Datenverzeichnis entfernen (Backup liegt vor!)
+docker volume rm bidrix-db-data              # 4. altes Datenverzeichnis entfernen (Backup liegt vor!)
 #                                                5. Image in compose.yaml auf die neue Version + Digest setzen
 docker compose up -d bidrix-db                # 6. leere DB mit neuer Version, Init legt bidrix_app an
 scripts/ops/restore.sh backups/<datei>         # 7. Backup einspielen (migriert und startet die App)
@@ -198,6 +205,29 @@ Automatisch, z. B. täglich um 03:15 per Cron des Hosts:
 ```cron
 15 3 * * * cd /opt/bidrix && BACKUP_DIR=/srv/backups/bidrix scripts/ops/backup.sh >>/var/log/bidrix-backup.log 2>&1
 ```
+
+Oder als systemd-Timer (`/etc/systemd/system/bidrix-backup.service` und `.timer`, dann
+`systemctl enable --now bidrix-backup.timer`):
+
+```ini
+# bidrix-backup.service
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/bidrix
+Environment=BACKUP_DIR=/srv/backups/bidrix BACKUP_KEEP=30
+ExecStart=/opt/bidrix/scripts/ops/backup.sh
+
+# bidrix-backup.timer
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+```
+
+Die Skripte lesen `.env` über `docker compose` (für die Variablenersetzung in `compose.yaml`); sie müssen daher im
+Verzeichnis mit `compose.yaml` und `.env` laufen. Unter Windows (Docker Desktop) laufen die `.sh`-Skripte in Git Bash;
+alternativ `backup.ps1`/`restore.ps1`.
 
 Sichere Aufbewahrung:
 
@@ -244,7 +274,7 @@ einspielen.
 
 ```sh
 docker compose down
-docker volume rm bidrix_bidrix-db-data      # falls noch ein defektes Volume existiert
+docker volume rm bidrix-db-data             # falls noch ein defektes Volume existiert
 docker compose up -d bidrix-db               # neue, leere DB mit denselben Passwörtern aus .env
 scripts/ops/restore.sh /pfad/zum/letzten/backup.dump --no-safety-backup
 ```
@@ -264,9 +294,31 @@ Standard: Port 8090 auf allen Interfaces, `BIDRIX_PUBLIC_ORIGIN=http://<lan-ip>:
 Browser verwendeten entsprechen (sonst lehnt die Origin-Prüfung Anfragen und WebSockets ab). Ohne HTTPS sind Cookies
 nicht `Secure` – vertretbar nur in einem vertrauenswürdigen Heimnetz.
 
+### HTTPS im LAN (ohne Internet)
+
+Let's Encrypt braucht einen öffentlich erreichbaren Namen; im reinen LAN stattdessen eine **lokale CA**:
+
+- **Caddy mit interner CA:** `tls internal` im Caddyfile (Beispiel unten). Caddy erzeugt eine eigene Root-CA; deren
+  Zertifikat (`/data/caddy/pki/authorities/local/root.crt` im Caddy-Container) einmal auf den Geräten als
+  vertrauenswürdig importieren.
+- **mkcert:** `mkcert -install` auf dem Admin-Rechner, dann `mkcert quiz.lan 192.168.1.20` erzeugt Zertifikat und
+  Schlüssel für nginx/Traefik. Die Root-CA (`mkcert -CAROOT`) auf allen Geräten importieren, die Bidrix aufrufen
+  (Handys: als Profil bzw. unter „Sicherheit → Zertifikate“). Den CA-Schlüssel nie weitergeben.
+- Der Name muss im LAN auflösbar sein (Router-DNS, Pi-hole oder `hosts`), und `BIDRIX_PUBLIC_ORIGIN` muss genau
+  `https://quiz.lan` lauten.
+
+```caddyfile
+quiz.lan {
+    tls internal
+    reverse_proxy 127.0.0.1:8090
+}
+```
+
 ### Öffentlich erreichbar: HTTPS ist Pflicht
 
-Für jede aus dem Internet erreichbare Installation ist HTTPS über einen Reverse Proxy zwingend. Einstellungen:
+Für jede aus dem Internet erreichbare Installation ist HTTPS über einen Reverse Proxy zwingend, mit Zertifikaten von
+Let's Encrypt (Caddy und Traefik holen und erneuern sie selbst; für nginx z. B. `certbot --nginx -d quiz.example.org`).
+Ports 80 und 443 müssen dafür von außen erreichbar sein. Einstellungen:
 
 ```dotenv
 BIDRIX_PUBLIC_ORIGIN=https://quiz.example.org   # aktiviert Secure-Cookies
@@ -302,6 +354,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/quiz.example.org/privkey.pem;
     client_max_body_size 2m;   # App-Limit: 1 MiB je Anfrage
 
+    # Socket.IO: WebSocket-Upgrade durchreichen (gilt für / und damit auch /socket.io/).
     location / {
         proxy_pass http://127.0.0.1:8090;
         proxy_http_version 1.1;
@@ -316,7 +369,8 @@ server {
 server { listen 80; server_name quiz.example.org; return 301 https://$host$request_uri; }
 ```
 
-**Traefik** (Labels in einer `compose.override.yaml`, Traefik im selben Docker-Netz `frontend`):
+**Traefik** (Labels in einer `compose.override.yaml` neben `compose.yaml`; Traefik läuft als eigener Container und
+ist zusätzlich mit dem Netz `bidrix_frontend` verbunden, z. B. `docker network connect bidrix_frontend traefik`):
 
 ```yaml
 services:
@@ -324,6 +378,7 @@ services:
     ports: !reset []
     labels:
       - traefik.enable=true
+      - traefik.docker.network=bidrix_frontend
       - traefik.http.routers.bidrix.rule=Host(`quiz.example.org`)
       - traefik.http.routers.bidrix.entrypoints=websecure
       - traefik.http.routers.bidrix.tls.certresolver=letsencrypt
@@ -331,11 +386,52 @@ services:
 ```
 
 Dazu `TRUST_PROXY=<IP-Bereich des frontend-Netzes>`, z. B. `172.18.0.0/16` (`docker network inspect bidrix_frontend`).
-Traefik leitet WebSockets ohne Zusatzkonfiguration weiter.
+Traefik leitet WebSockets ohne Zusatzkonfiguration weiter. Router- und Service-Namen (`bidrix`) dürfen nicht mit
+anderen Stacks kollidieren – Listrix verwendet `listrix`.
 
 **Nginx Proxy Manager:** Proxy-Host anlegen mit Forward-Hostname/IP des Docker-Hosts und Port 8090, „Websockets
 Support“ einschalten, SSL-Zertifikat anfordern und „Force SSL“ aktivieren. `TRUST_PROXY` auf die IP des NPM-Containers
 bzw. `1` setzen.
+
+## Betrieb neben Listrix
+
+Bidrix und Listrix laufen auf demselben Host ohne gemeinsame Ressourcen:
+
+| Ressource         | Bidrix                                      | Listrix                                           |
+| ----------------- | ------------------------------------------- | ------------------------------------------------- |
+| Compose-Projekt   | `bidrix`                                    | `listrix`                                         |
+| Container         | `bidrix-db`, `bidrix-migrate`, `bidrix-app` | `listrix-listrix-db-1`, `listrix-listrix-app-1` … |
+| Volumes           | `bidrix-db-data`, `bidrix-data`             | `listrix_listrix-db-data`, `listrix_listrix-data` |
+| Netze             | `bidrix_backend`, `bidrix_frontend`         | `listrix_backend`, `listrix_frontend`             |
+| Host-Port der App | `8090` (`BIDRIX_PORT`)                      | `8080` (`LISTRIX_PORT`)                           |
+| Datenbank         | eigener Container, kein Host-Port           | eigener Container, kein Host-Port                 |
+| Variablen         | `BIDRIX_*`                                  | `LISTRIX_*`                                       |
+| Cookies           | `bx_*`                                      | `lx_*`                                            |
+
+Beide Stacks in eigenen Verzeichnissen mit eigener `.env` betreiben; `docker compose` immer im jeweiligen Verzeichnis
+aufrufen (die Betriebsskripte tun das über das aktuelle Verzeichnis). Hinter einem gemeinsamen Reverse Proxy je eine
+eigene Subdomain verwenden (z. B. `bieten.example.org` → `127.0.0.1:8090`, `listen.example.org` → `127.0.0.1:8080`).
+Ist 8090 belegt, `BIDRIX_PORT` ändern und `BIDRIX_PUBLIC_ORIGIN` anpassen. Der Parallelbetrieb ist im Ops-Drill
+vom 2026-12-04 nachgewiesen (`docs/STATUS.md`).
+
+## Offline-Betrieb
+
+Zur Laufzeit braucht Bidrix kein Internet: Schriften, Icons und Fragensets liegen im Image, es gibt keine CDNs,
+keine Telemetrie, keine Update-Prüfung und keine externen Dienste. Das interne Netz `bidrix_backend` hat keinen Weg
+nach außen. Internet wird nur zum **Bauen** gebraucht (Basis-Images und npm-Pakete). Für einen Host ohne Internet:
+
+```sh
+# auf einem Rechner mit Internet
+docker compose build && docker save bidrix:local postgres:19.0-alpine3.24 | gzip > bidrix-images.tar.gz
+# auf dem Offline-Host (Repository-Checkout + .env vorhanden)
+gunzip -c bidrix-images.tar.gz | docker load
+docker compose up -d --no-build
+```
+
+Dieser Transportweg ist nicht Teil des Ops-Drills. Der Postgres-Tag in `compose.yaml` ist per Digest fixiert; mit dem
+containerd-Image-Store bleibt der Digest bei `docker save`/`docker load` erhalten. Versucht `docker compose up` auf dem
+Offline-Host trotzdem zu pullen, kennt der lokale Store den Digest nicht – dann eine lokale Registry als Zwischenablage
+verwenden.
 
 ## Sicherheit
 

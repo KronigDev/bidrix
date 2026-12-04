@@ -2,6 +2,7 @@
 # Probe-Restore: spielt ein Backup in eine Wegwerf-Datenbank im DB-Container ein, zählt die Zeilen aller Tabellen
 # und löscht die Wegwerf-Datenbank wieder. Die produktive Datenbank wird nicht verändert.
 #   scripts/ops/verify-backup.sh <backup.dump>
+set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 [ $# -eq 1 ] || die "Aufruf: $0 <backup.dump>"
