@@ -1,8 +1,8 @@
 import { MAX_TEAMS, TEAM_COLORS } from '@bidrix/shared';
 import type { Handlers } from './registry.ts';
 import { drawSeed, shuffleWithSeed } from '../questions.ts';
-import { activeSides } from '../sides.ts';
-import type { GameState, PlayerState, RoundState, SideState } from '../types.ts';
+import { prepareRound } from '../rounds.ts';
+import type { GameState, PlayerState, SideState } from '../types.ts';
 import { activePlayers, actorPlayerId, cleanName, cleanTeamName, fail, player, side } from '../util.ts';
 
 /** Höchstzahl Mitglieder je Team (Spezifikation: 1–8 Mitglieder; leere Teams sind erlaubt). */
@@ -168,34 +168,11 @@ export const lobbyHandlers: Handlers = {
     }
     s.sidesFrozen = true;
     for (const p of s.players) p.thinkingDone = false;
-    s.round = newRound(
-      0,
-      0,
-      false,
-      activeSides(s).map((x) => x.id),
-    );
+    prepareRound(s, false);
     s.phase = 'round_prep';
-    out.event('game.started', { at: ctx.now, sideIds: s.round.sideIds });
+    out.event('game.started', { at: ctx.now, sideIds: s.round?.sideIds ?? [] });
   },
 };
 
-/** Frischer Rundenzustand; Bieten und Beweisen beginnen erst in ihren Phasen (Task 4–6). */
-export function newRound(
-  index: number,
-  questionIndex: number,
-  tiebreak: boolean,
-  sideIds: string[],
-): RoundState {
-  return {
-    index,
-    questionIndex,
-    tiebreak,
-    sideIds,
-    openerSideId: null,
-    bidding: null,
-    proving: null,
-    outcome: null,
-    reveals: [],
-    repeats: 0,
-  };
-}
+/** Rundenaufbau liegt in `rounds.ts`; Re-Export für bestehende Importe. */
+export { newRound } from '../rounds.ts';

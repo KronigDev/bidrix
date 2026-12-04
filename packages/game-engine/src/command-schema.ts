@@ -5,7 +5,8 @@ import { z } from 'zod';
  * Laufzeitschema aller Kommandos. `apply` validiert jedes Kommando hiermit, bevor ein Handler läuft;
  * damit sind Typfehler in Payloads von Clients ein `INVALID_PAYLOAD` und kein Absturz.
  *
- * Task 3 umfasst Lobby, Spieler und Teams; Runden-, Biet-, Beweis- und Steuerkommandos folgen in Task 4–7.
+ * Task 3: Lobby, Spieler, Teams; Task 4: Rundenablauf, Timer, Pause/Ende.
+ * Biet-, Beweis- und Korrekturkommandos folgen in Task 5–7.
  */
 const id = z.string().min(1).max(64);
 const base = { expectedVersion: z.int().min(0).optional() };
@@ -29,4 +30,18 @@ export const CommandSchema = z.discriminatedUnion('type', [
   cmd('team.remove', { teamId: id }),
   cmd('team.assign', { playerId: id, teamId: id.nullable() }),
   cmd('game.start', {}),
+  cmd('round.intro', {}),
+  cmd('round.skip', {}),
+  cmd('thinking.start', {}),
+  cmd('thinking.done', { done: z.boolean() }),
+  cmd('thinking.end', {}),
+  cmd('timer.pause', {}),
+  cmd('timer.resume', {}),
+  cmd('timer.adjust', { deltaMs: z.int() }),
+  cmd('timer.reset', {}),
+  cmd('timer.expire', {}),
+  cmd('game.pause', {}),
+  cmd('game.resume', {}),
+  cmd('game.end', {}),
+  cmd('game.abort', {}),
 ]);

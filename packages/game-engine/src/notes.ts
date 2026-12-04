@@ -1,17 +1,18 @@
 import type { GameState, Phase } from './types.ts';
 
-const THINKING: Phase[] = ['round_intro', 'thinking'];
-const LATER: Phase[] = [
-  'thinking_done',
-  'player_select',
-  'answering',
-  'answer_submitted',
-  'answer_review',
-  'round_resolution',
-];
+export type NotesKind = 'private' | 'team';
 
-/** Dürfen Spieler ihre private Liste gerade bearbeiten? Der Server erzwingt das. */
-export function notesEditable(s: GameState): boolean {
+const THINKING: readonly Phase[] = ['round_intro', 'thinking'];
+const LATER: readonly Phase[] = ['bidding', 'proving', 'round_resolution', 'standings'];
+
+/**
+ * Dürfen Spieler ihre private Liste bzw. die Teamliste gerade bearbeiten? Der Server erzwingt das.
+ * Offen in `round_intro`/`thinking`, danach nur ohne `lockNotesAfterThinking`; nie in Lobby, Vorbereitung oder Endzuständen.
+ * Während einer Pause zählt die Phase, in die fortgesetzt wird.
+ */
+export function notesEditable(s: GameState, kind: NotesKind): boolean {
+  if (kind === 'private' && s.config.listMode === 'team_only') return false;
+  if (kind === 'team' && s.config.listMode === 'private_only') return false;
   const phase = s.phase === 'paused' ? s.paused?.resumePhase : s.phase;
   if (phase === undefined) return false;
   if (THINKING.includes(phase)) return true;

@@ -1,9 +1,9 @@
 import type { Handlers } from './registry.ts';
 import { freeze, unfreeze } from '../timer.ts';
-import type { PlayerState } from '../types.ts';
-import { addScore, fail, player } from '../util.ts';
-import { afterPlayerLeft } from './turn-effects.ts';
+import { fail } from '../util.ts';
+import { finishGame } from './finish.ts';
 
+// TODO(Task 7): `score.adjust {sideId, …}` und `undo` (Seiten statt Spieler) wieder eintragen.
 export const controlHandlers: Handlers = {
   'game.pause'(s, _cmd, ctx, out) {
     const timerWasRunning = s.timer?.running === true && s.timer.durationMs !== null;
@@ -22,57 +22,15 @@ export const controlHandlers: Handlers = {
     out.event('game.resumed');
   },
 
-  'score.adjust'(s, cmd, _ctx, out) {
-    if (!Number.isInteger(cmd.delta) || cmd.delta === 0 || Math.abs(cmd.delta) > 1000) {
-      fail('INVALID_PAYLOAD', 'Korrektur muss eine ganze Zahl zwischen −1000 und 1000 sein');
-    }
-    const p = player(s, cmd.playerId);
-    addScore(s, out, p.id, cmd.delta, 'adjust');
-    out.event(
-      'score.adjusted',
-      { playerId: p.id, delta: cmd.delta, reason: cmd.reason.slice(0, 200) },
-      'host',
-    );
+  'game.end'(s, _cmd, ctx, out) {
+    finishGame(s, ctx, out);
   },
 
-  undo(s, _cmd, ctx, out) {
-    const entry = s.undoStack.at(-1);
-    if (!entry) fail('NOTHING_TO_UNDO');
-    const restored = structuredClone(entry.state);
-    const current = new Map(s.players.map((p) => [p.id, p]));
-
-    // Nicht reversible Änderungen an der Teilnehmerschaft bleiben erhalten.
-    const players: PlayerState[] = restored.players.map((rp) => {
-      const cp = current.get(rp.id);
-      return cp ? { ...rp, name: cp.name, avatarSeed: cp.avatarSeed, removed: cp.removed } : rp;
-    });
-    for (const cp of s.players) if (!players.some((p) => p.id === cp.id)) players.push(cp);
-
-    // Ein Snapshot aus einer inzwischen beendeten Pause wird ohne Pause wiederhergestellt.
-    if (restored.phase === 'paused' && restored.paused) {
-      const { resumePhase, timerWasRunning } = restored.paused;
-      restored.phase = resumePhase;
-      restored.paused = null;
-      if (restored.timer && timerWasRunning) unfreeze(restored.timer, entry.at);
-    }
-
-    // Laufende Timer behalten die Restzeit vom Zeitpunkt des Snapshots.
-    const t = restored.timer;
-    if (t?.running && t.deadlineAt !== null) t.deadlineAt = ctx.now + Math.max(0, t.deadlineAt - entry.at);
-
-    const before = new Map(s.players.map((p) => [p.id, p.score]));
-    const roundIndex = s.round?.index ?? null;
-    const removedSince = restored.players
-      .filter((rp) => !rp.removed && current.get(rp.id)?.removed)
-      .map((p) => p.id);
-    Object.assign(s, restored, { players, undoStack: s.undoStack.slice(0, -1) });
-    // Spieler, die nach dem Snapshot entfernt wurden, dürfen nicht wieder am Zug sein.
-    for (const id of removedSince) afterPlayerLeft(s, id, ctx, out);
-    for (const p of s.players) {
-      const delta = p.score - (before.get(p.id) ?? p.score);
-      if (delta !== 0)
-        out.scoreDeltas.push({ playerId: p.id, delta, reason: 'undo', roundIndex, attemptId: null });
-    }
-    out.event('action.undone', { command: entry.command });
+  'game.abort'(s, _cmd, _ctx, out) {
+    s.phase = 'aborted';
+    s.timer = null;
+    s.paused = null;
+    s.undoStack = [];
+    out.event('game.aborted');
   },
 };

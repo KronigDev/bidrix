@@ -1,25 +1,32 @@
 import type { Handlers } from './registry.ts';
-import { startTimer, thinkingSeconds } from '../timer.ts';
+import { enterBidding } from '../bidding.ts';
+import { prepareRound } from '../rounds.ts';
+import { clearTimer, startTimer, thinkingSeconds } from '../timer.ts';
 import type { Ctx, GameState } from '../types.ts';
-import { actorPlayerId, eligible, player, round, type Out } from '../util.ts';
+import { actorPlayerId, fail, player, round, side, type Out } from '../util.ts';
 import { finishGame } from './finish.ts';
-import { newRound } from './lobby.ts';
 
-export function nextQuestionIndex(s: GameState): number | null {
-  for (let i = 0; i < s.questions.length; i++) {
-    if (!s.usedQuestions.includes(i) && i !== s.round?.questionIndex) return i;
-  }
-  return null;
+/** Beendet die Überlegungszeit (Regie, Timerablauf oder alle Seiten fertig) und eröffnet die Bietphase. */
+export function endThinking(s: GameState, ctx: Ctx, out: Out): void {
+  clearTimer(s);
+  out.event('thinking.ended');
+  enterBidding(s, ctx, out);
 }
 
-export function endThinking(s: GameState, out: Out): void {
-  s.phase = 'thinking_done';
-  s.timer = null;
-  out.event('thinking.ended');
+/** Mit `autoEndThinking` endet die Überlegungszeit, sobald alle Seiten der Runde fertig gemeldet haben. */
+export function maybeAutoEndThinking(s: GameState, ctx: Ctx, out: Out): void {
+  if (s.phase !== 'thinking' || !s.config.autoEndThinking) return;
+  const ids = round(s).sideIds;
+  if (ids.length > 0 && ids.every((id) => s.sides.find((x) => x.id === id)?.thinkingDone === true))
+    endThinking(s, ctx, out);
 }
 
 export const roundHandlers: Handlers = {
   'round.intro'(s, _cmd, _ctx, out) {
+    // `game.start`, `round.skip` und `round.next` bereiten die Runde vor; nur ohne vorbereitete Runde hier.
+    if (!s.round || s.usedQuestions.includes(s.round.questionIndex)) {
+      if (!prepareRound(s)) fail('INVALID_TRANSITION', 'Keine Frage mehr übrig');
+    }
     s.phase = 'round_intro';
     out.event('round.intro', { roundIndex: round(s).index });
   },
@@ -27,18 +34,18 @@ export const roundHandlers: Handlers = {
   'round.skip'(s, _cmd, ctx, out) {
     const r = round(s);
     s.usedQuestions.push(r.questionIndex);
-    out.event('round.skipped', { questionIndex: r.questionIndex });
-    const next = nextQuestionIndex(s);
-    if (next === null) {
+    out.event('round.skipped', { roundIndex: r.index, questionIndex: r.questionIndex });
+    clearTimer(s);
+    if (!prepareRound(s, r.tiebreak)) {
       finishGame(s, ctx, out);
       return;
     }
-    s.round = newRound(r.index, next, r.tiebreak);
     s.phase = 'round_prep';
   },
 
   'thinking.start'(s, _cmd, ctx, out) {
     for (const p of s.players) p.thinkingDone = false;
+    for (const x of s.sides) x.thinkingDone = false;
     startTimer(s, 'thinking', thinkingSeconds(s), ctx.now);
     s.phase = 'thinking';
     out.event('thinking.started');
@@ -46,18 +53,16 @@ export const roundHandlers: Handlers = {
 
   'thinking.done'(s, cmd, ctx, out) {
     const p = player(s, actorPlayerId(ctx));
+    if (p.sideId === null || !round(s).sideIds.includes(p.sideId))
+      fail('NOT_ON_SIDE', 'Spieler gehört zu keiner Seite dieser Runde');
+    const x = side(s, p.sideId);
     p.thinkingDone = cmd.done;
-    out.event('thinking.done', { playerId: p.id, done: cmd.done });
+    x.thinkingDone = cmd.done;
+    out.event('thinking.done', { sideId: x.id, playerId: p.id, done: cmd.done });
     maybeAutoEndThinking(s, ctx, out);
   },
 
-  'thinking.end'(s, _cmd, _ctx, out) {
-    endThinking(s, out);
+  'thinking.end'(s, _cmd, ctx, out) {
+    endThinking(s, ctx, out);
   },
 };
-
-export function maybeAutoEndThinking(s: GameState, _ctx: Ctx, out: Out): void {
-  if (s.phase !== 'thinking' || !s.config.autoEndThinking) return;
-  const ps = eligible(s);
-  if (ps.length > 0 && ps.every((p) => p.thinkingDone)) endThinking(s, out);
-}

@@ -6,6 +6,7 @@ export { shuffleWithSeed } from './questions.ts';
 export { TRANSITIONS, type TransitionRule } from './transitions.ts';
 export { notesEditable } from './notes.ts';
 export { remainingMs, EXPIRE_TOLERANCE_MS } from './timer.ts';
+export type { NotesKind } from './notes.ts';
 export { activeSides, membersOf, opponentsOf, sideOfPlayer } from './sides.ts';
 export { computeResults, type ResultRow, type Results } from './results.ts';
 export * from './projection.ts';

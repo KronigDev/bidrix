@@ -1,9 +1,10 @@
 import type { Handlers } from './registry.ts';
+import { onBidTimerExpired } from '../bidding.ts';
+import { onProofTimerExpired } from '../proving.ts';
 import { EXPIRE_TOLERANCE_MS, freeze, remainingMs, unfreeze } from '../timer.ts';
 import type { Ctx, GameState, TimerState } from '../types.ts';
 import { fail, type Out } from '../util.ts';
 import { endThinking } from './round.ts';
-import { handleAnswerTimeout } from './turn-effects.ts';
 
 function bounded(s: GameState): TimerState {
   const t = s.timer;
@@ -13,9 +14,17 @@ function bounded(s: GameState): TimerState {
 
 /** Reaktion auf einen abgelaufenen Timer, abhängig von der Phase. */
 export function onTimerZero(s: GameState, ctx: Ctx, out: Out): void {
-  out.event('timer.expired', { kind: s.timer?.kind });
-  if (s.phase === 'thinking') endThinking(s, out);
-  else if (s.phase === 'answering') handleAnswerTimeout(s, ctx, out);
+  const t = s.timer;
+  if (t) {
+    t.running = false;
+    t.expired = true;
+    t.deadlineAt = null;
+    t.remainingMs = 0;
+  }
+  out.event('timer.expired', { kind: t?.kind });
+  if (s.phase === 'thinking') endThinking(s, ctx, out);
+  else if (s.phase === 'bidding') onBidTimerExpired(s, ctx, out);
+  else if (s.phase === 'proving') onProofTimerExpired(s, ctx, out);
 }
 
 export const timerHandlers: Handlers = {
@@ -43,6 +52,7 @@ export const timerHandlers: Handlers = {
     else t.remainingMs = left;
     if (left > 0) t.expired = false;
     out.event('timer.adjusted', { deltaMs: cmd.deltaMs });
+    // Während einer Pause bleibt der Timer bei 0 stehen; nach `game.resume` läuft er sofort ab.
     if (left === 0 && s.phase !== 'paused') onTimerZero(s, ctx, out);
   },
 
