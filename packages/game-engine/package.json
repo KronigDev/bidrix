@@ -7,6 +7,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
   "dependencies": {
     "@bidrix/shared": "workspace:*",
     "zod": "4.6.7"

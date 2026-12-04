@@ -65,6 +65,19 @@ describe('game.pause / game.resume', () => {
     expect(s.phase).toBe('round_prep');
   });
 
+  test('undo of an action taken during a pause does not re-pause a resumed game', () => {
+    let s = step(thinking(), { type: 'game.pause' }, host(T0 + 100_000));
+    s = step(s, { type: 'score.adjust', sideId: 'T2', delta: 2, reason: 'Korrektur' }, host(T0 + 110_000));
+    s = step(s, { type: 'game.resume' }, host(T0 + 120_000));
+    s = step(s, { type: 'undo' }, host(T0 + 130_000));
+    expect(s.phase).toBe('thinking');
+    expect(s.paused).toBeNull();
+    expect(s.sides.find((x) => x.id === 'T2')?.score).toBe(0);
+    expect(s.timer?.running).toBe(true);
+    // Restzeit beim Snapshot (200 s) zählt ab dem Undo weiter.
+    expect(s.timer?.deadlineAt).toBe(T0 + 330_000);
+  });
+
   test('timer.adjust changes the frozen rest during a pause; expire is refused', () => {
     let s = step(thinking(), { type: 'game.pause' }, host(T0 + 100_000));
     s = step(s, { type: 'timer.adjust', deltaMs: 60_000 });
