@@ -1,9 +1,19 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 import { ConnectionBar } from '../src/features/system/Reconnect.tsx';
 import { i18n } from '../src/lib/i18n.ts';
-import { Avatar, Button, ConfirmDialog, Dialog, IconButton, TeamChip, Timer } from '../src/ui/index.ts';
+import {
+  Avatar,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  DURATION,
+  IconButton,
+  TeamChip,
+  Timer,
+  useMotionDuration,
+} from '../src/ui/index.ts';
 
 describe('base components', () => {
   test('busy button is disabled and announces', () => {
@@ -131,7 +141,10 @@ describe('design system states', () => {
     );
     const b = screen.getByRole('button', { name: /Gebot abgeben/u });
     expect(b.getAttribute('aria-busy')).toBe('true');
-    expect(b.querySelector('.invisible')?.textContent).toBe('Gebot abgeben');
+    expect(b.querySelector('.opacity-0')?.textContent).toBe('Gebot abgeben');
+    // Nur gesperrte, nicht beschäftigte Knöpfe werden blass: der Spinner bleibt voll sichtbar.
+    expect(b.className).not.toMatch(/(^|\s)disabled:opacity/u);
+    expect(b.className).toContain('[&:disabled:not([aria-busy])]:opacity-50');
   });
 
   test('dialog traps focus, closes on Escape and returns focus to the trigger', async () => {
@@ -151,6 +164,11 @@ describe('design system states', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  test('motion durations come from the tokens when motion is allowed', () => {
+    const { result } = renderHook(() => useMotionDuration('stage'));
+    expect(result.current).toBe(DURATION.stage);
   });
 
   test('team chip carries its colour as data and its name as text', () => {

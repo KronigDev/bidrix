@@ -76,7 +76,10 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
       </section>
 
       {phase === 'answering' || judging ? (
-        <section aria-labelledby="ctl-inbox-h" className="grid gap-3 rounded-md bg-board p-4 text-board-ink">
+        <section
+          aria-labelledby="ctl-inbox-h"
+          className="lx-board grid gap-3 rounded-md bg-board p-4 text-board-ink"
+        >
           <h2 id="ctl-inbox-h" className="sr-only">
             {t('control.inbox')}
           </h2>

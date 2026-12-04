@@ -46,7 +46,7 @@ export function Board({ view }: { view: PlayerView }) {
     view.slots ?? view.revealed.map((r, index) => ({ index, rank: null, revealed: r }) satisfies Slot);
 
   return (
-    <section aria-labelledby="board-title" className="rounded-lg bg-board p-3 text-board-ink">
+    <section aria-labelledby="board-title" className="lx-board rounded-lg bg-board p-3 text-board-ink">
       <h2 id="board-title" className="px-1 pb-2 text-sm font-semibold">
         {t('player.board.title')}
         <span className="lx-num font-normal text-board-muted">

@@ -138,7 +138,7 @@ function JoinForm({ code }: { code: string }) {
         </Link>
       }
     >
-      <div className="flex items-center justify-between gap-4 rounded-md bg-board px-4 py-3 text-board-ink">
+      <div className="lx-board flex items-center justify-between gap-4 rounded-md bg-board px-4 py-3 text-board-ink">
         <h2 className="font-display text-lg font-semibold">
           <span className="sr-only">{t('join.room')}: </span>
           {room.roomName}

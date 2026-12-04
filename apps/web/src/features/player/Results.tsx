@@ -11,7 +11,7 @@ export function Results({ results, meId }: { results: ResultsData; meId: string 
   return (
     <div className="grid gap-6">
       {mine ? (
-        <section className="grid gap-1 rounded-lg bg-board px-5 py-6 text-board-ink">
+        <section className="lx-board grid gap-1 rounded-lg bg-board px-5 py-6 text-board-ink">
           <p className="flex items-center gap-2 font-display text-3xl font-semibold">
             {won ? <Trophy aria-hidden strokeWidth={1.5} className="size-7" /> : null}
             <span className="lx-num">

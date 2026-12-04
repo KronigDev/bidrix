@@ -124,7 +124,7 @@ export function StageBoard({ children }: { children: ReactNode }) {
     <div
       data-testid="stage-board"
       className={cx(
-        'flex flex-col overflow-hidden bg-board text-board-ink',
+        'lx-board flex flex-col overflow-hidden bg-board text-board-ink',
         display
           ? // Randlos für OBS; Innenabstand hält die Titel-sichere Zone (≈ 5 %).
             'absolute inset-0 gap-10 px-24 pt-14 pb-16'

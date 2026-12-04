@@ -53,6 +53,10 @@ Je Statusfarbe gibt es eine `-soft`-Fläche (Badges), auf der die Statusfarbe al
 **Tafel.** `.lx-on-board` färbt eine Fläche in Gebotsorange und definiert die Rollen lokal um: Text Tinte, Sekundärtext
 `#2E1004`, Flächen als helle Überlagerung (heller als die Tafel, also mehr Kontrast), Primärknopf Tinte mit Papier,
 Fokus Tinte. Komponenten brauchen keine eigene Tafel-Variante. Die Tafel ist in beiden Themes gleich orange.
+Tafel-Paneele (`bg-board text-board-ink`: Eingang, Einladung, Statusband, Ergebnis, Bühne) tragen **`.lx-board`**,
+das denselben Rollenblock nutzt. Regel: jede `bg-board`-Fläche mit Kindern trägt `.lx-board` oder `.lx-on-board` –
+sonst läge der Fokusring (`#B93A0A`/`#FF6A33`) mit unter 3:1 auf Orange und dunkle Schilder mit Tinte darauf. Der
+Test prüft alle umdefinierten Paare in beiden Themes.
 
 **Teamfarben** (`TEAM_COLORS`: coral, azure, lime, violet, amber, teal, rose, slate). Je Farbe und Theme drei Werte:
 `--lx-team-<c>` (Chip-Fläche), `--lx-team-<c>-on` (Text darauf, Tinte, ≥ 7:1) und `--lx-team-<c>-ink` (Farbe als
@@ -89,7 +93,7 @@ stammt aus Listrix und bleibt, damit Feature-Code stabil bleibt.
 ## Komponenten (`apps/web/src/ui`)
 
 `Button` (primary/secondary/ghost/danger × sm 32 / md 40 / lg 48 / **xl 56 px** für die Spieleransicht; `busy` hält
-die Breite und setzt `aria-busy`), `IconButton` (Pflicht-`label`), `Input`, `Textarea`, `Field` (Label, Hinweis,
+die Breite, setzt `aria-busy` und bleibt voll deckend – nur gesperrte Knöpfe werden blass), `IconButton` (Pflicht-`label`), `Input`, `Textarea`, `Field` (Label, Hinweis,
 Fehler mit `aria-describedby`), `Select` (nativ), `Switch`, `Dialog`, `ConfirmDialog` (Fokus startet auf
 „Abbrechen“), `Toast`/`toast()`, `Tabs`, `Tooltip`, `Badge` (Pille), **`TeamChip`** (`solid` | `outline`, sm/md/lg,
 optionaler Zähler), `Avatar` (deterministisch aus Seed, dunkle Teamtöne mit weißen Initialen ≥ 5,9:1, kein Orange),
@@ -118,7 +122,8 @@ zusammengeführt, damit Aufruferklassen Basisklassen zuverlässig überschreiben
 | `--lx-dur-stage`   | 520 ms                            | seltene Bühnenmomente: Gebot steigt, Antwort aufgedeckt |
 
 `motion.ts` exportiert dieselben Werte als `EASE`/`DURATION` (Sekunden) für `motion/react`; der Test hält beide
-gleich. Regeln: nie `ease-in`, nie aus `scale(0)` (Einblenden mit `@starting-style`, Opazität + `scale(0.97)`),
+gleich. **JS-Bewegung nutzt `useMotionDuration(key)` (0 bei reduzierter Bewegung) oder liegt unter einem
+`MotionConfig` mit `reducedMotion`** – nie feste Dauern ohne eines von beiden. Regeln: nie `ease-in`, nie aus `scale(0)` (Einblenden mit `@starting-style`, Opazität + `scale(0.97)`),
 Schließen schneller als Öffnen, Übergänge statt Keyframes für alles, was schnell nacheinander ausgelöst wird.
 Tastaturausgelöste Aktionen (Regiepult-Kürzel, Gebot per Enter) werden nicht animiert. Signatur-Moment ist **die
 steigende Zahl** beim neuen Höchstgebot und das Aufdecken einer Antwort auf der Bühne – sonst bleibt alles ruhig.

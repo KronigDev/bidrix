@@ -25,6 +25,8 @@ const THEMES = {
   dark: block(tokensCss, "[data-theme='dark']"),
 } as const;
 const ROOT = block(tokensCss, ':root');
+const ON_BOARD = block(appCss, '.lx-on-board');
+const BOARD = ON_BOARD;
 
 function hex(vars: Map<string, string>, name: string): string {
   let v = vars.get(name);
@@ -100,6 +102,32 @@ describe.each(Object.entries(THEMES))('colour roles (%s)', (_name, vars) => {
       pair('--lx-border-state', bg, UI);
       pair('--lx-focus', bg, UI);
     }
+  });
+
+  test('board panels (.lx-board): focus ring and state borders reach 3:1 on the orange', () => {
+    // .lx-board teilt den Rollenblock mit .lx-on-board.
+    expect(appCss).toMatch(/\.lx-board,\s*\.lx-on-board \{/u);
+    const local = new Map([...vars, ...BOARD]);
+    const board = hex(vars, '--lx-board');
+    for (const v of ['--lx-focus', '--lx-border-state'])
+      expect(contrast(hex(local, v), board), v).toBeGreaterThanOrEqual(UI);
+    for (const v of ['--lx-text', '--lx-text-muted', '--lx-text-faint', '--lx-accent-ink'])
+      expect(contrast(hex(local, v), board), v).toBeGreaterThanOrEqual(TEXT);
+    expect(contrast(hex(local, '--lx-text'), hex(local, '--lx-selection'))).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  test('board surfaces (.lx-on-board): every redefined pair stays legible', () => {
+    const local = new Map([...vars, ...ON_BOARD]);
+    const board = hex(vars, '--lx-board');
+    for (const v of ['--lx-text', '--lx-text-muted', '--lx-text-faint', '--lx-accent-ink'])
+      expect(contrast(hex(local, v), board), v).toBeGreaterThanOrEqual(TEXT);
+    for (const v of ['--lx-focus', '--lx-border-state', '--lx-accent'])
+      expect(contrast(hex(local, v), board), v).toBeGreaterThanOrEqual(UI);
+    expect(contrast(hex(local, '--lx-accent-fg'), hex(local, '--lx-accent'))).toBeGreaterThanOrEqual(TEXT);
+    expect(contrast(hex(local, '--lx-accent-fg'), hex(local, '--lx-accent-hover'))).toBeGreaterThanOrEqual(
+      TEXT,
+    );
+    expect(contrast(hex(local, '--lx-text'), hex(local, '--lx-selection'))).toBeGreaterThanOrEqual(TEXT);
   });
 
   test('the brand orange as a fill reaches 3:1 against the page (tabs, switch, progress)', () => {

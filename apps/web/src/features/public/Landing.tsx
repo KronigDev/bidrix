@@ -20,7 +20,10 @@ const DEMO = [
 function DemoBoard() {
   const { t } = useTranslation();
   return (
-    <figure aria-label={t('landing.demoLabel')} className="rounded-lg bg-board p-4 text-board-ink sm:p-5">
+    <figure
+      aria-label={t('landing.demoLabel')}
+      className="lx-board rounded-lg bg-board p-4 text-board-ink sm:p-5"
+    >
       <figcaption className="mb-4 flex items-baseline justify-between gap-3 px-1">
         <span className="font-display text-base font-semibold leading-snug sm:text-lg">
           {t('landing.demoQuestion')}

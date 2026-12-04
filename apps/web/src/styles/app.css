@@ -111,7 +111,11 @@
 }
 
 @layer components {
-  /* Fläche auf der Tafel (Kopfleiste): Rollen lokal umdefiniert, Kinder folgen ohne eigene Varianten. */
+  /* Fläche auf der Tafel: Rollen lokal umdefiniert, Kinder folgen ohne eigene Varianten. .lx-on-board (Kopfleiste)
+     und .lx-board (Tafel-Paneele: Eingang, Einladung, Statusband, Ergebnis, Bühne) sind gleichwertig. Jede
+     bg-board-Fläche mit Kindern trägt eine der beiden Klassen – sonst läge der Fokusring (#B93A0A/#FF6A33) mit
+     unter 3:1 auf Orange und Text-/Flächenrollen des Themes (z. B. dunkle Schilder) auf der Tafel. */
+  .lx-board,
   .lx-on-board {
     --lx-text: var(--lx-board-ink);
     --lx-text-muted: var(--lx-board-muted);

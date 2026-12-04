@@ -34,16 +34,17 @@ Unbeaufsichtigt entschieden (Auftraggeber: „alles bis zum Ende durch“); kein
 
 ## Direction contract
 
-THESIS: Bidrix ist eine Anzeigetafel, die man bedient: Spieler, Lösungen und Punkte sind Schilder in Steckplätzen
-einer gerasterten Tafel. Verweigert das Kategorie-Default „Karten-Dashboard mit Akzentfarbe“ ebenso wie die
+THESIS: Bidrix ist ein Auktionssaal, in dem man ein Gebot hochhält: eine orange Tafel und eine steigende Zahl,
+drumherum ruhige Werkzeuge. Verweigert das Kategorie-Default „Karten-Dashboard mit Akzentfarbe“ ebenso wie die
 Neon-auf-Schwarz-Spielshow.
 
-OWN-WORLD: Elektrisches Blau #0055FF als tragende Tafelfläche (Shell-Leiste, Bühnenhintergrund), Tinte #0B0D10,
-weiße/helle Schilder mit gravierter Innenkante, Haarlinien-Raster statt Schatten-Karten, Radius 6 px. Ziffern immer
-tabellarisch und groß; Unbounded (breit, geometrisch) nur für Wortmarke, Bühnentitel und große Ziffern, Inter für UI,
-JetBrains Mono für Raumcodes. Raise (exposure record): Zustände tragen Form – schraffiert = Duplikat/Konflikt,
-gepunktete Kontur = offen/ausstehend, durchgezogen = bestätigt. Raise (japanese density): Regie zeigt alles auf einer
-Tafel in gerahmten Modulen.
+OWN-WORLD: Gebotsorange #F04E12 als Tafelfläche (Shell-Leiste, Bühne, Eingang, Statusband) mit Tinte #14110F darauf,
+warmes Papier #FBF7F2 bzw. warmes Schwarz #14110F als Raum, Karmin nur für falsch/Kreuz. Schilder mit gravierter
+Innenkante, Haarlinien statt Schatten-Karten, Radien 8/12/18 px. Ziffern immer tabellarisch und groß; Bricolage
+Grotesque (Wortmarke, Überschriften, Gebote, große Ziffern), Instrument Sans für UI, JetBrains Mono für Raumcodes.
+Raise (exposure record): Zustände tragen Form – schraffiert = Duplikat/Konflikt, gestrichelte Kontur =
+offen/ausstehend, durchgezogen = bestätigt, Kreuz-Symbol = falsch. Raise (japanese density): Regie zeigt alles auf
+einer Tafel in gerahmten Modulen. Details: DESIGN.md.
 
 STORY: Der Moderator sieht die ganze Show auf einer Tafel und wertet mit einer Taste; Spieler sehen ihr eigenes
 Schild aufleuchten, wenn sie dran sind; das Publikum sieht Schilder umklappen, wenn Lösungen fallen.

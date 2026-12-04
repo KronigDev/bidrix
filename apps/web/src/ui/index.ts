@@ -10,7 +10,7 @@ export { IconButton } from './IconButton.tsx';
 export { Input, inputClass, Textarea } from './Input.tsx';
 export { Kbd } from './Kbd.tsx';
 export { Logo, LogoMark } from './Logo.tsx';
-export { DURATION, EASE } from './motion.ts';
+export { DURATION, EASE, useMotionDuration } from './motion.ts';
 export { Select, type SelectOption } from './Select.tsx';
 export { Skeleton } from './Skeleton.tsx';
 export { Spinner } from './Spinner.tsx';

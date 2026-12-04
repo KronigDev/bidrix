@@ -358,6 +358,22 @@ export function Gallery() {
           </Section>
         </div>
 
+        <Section title="Tafel-Paneel (.lx-board)">
+          <div className="lx-board grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-md bg-board p-4 text-board-ink">
+            <div className="grid gap-1">
+              <span className="text-xs text-board-muted">Raumcode</span>
+              <span className="font-mono text-3xl font-bold tracking-widest">QX7-42</span>
+              <button
+                type="button"
+                className="justify-self-start text-xs text-board-muted underline hover:text-board-ink"
+              >
+                Neuen Code erzeugen
+              </button>
+            </div>
+            <Button variant="secondary">Link kopieren</Button>
+          </div>
+        </Section>
+
         <Section title="Tafel (Bühne)">
           <div className="lx-on-board grid gap-6 rounded-lg p-8 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="grid content-start gap-3">

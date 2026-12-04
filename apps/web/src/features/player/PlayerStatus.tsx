@@ -108,7 +108,7 @@ export function TurnBanner({ view }: { view: PlayerView }) {
   const mine = view.activePlayerId === view.me.playerId;
   if (mine) {
     return (
-      <div className="bg-board text-board-ink">
+      <div className="lx-board bg-board text-board-ink">
         <div className="mx-auto max-w-2xl px-4 py-4">
           <p className="font-display text-2xl font-semibold">{t('player.turn.mine')}</p>
           <p className="mt-1 text-sm text-board-muted">

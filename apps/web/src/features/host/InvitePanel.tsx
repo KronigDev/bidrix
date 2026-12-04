@@ -136,7 +136,7 @@ export function InvitePanel({ room }: { room: RoomInfo }) {
         <h2 id="invite-h" className="text-sm font-semibold">
           {t('lobby.invite')}
         </h2>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-md bg-board p-4 text-board-ink">
+        <div className="lx-board grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-md bg-board p-4 text-board-ink">
           <div className="grid gap-1">
             <span className="text-xs text-board-muted">{t('lobby.code')}</span>
             <span className="lx-num font-mono text-4xl font-bold tracking-[0.18em]">{room.code}</span>

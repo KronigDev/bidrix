@@ -38,7 +38,8 @@ export function buttonClass(
   return cx(
     'lx-press relative inline-flex select-none items-center justify-center whitespace-nowrap rounded-sm border font-semibold',
     'transition-[background-color,border-color,color,transform] duration-(--lx-dur-fast) ease-out',
-    'disabled:cursor-not-allowed disabled:opacity-50',
+    // Gesperrt wirkt blass; beschäftigt (aria-busy) bleibt voll deckend, damit der Spinner sichtbar ist.
+    '[&:disabled:not([aria-busy])]:cursor-not-allowed [&:disabled:not([aria-busy])]:opacity-50 aria-busy:cursor-progress',
     VARIANTS[variant],
     SIZES[size],
     extra,
@@ -70,7 +71,8 @@ export function Button({
         className={cx(
           'inline-flex items-center gap-[inherit]',
           iconEnd && 'flex-row-reverse',
-          busy && 'invisible',
+          // opacity statt visibility: das Label bleibt der zugängliche Name des Knopfes.
+          busy && 'opacity-0',
         )}
       >
         {icon ? (

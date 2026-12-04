@@ -1,3 +1,5 @@
+import { useReducedMotion } from 'motion/react';
+
 /**
  * Bewegungstokens für JS (motion/react). Spiegeln `--lx-ease-*` und `--lx-dur-*` in tokens.css; der Test
  * test/tokens.test.ts hält beide gleich. Dauern in Sekunden (motion-Konvention).
@@ -23,3 +25,12 @@ export const DURATION = {
   /** Seltene Bühnenmomente: Gebot steigt, Antwort wird aufgedeckt. */
   stage: 0.52,
 } as const;
+
+/**
+ * Dauer in Sekunden für `motion/react`, 0 bei `prefers-reduced-motion: reduce`. JS-Bewegung nutzt diesen Hook
+ * oder liegt unter einem `MotionConfig` mit `reducedMotion` – nie feste Dauern ohne eines von beiden.
+ */
+export function useMotionDuration(key: keyof typeof DURATION): number {
+  const reduce = useReducedMotion();
+  return reduce ? 0 : DURATION[key];
+}
