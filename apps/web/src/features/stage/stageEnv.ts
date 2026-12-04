@@ -29,6 +29,12 @@ export function useShows(): (el: StageElement) => boolean {
   return (el) => !hide.has(el);
 }
 
+/** Klassen je Variante: Leinwand (feste Bühnenpixel) oder responsiv (Zuschauer). */
+export function useSize(): (display: string, watch: string) => string {
+  const { variant } = useStageEnv();
+  return (display, watch) => (variant === 'display' ? display : watch);
+}
+
 /** `--lx-ease-out` als Bezier für motion. */
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 

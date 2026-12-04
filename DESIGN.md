@@ -50,7 +50,7 @@ Grundregeln:
 Je Statusfarbe gibt es eine `-soft`-Fläche (Badges), auf der die Statusfarbe als Text ≥ 4,5:1 erreicht. Auswahl
 (`::selection`), Caret, Scrollbalken und Overlay (`overlay`) kommen aus der Palette.
 
-**Tafel.** `.lx-on-board` färbt eine Fläche in Gebotsorange und definiert die Rollen lokal um: Text Tinte, Sekundärtext
+**Tafel.** (Die Präsentationsbühne nutzt die Tafel nur noch als Bieterkarte – siehe „Bühne“.) `.lx-on-board` färbt eine Fläche in Gebotsorange und definiert die Rollen lokal um: Text Tinte, Sekundärtext
 `#2E1004`, Flächen als helle Überlagerung (heller als die Tafel, also mehr Kontrast), Primärknopf Tinte mit Papier,
 Fokus Tinte. Komponenten brauchen keine eigene Tafel-Variante. Die Tafel ist in beiden Themes gleich orange.
 Tafel-Paneele (`bg-board text-board-ink`: Eingang, Einladung, Statusband, Ergebnis, Bühne) tragen **`.lx-board`**,
@@ -131,6 +131,36 @@ steigende Zahl** beim neuen Höchstgebot und das Aufdecken einer Antwort auf der
 `prefers-reduced-motion: reduce`: `--lx-dur-press` und `--lx-dur-stage` werden 0 ms, global laufen Übergänge nur
 noch für Opazität und Farben, Animationen enden nach 1 ms (keine Endlosschleifen); die Bühne setzt `MotionConfig`
 aus der Medienabfrage (`reducedMotion="always"`).
+
+## Bühne (Präsentation und Zuschauer)
+
+`features/stage/*`, Dev-Seite `/dev/stage.html?scene=…&variant=display|watch` (Zustände von der echten Engine,
+`?transparent=1&bg=checker|video` zeigt den OBS-Modus vor einem Hintergrund).
+
+- **Entscheidung (Task 18): dunkle Bühne mit oranger Bieterkarte.** Eine vollflächig orange Tafel blendet im
+  abgedunkelten Raum über Stunden und deckt im Stream das Kamerabild zu. Die Bühne setzt deshalb immer
+  `data-theme="dark"` (unabhängig vom Theme des Geräts): warmes Schwarz als Raum, Gebotsorange nur noch als
+  **Bieterkarte** (`bg-board`, Oberkante steigt wie in der Bildmarke, `clip-path`) mit dem Höchstgebot, als
+  Nummernreiter der aufgedeckten Antworten und als Akzent (am Zug, Fortschrittsring, Punkte). Aufgedeckte Antworten
+  und Platz 1 liegen auf Papier (`#FBF7F2`, Tinte) – der hellste Punkt ist immer das, was gerade zählt.
+- **Alles liegt auf Paneelen** (`.lx-stage-panel`: `surface`, Kante, weicher Schatten). Im transparenten Modus
+  (`?transparent=1`) wird nur der Seitenhintergrund durchsichtig; es gibt keinen Text frei über dem Video.
+- **Leinwand** 1920 × 1080 logische Pixel, per `scale()` eingepasst (1280 × 720 identisch); Titel-sichere Ränder
+  96 / 60 px (≈ 5 %, Overscan). Mindestgröße für Lesetext 28 px (Metadaten ≥ 24 px), Zahlen 52–380 px.
+- **Eine Szene je Phase:** Lobby (Code, Adresse, QR, Teams mit Mitgliedern), Vorbereitung, Auftakt (Frage,
+  „N Antworten gesucht“ nur mit sichtbarer Anzahl), Bedenkzeit (große Uhr, „x von y fertig“, Haken je Seite),
+  Bieten (Bieterkarte + Gebotsleiter, neueste oben; Pass gestrichelt, Zeitablauf mit Uhr-Symbol), Beweis (Ring
+  „richtig / Gebot“, Kreuz-Slots, letztes Urteil, Antworttafel), Auflösung (Geschafft/Gescheitert, Punkte je
+  Seite), Zwischenstand, Ende (Sieger bzw. „Geteilter Sieg“ mit allen Siegern), Pause als Schild. Rechts steht in
+  den Rundenszenen die Seitenschiene (Stand; am Zug = oranger Rahmen + Hammer, gepasst = gestrichelt).
+- **Kreuze** sind Karmin-Stempel mit dickem X auf gefüllter Fläche, offene Slots gestrichelt – im Dunkeln liegen
+  Karmin und Orange nah beieinander, die Form trägt die Unterscheidung (Ring = Strich, Kreuz = gefülltes Quadrat).
+- **Ohne Antwortanzahl** (`showAnswerCount: false`): keine leeren Plätze, kein „x von N“, keine Obergrenze.
+- **Zuschauer** (`/watch/…`): dieselben Szenen responsiv (eine Spalte am Telefon, Schiene unter der Szene).
+- **Bewegung:** Höchstgebot und Punkte rollen (`RollingNumber`, 520 ms `ease-in-out`, setzt bei neuem Wert am
+  aktuellen Stand an); neue Sprosse gleitet von oben (`.lx-rung-in`, 220 ms); Ring wächst (`.lx-ring-progress`);
+  Kreuz setzt wie ein Stempel auf (`.lx-strike-stamp`, aus `scale(1.3)`); Antwort klappt um (340 ms); Szenen
+  blenden über (180 ms). Bei reduzierter Bewegung: keine rollenden Ziffern (`data-roll="off"`), nur Opazität.
 
 ## Barrierefreiheit
 

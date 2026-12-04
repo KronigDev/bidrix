@@ -1,75 +1,73 @@
-import type { PublicPlayer, PublicView, RevealedAnswer, Slot } from '@bidrix/game-engine';
+import type { PublicView, RevealedAnswer, Slot } from '@bidrix/game-engine';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, cx } from '../../ui/index.ts';
-import { EASE_OUT, useStageEnv } from './stageEnv.ts';
+import { cx } from '../../ui/index.ts';
+import { Panel } from './StageBoard.tsx';
+import { EASE_OUT, useSize, useStageEnv } from './stageEnv.ts';
+import { sideById } from './stageView.ts';
 
-/** Dichte der Tafel auf der Leinwand: Spalten und Schriftgröße nach Anzahl der Steckplätze. */
-function density(n: number): { cols: number; text: string; tab: string; dense: boolean } {
-  if (n <= 5) return { cols: 1, text: 'text-[40px]', tab: 'w-24 text-[40px]', dense: false };
-  if (n <= 10) return { cols: 2, text: 'text-[32px]', tab: 'w-20 text-[32px]', dense: false };
-  if (n <= 18) return { cols: 3, text: 'text-[26px]', tab: 'w-16 text-[26px]', dense: true };
-  return { cols: 4, text: 'text-[22px]', tab: 'w-12 text-[20px]', dense: true };
+/** Dichte auf der Leinwand: Spalten und Schriftgröße nach Anzahl der Plätze. */
+function density(n: number): { cols: number; text: string; tab: string; tag: boolean } {
+  if (n <= 6) return { cols: 1, text: 'text-[36px]', tab: 'w-20 text-[34px]', tag: true };
+  if (n <= 12) return { cols: 2, text: 'text-[30px]', tab: 'w-16 text-[28px]', tag: false };
+  if (n <= 21) return { cols: 3, text: 'text-[26px]', tab: 'w-14 text-[24px]', tag: false };
+  return { cols: 4, text: 'text-[22px]', tab: 'w-12 text-[20px]', tag: false };
 }
 
-interface PlateProps {
+interface FaceProps {
   n: number;
   answer: RevealedAnswer;
-  finder: PublicPlayer | undefined;
-  testId: string;
+  view: PublicView;
   text: string;
   tab: string;
-  /** Enge Tafel: Finder nur für Screenreader, damit die Antwort Platz hat. */
-  dense: boolean;
+  tag: boolean;
 }
 
-/** Aufgedecktes Schild: weiß, mit Nummernreiter, Punkten und Finder. */
-function PlateFace({ n, answer, finder, text, tab, dense }: Omit<PlateProps, 'testId'>) {
+/** Aufgedecktes Schild: Papier mit Tinte (der hellste Punkt der Bühne), Nummernreiter in Orange, Seite. */
+function PlateFace({ n, answer, view, text, tab, tag }: FaceProps) {
   const { t } = useTranslation();
-  const { variant } = useStageEnv();
-  const display = variant === 'display';
+  const size = useSize();
+  const side = sideById(view, answer.bySideId);
   return (
     <>
       <span
         aria-hidden
         className={cx(
-          'lx-num grid h-full shrink-0 place-items-center self-stretch bg-board font-display font-semibold text-board-ink',
-          display ? tab : 'w-10 text-base md:w-12 md:text-lg',
+          'lx-num grid shrink-0 place-items-center self-stretch bg-board font-display font-bold text-board-ink',
+          size(tab, 'w-10 text-base md:w-12 md:text-lg'),
         )}
       >
         {n}
       </span>
       <span
         className={cx(
-          'min-w-0 flex-1 font-bold leading-tight text-ink',
-          display
-            ? cx(text, 'line-clamp-2 break-words hyphens-auto', dense ? 'px-3' : 'px-5')
-            : 'line-clamp-2 px-3 text-base break-words hyphens-auto md:text-lg',
+          'line-clamp-2 min-w-0 flex-1 font-bold leading-tight break-words hyphens-auto',
+          size(cx(text, 'px-5'), 'px-3 text-base md:text-lg'),
         )}
       >
         {answer.text}
       </span>
-      <span className={cx('flex shrink-0 items-center', display ? 'gap-3 pr-5' : 'gap-2 pr-3')}>
-        {finder ? (
-          <>
-            {display && dense ? null : (
-              <Avatar seed={finder.avatarSeed} name={finder.name} size={display ? 40 : 24} />
-            )}
-            <span className="sr-only">{t('stage.foundBy', { name: finder.name })}</span>
-          </>
-        ) : null}
-        {answer.points !== 0 ? (
+      {side ? (
+        <span
+          data-team={side.color}
+          className={cx(
+            'flex shrink-0 items-center font-semibold',
+            size('gap-2.5 pr-5 text-[24px]', 'gap-1.5 pr-3 text-xs'),
+          )}
+        >
           <span
-            className={cx(
-              'lx-num font-display font-semibold text-accent-ink',
-              display ? 'text-[28px]' : 'text-sm md:text-base',
-            )}
-          >
-            {t('stage.points', { points: answer.points })}
+            aria-hidden
+            className={cx('shrink-0 rounded-full bg-team ring-1 ring-black/25', size('size-5', 'size-3'))}
+          />
+          <span aria-hidden className={cx('max-w-[9em] truncate', !tag && 'hidden')}>
+            {side.name}
           </span>
-        ) : null}
-      </span>
+          <span className="sr-only">{t('stage.foundBy', { name: side.name })}</span>
+        </span>
+      ) : (
+        <span className="sr-only">{t('stage.byHost')}</span>
+      )}
     </>
   );
 }
@@ -78,12 +76,13 @@ function PlateFace({ n, answer, finder, text, tab, dense }: Omit<PlateProps, 'te
  * „Schild klappt um“: nur Schilder, die während der Sitzung aufgedeckt werden, drehen sich um die Querachse ein
  * (340 ms, ease-out). Bei reduzierter Bewegung blendet das Schild nur ein; beim Laden Aufgedecktes steht still.
  */
-function RevealedPlate(props: PlateProps & { animateIn: boolean }) {
-  const { reduced, variant } = useStageEnv();
+function RevealedPlate(props: FaceProps & { animateIn: boolean; testId: string }) {
+  const { reduced } = useStageEnv();
+  const size = useSize();
   const { animateIn, testId, ...face } = props;
   const base = cx(
-    'lx-plate flex h-full items-center overflow-hidden border-white',
-    variant === 'display' ? 'min-h-0' : 'min-h-12',
+    'flex h-full items-center overflow-hidden rounded-sm bg-[#FBF7F2] text-[#14110F]',
+    size('min-h-0', 'min-h-12'),
   );
   if (!animateIn)
     return (
@@ -112,20 +111,19 @@ function RevealedPlate(props: PlateProps & { animateIn: boolean }) {
 
 function HiddenPlate({ n, tab }: { n: number; tab: string }) {
   const { t } = useTranslation();
-  const { variant } = useStageEnv();
-  const display = variant === 'display';
+  const size = useSize();
   return (
     <div
       className={cx(
-        'flex h-full items-center rounded-sm border-2 border-dashed border-white/70 bg-black/15',
-        display ? 'min-h-0' : 'min-h-12',
+        'lx-state-pending flex h-full items-center rounded-sm border-2',
+        size('min-h-0', 'min-h-12'),
       )}
     >
       <span
         aria-hidden
         className={cx(
-          'lx-num grid shrink-0 place-items-center font-display font-semibold text-board-ink/90',
-          display ? tab : 'w-10 text-base md:w-12 md:text-lg',
+          'lx-num grid shrink-0 place-items-center font-display font-bold text-muted',
+          size(tab, 'w-10 text-base md:w-12 md:text-lg'),
         )}
       >
         {n}
@@ -135,84 +133,73 @@ function HiddenPlate({ n, tab }: { n: number; tab: string }) {
   );
 }
 
-function SlotItem({
-  slot,
-  players,
-  animateIn,
-  text,
-  tab,
-  dense,
-}: {
-  slot: Slot;
-  players: PublicPlayer[];
-  animateIn: boolean;
-  text: string;
-  tab: string;
-  dense: boolean;
-}) {
-  const n = slot.rank ?? slot.index + 1;
-  return (
-    <li className="min-h-0">
-      {slot.revealed ? (
-        <RevealedPlate
-          n={n}
-          answer={slot.revealed}
-          finder={players.find((p) => p.id === slot.revealed?.byPlayerId)}
-          testId={`plate-${String(slot.index)}`}
-          animateIn={animateIn}
-          text={text}
-          tab={tab}
-          dense={dense}
-        />
-      ) : (
-        <HiddenPlate n={n} tab={tab} />
-      )}
-    </li>
-  );
-}
-
-/** Steckplätze der Antworttafel. Ohne Anzahl (Einstellung aus) erscheinen nur die aufgedeckten Antworten. */
+/**
+ * Antworttafel: aufgedeckte Lösungen und (bei sichtbarer Anzahl) verdeckte Plätze. Ohne Anzahl erscheinen nur die
+ * aufgedeckten Antworten – kein „x von N“, keine leeren Plätze.
+ */
 export function StageSlots({ view, className }: { view: PublicView; className?: string }) {
   const { t } = useTranslation();
-  const { variant } = useStageEnv();
+  const size = useSize();
+  const display = useStageEnv().variant === 'display';
   const slots: Slot[] =
     view.slots ?? view.revealed.map((answer, index) => ({ index, rank: null, revealed: answer }));
-  // Nur Schilder, die nach dem Laden aufgedeckt werden, klappen um.
   const [shownAtMount] = useState(() => new Set(view.revealed.map((r) => r.answerId)));
-  const d = density(Math.max(slots.length, view.slots ? 0 : 5));
-  const display = variant === 'display';
+  const total = view.slots ? view.slots.length : null;
+  const d = density(total ?? Math.max(6, slots.length));
   const rows = Math.max(1, Math.ceil(Math.max(slots.length, 1) / d.cols));
+  const count = view.revealed.length;
   return (
-    <ul
-      aria-label={t('stage.answers')}
-      className={cx(
-        'grid min-h-0',
-        display ? 'grid-flow-col gap-x-6 gap-y-3' : 'gap-2 sm:grid-cols-2 md:gap-3',
-        className,
-      )}
-      style={
-        display
-          ? {
-              gridTemplateColumns: `repeat(${String(d.cols)}, minmax(0, 1fr))`,
-              // Ohne feste Anzahl wachsen die Schilder nicht über die halbe Höhe.
-              gridTemplateRows: view.slots
-                ? `repeat(${String(rows)}, minmax(0, 1fr))`
-                : `repeat(${String(rows)}, minmax(0, 112px))`,
-            }
-          : undefined
-      }
-    >
-      {slots.map((s) => (
-        <SlotItem
-          key={s.index}
-          slot={s}
-          players={view.players}
-          animateIn={s.revealed !== null && !shownAtMount.has(s.revealed.answerId)}
-          text={d.text}
-          tab={d.tab}
-          dense={d.dense}
-        />
-      ))}
-    </ul>
+    <Panel as="section" className={cx('flex min-h-0 flex-col', size('gap-5 p-8', 'gap-3 p-4'), className)}>
+      <p className={cx('lx-num font-semibold text-muted', size('text-[28px]', 'text-sm md:text-base'))}>
+        {total !== null
+          ? t('stage.revealedCount', { revealed: count, total })
+          : count === 0
+            ? t('stage.noneYet')
+            : t('stage.revealedOnly', { count })}
+      </p>
+      <ul
+        aria-label={t('stage.answers')}
+        className={cx(
+          'grid min-h-0',
+          size(
+            'flex-1 grid-flow-col gap-x-4 gap-y-3',
+            slots.length > 6 ? 'grid-cols-2 gap-2' : 'gap-2 sm:grid-cols-2',
+          ),
+        )}
+        style={
+          display
+            ? {
+                gridTemplateColumns: `repeat(${String(d.cols)}, minmax(0, 1fr))`,
+                // Ohne feste Anzahl wachsen die Schilder nicht über eine Zeilenhöhe hinaus.
+                gridTemplateRows: view.slots
+                  ? `repeat(${String(rows)}, minmax(0, 1fr))`
+                  : `repeat(${String(Math.max(rows, 6))}, minmax(0, 96px))`,
+              }
+            : undefined
+        }
+      >
+        {slots.map((s) => {
+          const n = s.rank ?? s.index + 1;
+          return (
+            <li key={s.index} className="min-h-0">
+              {s.revealed ? (
+                <RevealedPlate
+                  n={n}
+                  answer={s.revealed}
+                  view={view}
+                  testId={`plate-${String(s.index)}`}
+                  animateIn={!shownAtMount.has(s.revealed.answerId)}
+                  text={d.text}
+                  tab={d.tab}
+                  tag={display ? d.tag : slots.length <= 6}
+                />
+              ) : (
+                <HiddenPlate n={n} tab={d.tab} />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
   );
 }

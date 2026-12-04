@@ -1,118 +1,135 @@
 import type { ResultRow } from '@bidrix/game-engine';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, cx } from '../../ui/index.ts';
+import { cx } from '../../ui/index.ts';
+import { Panel } from './StageBoard.tsx';
 import { RollingNumber } from './RollingNumber.tsx';
-import { EASE_OUT, useShows, useStageEnv } from './stageEnv.ts';
+import { EASE_OUT, useShows, useSize, useStageEnv } from './stageEnv.ts';
 
 function rowSize(n: number) {
-  if (n <= 5)
+  if (n <= 4)
     return {
-      row: 'h-[96px]',
-      place: 'w-20 text-[44px]',
-      avatar: 60,
-      name: 'text-[36px]',
-      score: 'text-[48px]',
+      row: 'h-[124px] gap-8 px-8',
+      rank: 'w-24 text-[88px]',
+      name: 'text-[48px]',
+      sub: 'text-[26px]',
+      score: 'text-[88px]',
     };
-  if (n <= 8)
+  if (n <= 6)
     return {
-      row: 'h-[72px]',
-      place: 'w-16 text-[34px]',
-      avatar: 48,
-      name: 'text-[30px]',
-      score: 'text-[38px]',
+      row: 'h-[100px] gap-6 px-7',
+      rank: 'w-20 text-[64px]',
+      name: 'text-[40px]',
+      sub: 'text-[24px]',
+      score: 'text-[68px]',
+    };
+  if (n <= 9)
+    return {
+      row: 'h-[76px] gap-5 px-6',
+      rank: 'w-16 text-[48px]',
+      name: 'text-[32px]',
+      sub: 'text-[22px]',
+      score: 'text-[52px]',
     };
   return {
-    row: 'h-[52px]',
-    place: 'w-14 text-[26px]',
-    avatar: 36,
-    name: 'text-[22px]',
-    score: 'text-[28px]',
+    row: 'h-[56px] gap-4 px-5',
+    rank: 'w-12 text-[34px]',
+    name: 'text-[26px]',
+    sub: 'hidden',
+    score: 'text-[38px]',
   };
 }
 
-/** Rangliste als Schilderreihe; Zeilen erscheinen gestaffelt (reduzierte Bewegung: nur Einblenden). */
+/**
+ * Rangliste der Seiten mit geteilten Rängen („1, 1, 3“). Platz 1 liegt auf Papier, der Rest auf dunklen Zeilen;
+ * Zeilen erscheinen gestaffelt von unten (reduzierte Bewegung: nur Einblenden).
+ */
 export function StandingsList({
-  ranking,
+  rows,
   label,
   delay = 0,
 }: {
-  ranking: ResultRow[];
+  rows: ResultRow[];
   label: string;
   delay?: number;
 }) {
   const { t } = useTranslation();
-  const { variant, reduced } = useStageEnv();
+  const { reduced } = useStageEnv();
   const shows = useShows();
-  const display = variant === 'display';
-  const size = rowSize(ranking.length);
+  const size = useSize();
+  const s = rowSize(rows.length);
   return (
-    <ol aria-label={label} className={cx('grid content-start', display ? 'gap-3' : 'gap-2')}>
-      {ranking.map((r, i) => (
-        <motion.li
-          key={r.playerId}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
-          animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-          transition={{ duration: reduced ? 0.18 : 0.32, ease: EASE_OUT, delay: delay + i * 0.06 }}
-          className={cx(
-            'flex items-center rounded-sm',
-            display ? cx(size.row, 'gap-5 pr-6') : 'h-14 gap-3 pr-3',
-            r.place === 1 ? 'lx-plate border-white text-ink' : 'bg-black/15 text-board-ink',
-          )}
-        >
-          <span
+    <ol aria-label={label} className={cx('grid content-start', size('gap-3', 'gap-2'))}>
+      {rows.map((r, i) => {
+        const first = r.rank === 1;
+        return (
+          <motion.li
+            key={r.sideId}
+            data-rank={String(r.rank)}
+            data-team={r.color}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: reduced ? 0.18 : 0.32, ease: EASE_OUT, delay: delay + i * 0.06 }}
             className={cx(
-              'lx-num grid h-full shrink-0 place-items-center rounded-l-sm font-display font-semibold',
-              display ? size.place : 'w-10 text-lg',
-              r.place === 1 ? 'bg-board text-board-ink' : 'bg-black/15',
+              'flex items-center rounded-md',
+              size(s.row, 'min-h-14 gap-3 px-3 py-1.5'),
+              first ? 'bg-[#FBF7F2] text-[#14110F]' : 'bg-surface-2',
             )}
           >
-            {r.place}
-          </span>
-          <Avatar
-            seed={r.avatarSeed}
-            name={r.name}
-            size={display ? size.avatar : 32}
-            className="ring-1 ring-white/40"
-          />
-          <span className={cx('min-w-0 flex-1 truncate font-semibold', display ? size.name : 'text-base')}>
-            {r.name}
-          </span>
-          {shows('scores') ? (
-            <>
-              <RollingNumber
-                value={r.score}
-                className={cx('font-display font-semibold', display ? size.score : 'text-xl')}
-              />
-              <span className="sr-only">{t('stage.score', { count: r.score })}</span>
-            </>
-          ) : null}
-        </motion.li>
-      ))}
+            <span
+              className={cx(
+                'lx-figure shrink-0 text-center',
+                size(s.rank, 'w-8 text-2xl'),
+                first && 'text-[#B93A0A]',
+              )}
+            >
+              <span className="sr-only">{t('stage.rank', { rank: r.rank })}</span>
+              <span aria-hidden>{r.rank}</span>
+            </span>
+            <span
+              aria-hidden
+              className={cx('shrink-0 rounded-full bg-team ring-1 ring-black/20', size('size-7', 'size-3.5'))}
+            />
+            <span className="grid min-w-0 flex-1 leading-tight">
+              <span className={cx('truncate font-display font-bold', size(s.name, 'text-lg'))}>{r.name}</span>
+              {r.memberNames.length > 0 && r.memberNames.join() !== r.name ? (
+                <span
+                  className={cx('truncate', first ? 'text-[#5E524A]' : 'text-muted', size(s.sub, 'text-xs'))}
+                >
+                  {r.memberNames.join(', ')}
+                </span>
+              ) : null}
+            </span>
+            {shows('scores') ? (
+              <RollingNumber value={r.score} className={cx('lx-figure', size(s.score, 'text-3xl'))} />
+            ) : null}
+          </motion.li>
+        );
+      })}
     </ol>
   );
 }
 
-export function StageStandings({ ranking }: { ranking: ResultRow[] }) {
+export function StageStandings({ rows }: { rows: ResultRow[] }) {
   const { t } = useTranslation();
-  const { variant } = useStageEnv();
-  const display = variant === 'display';
+  const size = useSize();
   return (
-    <section
+    <Panel
+      as="section"
       className={cx(
-        'mx-auto grid w-full content-start',
-        display ? 'h-full max-w-[1240px] content-center gap-10' : 'gap-4',
+        'grid content-start',
+        size('mx-auto w-full max-w-[1320px] gap-8 px-16 py-12', 'gap-4 p-4'),
       )}
     >
       <h2
         className={cx(
-          'font-display font-semibold',
-          display ? 'text-[64px] leading-none' : 'text-2xl md:text-4xl',
+          'font-display font-extrabold',
+          size('text-[72px] leading-none', 'text-2xl md:text-4xl'),
         )}
       >
         {t('stage.standings')}
       </h2>
-      <StandingsList ranking={ranking} label={t('stage.standings')} />
-    </section>
+      <StandingsList rows={rows} label={t('stage.standings')} />
+    </Panel>
   );
 }

@@ -4,24 +4,31 @@
     "loading": "Bühne wird geladen …",
     "round": "Runde {{n}} von {{total}}",
     "tiebreak": "Stechen",
+    "repeat": "Wiederholung",
     "answers": "Antworten",
     "hiddenSlot": "Antwort {{n}}, verdeckt",
     "revealedCount": "{{revealed}} von {{total}} aufgedeckt",
     "revealedOnly_one": "{{count}} Antwort aufgedeckt",
     "revealedOnly_other": "{{count}} Antworten aufgedeckt",
     "noneYet": "Noch keine Antwort aufgedeckt",
-    "points": "+{{points}}",
-    "foundBy": "gefunden von {{name}}",
-    "players": "Spieler",
-    "playerCount_one": "{{count}} Spieler im Raum",
-    "playerCount_other": "{{count}} Spieler im Raum",
-    "active": "ist dran",
-    "sittingOut": "setzt aus",
-    "done": "fertig",
-    "waiting": "Warte auf Spieler …",
+    "byHost": "von der Regie aufgedeckt",
+    "foundBy": "genannt von {{name}}",
+    "sides": {
+      "teams": "Teams",
+      "solo": "Spieler"
+    },
+    "side": {
+      "turn": "am Zug",
+      "high": "Höchstgebot {{bid}}",
+      "passed": "gepasst",
+      "proving": "beweist {{bid}}",
+      "done": "fertig",
+      "thinking": "überlegt",
+      "noMembers": "noch niemand"
+    },
     "timer": "Verbleibende Zeit",
     "secondsLeft": "Noch {{n}} Sekunden",
-    "score": "{{count}} Punkte",
+    "noLimit": "Ohne Zeitlimit",
     "source": "Quelle: {{source}}",
     "asOf": "Stand: {{date}}",
     "join": {
@@ -29,33 +36,79 @@
       "code": "Raumcode {{code}}",
       "qr": "QR-Code zum Beitreten"
     },
-    "lobbyLead": "Das Spiel beginnt gleich.",
-    "prep": "Die nächste Runde wird vorbereitet",
-    "thinkingDone": "Die Bedenkzeit ist vorbei",
-    "attempt": {
-      "pending": "{{name}} hat geantwortet – wird geprüft",
-      "correct": "{{name}}: richtig",
-      "wrong": "{{name}}: falsch",
-      "duplicate": "{{name}}: schon genannt",
-      "pass": "{{name}} passt",
-      "timeout": "{{name}}: Zeit abgelaufen"
+    "lobby": {
+      "lead": "Das Spiel beginnt gleich.",
+      "waiting": "Warte auf Spieler …",
+      "playerCount_one": "{{count}} Spieler im Raum",
+      "playerCount_other": "{{count}} Spieler im Raum",
+      "unassigned": "Ohne Team",
+      "ready": "bereit"
     },
-    "reason": {
-      "all_found": "Alle Antworten gefunden",
-      "all_failed": "Niemand weiß mehr eine Antwort",
-      "attempt_limit": "Keine Versuche mehr übrig",
-      "host": "Runde beendet"
+    "prep": {
+      "title": "Gleich geht es los",
+      "lead": "Die Regie bereitet die nächste Frage vor."
+    },
+    "intro": {
+      "count": "<num>{{count}}</num> Antworten gesucht",
+      "countHidden": "Wie viele Antworten es gibt, bleibt geheim"
+    },
+    "thinking": {
+      "title": "Bedenkzeit",
+      "doneCount": "{{done}} von {{total}} Teams fertig",
+      "doneCountSolo": "{{done}} von {{total}} Spielern fertig"
+    },
+    "bidding": {
+      "high": "Höchstgebot",
+      "noBid": "Noch kein Gebot",
+      "opening": "Eröffnung ab {{min}}",
+      "next": "Nächstes Gebot ab {{min}}",
+      "max": "höchstens {{max}}",
+      "turn": "{{name}} ist am Zug",
+      "hostPicks": "Die Regie wählt, wer eröffnet",
+      "closing": "Bieten beendet",
+      "ladder": "Gebotsverlauf",
+      "pass": "Pass",
+      "timeout": "Zeit abgelaufen",
+      "empty": "Die Gebote erscheinen hier."
+    },
+    "proof": {
+      "ring": "{{correct}} von {{target}} richtig",
+      "of": "von {{target}}",
+      "remaining": "Noch {{count}}",
+      "reached": "Gebot erreicht",
+      "strikes": "{{count}} von {{max}} Kreuzen",
+      "strikesLabel": "Kreuze",
+      "verdict": {
+        "correct": "Richtig",
+        "wrong": "Falsch",
+        "duplicate": "Schon genannt"
+      }
+    },
+    "outcome": {
+      "success": "Geschafft",
+      "failure": "Gescheitert",
+      "line": "{{name}}: {{correct}} von {{bid}}",
+      "strikes_one": "{{count}} Kreuz",
+      "strikes_other": "{{count}} Kreuze",
+      "reason": {
+        "target": "Gebot erreicht",
+        "strikes": "Zu viele Kreuze",
+        "timeout": "Zeit abgelaufen",
+        "host": "Von der Regie beendet"
+      },
+      "points": "Punkte dieser Runde",
+      "none": "Keine Punkte in dieser Runde"
     },
     "standings": "Zwischenstand",
     "final": "Endstand",
+    "rank": "Platz {{rank}}",
     "winner": "{{name}} gewinnt",
-    "winners": "Gleichstand an der Spitze",
+    "winners": "Geteilter Sieg",
     "paused": "Pause",
     "aborted": "Das Spiel wurde abgebrochen.",
     "sound": {
       "enable": "Ton aktivieren",
       "disable": "Ton aus"
-    },
-    "score_one": "{{count}} Punkt"
+    }
   }
 }

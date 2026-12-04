@@ -1,8 +1,9 @@
 import type { PublicView } from '@bidrix/game-engine';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cx } from '../../ui/index.ts';
-import { useShows, useStageEnv } from './stageEnv.ts';
+import { cx, Timer } from '../../ui/index.ts';
+import { useShows, useSize, useStageEnv } from './stageEnv.ts';
+import { sceneOf } from './stageView.ts';
 
 export const STAGE_W = 1920;
 export const STAGE_H = 1080;
@@ -54,87 +55,147 @@ export function StageCanvas({ zoom, children }: { zoom: number; children: ReactN
   );
 }
 
-/** Logo auf der Tafel in Gebotsorange: Marke und Wortmarke in Tinte (BRAND.md, logo-on-brand.svg, 5,2:1). */
-function BoardLogo({ className }: { className: string }) {
+/**
+ * Deckendes Paneel der Bühne. Alles Sichtbare liegt auf Paneelen, damit im transparenten OBS-Modus nichts frei
+ * über dem Video schwebt.
+ */
+export function Panel({
+  children,
+  className,
+  as: Tag = 'div',
+  ...rest
+}: HTMLAttributes<HTMLElement> & {
+  as?: 'div' | 'section' | 'aside' | 'header';
+  'data-testid'?: string;
+  'data-result'?: string;
+}) {
   return (
-    <span data-testid="stage-branding" className={cx('inline-flex', className)}>
-      <img src="/brand/logo-on-brand.svg" alt="Bidrix" className="h-full w-auto" />
-    </span>
+    <Tag {...rest} className={cx('lx-stage-panel min-w-0', className)}>
+      {children}
+    </Tag>
   );
 }
 
-export function StageHeader({ view, roomName }: { view: PublicView | null; roomName: string | null }) {
-  const { t } = useTranslation();
-  const { variant } = useStageEnv();
-  const shows = useShows();
-  const display = variant === 'display';
-  const phase = view?.phase === 'paused' ? view.pausedFrom : view?.phase;
-  const inRound = view?.roundNumber != null && phase !== 'lobby' && phase !== 'finished';
-  const inQuestion =
-    phase !== undefined &&
-    phase !== null &&
-    !['lobby', 'round_prep', 'standings', 'finished', 'aborted'].includes(phase);
-  const category = inQuestion ? view?.question?.category : null;
-  return (
-    <header className={cx('flex items-center', display ? 'h-[64px] gap-8' : 'flex-wrap gap-x-4 gap-y-2')}>
-      {shows('branding') ? <BoardLogo className={display ? 'h-[44px]' : 'h-7 md:h-8'} /> : null}
-      {roomName && phase !== 'lobby' ? (
-        <p
-          className={cx(
-            'min-w-0 truncate font-semibold text-board-muted',
-            display ? 'text-[26px]' : 'text-sm md:text-base',
-          )}
-        >
-          {roomName}
-        </p>
-      ) : null}
-      <div className={cx('ml-auto flex items-center', display ? 'gap-4' : 'gap-2')}>
-        {category ? (
-          <span
-            className={cx(
-              'lx-plate inline-flex items-center border-white font-semibold text-ink',
-              display ? 'h-[52px] px-5 text-[24px]' : 'h-8 px-3 text-sm',
-            )}
-          >
-            {category}
-          </span>
-        ) : null}
-        {inRound ? (
-          <span
-            className={cx(
-              'lx-num font-display font-semibold whitespace-nowrap',
-              display ? 'text-[26px]' : 'text-sm md:text-base',
-            )}
-          >
-            {view.tiebreak
-              ? t('stage.tiebreak')
-              : t('stage.round', { n: view.roundNumber, total: view.totalRounds })}
-          </span>
-        ) : null}
-      </div>
-    </header>
-  );
-}
-
-/** Die Tafel in Gebotsorange: deckend, auch im transparenten OBS-Modus. */
-export function StageBoard({ children }: { children: ReactNode }) {
-  const { variant } = useStageEnv();
-  const display = variant === 'display';
+/** Rahmen der Bühne: Titel-sichere Ränder (≈ 5 % – Overscan alter Fernseher) auf der Leinwand. */
+export function StageFrame({ children }: { children: ReactNode }) {
+  const size = useSize();
   return (
     <div
-      data-testid="stage-board"
-      className={cx(
-        'lx-board flex flex-col overflow-hidden bg-board text-board-ink',
-        display
-          ? // Randlos für OBS; Innenabstand hält die Titel-sichere Zone (≈ 5 %).
-            'absolute inset-0 gap-10 px-24 pt-14 pb-16'
-          : cx(
-              'relative min-h-[calc(100dvh-1.5rem)] gap-5 rounded-lg p-4 md:gap-8 md:p-8',
-              'shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_0_0_1px_rgb(20_17_15/0.08)]',
-            ),
+      data-testid="stage-frame"
+      className={size(
+        'absolute inset-0 flex flex-col gap-8 px-24 py-[60px]',
+        'mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col gap-3 p-3 md:gap-5 md:p-6',
       )}
     >
       {children}
     </div>
+  );
+}
+
+function Plate({
+  children,
+  className,
+  testId,
+}: {
+  children: ReactNode;
+  className?: string;
+  testId?: string;
+}) {
+  const size = useSize();
+  return (
+    <div
+      data-testid={testId}
+      className={cx(
+        'lx-stage-panel flex shrink-0 items-center',
+        size('h-20 gap-4 px-7 text-[30px]', 'h-11 gap-2 px-3 text-sm md:h-12 md:text-base'),
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Restzeit der Phase als großes Schild; `null` ohne Timer. */
+export function StageClock({ view, className }: { view: PublicView; className?: string }) {
+  const { t } = useTranslation();
+  const { serverOffsetMs } = useStageEnv();
+  if (!view.timer) return null;
+  return (
+    <Timer
+      timer={view.timer}
+      serverOffsetMs={serverOffsetMs}
+      label={t('stage.timer')}
+      announce={(n) => t('stage.secondsLeft', { n })}
+      className={className}
+    />
+  );
+}
+
+/**
+ * Kopfzeile aus einzelnen Schildern: Logo, Runde (Stechen, Wiederholung), Kategorie, rechts die Zeit. In der
+ * Bedenkzeit steht die Uhr groß in der Szene, hier nicht doppelt.
+ */
+export function StageHeader({ view, roomName }: { view: PublicView | null; roomName: string | null }) {
+  const { t } = useTranslation();
+  const shows = useShows();
+  const size = useSize();
+  const scene = view ? sceneOf(view) : null;
+  // In der Vorbereitung steht die Runde groß in der Szene – hier dann der Raumname.
+  const inRound =
+    view !== null &&
+    view.roundNumber !== null &&
+    scene !== 'lobby' &&
+    scene !== 'finished' &&
+    scene !== 'prep';
+  const category = view?.question && scene !== 'standings' ? view.question.category : null;
+  // In der Bedenkzeit steht die Uhr groß in der Szene; nach dem Beweis läuft keine Zeit mehr.
+  const clock = view?.timer && shows('timer') && scene !== 'thinking' && scene !== 'resolution';
+  return (
+    <header className={cx('flex items-center', size('gap-4', 'flex-wrap gap-2'))}>
+      {shows('branding') ? (
+        <Plate className={size('px-8', 'px-3')}>
+          <img
+            data-testid="stage-branding"
+            src="/brand/logo-dark.svg"
+            alt="Bidrix"
+            className={size('h-10 w-auto', 'h-6 w-auto md:h-7')}
+          />
+        </Plate>
+      ) : null}
+      {inRound ? (
+        <Plate testId="stage-round" className="font-display font-semibold">
+          <span className="lx-num whitespace-nowrap">
+            {view.tiebreak
+              ? t('stage.tiebreak')
+              : t('stage.round', { n: view.roundNumber, total: view.totalRounds })}
+          </span>
+          {view.roundRepeat > 0 ? (
+            <span
+              className={cx(
+                'rounded-full border-2 border-accent-ink font-sans font-semibold text-accent-ink',
+                size('px-4 py-0.5 text-[24px]', 'px-2 text-xs'),
+              )}
+            >
+              {t('stage.repeat')}
+            </span>
+          ) : null}
+        </Plate>
+      ) : roomName && scene !== 'lobby' ? (
+        <Plate className="min-w-0 font-semibold">
+          <span className="truncate">{roomName}</span>
+        </Plate>
+      ) : null}
+      {category ? (
+        <Plate className="min-w-0 font-semibold text-muted">
+          <span className="truncate">{category}</span>
+        </Plate>
+      ) : null}
+      {clock ? (
+        <Plate className={cx('ml-auto justify-center', size('min-w-[220px]', 'min-w-[84px]'))}>
+          <StageClock view={view} className={size('text-[52px] leading-none', 'text-xl')} />
+        </Plate>
+      ) : null}
+    </header>
   );
 }

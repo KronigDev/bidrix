@@ -1,215 +1,303 @@
-import type { PublicAttempt, PublicPlayer, PublicView } from '@bidrix/game-engine';
-import { Check, Clock, Copy, Hourglass, SkipForward, X } from 'lucide-react';
+import type { Outcome, PublicView } from '@bidrix/game-engine';
+import { Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
-import { cx, Timer } from '../../ui/index.ts';
-import { StagePlayers } from './StagePlayers.tsx';
+import { Trans, useTranslation } from 'react-i18next';
+import { cx } from '../../ui/index.ts';
+import { BiddingStage, SideTag } from './StageBidding.tsx';
+import { Panel, StageClock } from './StageBoard.tsx';
+import { ProofPanel } from './StageProof.tsx';
 import { StageSlots } from './StageSlots.tsx';
-import { useShows, useStageEnv } from './stageEnv.ts';
+import { useShows, useSize } from './stageEnv.ts';
+import { isSolo } from './stageView.ts';
 
-export function StageTimer({ view, size }: { view: PublicView; size: 'hero' | 'rail' }) {
+/** Frage als Paneel: `hero` im Rundenauftakt, `focus` in der Bedenkzeit, `compact` (zwei Zeilen) beim Bieten/Beweisen. */
+function QuestionPanel({ view, size: variant }: { view: PublicView; size: 'hero' | 'focus' | 'compact' }) {
   const { t } = useTranslation();
-  const { variant, serverOffsetMs } = useStageEnv();
-  if (!view.timer) return null;
-  const display = variant === 'display';
-  return (
-    <div
-      className={cx(
-        'lx-plate grid place-items-center border-white text-ink',
-        size === 'hero'
-          ? display
-            ? 'h-[260px] w-[560px]'
-            : 'h-28 w-full max-w-sm'
-          : display
-            ? 'h-[168px]'
-            : 'h-20',
-      )}
-    >
-      <Timer
-        timer={view.timer}
-        serverOffsetMs={serverOffsetMs}
-        label={t('stage.timer')}
-        announce={(n) => t('stage.secondsLeft', { n })}
-        className={
-          size === 'hero'
-            ? display
-              ? 'text-[184px] leading-none'
-              : 'text-6xl'
-            : display
-              ? 'text-[112px] leading-none'
-              : 'text-4xl'
-        }
-      />
-    </div>
-  );
-}
-
-/** Rechte Schiene der Tafel: Timer (beim Antworten) und Spieler. Bleibt über Szenenwechsel stehen. */
-export function StageRail({ view, timer }: { view: PublicView; timer: boolean }) {
   const shows = useShows();
-  const { variant } = useStageEnv();
-  const thinking =
-    view.phase === 'thinking' || view.phase === 'thinking_done' || view.pausedFrom === 'thinking';
-  return (
-    <aside className={cx('grid min-h-0 content-start', variant === 'display' ? 'gap-6' : 'gap-3')}>
-      {timer && shows('timer') ? <StageTimer view={view} size="rail" /> : null}
-      {shows('players') ? <StagePlayers players={view.players} showDone={thinking} /> : null}
-    </aside>
-  );
-}
-
-function Prompt({ view, size }: { view: PublicView; size: 'hero' | 'compact' }) {
-  const { variant } = useStageEnv();
-  const shows = useShows();
+  const size = useSize();
   const q = view.question;
   if (!q || !shows('question')) return null;
-  const display = variant === 'display';
+  const long = q.prompt.length > 80;
+  const prompt = {
+    hero: size(
+      long ? 'text-[64px] leading-[1.06]' : 'text-[80px] leading-[1.02]',
+      'text-3xl leading-tight md:text-5xl',
+    ),
+    focus: size(
+      long ? 'text-[48px] leading-[1.1]' : 'text-[60px] leading-[1.05]',
+      'text-2xl leading-tight md:text-4xl',
+    ),
+    compact: size(
+      cx('line-clamp-2', long ? 'text-[36px] leading-[1.12]' : 'text-[42px] leading-[1.1]'),
+      'text-xl leading-tight md:text-2xl',
+    ),
+  }[variant];
+  const sourceParts = [
+    q.source ? t('stage.source', { source: q.source }) : null,
+    q.asOf ? t('stage.asOf', { date: q.asOf }) : null,
+  ].filter(Boolean);
   return (
-    <div className={cx('grid', display ? 'gap-4' : 'gap-2')}>
-      <h1
-        className={cx(
-          'font-display font-semibold text-balance',
-          size === 'hero'
-            ? display
-              ? 'text-[72px] leading-[1.08]'
-              : 'text-2xl leading-tight md:text-4xl'
-            : display
-              ? q.prompt.length > 70
-                ? 'line-clamp-3 text-[36px] leading-[1.12]'
-                : 'line-clamp-2 text-[44px] leading-[1.12]'
-              : 'text-xl leading-tight md:text-2xl',
-        )}
-      >
-        {q.prompt}
-      </h1>
-      {size === 'hero' && q.description ? (
-        <p
-          className={cx('max-w-[60ch] text-board-muted', display ? 'text-[30px] leading-snug' : 'text-base')}
-        >
+    <Panel
+      as="section"
+      className={cx(
+        'grid content-start',
+        variant === 'compact' ? size('gap-2 px-10 py-7', 'gap-1 p-4') : size('gap-6 p-12', 'gap-3 p-5'),
+      )}
+    >
+      <h1 className={cx('font-display font-bold text-balance', prompt)}>{q.prompt}</h1>
+      {variant !== 'compact' && q.description ? (
+        <p className={cx('max-w-[52ch] text-muted', size('text-[32px] leading-snug', 'text-base'))}>
           {q.description}
         </p>
       ) : null}
+      {variant !== 'compact' && q.hints.length > 0 ? (
+        <ul className={cx('flex flex-wrap', size('gap-3', 'gap-2'))}>
+          {q.hints.map((h) => (
+            <li
+              key={h}
+              className={cx(
+                'rounded-md bg-surface-2 font-medium',
+                size('px-5 py-2 text-[28px]', 'px-3 py-1 text-sm'),
+              )}
+            >
+              {h}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {variant === 'hero' && sourceParts.length > 0 ? (
+        <p className={cx('text-muted', size('text-[24px]', 'text-xs'))}>{sourceParts.join(' · ')}</p>
+      ) : null}
+    </Panel>
+  );
+}
+
+/** Anzahl der gesuchten Antworten – nur, wenn die Projektion sie zeigt. */
+function AnswerCount({ view }: { view: PublicView }) {
+  const size = useSize();
+  const { t } = useTranslation();
+  const count = view.question?.answerCount ?? null;
+  if (!view.question) return null;
+  if (count === null)
+    return (
+      <Panel
+        className={cx('font-display font-bold text-muted', size('px-12 py-8 text-[36px]', 'p-4 text-base'))}
+      >
+        {t('stage.intro.countHidden')}
+      </Panel>
+    );
+  return (
+    <Panel className={cx('flex items-baseline', size('gap-5 px-12 py-8 text-[44px]', 'gap-2 p-4 text-lg'))}>
+      <p className="font-display font-bold">
+        <Trans
+          i18nKey="stage.intro.count"
+          values={{ count }}
+          components={{
+            num: (
+              <span className={cx('lx-figure text-accent-ink', size('mr-3 text-[120px]', 'mr-1 text-5xl'))} />
+            ),
+          }}
+        />
+      </p>
+    </Panel>
+  );
+}
+
+export function PrepScene({ view }: { view: PublicView }) {
+  const { t } = useTranslation();
+  const size = useSize();
+  return (
+    <Panel
+      as="section"
+      className={cx('grid content-center justify-items-start', size('h-full gap-8 px-20', 'gap-3 p-6'))}
+    >
+      <p className={cx('lx-figure text-accent-ink', size('text-[160px]', 'text-5xl md:text-7xl'))}>
+        {view.tiebreak
+          ? t('stage.tiebreak')
+          : t('stage.round', { n: view.roundNumber ?? 1, total: view.totalRounds })}
+      </p>
+      <h1 className={cx('font-display font-bold', size('text-[64px]', 'text-2xl'))}>
+        {t('stage.prep.title')}
+      </h1>
+      <p className={cx('text-muted', size('text-[32px]', 'text-base'))}>{t('stage.prep.lead')}</p>
+    </Panel>
+  );
+}
+
+export function IntroScene({ view }: { view: PublicView }) {
+  const size = useSize();
+  return (
+    <div className={cx('grid min-h-0 content-start', size('h-full gap-8', 'gap-3'))}>
+      <QuestionPanel view={view} size="hero" />
+      <AnswerCount view={view} />
     </div>
   );
 }
 
-function SourceLine({ view }: { view: PublicView }) {
+export function ThinkingScene({ view }: { view: PublicView }) {
   const { t } = useTranslation();
-  const { variant } = useStageEnv();
-  const q = view.question;
-  if (!q || (!q.source && !q.asOf)) return null;
-  const parts = [
-    q.source ? t('stage.source', { source: q.source }) : null,
-    q.asOf ? t('stage.asOf', { date: q.asOf }) : null,
-  ];
-  return (
-    <p className={cx('text-board-muted', variant === 'display' ? 'text-[20px]' : 'text-xs')}>
-      {parts.filter(Boolean).join(' · ')}
-    </p>
-  );
-}
-
-/** Rundenauftakt und Überlegen: Frage groß, beim Überlegen ein großer Timer darunter. */
-export function QuestionScene({ view }: { view: PublicView }) {
-  const { t } = useTranslation();
-  const { variant } = useStageEnv();
   const shows = useShows();
-  const display = variant === 'display';
-  const phase = view.phase === 'paused' ? view.pausedFrom : view.phase;
+  const size = useSize();
+  const done = view.sides.filter((s) => s.thinkingDone).length;
+  const total = view.sides.length;
   return (
-    <section className={cx('grid content-center', display ? 'h-full gap-14' : 'gap-6')}>
-      <Prompt view={view} size="hero" />
-      {phase === 'thinking' && shows('timer') ? <StageTimer view={view} size="hero" /> : null}
-      {phase === 'thinking_done' ? (
-        <p className={cx('font-display font-semibold', display ? 'text-[44px]' : 'text-xl')}>
-          {t('stage.thinkingDone')}
-        </p>
-      ) : null}
-      <SourceLine view={view} />
-    </section>
-  );
-}
-
-const ATTEMPT_ICON: Record<PublicAttempt['verdict'], ReactNode> = {
-  pending: <Hourglass aria-hidden strokeWidth={2} />,
-  correct: <Check aria-hidden strokeWidth={2.5} />,
-  wrong: <X aria-hidden strokeWidth={2.5} />,
-  duplicate: <Copy aria-hidden strokeWidth={2} />,
-  pass: <SkipForward aria-hidden strokeWidth={2} />,
-  timeout: <Clock aria-hidden strokeWidth={2} />,
-};
-
-const ATTEMPT_TONE: Record<PublicAttempt['verdict'], string> = {
-  pending: 'text-muted',
-  correct: 'text-success',
-  wrong: 'text-danger',
-  duplicate: 'text-warning',
-  pass: 'text-muted',
-  timeout: 'text-danger',
-};
-
-/** Statuszeile unter der Tafel: letzter Versuch oder warum die Runde endete. Live-Region für Screenreader. */
-function StatusLine({ view, players }: { view: PublicView; players: PublicPlayer[] }) {
-  const { t } = useTranslation();
-  const { variant } = useStageEnv();
-  const display = variant === 'display';
-  const phase = view.phase === 'paused' ? view.pausedFrom : view.phase;
-  let content: ReactNode = null;
-  if (phase === 'round_resolution' && view.roundEndReason) {
-    content = <span className="font-semibold">{t(`stage.reason.${view.roundEndReason}`)}</span>;
-  } else if (view.lastAttempt) {
-    const a = view.lastAttempt;
-    const name = players.find((p) => p.id === a.playerId)?.name ?? '';
-    const said = a.verdict === 'correct' ? (a.answerText ?? a.text) : a.text;
-    content = (
-      <>
-        <span className={cx('shrink-0 [&>svg]:size-[1.1em]', ATTEMPT_TONE[a.verdict])}>
-          {ATTEMPT_ICON[a.verdict]}
-        </span>
-        <span className="font-semibold">{t(`stage.attempt.${a.verdict}`, { name })}</span>
-        {said ? <span className="min-w-0 truncate text-muted">„{said}“</span> : null}
-      </>
-    );
-  }
-  return (
-    <div aria-live="polite" className={cx(display ? 'h-[72px]' : 'min-h-11')}>
-      {content ? (
+    <div className={cx('grid min-h-0', size('h-full grid-rows-[auto_minmax(0,1fr)] gap-8', 'gap-3'))}>
+      <QuestionPanel view={view} size="focus" />
+      <Panel
+        as="section"
+        className={cx('flex items-center justify-between', size('gap-10 px-14', 'flex-wrap gap-3 p-5'))}
+      >
+        <div className={cx('grid', size('gap-3', 'gap-1'))}>
+          <p className={cx('font-semibold text-muted', size('text-[32px]', 'text-sm'))}>
+            {t('stage.thinking.title')}
+          </p>
+          {view.timer && shows('timer') ? (
+            <StageClock view={view} className={size('text-[220px] leading-[0.9]', 'text-7xl')} />
+          ) : (
+            <p className={cx('font-display font-bold', size('text-[56px]', 'text-2xl'))}>
+              {t('stage.noLimit')}
+            </p>
+          )}
+        </div>
         <p
           className={cx(
-            'lx-plate inline-flex max-w-full items-center border-white text-ink',
-            display ? 'h-[72px] gap-4 px-6 text-[28px]' : 'min-h-11 gap-2 px-3 text-sm md:text-base',
+            'lx-num max-w-[12em] text-right font-display font-bold',
+            size('text-[44px]', 'text-lg'),
           )}
         >
-          {content}
+          {isSolo(view)
+            ? t('stage.thinking.doneCountSolo', { done, total })
+            : t('stage.thinking.doneCount', { done, total })}
         </p>
-      ) : null}
+      </Panel>
     </div>
   );
 }
 
-/** Antworten und Auflösung: Frage kompakt, darunter die Tafel mit Steckplätzen, unten die Statuszeile. */
-export function AnswerScene({ view }: { view: PublicView }) {
-  const { t } = useTranslation();
-  const { variant } = useStageEnv();
-  const display = variant === 'display';
-  const revealed = view.revealed.length;
-  const total = view.question?.answerCount ?? null;
+function Column({ children }: { children: ReactNode }) {
+  const size = useSize();
+  return <div className={cx('flex min-h-0 flex-col', size('h-full gap-8', 'gap-3'))}>{children}</div>;
+}
+
+export function BiddingScene({ view }: { view: PublicView }) {
   return (
-    <section
-      className={cx('grid min-h-0', display ? 'h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-7' : 'gap-4')}
+    <Column>
+      <QuestionPanel view={view} size="compact" />
+      <BiddingStage view={view} />
+    </Column>
+  );
+}
+
+function Row({ children }: { children: ReactNode }) {
+  const size = useSize();
+  return (
+    <div className={cx('flex min-h-0', size('flex-1 gap-8', 'flex-col gap-3 md:flex-row md:gap-5'))}>
+      {children}
+    </div>
+  );
+}
+
+export function ProvingScene({ view }: { view: PublicView }) {
+  return (
+    <Column>
+      <QuestionPanel view={view} size="compact" />
+      <Row>
+        {view.proving ? <ProofPanel view={view} proving={view.proving} /> : null}
+        <StageSlots view={view} className="flex-1" />
+      </Row>
+    </Column>
+  );
+}
+
+function OutcomePanel({ view, outcome }: { view: PublicView; outcome: Outcome }) {
+  const { t } = useTranslation();
+  const size = useSize();
+  const ok = outcome.result === 'success';
+  const side = view.sides.find((s) => s.id === outcome.sideId);
+  const awards = view.sides.filter((s) => (outcome.awards[s.id] ?? 0) !== 0);
+  return (
+    <Panel
+      as="section"
+      data-testid="outcome"
+      data-result={outcome.result}
+      className={cx('grid content-start', size('w-[580px] shrink-0 gap-8 p-10', 'gap-4 p-5'))}
     >
-      <div className={cx('grid', display ? 'gap-3' : 'gap-1')}>
-        <Prompt view={view} size="compact" />
-        <p className={cx('lx-num font-medium text-board-muted', display ? 'text-[22px]' : 'text-sm')}>
-          {total !== null
-            ? t('stage.revealedCount', { revealed, total })
-            : revealed === 0
-              ? t('stage.noneYet')
-              : t('stage.revealedOnly', { count: revealed })}
+      <p
+        className={cx(
+          'flex items-center font-display font-extrabold [&>svg]:shrink-0',
+          size('gap-4 text-[72px] leading-none [&>svg]:size-[0.8em]', 'gap-2 text-4xl [&>svg]:size-[0.9em]'),
+          ok ? 'text-success' : 'text-danger',
+        )}
+      >
+        {ok ? <Check aria-hidden strokeWidth={3.5} /> : <X aria-hidden strokeWidth={3.5} />}
+        {ok ? t('stage.outcome.success') : t('stage.outcome.failure')}
+      </p>
+      <div className={cx('grid', size('gap-2', 'gap-1'))}>
+        <p className={cx('lx-num font-display font-bold', size('text-[44px]', 'text-xl'))}>
+          {t('stage.outcome.line', { name: side?.name ?? '', correct: outcome.correct, bid: outcome.bid })}
+        </p>
+        <p className={cx('text-muted', size('text-[28px]', 'text-sm'))}>
+          {t('stage.outcome.strikes', { count: outcome.strikes })} ·{' '}
+          {t(`stage.outcome.reason.${outcome.reason}`)}
         </p>
       </div>
-      <StageSlots view={view} />
-      <StatusLine view={view} players={view.players} />
-    </section>
+      <div className={cx('grid', size('gap-4', 'gap-2'))}>
+        <p className={cx('font-semibold text-muted', size('text-[28px]', 'text-sm'))}>
+          {awards.length > 0 ? t('stage.outcome.points') : t('stage.outcome.none')}
+        </p>
+        {awards.length > 0 ? (
+          <ul className={cx('grid', size('gap-3', 'gap-1.5'))}>
+            {awards.map((s) => {
+              const pts = outcome.awards[s.id] ?? 0;
+              return (
+                <li key={s.id} className="flex items-center justify-between gap-4">
+                  <SideTag
+                    view={view}
+                    sideId={s.id}
+                    className={size('h-14 px-5 text-[30px]', 'h-8 px-3 text-sm')}
+                  />
+                  <span
+                    className={cx(
+                      'lx-figure',
+                      size('text-[64px]', 'text-3xl'),
+                      pts > 0 ? 'text-accent-ink' : 'text-danger',
+                    )}
+                  >
+                    {pts > 0 ? `+${String(pts)}` : `−${String(-pts)}`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </div>
+    </Panel>
+  );
+}
+
+export function ResolutionScene({ view }: { view: PublicView }) {
+  return (
+    <Column>
+      <QuestionPanel view={view} size="compact" />
+      <Row>
+        {view.outcome ? <OutcomePanel view={view} outcome={view.outcome} /> : null}
+        <StageSlots view={view} className="flex-1" />
+      </Row>
+    </Column>
+  );
+}
+
+export function MessageScene({ text }: { text: string }) {
+  const size = useSize();
+  return (
+    <Panel
+      as="section"
+      className={cx(
+        'grid place-items-center text-center font-display font-bold text-balance',
+        size('h-full px-24 text-[56px]', 'p-8 text-2xl'),
+      )}
+    >
+      {text}
+    </Panel>
   );
 }

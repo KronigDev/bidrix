@@ -1,5 +1,5 @@
-import type { PublicPlayer, PublicView, Slot } from '@bidrix/game-engine';
-import { SERVER_EVENTS } from '@bidrix/shared';
+import { projectPublic, type PublicView } from '@bidrix/game-engine';
+import { SERVER_EVENTS, type GameConfig } from '@bidrix/shared';
 import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,6 +11,7 @@ import { cuesBetween } from '../src/features/stage/sound.ts';
 import { parseStageOptions } from '../src/features/stage/stageOptions.ts';
 import { SocketFactoryProvider } from '../src/lib/socket-context.tsx';
 import { FakeSocket } from './fake-socket.ts';
+import { gameState, T1, T2, TEAMS, type Step } from './game-fixtures.ts';
 import { stubFetch } from './render.tsx';
 import { setMedia } from './setup.ts';
 
@@ -21,69 +22,47 @@ const DISPLAY_INFO = {
   code: 'ABC2DE',
   joinUrl: 'http://bidrix.lan/join/ABC2DE',
 };
+const PLAYERS = ['Mia', 'Cem', 'Otto', 'Lea'];
 
-function player(id: string, name: string, score = 0, extra: Partial<PublicPlayer> = {}): PublicPlayer {
-  return {
-    id,
-    name,
-    avatarSeed: id,
-    score,
-    ready: true,
-    thinkingDone: false,
-    sittingOut: false,
-    isActive: false,
-    ...extra,
-  };
-}
+// Echte Engine-Zustände: zwei Teams, Team 1 eröffnet (rotate), Team 2 überbietet.
+const assign: Step[] = [
+  ...TEAMS,
+  { type: 'team.assign', playerId: 'p1', teamId: T1 },
+  { type: 'team.assign', playerId: 'p2', teamId: T1 },
+  { type: 'team.assign', playerId: 'p3', teamId: T2 },
+  { type: 'team.assign', playerId: 'p4', teamId: T2 },
+];
+const S = {
+  lobby: assign,
+  prep: [...assign, { type: 'game.start' }] as Step[],
+  intro: [...assign, { type: 'game.start' }, { type: 'round.intro' }] as Step[],
+  thinking: [
+    ...assign,
+    { type: 'game.start' },
+    { type: 'round.intro' },
+    { type: 'thinking.start' },
+    [{ type: 'thinking.done', done: true }, 'p3'],
+  ] as Step[],
+};
+const bidding: Step[] = [
+  ...assign,
+  { type: 'game.start' },
+  { type: 'round.intro' },
+  { type: 'thinking.start' },
+  { type: 'thinking.end' },
+  [{ type: 'bid.place', amount: 3 }, 'p1'],
+  [{ type: 'bid.place', amount: 4 }, 'p3'],
+];
+const proving: Step[] = [
+  ...bidding,
+  [{ type: 'bid.pass' }, 'p1'],
+  { type: 'proof.record', text: 'Rot', answerId: 'a1' },
+  { type: 'proof.record', text: 'Türkis', verdict: 'wrong' },
+];
+const resolution: Step[] = [...proving, { type: 'proof.end', result: 'failure' }];
 
-function slot(index: number, text: string | null, byPlayerId: string | null = 'p1'): Slot {
-  return {
-    index,
-    rank: null,
-    revealed: text === null ? null : { answerId: `a${String(index)}`, text, byPlayerId, points: 1 },
-  };
-}
-
-function makeView(patch: Partial<PublicView> = {}): PublicView {
-  const slots = patch.slots ?? [slot(0, 'Paris'), slot(1, null), slot(2, 'Berlin'), slot(3, null)];
-  return {
-    gameId: 'g1',
-    version: 1,
-    phase: 'answering',
-    pausedFrom: null,
-    config: { mode: 'classic', rounds: 5, showAnswerCount: true, answerSeconds: 30, thinkingSeconds: 60 },
-    roundNumber: 2,
-    roundRepeat: 0,
-    totalRounds: 5,
-    tiebreak: false,
-    question: {
-      prompt: 'Nenne Hauptstädte in Europa',
-      category: 'Geografie',
-      description: null,
-      hints: [],
-      source: null,
-      asOf: null,
-      ordered: false,
-      answerCount: 4,
-      mediaRef: null,
-    },
-    slots,
-    revealed: slots.flatMap((s) => (s.revealed ? [s.revealed] : [])),
-    players: [player('p1', 'Mia', 12, { isActive: true }), player('p2', 'Jonas', 7)],
-    activePlayerId: 'p1',
-    timer: {
-      kind: 'answer',
-      durationMs: 30_000,
-      deadlineAt: null,
-      remainingMs: 21_000,
-      running: false,
-      expired: false,
-    },
-    lastAttempt: null,
-    roundEndReason: null,
-    results: null,
-    ...patch,
-  };
+function view(steps: Step[], config: Partial<GameConfig> = {}, players = PLAYERS): PublicView {
+  return projectPublic(gameState(players, steps, config));
 }
 
 function renderStage(path: string) {
@@ -103,10 +82,10 @@ function renderStage(path: string) {
       </SocketFactoryProvider>
     </Providers>,
   );
-  const push = (view: PublicView) => {
+  const push = (v: PublicView) => {
     act(() => {
       sock.fire('connect');
-      sock.fire(SERVER_EVENTS.state, { view, serverNow: Date.now() });
+      sock.fire(SERVER_EVENTS.state, { view: v, serverNow: Date.now() });
     });
   };
   return { ...utils, sock, push, handshakes };
@@ -115,6 +94,16 @@ function renderStage(path: string) {
 function stubDisplay() {
   return stubFetch({ [`GET /api/display/${TOKEN}`]: [200, DISPLAY_INFO] });
 }
+
+async function display(v: PublicView, query = '') {
+  stubDisplay();
+  const r = renderStage(`/display/${TOKEN}${query}`);
+  r.push(v);
+  await screen.findByTestId('stage-scene');
+  return r;
+}
+
+const scene = () => screen.getByTestId('stage-scene');
 
 afterEach(() => {
   document.documentElement.style.removeProperty('background-color');
@@ -140,162 +129,196 @@ describe('stage options', () => {
   });
 });
 
-describe('presentation stage', () => {
+describe('presentation scenes', () => {
   test('connects as display and scales a 16:9 canvas', async () => {
-    stubDisplay();
-    const { push, handshakes } = renderStage(`/display/${TOKEN}`);
-    push(makeView());
+    const { handshakes } = await display(view(S.lobby));
     expect(handshakes).toEqual([{ kind: 'display', token: TOKEN }]);
-    const canvas = await screen.findByTestId('stage-canvas');
+    const canvas = screen.getByTestId('stage-canvas');
     expect(canvas.style.width).toBe('1920px');
     expect(canvas.style.height).toBe('1080px');
     expect(canvas.style.transform).toContain('scale(');
   });
 
-  test('transparent mode sets a transparent background', async () => {
-    stubDisplay();
-    const { push, unmount } = renderStage(`/display/${TOKEN}?transparent=1`);
-    push(makeView());
-    const root = await screen.findByTestId('stage-root');
-    expect(root.dataset.transparent).toBe('true');
-    expect(document.documentElement.style.backgroundColor).toBe('transparent');
-    expect(document.body.style.backgroundColor).toBe('transparent');
-    // Die Tafel selbst bleibt deckend.
-    expect(screen.getByTestId('stage-board').className).toContain('bg-board');
-    unmount();
-    expect(document.documentElement.style.backgroundColor).toBe('');
-  });
-
-  test('without transparent mode the page keeps its surround', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView());
-    const root = await screen.findByTestId('stage-root');
-    expect(root.dataset.transparent).toBe('false');
-    expect(document.documentElement.style.backgroundColor).toBe('');
-  });
-
-  test('slots show only revealed texts', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    // Selbst wenn ein Payload fremde Felder trüge, rendert die Bühne nur aufgedeckte Lösungen.
-    const leaky = { ...makeView(), answers: [{ text: 'Geheimstadt' }] } as PublicView;
-    push(leaky);
-    const list = await screen.findByRole('list', { name: 'Antworten' });
-    const items = within(list).getAllByRole('listitem');
-    expect(items).toHaveLength(4);
-    expect(items[0]?.textContent).toContain('Paris');
-    expect(items[1]?.textContent).toContain('Antwort 2, verdeckt');
-    expect(items[2]?.textContent).toContain('Berlin');
-    expect(items[3]?.textContent).toContain('Antwort 4, verdeckt');
-    expect(document.body.textContent).not.toContain('Geheimstadt');
-  });
-
-  test('without an answer count the revealed answers are listed without open slots', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    const v = makeView();
-    push({ ...v, slots: null, question: v.question && { ...v.question, answerCount: null } });
-    const list = await screen.findByRole('list', { name: 'Antworten' });
-    expect(
-      within(list)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual([expect.stringContaining('Paris') as unknown, expect.stringContaining('Berlin') as unknown]);
-  });
-
-  test('shows question, timer, players, scores and branding by default', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView());
-    expect(await screen.findByText('Nenne Hauptstädte in Europa')).toBeTruthy();
-    expect(screen.getByRole('timer').textContent).toContain('0:21');
-    expect(screen.getByRole('list', { name: 'Spieler' }).textContent).toContain('Mia');
-    expect(screen.getByTestId('score-p1').textContent).toContain('12');
-    expect(screen.getByTestId('stage-branding')).toBeTruthy();
-    expect(await screen.findByText('Spieleabend')).toBeTruthy();
-  });
-
-  test('hidden elements are not rendered', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}?hide=players,timer,question,branding,scores`);
-    push(makeView());
-    await screen.findByRole('list', { name: 'Antworten' });
-    expect(screen.queryByText('Nenne Hauptstädte in Europa')).toBeNull();
-    expect(screen.queryByRole('timer')).toBeNull();
-    expect(screen.queryByRole('list', { name: 'Spieler' })).toBeNull();
-    expect(screen.queryByTestId('score-p1')).toBeNull();
-    expect(screen.queryByTestId('stage-branding')).toBeNull();
-  });
-
-  test('scores can be hidden while players stay visible', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}?hide=scores`);
-    push(makeView());
-    expect((await screen.findByRole('list', { name: 'Spieler' })).textContent).toContain('Mia');
-    expect(screen.queryByTestId('score-p1')).toBeNull();
-  });
-
-  test('the active player is announced', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView());
-    const rows = within(await screen.findByRole('list', { name: 'Spieler' })).getAllByRole('listitem');
-    expect(rows[0]?.getAttribute('aria-current')).toBe('true');
-    expect(rows[0]?.textContent).toContain('ist dran');
-    expect(rows[1]?.getAttribute('aria-current')).toBeNull();
-  });
-
-  test('lobby shows how to join with code, address and QR code', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView({ phase: 'lobby', question: null, slots: null, revealed: [], activePlayerId: null }));
-    const code = await screen.findByLabelText('Raumcode ABC2DE');
-    expect(code.textContent).toContain('ABC2DE');
+  test('lobby: join code, address, QR and teams with members', async () => {
+    await display(view(S.lobby));
+    expect(scene().dataset.scene).toBe('lobby');
+    expect((await screen.findByLabelText('Raumcode ABC2DE')).textContent).toContain('ABC2DE');
     expect(screen.getByText('bidrix.lan/join/ABC2DE')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'QR-Code zum Beitreten' }).getAttribute('src')).toBe(
       `/api/display/${TOKEN}/qr.svg`,
     );
-    expect(screen.getByRole('list', { name: 'Spieler' }).textContent).toContain('Jonas');
+    const teams = screen.getByRole('list', { name: 'Teams' });
+    expect(teams.textContent).toContain('Team 1');
+    expect(teams.textContent).toContain('Mia');
+    expect(teams.textContent).toContain('Lea');
   });
 
   test('the join code can be hidden for public streams', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}?hide=join`);
-    push(makeView({ phase: 'lobby', question: null, slots: null, revealed: [], activePlayerId: null }));
-    expect(await screen.findByRole('list', { name: 'Spieler' })).toBeTruthy();
+    await display(view(S.lobby), '?hide=join');
     expect(screen.queryByLabelText('Raumcode ABC2DE')).toBeNull();
     expect(screen.queryByRole('img', { name: 'QR-Code zum Beitreten' })).toBeNull();
   });
 
-  test('standings and winner come from the public results', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    const row = (playerId: string, name: string, score: number, place: number) => ({
-      playerId,
-      name,
-      avatarSeed: playerId,
-      score,
-      place,
-      correct: 0,
-      wrong: 0,
-      successRate: 0,
-      perRound: [score],
-      adjustments: 0,
-    });
-    const results = { ranking: [row('p1', 'Mia', 12, 1), row('p2', 'Jonas', 7, 2)], winners: ['p1'] };
-    push(makeView({ phase: 'standings', results, version: 2 }));
-    expect(await screen.findByRole('heading', { name: 'Zwischenstand' })).toBeTruthy();
-    push(makeView({ phase: 'finished', results, question: null, slots: null, version: 3 }));
-    expect(await screen.findByRole('heading', { name: 'Mia gewinnt' })).toBeTruthy();
+  test('round prep names the coming round, the question stays hidden', async () => {
+    await display(view(S.prep));
+    expect(scene().dataset.scene).toBe('prep');
+    expect(scene().textContent).toContain('Runde 1 von 2');
+    expect(screen.queryByText('Nenne die Farben des Regenbogens.')).toBeNull();
   });
 
-  test('paused games keep the board and show a pause plate', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView({ phase: 'paused', pausedFrom: 'answering' }));
-    expect(await screen.findByText('Pause')).toBeTruthy();
-    expect(screen.getByRole('list', { name: 'Antworten' })).toBeTruthy();
+  test('round intro shows category and question', async () => {
+    await display(view(S.intro));
+    expect(scene().dataset.scene).toBe('intro');
+    expect(screen.getByRole('heading', { name: 'Nenne die Farben des Regenbogens.' })).toBeTruthy();
+    expect(screen.getAllByText('Allgemeinwissen').length).toBeGreaterThan(0);
+    expect(scene().textContent).toContain('6 Antworten gesucht');
+  });
+
+  test('thinking shows a countdown and which sides are done', async () => {
+    await display(view(S.thinking));
+    expect(scene().dataset.scene).toBe('thinking');
+    expect(screen.getAllByRole('timer').length).toBeGreaterThan(0);
+    const sides = within(screen.getByRole('list', { name: 'Teams' })).getAllByRole('listitem');
+    expect(sides[0]?.textContent).not.toContain('fertig');
+    expect(sides[1]?.textContent).toContain('fertig');
+    expect(scene().textContent).toContain('1 von 2 Teams fertig');
+  });
+
+  test('bidding: huge current bid with its side, the turn and the ladder', async () => {
+    await display(view(bidding));
+    expect(scene().dataset.scene).toBe('bidding');
+    const bid = screen.getByTestId('high-bid');
+    expect(bid.textContent).toContain('4');
+    expect(screen.getByTestId('high-side').textContent).toContain('Team 2');
+    expect(scene().textContent).toContain('Team 1 ist am Zug');
+    expect(scene().textContent).toContain('höchstens 6');
+    const ladder = within(screen.getByRole('list', { name: 'Gebotsverlauf' })).getAllByRole('listitem');
+    expect(ladder.map((li) => li.textContent)).toEqual([
+      expect.stringMatching(/Team 2.*4/u) as unknown,
+      expect.stringMatching(/Team 1.*3/u) as unknown,
+    ]);
+    const rail = within(screen.getByRole('list', { name: 'Teams' })).getAllByRole('listitem');
+    expect(rail[0]?.getAttribute('aria-current')).toBe('true');
+  });
+
+  test('a pass and a timeout appear on the ladder', async () => {
+    const s = gameState(PLAYERS, [...bidding, [{ type: 'bid.place', amount: 5 }, 'p1']], {});
+    const v = projectPublic(s);
+    const b = v.bidding;
+    if (!b) throw new Error('bidding fehlt');
+    const withTimeout: PublicView = {
+      ...v,
+      bidding: {
+        ...b,
+        history: [
+          ...b.history,
+          { sideId: T2, amount: null, source: 'host', playerId: null, at: 2, timeout: true },
+        ],
+      },
+    };
+    await display(withTimeout);
+    const ladder = within(screen.getByRole('list', { name: 'Gebotsverlauf' })).getAllByRole('listitem');
+    expect(ladder[0]?.textContent).toContain('Zeit abgelaufen');
+    expect(ladder[1]?.textContent).toMatch(/Team 1.*5/u);
+  });
+
+  test('before the opening bid the board says from where bidding starts', async () => {
+    await display(view(bidding.slice(0, -2)));
+    expect(screen.getByTestId('high-bid').dataset.empty).toBe('true');
+    expect(scene().textContent).toContain('Eröffnung ab 1');
+  });
+
+  test('proving: ring correct / target, three strike slots, revealed answers', async () => {
+    await display(view(proving));
+    expect(scene().dataset.scene).toBe('proving');
+    expect(screen.getByRole('img', { name: '1 von 4 richtig' })).toBeTruthy();
+    const strikes = screen.getByRole('list', { name: '1 von 3 Kreuzen' });
+    const slots = within(strikes).getAllByRole('listitem');
+    expect(slots).toHaveLength(3);
+    expect(slots.map((s) => s.dataset.state)).toEqual(['strike', 'open', 'open']);
+    expect(scene().textContent).toContain('Noch 3');
+    const answers = within(screen.getByRole('list', { name: 'Antworten' })).getAllByRole('listitem');
+    expect(answers).toHaveLength(6);
+    expect(answers[0]?.textContent).toContain('Rot');
+    expect(answers[1]?.textContent).toContain('Antwort 2, verdeckt');
+    // Falscher Text nur, weil die Projektion ihn liefert (showWrongAnswersPublicly).
+    expect(screen.getByTestId('last-verdict').textContent).toContain('Türkis');
+  });
+
+  test('wrong texts appear only when the projection delivers them', async () => {
+    await display(view(proving, { showWrongAnswersPublicly: false }));
+    expect(screen.getByTestId('last-verdict').textContent).toContain('Falsch');
+    expect(document.body.textContent).not.toContain('Türkis');
+  });
+
+  test('hidden answer count: no slots, no "x of N", no maximum bid', async () => {
+    await display(view(bidding, { showAnswerCount: false }));
+    expect(scene().textContent).not.toContain('höchstens');
+    expect(scene().textContent).not.toContain('Antworten gesucht');
+  });
+
+  test('hidden answer count while proving lists only the revealed answers', async () => {
+    await display(view(proving, { showAnswerCount: false }));
+    const items = within(screen.getByRole('list', { name: 'Antworten' })).getAllByRole('listitem');
+    expect(items.map((li) => li.textContent)).toEqual([expect.stringContaining('Rot') as unknown]);
+    expect(document.body.textContent).not.toMatch(/von 6/u);
+  });
+
+  test('resolution: outcome and points awarded', async () => {
+    await display(view(resolution));
+    expect(scene().dataset.scene).toBe('resolution');
+    const outcome = screen.getByTestId('outcome');
+    expect(outcome.dataset.result).toBe('failure');
+    expect(outcome.textContent).toContain('Gescheitert');
+    expect(outcome.textContent).toContain('1 von 4');
+    expect(outcome.textContent).toMatch(/Team 1\s*\+4/u);
+  });
+
+  test('standings and a shared win come from the public results', async () => {
+    const { unmount } = await display(view([...resolution, { type: 'standings.show' }]));
+    expect(scene().dataset.scene).toBe('standings');
+    expect(screen.getByRole('heading', { name: 'Zwischenstand' })).toBeTruthy();
+    const rows = within(screen.getByRole('list', { name: 'Zwischenstand' })).getAllByRole('listitem');
+    expect(rows[0]?.textContent).toContain('Team 1');
+    unmount();
+    await display(view([...assign, { type: 'game.start' }, { type: 'game.end' }]));
+    expect(scene().dataset.scene).toBe('finished');
+    expect(screen.getByRole('heading', { name: 'Geteilter Sieg' })).toBeTruthy();
+    const final = within(screen.getByRole('list', { name: 'Endstand' })).getAllByRole('listitem');
+    expect(final.map((r) => r.dataset.rank)).toEqual(['1', '1']);
+  });
+
+  test('a single winner is named', async () => {
+    await display(view([...resolution, { type: 'game.end' }]));
+    expect(screen.getByRole('heading', { name: 'Team 1 gewinnt' })).toBeTruthy();
+  });
+
+  test('tiebreak and round repeat are labelled', async () => {
+    const v = view(S.intro);
+    const { push } = await display({ ...v, tiebreak: true });
+    expect(screen.getByTestId('stage-round').textContent).toContain('Stechen');
+    push({ ...v, version: v.version + 1, roundRepeat: 1 });
+    await waitFor(() => {
+      expect(screen.getByTestId('stage-round').textContent).toContain('Wiederholung');
+    });
+  });
+
+  test('paused games keep the scene and show a pause plate', async () => {
+    await display(view([...bidding, { type: 'game.pause' }]));
+    expect(scene().dataset.scene).toBe('bidding');
+    expect(screen.getByText('Pause')).toBeTruthy();
+  });
+
+  test('aborted games say so', async () => {
+    await display(view([...S.intro, { type: 'game.abort' }]));
+    expect(scene().dataset.scene).toBe('aborted');
+  });
+
+  test('hidden elements are not rendered', async () => {
+    await display(view(bidding), '?hide=players,timer,question,branding,scores');
+    expect(screen.queryByText('Nenne die Farben des Regenbogens.')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Teams' })).toBeNull();
+    expect(screen.queryByTestId('stage-branding')).toBeNull();
   });
 
   test('an invalid link says so', async () => {
@@ -305,40 +328,57 @@ describe('presentation stage', () => {
   });
 });
 
-describe('stage motion', () => {
-  async function revealSecondSlot(): Promise<HTMLElement> {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView());
-    await screen.findByRole('list', { name: 'Antworten' });
-    push(
-      makeView({
-        version: 2,
-        slots: [slot(0, 'Paris'), slot(1, 'Rom'), slot(2, 'Berlin'), slot(3, null)],
-      }),
-    );
-    return screen.findByTestId('plate-1');
-  }
-
-  test('a newly revealed slot flips its plate', async () => {
-    const plate = await revealSecondSlot();
-    expect(plate.dataset.reveal).toBe('flip');
+describe('transparent mode', () => {
+  test('?transparent=1 clears the page background but keeps the panels', async () => {
+    const { unmount } = await display(view(bidding), '?transparent=1');
+    const root = screen.getByTestId('stage-root');
+    expect(root.dataset.transparent).toBe('true');
+    expect(root.className).not.toMatch(/\bbg-/u);
+    expect(document.documentElement.style.backgroundColor).toBe('transparent');
+    expect(document.body.style.backgroundColor).toBe('transparent');
+    const panels = document.querySelectorAll('.lx-stage-panel');
+    expect(panels.length).toBeGreaterThan(2);
+    unmount();
+    expect(document.documentElement.style.backgroundColor).toBe('');
   });
 
-  test('reduced motion disables movement', async () => {
+  test('without the flag the page keeps its dark surround', async () => {
+    await display(view(bidding));
+    const root = screen.getByTestId('stage-root');
+    expect(root.dataset.transparent).toBe('false');
+    expect(root.className).toContain('bg-bg');
+    expect(document.documentElement.style.backgroundColor).toBe('');
+  });
+});
+
+describe('stage motion', () => {
+  test('the bid number rolls with full motion', async () => {
+    await display(view(bidding));
+    expect(screen.getByTestId('high-bid').dataset.roll).toBe('on');
+  });
+
+  test('reduced motion: no number roll, reveals only fade', async () => {
     setMedia('(prefers-reduced-motion: reduce)', true);
-    const plate = await revealSecondSlot();
+    const { push } = await display(view(bidding));
+    expect(screen.getByTestId('stage-root').dataset.motion).toBe('reduced');
+    expect(screen.getByTestId('high-bid').dataset.roll).toBe('off');
+    push(view(proving.slice(0, -2)));
+    await screen.findByRole('list', { name: 'Antworten' });
+    push(view(proving.slice(0, -1)));
+    const plate = await screen.findByTestId('plate-0');
     expect(plate.dataset.reveal).toBe('fade');
     expect(plate.style.transform).not.toMatch(/rotate|translate/u);
-    expect(screen.getByTestId('stage-root').dataset.motion).toBe('reduced');
   });
 
-  test('plates revealed before the stage loaded do not flip', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView());
-    const plate = await screen.findByTestId('plate-0');
-    expect(plate.dataset.reveal).toBe('none');
+  test('a newly revealed answer flips; answers present at load stand still', async () => {
+    const { push } = await display(view(proving.slice(0, -2)));
+    push(view(proving.slice(0, -1)));
+    expect((await screen.findByTestId('plate-0')).dataset.reveal).toBe('flip');
+  });
+
+  test('answers already revealed when the stage loads do not flip', async () => {
+    await display(view(proving));
+    expect(screen.getByTestId('plate-0').dataset.reveal).toBe('none');
   });
 });
 
@@ -392,19 +432,15 @@ describe('stage sound', () => {
     FakeAudio.created = 0;
     FakeAudio.tones = 0;
     vi.stubGlobal('AudioContext', FakeAudio);
-    stubDisplay();
     const user = userEvent.setup();
-    const { push } = renderStage(`/display/${TOKEN}?sound=1`);
-    push(makeView());
-    const enable = await screen.findByRole('button', { name: 'Ton aktivieren' });
-    push(
-      makeView({ version: 2, slots: [slot(0, 'Paris'), slot(1, 'Rom'), slot(2, 'Berlin'), slot(3, null)] }),
-    );
+    const { push } = await display(view(bidding), '?sound=1');
+    const enable = screen.getByRole('button', { name: 'Ton aktivieren' });
+    push(view([...bidding, [{ type: 'bid.place', amount: 5 }, 'p1']]));
     expect(FakeAudio.created).toBe(0);
     await user.click(enable);
     expect(FakeAudio.created).toBe(1);
     push(
-      makeView({ version: 3, slots: [slot(0, 'Paris'), slot(1, 'Rom'), slot(2, 'Berlin'), slot(3, 'Wien')] }),
+      view([...bidding, [{ type: 'bid.place', amount: 5 }, 'p1'], [{ type: 'bid.place', amount: 6 }, 'p3']]),
     );
     await waitFor(() => {
       expect(FakeAudio.tones).toBeGreaterThan(0);
@@ -413,25 +449,20 @@ describe('stage sound', () => {
   });
 
   test('without the sound option the display offers no sound at all', async () => {
-    stubDisplay();
-    const { push } = renderStage(`/display/${TOKEN}`);
-    push(makeView());
-    await screen.findByRole('list', { name: 'Antworten' });
+    await display(view(bidding));
     expect(screen.queryByRole('button', { name: 'Ton aktivieren' })).toBeNull();
   });
 
   test('cues follow public state changes only', () => {
-    const a = makeView();
+    const a = view(bidding);
     expect(cuesBetween(null, a)).toEqual([]);
-    expect(cuesBetween(a, { ...a, version: 2 })).toEqual([]);
-    const more = makeView({ slots: [slot(0, 'Paris'), slot(1, 'Rom'), slot(2, 'Berlin'), slot(3, null)] });
-    expect(cuesBetween(a, more)).toEqual(['reveal']);
-    const wrong = makeView({
-      lastAttempt: { playerId: 'p1', verdict: 'wrong', text: null, answerText: null },
-    });
-    expect(cuesBetween(a, wrong)).toEqual(['wrong']);
-    expect(cuesBetween(a, makeView({ activePlayerId: 'p2' }))).toEqual(['turn']);
-    expect(cuesBetween(a, makeView({ phase: 'finished' }))).toEqual(['winner']);
+    expect(cuesBetween(a, { ...a, version: a.version + 1 })).toEqual([]);
+    expect(cuesBetween(a, view([...bidding, [{ type: 'bid.place', amount: 5 }, 'p1']]))).toEqual(['bid']);
+    const p0 = view(proving.slice(0, -2));
+    const p1 = view(proving.slice(0, -1));
+    expect(cuesBetween(p0, p1)).toEqual(['reveal']);
+    expect(cuesBetween(p1, view(proving))).toEqual(['wrong']);
+    expect(cuesBetween(view(resolution), view([...resolution, { type: 'game.end' }]))).toEqual(['winner']);
     expect(cuesBetween(a, { ...a, gameId: 'g2' })).toEqual([]);
   });
 });
@@ -440,11 +471,12 @@ describe('spectator view', () => {
   test('connects as spectator and renders without a scaled canvas', async () => {
     stubFetch({ [`GET /api/spectate/${TOKEN}`]: [200, { roomId: 'r1', roomName: 'Spieleabend' }] });
     const { push, handshakes } = renderStage(`/watch/${TOKEN}`);
-    push(makeView());
-    expect(await screen.findByText('Spieleabend')).toBeTruthy();
+    push(view(proving));
+    expect(await screen.findByTestId('stage-scene')).toBeTruthy();
     expect(handshakes).toEqual([{ kind: 'spectator', token: TOKEN }]);
     expect(screen.queryByTestId('stage-canvas')).toBeNull();
     expect(screen.getByRole('list', { name: 'Antworten' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '1 von 4 richtig' })).toBeTruthy();
     // Zuschauer dürfen Ton jederzeit selbst einschalten.
     expect(screen.getByRole('button', { name: 'Ton aktivieren' })).toBeTruthy();
   });
@@ -452,8 +484,28 @@ describe('spectator view', () => {
   test('spectators see no join code in the lobby', async () => {
     stubFetch({ [`GET /api/spectate/${TOKEN}`]: [200, { roomId: 'r1', roomName: 'Spieleabend' }] });
     const { push } = renderStage(`/watch/${TOKEN}`);
-    push(makeView({ phase: 'lobby', question: null, slots: null, revealed: [], activePlayerId: null }));
-    expect(await screen.findByRole('list', { name: 'Spieler' })).toBeTruthy();
+    push(view(S.lobby));
+    expect(await screen.findByRole('list', { name: 'Teams' })).toBeTruthy();
     expect(screen.queryByRole('img', { name: 'QR-Code zum Beitreten' })).toBeNull();
+  });
+
+  test('solo games list players as sides', async () => {
+    stubDisplay();
+    const { push } = renderStage(`/display/${TOKEN}`);
+    push(
+      view(
+        [
+          { type: 'game.start' },
+          { type: 'round.intro' },
+          { type: 'thinking.start' },
+          { type: 'thinking.end' },
+        ],
+        { teamMode: 'solo' },
+        ['Mia', 'Cem'],
+      ),
+    );
+    const rail = await screen.findByRole('list', { name: 'Spieler' });
+    expect(rail.textContent).toContain('Mia');
+    expect(scene().textContent).toContain('Mia ist am Zug');
   });
 });

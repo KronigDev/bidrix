@@ -222,6 +222,44 @@
       stroke-dashoffset var(--lx-dur-stage) var(--lx-ease-in-out),
       opacity var(--lx-dur-fast) var(--lx-ease-out);
   }
+  /* Bühne (dunkel, auch für OBS): jedes Element liegt auf einem deckenden Paneel – im transparenten Modus wird nur
+     das Paneel gemalt. Kante und Lichtkante wie beim Schild, aber in Tafelgröße. */
+  .lx-stage-panel {
+    background: var(--lx-surface);
+    border: 1px solid var(--lx-border);
+    border-radius: var(--lx-radius-lg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 12px 32px -12px rgb(0 0 0 / 0.55);
+  }
+  /* Neue Sprosse der Gebotsleiter: kommt von oben herein (die Leiter wächst nach oben). Nur die neue Sprosse. */
+  .lx-rung-in {
+    transition:
+      opacity var(--lx-dur-base) var(--lx-ease-out),
+      transform var(--lx-dur-base) var(--lx-ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+  /* Kreuz auf der Bühne: setzt wie ein Stempel auf – etwas größer und schräg, dann fest. */
+  .lx-strike-stamp {
+    transform: rotate(-6deg);
+    transition:
+      opacity var(--lx-dur-fast) var(--lx-ease-out),
+      transform var(--lx-dur-base) var(--lx-ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(1.3) rotate(-14deg);
+    }
+  }
+  /* Wechsel eines Etiketts (Höchstbieter, Urteil): kurz einblenden statt springen. */
+  .lx-swap-in {
+    transition: opacity var(--lx-dur-fast) var(--lx-ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
   /* Neues Kreuz: das X erscheint mit leichtem Einrasten (nie aus scale(0)); der Slot färbt sich per Übergang. */
   .lx-strike-x {
     transition:

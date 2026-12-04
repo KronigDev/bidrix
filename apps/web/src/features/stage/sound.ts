@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * Soundeffekte der Bühne: eigene WebAudio-Synthese, keine Dateien (rechtlich unbedenklich, offline).
  * Der AudioContext entsteht erst in `enable()`, also im Klick-Handler – vorher ist nichts zu hören.
  */
-export type Cue = 'reveal' | 'wrong' | 'turn' | 'winner';
+export type Cue = 'reveal' | 'wrong' | 'bid' | 'winner';
 
 interface Tone {
   freq: number;
@@ -26,7 +26,11 @@ const CUES: Record<Cue, Tone[]> = {
     { freq: 155, at: 0, dur: 0.32, type: 'square', gain: 0.22 },
     { freq: 147, at: 0, dur: 0.32, type: 'square', gain: 0.22 },
   ],
-  turn: [{ freq: 523, at: 0, dur: 0.08, type: 'sine', gain: 0.35 }],
+  // Kurzer Aufwärtsschlag: neues Höchstgebot.
+  bid: [
+    { freq: 523, at: 0, dur: 0.08, type: 'sine', gain: 0.35 },
+    { freq: 659, at: 0.06, dur: 0.1, type: 'sine', gain: 0.3 },
+  ],
   winner: [
     { freq: 523, at: 0, dur: 0.16, type: 'triangle', gain: 0.45 },
     { freq: 659, at: 0.12, dur: 0.16, type: 'triangle', gain: 0.45 },
@@ -91,19 +95,21 @@ export class StageSound {
   }
 }
 
-const NEGATIVE = new Set(['wrong', 'duplicate', 'timeout']);
-
 /** Welche Töne ein Zustandswechsel auslöst – nur aus öffentlichen Feldern, höchstens einer je Wechsel. */
 export function cuesBetween(prev: PublicView | null, next: PublicView): Cue[] {
   if (!prev || prev.gameId !== next.gameId) return [];
   if (next.phase === 'finished' && prev.phase !== 'finished') return ['winner'];
   if (next.revealed.length > prev.revealed.length) return ['reveal'];
-  const a = next.lastAttempt;
-  const b = prev.lastAttempt;
-  const attemptChanged =
-    a !== null && (b === null || a.playerId !== b.playerId || a.verdict !== b.verdict || a.text !== b.text);
-  if (attemptChanged && NEGATIVE.has(a.verdict)) return ['wrong'];
-  if (next.activePlayerId !== null && next.activePlayerId !== prev.activePlayerId) return ['turn'];
+  const a = next.proving;
+  const b = prev.proving;
+  if (a && b && a.sideId === b.sideId) {
+    const negative = a.lastVerdict !== null && a.lastVerdict.verdict !== 'correct';
+    const changed = JSON.stringify(a.lastVerdict) !== JSON.stringify(b.lastVerdict);
+    if (a.strikes > b.strikes || (negative && changed)) return ['wrong'];
+  }
+  const nb = next.bidding?.highBid ?? null;
+  const pb = prev.bidding?.highBid ?? null;
+  if (nb !== null && (pb === null || nb > pb)) return ['bid'];
   return [];
 }
 

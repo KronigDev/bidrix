@@ -4,58 +4,111 @@
     "loading": "Loading the stage …",
     "round": "Round {{n}} of {{total}}",
     "tiebreak": "Tiebreak",
+    "repeat": "Replay",
     "answers": "Answers",
     "hiddenSlot": "Answer {{n}}, hidden",
     "revealedCount": "{{revealed}} of {{total}} revealed",
     "revealedOnly_one": "{{count}} answer revealed",
     "revealedOnly_other": "{{count}} answers revealed",
     "noneYet": "No answer revealed yet",
-    "points": "+{{points}}",
-    "foundBy": "found by {{name}}",
-    "players": "Players",
-    "playerCount_one": "{{count}} player in the room",
-    "playerCount_other": "{{count}} players in the room",
-    "active": "is up",
-    "sittingOut": "sitting out",
-    "done": "done",
-    "waiting": "Waiting for players …",
+    "byHost": "revealed by the host",
+    "foundBy": "named by {{name}}",
+    "sides": {
+      "teams": "Teams",
+      "solo": "Players"
+    },
+    "side": {
+      "turn": "to bid",
+      "high": "High bid {{bid}}",
+      "passed": "passed",
+      "proving": "proving {{bid}}",
+      "done": "done",
+      "thinking": "thinking",
+      "noMembers": "nobody yet"
+    },
     "timer": "Time left",
     "secondsLeft": "{{n}} seconds left",
-    "score": "{{count}} points",
+    "noLimit": "No time limit",
     "source": "Source: {{source}}",
-    "asOf": "As of {{date}}",
+    "asOf": "As of: {{date}}",
     "join": {
       "title": "Join the game",
       "code": "Room code {{code}}",
       "qr": "QR code to join"
     },
-    "lobbyLead": "The game starts shortly.",
-    "prep": "The next round is being prepared",
-    "thinkingDone": "Thinking time is over",
-    "attempt": {
-      "pending": "{{name}} answered – being checked",
-      "correct": "{{name}}: correct",
-      "wrong": "{{name}}: wrong",
-      "duplicate": "{{name}}: already named",
-      "pass": "{{name}} passes",
-      "timeout": "{{name}}: time's up"
+    "lobby": {
+      "lead": "The game starts soon.",
+      "waiting": "Waiting for players …",
+      "playerCount_one": "{{count}} player in the room",
+      "playerCount_other": "{{count}} players in the room",
+      "unassigned": "No team",
+      "ready": "ready"
     },
-    "reason": {
-      "all_found": "All answers found",
-      "all_failed": "Nobody knows another answer",
-      "attempt_limit": "No attempts left",
-      "host": "Round over"
+    "prep": {
+      "title": "Starting soon",
+      "lead": "The host is preparing the next question."
+    },
+    "intro": {
+      "count": "<num>{{count}}</num> answers wanted",
+      "countHidden": "The number of answers stays secret"
+    },
+    "thinking": {
+      "title": "Thinking time",
+      "doneCount": "{{done}} of {{total}} teams done",
+      "doneCountSolo": "{{done}} of {{total}} players done"
+    },
+    "bidding": {
+      "high": "High bid",
+      "noBid": "No bid yet",
+      "opening": "Opening from {{min}}",
+      "next": "Next bid from {{min}}",
+      "max": "at most {{max}}",
+      "turn": "{{name}} to bid",
+      "hostPicks": "The host picks who opens",
+      "closing": "Bidding closed",
+      "ladder": "Bid history",
+      "pass": "Pass",
+      "timeout": "Time ran out",
+      "empty": "Bids appear here."
+    },
+    "proof": {
+      "ring": "{{correct}} of {{target}} correct",
+      "of": "of {{target}}",
+      "remaining": "{{count}} to go",
+      "reached": "Bid reached",
+      "strikes": "{{count}} of {{max}} strikes",
+      "strikesLabel": "Strikes",
+      "verdict": {
+        "correct": "Correct",
+        "wrong": "Wrong",
+        "duplicate": "Already named"
+      }
+    },
+    "outcome": {
+      "success": "Made it",
+      "failure": "Failed",
+      "line": "{{name}}: {{correct}} of {{bid}}",
+      "strikes_one": "{{count}} strike",
+      "strikes_other": "{{count}} strikes",
+      "reason": {
+        "target": "Bid reached",
+        "strikes": "Too many strikes",
+        "timeout": "Time ran out",
+        "host": "Ended by the host"
+      },
+      "points": "Points this round",
+      "none": "No points this round"
     },
     "standings": "Standings",
     "final": "Final standings",
+    "rank": "Place {{rank}}",
     "winner": "{{name}} wins",
-    "winners": "Tie at the top",
+    "winners": "Shared win",
     "paused": "Paused",
     "aborted": "The game was aborted.",
     "sound": {
       "enable": "Enable sound",
       "disable": "Sound off"
-    },
-    "score_one": "{{count}} point"
+    }
   }
 }
