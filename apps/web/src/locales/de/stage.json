@@ -28,7 +28,8 @@
       "noMembers": "noch niemand"
     },
     "timer": "Verbleibende Zeit",
-    "secondsLeft": "Noch {{n}} Sekunden",
+    "secondsLeft_one": "Noch {{count}} Sekunde",
+    "secondsLeft_other": "Noch {{count}} Sekunden",
     "noLimit": "Ohne Zeitlimit",
     "source": "Quelle: {{source}}",
     "asOf": "Stand: {{date}}",

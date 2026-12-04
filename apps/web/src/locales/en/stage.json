@@ -28,7 +28,8 @@
       "noMembers": "nobody yet"
     },
     "timer": "Time left",
-    "secondsLeft": "{{n}} seconds left",
+    "secondsLeft_one": "{{count}} second left",
+    "secondsLeft_other": "{{count}} seconds left",
     "noLimit": "No time limit",
     "source": "Source: {{source}}",
     "asOf": "As of: {{date}}",

@@ -156,7 +156,7 @@ export function StageClock({ view, className }: { view: PublicView; className?: 
       timer={view.timer}
       serverOffsetMs={serverOffsetMs}
       label={t('stage.timer')}
-      announce={(n) => t('stage.secondsLeft', { n })}
+      announce={(n) => t('stage.secondsLeft', { count: n })}
       className={className}
     />
   );

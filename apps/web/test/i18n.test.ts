@@ -1,3 +1,4 @@
+import i18next from 'i18next';
 import { describe, expect, test } from 'vitest';
 import { ERROR_CODES } from '@bidrix/shared';
 import { CLIENT_ERROR_CODES } from '../src/lib/errors.ts';
@@ -68,6 +69,17 @@ describe('locales', () => {
     const b = flatten(en);
     const vars = (s: unknown) => [...String(s).matchAll(/\{\{(\w+)\}\}/gu)].map((m) => m[1]).sort();
     for (const [k, v] of a) expect(vars(b.get(k)), k).toEqual(vars(v));
+  });
+
+  test('remaining-seconds announcements are pluralised in host and stage', async () => {
+    const t = i18next.createInstance();
+    await t.init({ resources: { de: { translation: de }, en: { translation: en } }, lng: 'de' });
+    for (const key of ['control.secondsLeft', 'stage.secondsLeft']) {
+      expect(t.t(key, { lng: 'de', count: 1 }), key).toBe('Noch 1 Sekunde');
+      expect(t.t(key, { lng: 'de', count: 5 }), key).toBe('Noch 5 Sekunden');
+      expect(t.t(key, { lng: 'en', count: 1 }), key).toBe('1 second left');
+      expect(t.t(key, { lng: 'en', count: 5 }), key).toBe('5 seconds left');
+    }
   });
 
   test('every shared and client error code has a text in both languages', () => {
