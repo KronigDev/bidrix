@@ -1,13 +1,14 @@
-import { CLIENT_EVENTS, SERVER_EVENTS } from '@bidrix/shared';
+import { CLIENT_EVENTS, SERVER_EVENTS, type GameConfig } from '@bidrix/shared';
 import type { HostView } from '@bidrix/game-engine';
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
-import { availableActions } from '../src/features/host/actions.ts';
+import { availableActions, judgeCandidate } from '../src/features/host/actions.ts';
+import { searchAnswers } from '../src/features/host/solutionSearch.ts';
 import { i18n } from '../src/lib/i18n.ts';
 import { SHORTCUTS } from '../src/lib/shortcuts.ts';
 import { FakeSocket } from './fake-socket.ts';
-import { hostView, TO, type Step } from './game-fixtures.ts';
+import { guest, hostView, Q_FARBEN, T1, T2, TEAMS, type Step } from './game-fixtures.ts';
 import { INSTANCE, renderApp, stubFetch } from './render.tsx';
 
 const ME = { user: { id: 'u1', username: 'anna', role: 'moderator', mustChangePassword: false } };
@@ -27,21 +28,34 @@ const ROOM = {
   createdAt: '2026-12-03T20:00:00.000Z',
 };
 
-const TURN: Step[] = [
-  ...TO.thinking,
-  { type: 'thinking.end' },
-  { type: 'turns.open' },
-  { type: 'turn.start', playerId: 'p1' },
+const PLAYERS = ['Anna', 'Ben'];
+/** Zwei Teams (Anna → Team 1, Ben + Gast Opa Kurt → Team 2), Spiel bis zur Überlegungszeit. */
+const SETUP: Step[] = [
+  ...TEAMS,
+  guest('g1', 'Opa Kurt'),
+  { type: 'team.assign', playerId: 'p1', teamId: T1 },
+  { type: 'team.assign', playerId: 'p2', teamId: T2 },
+  { type: 'team.assign', playerId: 'g1', teamId: T2 },
 ];
-const SUBMITTED: Step[] = [...TURN, [{ type: 'answer.submit', text: 'Rot', noteItemId: null }, 'p1']];
+const THINKING: Step[] = [
+  ...SETUP,
+  { type: 'game.start' },
+  { type: 'round.intro' },
+  { type: 'thinking.start' },
+];
+/** Bietphase: Team 1 eröffnet (Rotation, Runde 1). */
+const BIDDING: Step[] = [...THINKING, { type: 'thinking.end' }];
+const BID3: Step[] = [...BIDDING, { type: 'bid.place', sideId: T1, amount: 3 }];
+/** Beweis: Team 1 hat 3 geboten, Team 2 passt. */
+const PROVING: Step[] = [...BID3, { type: 'bid.pass', sideId: T2 }];
+const submit = (text: string): Step => [{ type: 'proof.submit', text }, 'p1'];
 
-const ids = (v: HostView) => availableActions(v).map((a) => a.id);
-const primary = (v: HostView) => availableActions(v).filter((a) => a.primary);
+const view = (steps: Step[], config: Partial<GameConfig> = {}) => hostView(PLAYERS, steps, config);
 
-async function openControl(view: HostView) {
+async function openControl(v: HostView, events: unknown[] = []) {
   const sock = new FakeSocket();
   sock.reply = (event) =>
-    event === CLIENT_EVENTS.command ? { ok: true, version: view.version + 1 } : undefined;
+    event === CLIENT_EVENTS.command ? { ok: true, version: v.version + 1 } : undefined;
   stubFetch({
     'GET /api/instance': [200, INSTANCE],
     'GET /api/auth/me': [200, ME],
@@ -51,163 +65,335 @@ async function openControl(view: HostView) {
   await screen.findByRole('heading', { name: 'Spieleabend' });
   act(() => {
     sock.fire('connect');
-    sock.fire(SERVER_EVENTS.state, { view, serverNow: 1_000_000 });
+    sock.fire(SERVER_EVENTS.state, { view: v, serverNow: 1_000_000, events });
   });
   await screen.findByRole('region', { name: 'Aktionen' });
   const commands = () =>
     sock.sentOf(CLIENT_EVENTS.command).map((a) => (a[0] as { command: Record<string, unknown> }).command);
-  return { sock, commands };
+  const push = (next: HostView, evs: unknown[] = []) => {
+    act(() => {
+      sock.fire(SERVER_EVENTS.state, { view: next, serverNow: 1_000_000, events: evs });
+    });
+  };
+  return { sock, commands, push };
 }
 
-describe('live control desk', () => {
-  test('available actions follow the phase', () => {
-    expect(primary(hostView(['Anna', 'Ben'])).map((a) => a.id)).toEqual(['game.start']);
-    const thinking = hostView(['Anna', 'Ben'], TO.thinking);
-    expect(primary(thinking).map((a) => a.id)).toEqual(['thinking.end']);
-    expect(ids(thinking)).toEqual(expect.arrayContaining(['timer.pause', 'timer.plus', 'timer.minus']));
-    const submitted = hostView(['Anna', 'Ben'], SUBMITTED);
-    expect(ids(submitted)).toEqual(
-      expect.arrayContaining(['judge.correct', 'judge.wrong', 'judge.duplicate']),
-    );
-    expect(primary(submitted).map((a) => a.id)).toEqual(['judge.correct']);
-    expect(availableActions(submitted).find((a) => a.id === 'judge.correct')?.command).toMatchObject({
-      type: 'answer.judge',
-      verdict: 'correct',
-      answerId: 'a1',
-    });
-    for (const steps of [TO.roundPrep, TO.thinking, TURN, SUBMITTED])
-      expect(primary(hostView(['Anna', 'Ben'], steps))).toHaveLength(1);
-  });
+const strip = (c: Record<string, unknown>) => {
+  const { expectedVersion: _v, ...rest } = c;
+  return rest;
+};
 
-  test('duplicate names the revealed answer and is disabled without one', () => {
-    const dup = (v: HostView) => availableActions(v).find((a) => a.id === 'judge.duplicate');
-    // „Rot“ ist noch nicht aufgedeckt: Duplikat ergibt keinen Sinn.
-    expect(dup(hostView(['Anna', 'Ben'], SUBMITTED))?.disabled).toBe(true);
-    const again = hostView(
-      ['Anna', 'Ben'],
-      [
-        ...SUBMITTED,
-        { type: 'answer.judge', verdict: 'correct', answerId: 'a1' },
-        [{ type: 'answer.submit', text: 'rot', noteItemId: null }, 'p1'],
-      ],
-    );
-    expect(dup(again)?.disabled).toBeFalsy();
-    expect(dup(again)?.command).toEqual({ type: 'answer.judge', verdict: 'duplicate', answerId: 'a1' });
-    const typo = hostView(
-      ['Anna', 'Ben'],
-      [
-        ...SUBMITTED,
-        { type: 'answer.judge', verdict: 'correct', answerId: 'a6' },
-        [{ type: 'answer.submit', text: 'Violet', noteItemId: null }, 'p1'],
-      ],
-    );
-    // Tippfehler: kein exakter Treffer, aber ein aufgedeckter Vorschlag.
-    expect(dup(typo)?.command).toMatchObject({ verdict: 'duplicate', answerId: 'a6' });
-  });
-
-  test('enter confirms the suggested match once even on double press', async () => {
+describe('bidding desk', () => {
+  test('digits + Enter record a bid for the side at turn; the typed value replaces the prefill', async () => {
     const user = userEvent.setup();
-    const { commands } = await openControl(hostView(['Anna', 'Ben'], SUBMITTED));
-    await user.keyboard('{Enter}{Enter}');
+    const { commands } = await openControl(view(BIDDING, { maxBid: 'unlimited' }));
+    const field = screen.getByLabelText('Gebot für Team 1');
+    expect((field as HTMLInputElement).value).toBe('1');
+    await user.keyboard('4');
+    expect(document.activeElement).toBe(field);
+    await user.keyboard('2{Enter}');
     await waitFor(() => {
-      expect(commands().filter((c) => c.type === 'answer.judge')).toHaveLength(1);
+      expect(commands().map(strip)).toContainEqual({ type: 'bid.place', sideId: T1, amount: 42 });
     });
-    await new Promise((r) => setTimeout(r, 30));
+  });
+
+  test('Enter in the bid field records the prefilled minimum for the next side', async () => {
+    const user = userEvent.setup();
+    const { commands } = await openControl(view(BID3));
+    const field = screen.getByLabelText('Gebot für Team 2');
+    expect((field as HTMLInputElement).value).toBe('4');
+    await user.click(field);
     await user.keyboard('{Enter}');
-    expect(commands().filter((c) => c.type === 'answer.judge')).toEqual([
-      expect.objectContaining({ verdict: 'correct', answerId: 'a1' }),
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'bid.place', sideId: T2, amount: 4 });
+    });
+  });
+
+  test('P passes for the side at turn, but not for the opener', async () => {
+    const user = userEvent.setup();
+    const opening = await openControl(view(BIDDING));
+    expect(screen.getByRole('button', { name: /Passen/u }).hasAttribute('disabled')).toBe(true);
+    await user.keyboard('p');
+    expect(opening.commands().some((c) => c.type === 'bid.pass')).toBe(false);
+    opening.push(view(BID3));
+    await user.keyboard('p');
+    await waitFor(() => {
+      expect(opening.commands().map(strip)).toContainEqual({ type: 'bid.pass', sideId: T2 });
+    });
+  });
+
+  test('the ladder labels timeout passes and host passes differently', async () => {
+    // Drei Teams: Team 1 bietet 3, Team 2 passt, Team 3 ist am Zug – die Bietphase läuft weiter.
+    const three = view(
+      [
+        ...SETUP,
+        { type: 'team.create', team: { id: 'T3', name: 'Team 3', color: 'lime' } },
+        { type: 'game.start' },
+        { type: 'round.intro' },
+        { type: 'thinking.start' },
+        { type: 'thinking.end' },
+        { type: 'bid.place', sideId: T1, amount: 3 },
+        { type: 'bid.pass', sideId: T2 },
+      ],
+      { bidSeconds: 30 },
+    );
+    expect(three.phase).toBe('bidding');
+    const at = three.round?.bidding?.history.at(-1)?.at ?? 0;
+    // Gleiche Zeitmarke und Seite wie der Pass von Team 2, Ereignis mit `timeout` → Zeitablauf.
+    await openControl(three, [
+      { type: 'bid.passed', audience: 'public', at, data: { sideId: T2, amount: null, timeout: true } },
     ]);
-  });
-
-  test('a second enter while the verdict is in flight sends no second judge, even after a version bump', async () => {
-    const user = userEvent.setup();
-    const view = hostView(['Anna', 'Ben'], SUBMITTED);
-    const { sock, commands } = await openControl(view);
-    // Urteil bleibt unbeantwortet, bis der Test es freigibt.
-    const pending: ((ack: unknown) => void)[] = [];
-    sock.reply = (event, payload) => {
-      if (event !== CLIENT_EVENTS.command) return undefined;
-      const { command } = payload as { command: { type: string } };
-      return command.type === 'answer.judge' ? undefined : { ok: true, version: view.version + 1 };
-    };
-    const judges = () => commands().filter((c) => c.type === 'answer.judge');
-    await user.keyboard('{Enter}');
-    expect(judges()).toHaveLength(1);
-    const first = sock.sent.filter((s) => s.event === CLIENT_EVENTS.command).at(-1);
-    pending.push(first?.args.at(-1) as (ack: unknown) => void);
-    // Anderer Zustand (z. B. Anwesenheit/Timer) hebt die Version, der Versuch ist weiter offen.
-    act(() => {
-      sock.fire(SERVER_EVENTS.state, { view: { ...view, version: view.version + 1 }, serverNow: 1_000_000 });
-    });
-    await user.keyboard('{Enter}');
-    // Bestätigung kommt vor dem neuen Zustand an; danach noch einmal Enter.
-    await act(async () => {
-      pending[0]?.({ ok: true, version: view.version + 2 });
-      await Promise.resolve();
-    });
-    await user.keyboard('{Enter}');
-    await new Promise((r) => setTimeout(r, 30));
-    expect(judges()).toHaveLength(1);
-  });
-
-  test('selected revealed rows get a frame and focus ring that contrast with the board', async () => {
-    const user = userEvent.setup();
-    const view = hostView(
-      ['Anna', 'Ben'],
-      [...SUBMITTED, { type: 'answer.judge', verdict: 'correct', answerId: 'a1' }, { type: 'round.end' }],
-    );
-    await openControl(view);
-    const revealed = screen.getByRole('button', { name: /^Rot/u });
-    const open = screen.getByRole('button', { name: /^Orange/u });
-    await user.click(revealed);
-    await user.click(open);
-    await user.click(revealed);
-    const row = revealed.closest('li');
-    expect(row?.className).toContain('bg-board');
-    // Außen: Textfarbe statt Fokusblau (Blau auf Blau wäre unsichtbar); innen: Fokusring in board-ink.
-    expect(row?.className).toContain('outline-ink');
-    expect(row?.className).not.toContain('outline-focus');
-    expect(revealed.className).toContain('[--lx-focus:var(--lx-board-ink)]');
-    await user.click(open);
-    expect(open.closest('li')?.className).toContain('outline-focus');
-    expect(open.className).not.toContain('--lx-focus');
-  });
-
-  test('after undo the same attempt can be judged again', async () => {
-    const user = userEvent.setup();
-    const view = hostView(['Anna', 'Ben'], SUBMITTED);
-    const { sock, commands } = await openControl(view);
-    await user.keyboard('{Enter}');
-    await waitFor(() => {
-      expect(commands().filter((c) => c.type === 'answer.judge')).toHaveLength(1);
-    });
-    // Undo stellt denselben Versuch mit neuer Version wieder her.
-    act(() => {
-      sock.fire(SERVER_EVENTS.state, { view: { ...view, version: view.version + 2 }, serverNow: 1_000_000 });
-    });
-    await new Promise((r) => setTimeout(r, 30));
-    await user.keyboard('f');
-    await waitFor(() => {
-      expect(commands().filter((c) => c.type === 'answer.judge')).toHaveLength(2);
-    });
-  });
-
-  test('space is only captured when it toggles the timer, otherwise the page scrolls', async () => {
-    const { commands } = await openControl(hostView(['Anna', 'Ben'], TO.roundPrep));
-    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true);
+    const ladder = screen.getByRole('list', { name: 'Gebotsleiter' });
+    expect(within(ladder).getByText('Zeit abgelaufen')).toBeTruthy();
+    expect(within(ladder).queryByText('Regie: Pass')).toBeNull();
     cleanup();
-    const live = await openControl(hostView(['Anna', 'Ben'], TO.thinking));
-    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(false);
-    await waitFor(() => {
-      expect(live.commands().map((c) => c.type)).toContain('timer.pause');
-    });
-    expect(commands()).toEqual([]);
+    await openControl(three);
+    const plain = screen.getByRole('list', { name: 'Gebotsleiter' });
+    expect(within(plain).getByText('Regie: Pass')).toBeTruthy();
+    expect(within(plain).queryByText('Zeit abgelaufen')).toBeNull();
   });
 
-  test('space does not toggle timer while typing in the manual answer field', async () => {
+  test('award dialog awards any side of the round an amount up to the maximum', async () => {
     const user = userEvent.setup();
-    const { commands } = await openControl(hostView(['Anna', 'Ben'], TURN));
-    const field = screen.getByLabelText('Antwort erfassen');
+    const { commands } = await openControl(view(BIDDING));
+    await user.click(screen.getByRole('button', { name: 'Zuschlag …' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('radio', { name: 'Team 2' }));
+    const amount = within(dialog).getByLabelText('Gebot');
+    await user.clear(amount);
+    await user.type(amount, '7');
+    await user.click(within(dialog).getByRole('button', { name: 'Zuschlag erteilen' }));
+    expect(within(dialog).getByText(/höchstens 6/u)).toBeTruthy();
+    await user.clear(amount);
+    await user.type(amount, '5');
+    await user.click(within(dialog).getByRole('button', { name: 'Zuschlag erteilen' }));
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'bid.award', sideId: T2, amount: 5 });
+    });
+  });
+
+  test('closing the bidding needs a high bid', async () => {
+    const user = userEvent.setup();
+    const first = await openControl(view(BIDDING));
+    expect(screen.getByRole('button', { name: 'Bieten beenden' }).hasAttribute('disabled')).toBe(true);
+    first.push(view(BID3));
+    await user.click(screen.getByRole('button', { name: 'Bieten beenden' }));
+    await waitFor(() => {
+      expect(first.commands().map(strip)).toContainEqual({ type: 'bidding.close' });
+    });
+  });
+
+  test('host chooses the opener when the rule says so', async () => {
+    const user = userEvent.setup();
+    const { commands } = await openControl(view(BIDDING, { openerRule: 'host' }));
+    expect(screen.queryByLabelText(/Gebot für/u)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Team 2 eröffnet' }));
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'bidding.setOpener', sideId: T2 });
+    });
+  });
+});
+
+describe('proof desk', () => {
+  test('R judges the selected attempt with its preselected match', async () => {
+    const user = userEvent.setup();
+    const v = view([...PROVING, submit('rot'), submit('Blaau')]);
+    const [rot, blau] = v.round?.proving?.attempts ?? [];
+    const { commands } = await openControl(v);
+    const inbox = screen.getByRole('listbox', { name: 'Eingang' });
+    expect(within(inbox).getAllByRole('option')).toHaveLength(2);
+    await user.keyboard('r');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({
+        type: 'proof.judge',
+        attemptId: rot?.id,
+        verdict: 'correct',
+        answerId: 'a1',
+      });
+    });
+    // Pfeil nach unten wählt den zweiten Versuch; der beste Vorschlag (Blau) ist vorausgewählt.
+    await user.keyboard('{ArrowDown}r');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({
+        type: 'proof.judge',
+        attemptId: blau?.id,
+        verdict: 'correct',
+        answerId: 'a5',
+      });
+    });
+  });
+
+  test('F judges wrong, D duplicate on a revealed match; a double press sends once', async () => {
+    const user = userEvent.setup();
+    const v = view([
+      ...PROVING,
+      { type: 'proof.record', text: 'rot', answerId: 'a1' },
+      submit('Rot'),
+      submit('Pizza'),
+    ]);
+    const [, again, pizza] = v.round?.proving?.attempts ?? [];
+    const { commands } = await openControl(v);
+    await user.keyboard('dd');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(commands().filter((c) => c.type === 'proof.judge')).toEqual([
+      expect.objectContaining({ attemptId: again?.id, verdict: 'duplicate', answerId: 'a1' }),
+    ]);
+    await user.keyboard('{ArrowDown}f');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({
+        type: 'proof.judge',
+        attemptId: pizza?.id,
+        verdict: 'wrong',
+      });
+    });
+  });
+
+  test('R without a candidate opens the solution search for that attempt', async () => {
+    const user = userEvent.setup();
+    const v = view([...PROVING, submit('Banane')]);
+    const id = v.round?.proving?.attempts[0]?.id;
+    const { commands } = await openControl(v);
+    await user.keyboard('r');
+    const search = screen.getByRole('combobox', { name: /Lösung für „Banane“/u });
+    expect(document.activeElement).toBe(search);
+    expect(commands().some((c) => c.type === 'proof.judge')).toBe(false);
+    await user.keyboard('viol{Enter}');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({
+        type: 'proof.judge',
+        attemptId: id,
+        verdict: 'correct',
+        answerId: 'a6',
+      });
+    });
+  });
+
+  test('free-text capture: Enter takes the top match, Shift+Enter records as wrong', async () => {
+    const user = userEvent.setup();
+    const v = view(PROVING);
+    const { commands, push } = await openControl(v);
+    const field = screen.getByRole('combobox', { name: 'Begriff erfassen' });
+    await user.click(field);
+    await user.keyboard('gel');
+    expect(
+      within(screen.getByRole('listbox', { name: 'Treffer' })).getAllByRole('option')[0]?.textContent,
+    ).toMatch(/Gelb/u);
+    await user.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'proof.record', text: 'gel', answerId: 'a3' });
+    });
+    await user.keyboard('Pizza{Shift>}{Enter}{/Shift}');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'proof.record', text: 'Pizza' });
+    });
+    // Der erfasste Begriff kommt mit dem nächsten Zustand; er wird sofort als falsch gewertet.
+    const recorded = hostView(PLAYERS, [...PROVING, { type: 'proof.record', text: 'Pizza' }]);
+    const attempt = recorded.round?.proving?.attempts.at(-1);
+    push({ ...recorded, version: v.version + 1 });
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({
+        type: 'proof.judge',
+        attemptId: attempt?.id,
+        verdict: 'wrong',
+      });
+    });
+  });
+
+  test('strikes can be adjusted and the proof ended with a chosen result', async () => {
+    const user = userEvent.setup();
+    const { commands } = await openControl(view(PROVING));
+    expect(screen.getByText('3 Kreuze bis zum Scheitern')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Kreuz entfernen' }).hasAttribute('disabled')).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Kreuz hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Beweis beenden …' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Gescheitert' }));
+    await waitFor(() => {
+      const sent = commands().map(strip);
+      expect(sent).toContainEqual({ type: 'proof.strike', delta: 1 });
+      expect(sent).toContainEqual({ type: 'proof.end', result: 'failure' });
+    });
+  });
+
+  test('solution search ranks exact, prefix and alias hits and keeps revealed answers last', () => {
+    const answers = Q_FARBEN.answers.map((a) => (a.id === 'a5' ? { ...a, aliases: ['Azur'] } : a));
+    expect(searchAnswers('gruen', answers, new Set())[0]?.answerId).toBe('a4');
+    expect(searchAnswers('Or', answers, new Set())[0]?.answerId).toBe('a2');
+    expect(searchAnswers('azur', answers, new Set())[0]?.answerId).toBe('a5');
+    const withRevealed = searchAnswers('r', answers, new Set(['a1']));
+    expect(withRevealed.at(-1)?.answerId).toBe('a1');
+    expect(searchAnswers('', answers, new Set())).toEqual([]);
+  });
+
+  test('judge candidate: exact unrevealed first, then best unrevealed suggestion', () => {
+    const v = view([...PROVING, submit('rot'), submit('Blaau'), submit('Banane')]);
+    const [a, b, c] = v.round?.proving?.attempts ?? [];
+    expect(judgeCandidate(v, a?.id ?? '')).toEqual({ answerId: 'a1', revealed: false });
+    expect(judgeCandidate(v, b?.id ?? '')).toEqual({ answerId: 'a5', revealed: false });
+    expect(judgeCandidate(v, c?.id ?? '')).toBeNull();
+  });
+});
+
+describe('control desk', () => {
+  test('undo button shows the last undoable action; Z undoes', async () => {
+    const user = userEvent.setup();
+    const { commands } = await openControl(view(BID3));
+    const undo = screen.getByRole('button', { name: /Rückgängig: Gebot 3 \(Team 1\)/u });
+    expect(undo.hasAttribute('disabled')).toBe(false);
+    await user.keyboard('z');
+    await waitFor(() => {
+      expect(commands().map(strip)).toContainEqual({ type: 'undo' });
+    });
+  });
+
+  test('undo is disabled when nothing is undoable', async () => {
+    const user = userEvent.setup();
+    const { commands } = await openControl(view([...SETUP, { type: 'game.start' }]));
+    expect(screen.getByRole('button', { name: /^Rückgängig/u }).hasAttribute('disabled')).toBe(true);
+    await user.keyboard('z');
+    expect(commands().some((c) => c.type === 'undo')).toBe(false);
+  });
+
+  test('after a proof timeout the undo hint says the last verdict is reverted too', async () => {
+    const v = view([
+      ...PROVING,
+      { type: 'proof.strike', delta: 1 },
+      { type: 'proof.end', result: 'failure' },
+    ]);
+    const r = v.round;
+    if (!r?.outcome) throw new Error('kein Ausgang');
+    const timedOut: HostView = {
+      ...v,
+      lastUndoable: 'proof.strike',
+      round: { ...r, outcome: { ...r.outcome, reason: 'timeout' } },
+    };
+    await openControl(timedOut);
+    expect(screen.getByText(/nimmt auch das letzte Urteil zurück/u)).toBeTruthy();
+  });
+
+  test('pause freezes the timer display', async () => {
+    const v = view(THINKING);
+    const t = v.timer;
+    if (!t) throw new Error('kein Timer');
+    const running: HostView = { ...v, timer: { ...t, deadlineAt: Date.now() + 90_000, running: true } };
+    const { push } = await openControl(running);
+    const timer = () => screen.getByRole('timer', { name: 'Restzeit' }).textContent;
+    expect(timer()).toMatch(/^1:(30|29)$/u);
+    const paused = view([...THINKING, { type: 'game.pause' }]);
+    push({
+      ...paused,
+      timer: { ...t, running: false, deadlineAt: null, remainingMs: 42_000 },
+    });
+    expect(timer()).toBe('0:42');
+    expect(screen.getByText('Pausiert', { selector: '[data-timer-state]' })).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 1100));
+    expect(timer()).toBe('0:42');
+  });
+
+  test('space toggles the timer but not while typing in a field', async () => {
+    const user = userEvent.setup();
+    const { commands } = await openControl(view(PROVING, { proofSeconds: 120 }));
+    const field = screen.getByRole('combobox', { name: 'Begriff erfassen' });
     await user.click(field);
     await user.keyboard('a b');
     expect((field as HTMLInputElement).value).toBe('a b');
@@ -219,48 +405,68 @@ describe('live control desk', () => {
     });
   });
 
-  test('score adjust requires reason and confirmation', async () => {
+  test('sides column shows members, guests, scores and turn markers', async () => {
+    await openControl(view(BID3));
+    const sides = screen.getByRole('region', { name: 'Seiten' });
+    const t1 = within(sides).getByRole('listitem', { name: /Team 1/u });
+    const t2 = within(sides).getByRole('listitem', { name: /Team 2/u });
+    expect(within(t1).getByText('Anna')).toBeTruthy();
+    expect(within(t1).getByText('Höchstgebot')).toBeTruthy();
+    expect(within(t2).getByText('am Zug')).toBeTruthy();
+    expect(within(t2).getByText('Opa Kurt')).toBeTruthy();
+    expect(within(t2).getByText('Gast')).toBeTruthy();
+  });
+
+  test('score adjust: side, delta within ±1000, reason required, then confirm', async () => {
     const user = userEvent.setup();
-    const { commands } = await openControl(hostView(['Anna', 'Ben'], TO.thinking));
-    const row = screen.getByRole('listitem', { name: /Anna/u });
-    await user.click(within(row).getByRole('button', { name: 'Punkte korrigieren' }));
+    const { commands } = await openControl(view(THINKING));
+    const sides = screen.getByRole('region', { name: 'Seiten' });
+    const row = within(sides).getByRole('listitem', { name: /Team 1/u });
+    await user.click(within(row).getByRole('button', { name: 'Punkte korrigieren: Team 1' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText('Punkte'), '3');
+    expect(within(dialog).getByRole<HTMLInputElement>('radio', { name: 'Team 1' }).checked).toBe(true);
+    await user.type(within(dialog).getByLabelText('Punkte'), '1001');
     await user.click(within(dialog).getByRole('button', { name: 'Weiter' }));
+    expect(within(dialog).getByText(/zwischen −1000 und \+1000/u)).toBeTruthy();
     expect(within(dialog).getByText('Bitte einen Grund angeben.')).toBeTruthy();
+    await user.clear(within(dialog).getByLabelText('Punkte'));
+    await user.type(within(dialog).getByLabelText('Punkte'), '-3');
+    await user.click(within(dialog).getByRole('radio', { name: 'Team 2' }));
     await user.type(within(dialog).getByLabelText('Grund'), 'Schiedsrichterentscheid');
     await user.click(within(dialog).getByRole('button', { name: 'Weiter' }));
     expect(commands().some((c) => c.type === 'score.adjust')).toBe(false);
-    expect(within(dialog).getByText('Anna: +3 Punkte')).toBeTruthy();
+    expect(within(dialog).getByText('Team 2: −3 Punkte')).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Bestätigen' }));
     await waitFor(() => {
-      expect(commands()).toContainEqual(
-        expect.objectContaining({
-          type: 'score.adjust',
-          playerId: 'p1',
-          delta: 3,
-          reason: 'Schiedsrichterentscheid',
-        }),
-      );
+      expect(commands().map(strip)).toContainEqual({
+        type: 'score.adjust',
+        sideId: T2,
+        delta: -3,
+        reason: 'Schiedsrichterentscheid',
+      });
     });
   });
 
-  test('undo is disabled when nothing to undo', async () => {
-    const user = userEvent.setup();
-    const { commands } = await openControl(hostView(['Anna', 'Ben'], TO.roundPrep));
-    expect(
-      screen.getAllByRole('button', { name: /Rückgängig/u }).every((b) => b.hasAttribute('disabled')),
-    ).toBe(true);
-    await user.keyboard('u');
-    expect(commands().some((c) => c.type === 'undo')).toBe(false);
+  test('available actions follow the phase with one primary in flow phases', () => {
+    const primary = (v: HostView) =>
+      availableActions(v)
+        .filter((a) => a.primary)
+        .map((a) => a.id);
+    expect(primary(view([...SETUP, { type: 'game.start' }]))).toEqual(['round.intro']);
+    expect(primary(view(THINKING))).toEqual(['thinking.end']);
+    expect(primary(view(BID3))).toEqual(['bidding.close']);
+    const ids = availableActions(view(THINKING)).map((a) => a.id);
+    expect(ids).toEqual(expect.arrayContaining(['timer.pause', 'timer.plus', 'timer.minus', 'undo']));
   });
 
   test('shortcut help lists every shortcut', async () => {
     const user = userEvent.setup();
-    await openControl(hostView(['Anna', 'Ben'], TO.thinking));
+    await openControl(view(THINKING));
     await user.keyboard('?');
     const dialog = await screen.findByRole('dialog', { name: 'Tastenkürzel' });
     for (const s of SHORTCUTS) expect(within(dialog).getByText(i18n.t(s.labelKey))).toBeTruthy();
-    expect(SHORTCUTS.map((s) => s.key)).toEqual(['Enter', 'F', 'D', 'Space', 'N', 'U', 'R', '?', 'Esc']);
+    expect(SHORTCUTS.map((s) => s.key)).toEqual(
+      expect.arrayContaining(['0–9', 'Enter', 'P', 'R', 'F', 'D', 'Z', 'Space', 'N', '?', 'Esc']),
+    );
   });
 });

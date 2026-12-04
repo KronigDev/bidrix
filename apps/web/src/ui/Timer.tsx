@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { cx } from './cx.ts';
 
 export interface TimerLike {
-  kind: 'thinking' | 'answer';
+  kind: string;
   durationMs: number | null;
   deadlineAt: number | null;
   remainingMs: number | null;

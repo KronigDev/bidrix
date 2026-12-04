@@ -1,217 +1,189 @@
-import type { HostView } from '@bidrix/game-engine';
-import { Check, Eye } from 'lucide-react';
-import { useState } from 'react';
+import type { HostView, ProofAttempt } from '@bidrix/game-engine';
+import { Check, Eye, Trophy, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Command } from '../../lib/socket.ts';
-import { Button, cx, Field, Input, Kbd } from '../../ui/index.ts';
-import { currentQuestion, pendingAttempt, suggestedAnswerId } from './actions.ts';
+import { Badge, Button, cx, TeamChip } from '../../ui/index.ts';
+import { currentQuestion, isRevealed, shownPhase, sideOf } from './actions.ts';
 
 interface Props {
   view: HostView;
-  selected: string | null;
-  onSelect: (answerId: string | null) => void;
-  onAccept: (answerId: string) => void;
+  /** Beweisphase: gewählter offener Versuch – ein Klick auf eine Lösung wertet ihn damit. */
+  selected: ProofAttempt | null;
+  onPick: (answerId: string) => void;
   run: (c: Command, key?: string) => Promise<boolean>;
 }
 
-const JUDGING = new Set(['answer_submitted', 'answer_review']);
-
-function RecordForm({ run }: { run: Props['run'] }) {
+export function QuestionHead({ view }: { view: HostView }) {
   const { t } = useTranslation();
-  const [text, setText] = useState('');
+  const q = currentQuestion(view);
+  if (!q) return null;
+  const phase = shownPhase(view);
   return (
-    <form
-      className="grid gap-1.5"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const v = text.trim();
-        if (!v) return;
-        void run({ type: 'answer.record', text: v }, 'record').then((ok) => {
-          if (ok) setText('');
-        });
-      }}
-    >
-      <div className="flex items-end gap-2">
-        <Field label={t('control.record')} className="grid min-w-32 flex-1 gap-1.5">
-          <Input
-            value={text}
-            maxLength={200}
-            autoComplete="off"
-            onChange={(e) => {
-              setText(e.target.value);
-            }}
-          />
-        </Field>
-        <Button type="submit" disabled={!text.trim()}>
-          {t('control.recordSubmit')}
-        </Button>
+    <section aria-labelledby="ctl-q-h" className="grid gap-1.5">
+      <h2 id="ctl-q-h" className="sr-only">
+        {t('control.question')}
+      </h2>
+      <p className="font-display text-2xl leading-tight font-bold tracking-tight text-balance">{q.prompt}</p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-muted">
+        <span className="lx-num">{t('control.answerCount', { count: q.answers.length })}</span>
+        {q.ordered ? <span>{t('control.ordered')}</span> : null}
+        {q.hints.length ? <span>{t('control.hints', { hints: q.hints.join(' · ') })}</span> : null}
+        {phase === 'round_prep' ? <Badge tone="warning">{t('control.hiddenQuestion')}</Badge> : null}
       </div>
-      <p className="text-[0.8125rem] text-muted">{t('control.recordHint')}</p>
-    </form>
+    </section>
   );
 }
 
-export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Props) {
+/** Ausgang der Runde: Erfolg/Misserfolg, Gebot, richtige Begriffe, Kreuze, Grund und Punkte je Seite. */
+export function OutcomePanel({ view }: { view: HostView }) {
+  const { t } = useTranslation();
+  const o = view.round?.outcome;
+  if (!o) return null;
+  const side = sideOf(view, o.sideId);
+  const ok = o.result === 'success';
+  return (
+    <section
+      aria-labelledby="ctl-outcome-h"
+      className="lx-board grid gap-3 rounded-lg p-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+    >
+      <div className="grid content-start gap-1.5">
+        <h2 id="ctl-outcome-h" className="flex items-center gap-2 font-display text-2xl font-bold">
+          {ok ? (
+            <Trophy aria-hidden className="size-6" strokeWidth={1.5} />
+          ) : (
+            <X aria-hidden className="size-6" strokeWidth={2.5} />
+          )}
+          {t(ok ? 'control.outcome.success' : 'control.outcome.failure')}
+        </h2>
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          {side ? <TeamChip color={side.color} name={side.name} size="sm" /> : null}
+          <span className="lx-num">
+            {t('control.outcome.line', { correct: o.correct, bid: o.bid, strikes: o.strikes })}
+          </span>
+        </p>
+        <p className="text-xs text-muted">{t(`control.outcome.reason.${o.reason}`)}</p>
+      </div>
+      <ul aria-label={t('control.outcome.awards')} className="grid content-start gap-1 text-sm">
+        {Object.entries(o.awards)
+          .filter(([, d]) => d !== 0)
+          .map(([id, d]) => (
+            <li key={id} className="flex items-center justify-between gap-3">
+              <span>{sideOf(view, id)?.name}</span>
+              <span className="lx-num font-display text-lg font-bold">
+                {d > 0 ? `+${String(d)}` : `−${String(-d)}`}
+              </span>
+            </li>
+          ))}
+        {Object.values(o.awards).every((d) => d === 0) ? (
+          <li className="text-muted">{t('control.outcome.noPoints')}</li>
+        ) : null}
+      </ul>
+    </section>
+  );
+}
+
+/** Lösungsliste der Regie: Status je Lösung, Kandidaten des gewählten Versuchs, Aufdecken in der Auflösung. */
+export function ControlSolutions({ view, selected, onPick, run }: Props) {
   const { t } = useTranslation();
   const q = currentQuestion(view);
   const r = view.round;
   if (!q || !r) return null;
-  const phase = view.phase === 'paused' ? (view.paused?.resumePhase ?? view.phase) : view.phase;
-  const name = (id: string | null) => view.players.find((p) => p.id === id)?.name ?? '';
-  const attempt = pendingAttempt(view);
-  const suggested = suggestedAnswerId(view);
-  const fuzzy = new Map((view.pendingMatch?.suggestions ?? []).map((s) => [s.answerId, s.score]));
-  const judging = JUDGING.has(view.phase);
   const resolving = view.phase === 'round_resolution';
-  const found = r.reveals.filter((x) => x.byPlayerId !== null).length;
-
+  const proving = view.phase === 'proving' && selected !== null;
+  const match = selected ? view.pendingMatch[selected.id] : undefined;
+  const candidates = new Set([
+    ...(match?.exact ? [match.exact.answerId] : []),
+    ...(match?.suggestions.map((s) => s.answerId) ?? []),
+  ]);
+  const found = r.reveals.filter((x) => x.bySideId !== null).length;
+  const answers = q.ordered ? [...q.answers].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)) : q.answers;
   return (
-    <div className="grid content-start gap-6">
-      <section aria-labelledby="ctl-q-h" className="grid gap-2">
-        <h2 id="ctl-q-h" className="sr-only">
-          {t('control.question')}
+    <section aria-labelledby="ctl-sol-h" className="grid content-start gap-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="ctl-sol-h" className="text-sm font-semibold">
+          {t('control.solutions')}
         </h2>
-        <p className="font-display text-2xl font-bold tracking-tight text-balance">{q.prompt}</p>
-        {phase === 'round_prep' ? <p className="text-sm text-muted">{t('control.hiddenQuestion')}</p> : null}
-      </section>
-
-      {phase === 'answering' || judging ? (
-        <section
-          aria-labelledby="ctl-inbox-h"
-          className="lx-board grid gap-3 rounded-md bg-board p-4 text-board-ink"
-        >
-          <h2 id="ctl-inbox-h" className="sr-only">
-            {t('control.inbox')}
-          </h2>
-          {attempt ? (
-            <div className="grid gap-1" aria-live="polite">
-              <p className="text-sm text-board-muted">
-                {t('control.attemptBy', { name: name(attempt.playerId) })}
-              </p>
-              <p className="font-display text-3xl font-bold break-words">{attempt.text}</p>
-              <p className="text-sm">
-                {suggested ? (
-                  <span className="inline-flex items-center gap-2">
-                    <span className="text-board-muted">{t('control.suggestion')}:</span>
-                    <strong>{q.answers.find((a) => a.id === suggested)?.text}</strong>
-                    <Kbd>Enter</Kbd>
-                  </span>
-                ) : (
-                  <span className="text-board-muted">{t('control.noMatch')}</span>
-                )}
-              </p>
-            </div>
-          ) : (
-            <p className="text-sm">{t('control.waiting', { name: name(r.activePlayerId) })}</p>
-          )}
-        </section>
+        <span className="lx-num text-xs text-muted">
+          {t('control.found', { found, revealed: r.reveals.length, total: q.answers.length })}
+        </span>
+      </div>
+      {proving ? (
+        <p className="text-xs text-muted">{t('control.pickHint', { text: selected.text })}</p>
       ) : null}
-      {phase === 'answering' && view.phase !== 'paused' ? <RecordForm run={run} /> : null}
-
-      <section aria-labelledby="ctl-sol-h" className="grid gap-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 id="ctl-sol-h" className="text-sm font-semibold">
-            {t('control.solutions')}
-          </h2>
-          <span className="lx-num text-xs text-muted">
-            {t('control.found', { found, total: q.answers.length })}
-          </span>
-        </div>
-        <ol className="grid gap-1.5 sm:grid-cols-2">
-          {q.answers.map((a, i) => {
-            const reveal = r.reveals.find((x) => x.answerId === a.id);
-            const assigned = r.assignedAnswerId === a.id;
-            const isSuggested = suggested === a.id;
-            const score = fuzzy.get(a.id);
-            const status = reveal
-              ? 'revealed'
-              : assigned
-                ? 'assigned'
-                : isSuggested
-                  ? 'exact'
-                  : score !== undefined && attempt
-                    ? 'suggested'
-                    : 'open';
-            const isSelected = selected === a.id;
-            return (
-              <li
-                key={a.id}
-                className={cx(
-                  'lx-plate flex items-center gap-2 px-2.5 py-1.5',
-                  status === 'open' && 'lx-state-pending',
-                  status === 'revealed' && 'border-board bg-board text-board-ink',
-                  (status === 'exact' || status === 'assigned') && 'border-2 border-accent',
-                  // Auswahlrahmen: auf der Tafel in Textfarbe (≥ 3:1 gegen Tafel und Seite), sonst Fokusfarbe.
-                  isSelected && 'outline-2 outline-offset-1',
-                  isSelected && (status === 'revealed' ? 'outline-ink' : 'outline-focus'),
-                )}
-              >
-                <span
-                  className={cx(
-                    'lx-num w-6 shrink-0 text-right font-mono text-xs',
-                    status === 'revealed' ? 'text-board-muted' : 'text-faint',
-                  )}
-                >
-                  {a.rank ?? i + 1}
+      <ol className="grid gap-1 sm:grid-cols-2 2xl:grid-cols-3">
+        {answers.map((a, i) => {
+          const reveal = r.reveals.find((x) => x.answerId === a.id);
+          const revealed = isRevealed(view, a.id);
+          const cand = proving && candidates.has(a.id);
+          const by = reveal?.bySideId ? sideOf(view, reveal.bySideId)?.name : null;
+          const status = revealed
+            ? by
+              ? t('control.status.foundBy', { side: by })
+              : t('control.status.revealed')
+            : cand
+              ? t('control.status.candidate')
+              : t('control.status.open');
+          const body = (
+            <>
+              <span className="lx-num w-5 shrink-0 text-right font-mono text-[0.6875rem] text-faint">
+                {a.rank ?? i + 1}
+              </span>
+              <span className="grid min-w-0 flex-1 text-left">
+                <span className={cx('truncate text-sm font-semibold', !revealed && !cand && 'text-muted')}>
+                  {a.text}
                 </span>
+                <span className="truncate text-[0.6875rem] text-muted">
+                  {status}
+                  {a.aliases.length ? ` · ${a.aliases.join(', ')}` : ''}
+                </span>
+              </span>
+            </>
+          );
+          return (
+            <li
+              key={a.id}
+              className={cx(
+                'flex min-h-10 items-center gap-2 rounded-sm border px-2 py-1',
+                revealed
+                  ? 'lx-board border-transparent'
+                  : cand
+                    ? 'border-2 border-accent'
+                    : 'lx-state-pending',
+              )}
+            >
+              {proving ? (
                 <button
                   type="button"
-                  aria-pressed={isSelected}
                   onClick={() => {
-                    onSelect(isSelected ? null : a.id);
+                    onPick(a.id);
                   }}
-                  className={cx(
-                    'grid min-w-0 flex-1 rounded-sm text-left',
-                    // Fokusring liegt auf der Tafelzeile: board-ink statt Fokusfarbe.
-                    status === 'revealed' && '[--lx-focus:var(--lx-board-ink)]',
-                  )}
+                  aria-label={t(revealed ? 'control.pickDuplicate' : 'control.pickCorrect', {
+                    answer: a.text,
+                  })}
+                  className="lx-press flex min-w-0 flex-1 items-center gap-2 rounded-sm"
                 >
-                  <span className={cx('truncate font-medium', status === 'open' && 'text-muted')}>
-                    {a.text}
-                  </span>
-                  <span
-                    className={cx(
-                      'truncate text-xs',
-                      status === 'revealed' ? 'text-board-muted' : 'text-muted',
-                    )}
-                  >
-                    {status === 'revealed'
-                      ? reveal?.byPlayerId
-                        ? `${t('control.status.revealed')} · ${t('control.by', { name: name(reveal.byPlayerId) })}`
-                        : t('control.auto')
-                      : status === 'suggested'
-                        ? `${t('control.status.suggested')} · ${t('control.score', { pct: Math.round((score ?? 0) * 100) })}`
-                        : t(`control.status.${status}`)}
-                    {a.aliases.length ? ` · ${a.aliases.join(', ')}` : ''}
-                  </span>
+                  {body}
                 </button>
-                {reveal ? (
-                  <Check aria-hidden className="size-4 shrink-0 text-board-ink" strokeWidth={2} />
-                ) : judging ? (
-                  <Button
-                    size="sm"
-                    variant={isSuggested ? 'primary' : 'secondary'}
-                    onClick={() => {
-                      onAccept(a.id);
-                    }}
-                    aria-label={`${t('control.accept')}: ${a.text}`}
-                  >
-                    <Check aria-hidden className="size-4" strokeWidth={2} />
-                  </Button>
-                ) : resolving ? (
-                  <Button
-                    size="sm"
-                    icon={<Eye strokeWidth={1.5} />}
-                    onClick={() => void run({ type: 'reveal.one', answerId: a.id }, `reveal:${a.id}`)}
-                  >
-                    {t('control.reveal')}
-                  </Button>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    </div>
+              ) : (
+                <span className="flex min-w-0 flex-1 items-center gap-2">{body}</span>
+              )}
+              {revealed ? (
+                <Check aria-hidden className="size-4 shrink-0" strokeWidth={2} />
+              ) : resolving ? (
+                <Button
+                  size="sm"
+                  className="h-7 px-2"
+                  icon={<Eye strokeWidth={1.5} />}
+                  aria-label={`${t('control.reveal')}: ${a.text}`}
+                  onClick={() => void run({ type: 'reveal.one', answerId: a.id }, `reveal:${a.id}`)}
+                >
+                  {t('control.reveal')}
+                </Button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

@@ -1,57 +1,124 @@
-import type { HostView } from '@bidrix/game-engine';
+import type { HostView, ProofAttempt } from '@bidrix/game-engine';
 import { isAllowed, type Phase } from '@bidrix/shared';
 import type { Command } from '../../lib/socket.ts';
-import type { ShortcutKey } from '../../lib/shortcuts.ts';
 
 export interface ControlAction {
   id: string;
   command: Command;
   labelKey: string;
-  labelArgs?: Record<string, string>;
-  shortcut?: ShortcutKey;
+  labelArgs?: Record<string, string | number>;
+  /** Anzeige des Kürzels (Kbd). */
+  shortcut?: string;
   tone: 'primary' | 'secondary' | 'danger';
-  group: 'flow' | 'judge' | 'timer' | 'game' | 'undo';
+  group: 'flow' | 'timer' | 'game' | 'undo';
   primary?: boolean;
   confirm?: boolean;
   disabled?: boolean;
+  /** Wird im Pult der Phase (BidDesk) gezeigt, nicht in der Aktionsspalte; das Kürzel gilt trotzdem. */
+  inDesk?: boolean;
+  /** Zusatz hinter dem Label („Rückgängig: Gebot 3 (Team 1)“): eigener Übersetzungsschlüssel. */
+  detail?: { key: string; args: Record<string, string | number> };
 }
 
-const TIMER_STEP_MS = 10_000;
+export const TIMER_STEP_MS = 10_000;
+const TIMED: readonly Phase[] = ['thinking', 'bidding', 'proving'];
 
 export function currentQuestion(v: HostView) {
   return v.round ? (v.questions[v.round.questionIndex] ?? null) : null;
 }
 
-export function pendingAttempt(v: HostView) {
-  const a = v.round?.attempts.at(-1);
-  return a?.verdict === 'pending' ? a : null;
+/** Phase, in der die Runde steht – bei Pause die unterbrochene. */
+export function shownPhase(v: HostView): Phase {
+  return v.phase === 'paused' ? (v.paused?.resumePhase ?? v.phase) : v.phase;
 }
 
-/** Lösung, die Enter als richtig bestätigen würde: exakter Treffer (noch verdeckt) oder die zugeordnete. */
-export function suggestedAnswerId(v: HostView): string | null {
-  if (!pendingAttempt(v)) return null;
-  if (v.round?.assignedAnswerId) return v.round.assignedAnswerId;
-  const exact = v.pendingMatch?.exact;
-  return exact && !exact.revealed ? exact.answerId : null;
+export function sideOf(v: HostView, id: string | null | undefined) {
+  return v.sides.find((x) => x.id === id) ?? null;
 }
 
-/** Lösung für ein Duplikat: zugeordnet, exakter oder bester Vorschlag – aber nur, wenn sie schon aufgedeckt ist. */
-export function duplicateAnswerId(v: HostView): string | null {
-  if (!pendingAttempt(v)) return null;
-  const revealed = (id: string) => v.round?.reveals.some((r) => r.answerId === id) ?? false;
-  const assigned = v.round?.assignedAnswerId;
-  if (assigned) return revealed(assigned) ? assigned : null;
-  const exact = v.pendingMatch?.exact;
-  if (exact) return exact.revealed ? exact.answerId : null;
-  return v.pendingMatch?.suggestions.find((x) => x.revealed)?.answerId ?? null;
+/** Offene Versuche der Beweisphase in Einreichungsreihenfolge. */
+export function pendingAttempts(v: HostView): ProofAttempt[] {
+  return v.round?.proving?.attempts.filter((a) => a.verdict === 'pending') ?? [];
+}
+
+export function isRevealed(v: HostView, answerId: string): boolean {
+  return v.round?.reveals.some((r) => r.answerId === answerId) ?? false;
+}
+
+export interface Candidate {
+  answerId: string;
+  revealed: boolean;
+}
+
+/**
+ * Lösung, die `R` als richtig wertet: exakter Treffer (noch verdeckt), sonst der beste noch verdeckte Vorschlag.
+ * Aufgedeckt-Status kommt aus dem aktuellen Zustand (der Abgleich kann älter sein). `null` → Lösungssuche.
+ */
+export function judgeCandidate(v: HostView, attemptId: string): Candidate | null {
+  const m = v.pendingMatch[attemptId];
+  if (!m) return null;
+  if (m.exact && !isRevealed(v, m.exact.answerId)) return { answerId: m.exact.answerId, revealed: false };
+  const s = m.suggestions.find((x) => !isRevealed(v, x.answerId));
+  return s ? { answerId: s.answerId, revealed: false } : null;
+}
+
+/** Lösung für „schon genannt“: exakter oder vorgeschlagener Treffer, der bereits aufgedeckt ist. */
+export function duplicateCandidate(v: HostView, attemptId: string): Candidate | null {
+  const m = v.pendingMatch[attemptId];
+  if (!m) return null;
+  if (m.exact && isRevealed(v, m.exact.answerId)) return { answerId: m.exact.answerId, revealed: true };
+  const s = m.suggestions.find((x) => isRevealed(v, x.answerId));
+  return s ? { answerId: s.answerId, revealed: true } : null;
 }
 
 const allowed = (type: string, phase: Phase) => isAllowed(type, phase, 'host');
 
-/** Reine Ableitung der Regie-Aktionen aus Phase und Übergangstabelle; genau eine Primäraktion je laufender Phase. */
+/** Beschriftung der zuletzt rückgängig machbaren Aktion (aus Stapel und Zustand abgeleitet). */
+export function undoLabel(v: HostView): { key: string; args: Record<string, string | number> } | null {
+  const type = v.lastUndoable;
+  if (!type) return null;
+  const sideName = (id: string | null | undefined) => sideOf(v, id)?.name ?? '';
+  const b = v.round?.bidding;
+  const lastBid = b?.history.filter((h) => h.amount !== null).at(-1);
+  const lastPass = b?.history.filter((h) => h.amount === null && h.source === 'host').at(-1);
+  const p = v.round?.proving;
+  const judged = p?.attempts.find((a) => a.id === p.lastJudgedAttemptId);
+  switch (type) {
+    case 'bid.place':
+      if (lastBid?.amount != null)
+        return {
+          key: 'control.undoOf.bid',
+          args: { amount: lastBid.amount, side: sideName(lastBid.sideId) },
+        };
+      break;
+    case 'bid.pass':
+      if (lastPass) return { key: 'control.undoOf.pass', args: { side: sideName(lastPass.sideId) } };
+      break;
+    case 'bid.award':
+      if (b?.highBid != null)
+        return { key: 'control.undoOf.award', args: { amount: b.highBid, side: sideName(b.highSideId) } };
+      break;
+    case 'proof.judge':
+    case 'proof.record':
+      if (judged && type === 'proof.judge')
+        return { key: `control.undoOf.verdict.${judged.verdict}`, args: { text: judged.text } };
+      if (type === 'proof.record') {
+        const rec = p?.attempts.filter((a) => a.source === 'host').at(-1);
+        if (rec) return { key: 'control.undoOf.record', args: { text: rec.text } };
+      }
+      break;
+    default:
+      break;
+  }
+  return { key: `control.undoOf.cmd.${type.replaceAll('.', '_')}`, args: {} };
+}
+
+/**
+ * Reine Ableitung der Ablauf-, Timer- und Spielaktionen aus Phase und Übergangstabelle. Gebote und Urteile haben
+ * eigene Pulte (BidDesk, ProofDesk); höchstens eine Primäraktion je Phase (Kürzel `N`).
+ */
 export function availableActions(v: HostView): ControlAction[] {
   const phase = v.phase;
-  const name = (id: string | null | undefined) => v.players.find((p) => p.id === id)?.name ?? '';
   const out: ControlAction[] = [];
   const flow = (id: string, command: Command, extra: Partial<ControlAction> = {}) => {
     out.push({ id, command, labelKey: `control.a.${id}`, tone: 'secondary', group: 'flow', ...extra });
@@ -60,9 +127,6 @@ export function availableActions(v: HostView): ControlAction[] {
   const r = v.round;
 
   switch (phase) {
-    case 'lobby':
-      flow('game.start', { type: 'game.start' }, primary);
-      break;
     case 'round_prep':
       flow('round.intro', { type: 'round.intro' }, primary);
       flow('round.skip', { type: 'round.skip' }, { confirm: true });
@@ -74,79 +138,26 @@ export function availableActions(v: HostView): ControlAction[] {
     case 'thinking':
       flow('thinking.end', { type: 'thinking.end' }, primary);
       break;
-    case 'thinking_done':
-      flow('turns.open', { type: 'turns.open' }, primary);
-      break;
-    case 'player_select': {
-      const first = r?.activePlayerId ?? r?.order[0] ?? null;
+    case 'bidding':
       flow(
-        'turn.start',
-        { type: 'turn.start', playerId: first ?? '' },
-        { ...primary, labelArgs: { name: name(first) }, disabled: !first },
+        'bidding.close',
+        { type: 'bidding.close' },
+        { ...primary, inDesk: true, disabled: r?.bidding?.highBid == null },
       );
       break;
-    }
-    case 'answering':
-      flow(
-        'answer.pass',
-        { type: 'answer.pass' },
-        { ...primary, labelArgs: { name: name(r?.activePlayerId) } },
-      );
-      flow('turn.skip', { type: 'turn.skip' });
-      break;
-    case 'answer_submitted':
-    case 'answer_review': {
-      const answerId = suggestedAnswerId(v);
-      const duplicateId = duplicateAnswerId(v);
+    case 'round_resolution': {
       const q = currentQuestion(v);
-      const text = q?.answers.find((a) => a.id === answerId)?.text;
-      out.push({
-        id: 'judge.correct',
-        command: { type: 'answer.judge', verdict: 'correct', answerId },
-        labelKey: text ? 'control.a.judge.correctAs' : 'control.a.judge.correct',
-        labelArgs: text ? { answer: text } : undefined,
-        shortcut: 'Enter',
-        tone: 'primary',
-        group: 'judge',
-        primary: true,
-        disabled: answerId === null,
-      });
-      out.push({
-        id: 'judge.wrong',
-        command: { type: 'answer.judge', verdict: 'wrong', answerId: null },
-        labelKey: 'control.a.judge.wrong',
-        shortcut: 'F',
-        tone: 'danger',
-        group: 'judge',
-      });
-      out.push({
-        id: 'judge.duplicate',
-        command: { type: 'answer.judge', verdict: 'duplicate', answerId: duplicateId },
-        labelKey: 'control.a.judge.duplicate',
-        shortcut: 'D',
-        tone: 'secondary',
-        group: 'judge',
-        disabled: duplicateId === null,
-      });
-      flow('turn.skip', { type: 'turn.skip' });
-      break;
-    }
-    case 'round_resolution':
       flow('standings.show', { type: 'standings.show' }, primary);
       flow(
         'reveal.all',
         { type: 'reveal.all' },
-        {
-          disabled: (() => {
-            const q = currentQuestion(v);
-            return !q || q.answers.every((a) => r?.reveals.some((x) => x.answerId === a.id));
-          })(),
-        },
+        { disabled: !q || q.answers.every((a) => isRevealed(v, a.id)) },
       );
       flow('round.repeat', { type: 'round.repeat' }, { confirm: true });
       break;
+    }
     case 'standings': {
-      const last = v.roundsPlayed >= v.config.rounds;
+      const last = v.roundsPlayed >= Math.min(v.config.rounds, v.questions.length);
       out.push({
         id: 'round.next',
         command: { type: 'round.next' },
@@ -166,14 +177,9 @@ export function availableActions(v: HostView): ControlAction[] {
       break;
   }
 
-  if (allowed('round.end', phase)) flow('round.end', { type: 'round.end' });
+  if (allowed('round.end', phase)) flow('round.end', { type: 'round.end' }, { confirm: true });
 
-  if (
-    (phase === 'thinking' || phase === 'answering') &&
-    v.timer &&
-    v.timer.durationMs !== null &&
-    !v.timer.expired
-  ) {
+  if (TIMED.includes(phase) && v.timer && v.timer.durationMs !== null && !v.timer.expired) {
     const running = v.timer.running;
     const t = (id: string, command: Command, extra: Partial<ControlAction> = {}) => {
       out.push({ id, command, labelKey: `control.a.${id}`, tone: 'secondary', group: 'timer', ...extra });
@@ -199,19 +205,21 @@ export function availableActions(v: HostView): ControlAction[] {
         ...extra,
       });
   };
-  if (phase !== 'paused') game('game.pause');
+  game('game.pause');
   game('game.end', { confirm: true, tone: 'danger' });
-  if (phase !== 'lobby') game('game.abort', { confirm: true, tone: 'danger' });
+  game('game.abort', { confirm: true, tone: 'danger' });
 
-  if (allowed('undo', phase)) {
+  if (allowed('undo', phase) || phase === 'paused') {
+    const label = undoLabel(v);
     out.push({
       id: 'undo',
       command: { type: 'undo' },
       labelKey: 'control.a.undo',
-      shortcut: 'U',
+      detail: label ?? undefined,
+      shortcut: 'Z',
       tone: 'secondary',
       group: 'undo',
-      disabled: v.undoAvailable === 0,
+      disabled: v.undoAvailable === 0 || phase === 'paused',
     });
   }
   return out;

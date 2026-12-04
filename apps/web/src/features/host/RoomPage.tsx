@@ -41,14 +41,15 @@ function Room({ id }: { id: string }) {
   )
     return ended;
   const room = detail.data?.room;
+  // Regiepult: eine kompakte Kopfzeile, damit das Pult in die Fensterhöhe passt.
+  const desk = view !== null && view.phase !== 'lobby';
   return (
     <div>
       <ConnectionBar status={socket.status} />
       <div
         className={cx(
-          'mx-auto flex flex-wrap',
-          view && view.phase !== 'lobby' ? 'max-w-[100rem]' : 'max-w-6xl',
-          ' items-center gap-x-3 gap-y-1 px-4 pt-5 sm:px-6',
+          'mx-auto flex flex-wrap items-center px-4 sm:px-6',
+          desk ? 'max-w-[100rem] gap-x-4 gap-y-1 pt-3' : 'max-w-6xl gap-x-3 gap-y-1 pt-5',
         )}
       >
         <Link
@@ -58,7 +59,12 @@ function Room({ id }: { id: string }) {
           <ArrowLeft aria-hidden className="size-4" strokeWidth={1.5} />
           {t('room.back')}
         </Link>
-        <h1 className="w-full font-display text-2xl font-bold tracking-tight">
+        <h1
+          className={cx(
+            'font-display font-bold tracking-tight',
+            desk ? 'min-w-0 truncate text-lg' : 'w-full text-2xl',
+          )}
+        >
           {room?.name ?? t('room.loading')}
         </h1>
       </div>

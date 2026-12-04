@@ -12,11 +12,13 @@ export function ShortcutHelp({ open, onOpenChange }: { open: boolean; onOpenChan
       description={t('control.helpHint')}
       closeLabel={t('common.close')}
     >
-      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
         {SHORTCUTS.map((s) => (
           <div key={s.key} className="contents">
-            <dt className="justify-self-start">
-              <Kbd>{s.key}</Kbd>
+            <dt className="flex gap-1 justify-self-start">
+              {s.key.split(' ').map((k) => (
+                <Kbd key={k}>{k}</Kbd>
+              ))}
             </dt>
             <dd>{t(s.labelKey)}</dd>
           </div>
