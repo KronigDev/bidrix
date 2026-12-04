@@ -1,312 +1,288 @@
 /**
- * Vollständiges Spielszenario aus Auftrag §32 (Schritte 1–30) mit unabhängigen Browser-Kontexten:
- * Moderation, vier Spieler, Präsentation. Läuft gegen den echten Server mit PostgreSQL.
+ * Komplettes Teamspiel gegen den echten Server mit PostgreSQL: Regie, vier Spieler in zwei Teams und die
+ * Präsentation, jeweils eigener Browser-Kontext. Drei Runden decken Erfolg, Misserfolg durch drei Kreuze und die
+ * Regie-Stellvertretung ab; Teamlisten sind live für Mitglieder und unsichtbar für das Gegnerteam.
  */
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { startStack, type Stack } from '../apps/web/scripts/stack.ts';
-import { call, origin, recordTraffic, roomApi, SET, setFile, type HostGame } from './helpers.ts';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  bootStack,
+  chooseTeam,
+  expectAbsent,
+  hostApi,
+  hostKey,
+  importSet,
+  joinAs,
+  loginHost,
+  newContext,
+  pace,
+  Q,
+  recordTraffic,
+  setupAdmin,
+  type HttpClient,
+  type Stack,
+} from './helpers.ts';
 
-const ADMIN = { username: 'admin', password: 'e2e-admin-passwort-2026' };
-const MOD = { username: 'moderatorin', password: 'e2e-moderatorin-2026' };
-const NAMES = ['Anna', 'Ben', 'Cem', 'Dora'] as const;
-type Name = (typeof NAMES)[number];
+const SET_TITLE = 'E2E Xylarion';
+const TEAMS = { a: 'Eulen', b: 'Füchse' } as const;
+const MEMBERS = { Anna: TEAMS.a, Ben: TEAMS.a, Cem: TEAMS.b, Dora: TEAMS.b } as const;
+type Name = keyof typeof MEMBERS;
+const NAMES = Object.keys(MEMBERS) as Name[];
 
-const SECRETS_Q1 = ['Belmyrask', 'Toskellune', 'Belmy', 'Toskel', 'Qvanth'];
-const SECRETS_Q2 = ['Krystelsee'];
-const PRIVATE_NOTE = 'Geheimnotiz-Anna';
+/** Teamlisten-Einträge, die nur das eigene Team sehen darf. */
+const EULEN_SECRET = 'Eulen-Geheimtipp';
+const FUCHS_SECRET = 'Fuchs-Geheimtipp';
 
-// Frischer Stack je Browser-Projekt: Schritt 1 richtet die Instanz neu ein.
-const PORTS: Record<string, number> = { chromium: 8092, firefox: 8090, webkit: 8089 };
 let stack: Stack;
-test.beforeAll(async ({ browserName: _browser }, info) => {
+let admin: HttpClient;
+
+test.beforeAll(async ({ browserName: _b }, info) => {
   test.setTimeout(240_000);
-  stack = await startStack({ port: PORTS[info.project.name] ?? 8092 });
-  process.env.BX_ORIGIN = stack.origin;
-  process.env.BX_SETUP_TOKEN = stack.setupToken;
+  stack = await bootStack('game', info);
+  admin = await setupAdmin(stack);
+  await importSet(admin, SET_TITLE, [Q.monde, Q.ozeane, Q.gebirge]);
 });
 test.afterAll(async () => {
   await stack.stop();
 });
 
-test('vollständiges Spiel: Einrichtung bis Ergebnis, nur öffentliche Daten auf der Präsentation', async ({
-  browser,
-}) => {
-  const base = origin();
-  const ctx = (mobile = false): Promise<BrowserContext> =>
-    browser.newContext({
-      baseURL: base,
-      locale: 'de-DE',
-      viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-    });
-  const hostCtx = await ctx();
-  const host = await hostCtx.newPage();
-
-  await test.step('1. Administrator initialisiert die Instanz', async () => {
-    await host.goto('/setup');
-    await host.getByLabel('Einrichtungscode').fill(process.env.BX_SETUP_TOKEN ?? '');
-    await host.getByLabel('Benutzername').fill(ADMIN.username);
-    await host.getByLabel('Passwort', { exact: true }).fill(ADMIN.password);
-    await host.getByLabel('Passwort wiederholen').fill(ADMIN.password);
-    await host.getByRole('button', { name: 'Instanz einrichten' }).click();
-    await host.waitForURL('**/app');
-    await call(hostCtx.request, 'POST', '/api/admin/users', { ...MOD, role: 'moderator' });
-    await host.getByRole('button', { name: 'Abmelden' }).click();
-    await host.waitForURL((u) => !u.pathname.startsWith('/app'));
-  });
-
-  await test.step('2. Moderator meldet sich an', async () => {
-    await host.goto('/login');
-    await host.getByLabel('Benutzername').fill(MOD.username);
-    await host.getByLabel('Passwort').fill(MOD.password);
-    await host.getByRole('button', { name: 'Anmelden' }).click();
-    await host.waitForURL('**/app');
-    const { id } = await call<{ id: string }>(
-      hostCtx.request,
-      'POST',
-      '/api/question-sets/import/json',
-      setFile(),
-    );
-    await call(hostCtx.request, 'POST', `/api/question-sets/${id}/publish`);
-  });
+test('Teamspiel: Teamlisten, Erfolg, drei Kreuze, Regie-Stellvertretung, Endstand', async ({ browser }) => {
+  test.setTimeout(360_000);
+  const host = await loginHost(browser, stack.origin);
 
   let roomId = '';
-  await test.step('3./4. Moderator erstellt einen Raum und wählt ein Fragenset', async () => {
-    await host.reload();
+  await test.step('Regie öffnet einen Teamraum über den Dialog', async () => {
     await host.getByRole('button', { name: 'Raum erstellen' }).first().click();
     const dialog = host.getByRole('dialog');
-    await dialog.getByLabel('Raumname').fill('E2E-Abend');
-    await dialog.getByLabel('Fragenset').selectOption({ label: `${SET.title} (2)` });
-    await dialog.getByRole('button', { name: /Spielregeln/ }).click();
-    await dialog.getByLabel('Runden', { exact: true }).fill('2');
+    await dialog.getByLabel('Raumname').fill('E2E-Teamabend');
+    await dialog.getByLabel('Fragenset').selectOption({ label: `${SET_TITLE} (3)` });
+    await dialog.getByLabel('Name Team 1').fill(TEAMS.a);
+    await dialog.getByLabel('Name Team 2').fill(TEAMS.b);
     await dialog.getByRole('button', { name: 'Raum öffnen' }).click();
-    await host.waitForURL(/\/app\/rooms\/[^/]+$/);
+    await host.waitForURL(/\/app\/rooms\/[^/]+$/u);
     roomId = new URL(host.url()).pathname.split('/').pop() ?? '';
-    expect(roomId).not.toBe('');
   });
-  const api = roomApi(hostCtx.request, roomId);
-  const { room } = await api.detail();
-  const game = async (): Promise<HostGame> => {
-    const g = await api.game();
-    if (!g) throw new Error('kein Spiel');
-    return g;
-  };
-  const phase = (p: string) => api.waitFor((g) => g?.phase === p, `Phase ${p}`);
-  /** Kürzel erst drücken, wenn die Regie keine Aktion mehr ausführt (Tasten während „busy“ sind gesperrt). */
-  const idle = () => expect(host.locator('[aria-busy="true"]')).toHaveCount(0);
-  // Der Server erlaubt 20 Kommandos je 5 s und Socket; ein Mensch drückt nicht schneller als ~3/s.
-  let lastKey = 0;
-  const key = async (k: string) => {
-    await idle();
-    const wait = lastKey + 300 - Date.now();
-    if (wait > 0) await host.waitForTimeout(wait);
-    await host.locator('body').press(k);
-    lastKey = Date.now();
-  };
-  const press = async (k: string, next: string) => {
-    await key(k);
-    await phase(next);
-  };
+  const api = hostApi(admin, roomId);
+  const { room } = await admin.request<{ room: { code: string; displayToken: string } }>(
+    'GET',
+    `/api/rooms/${roomId}`,
+  );
 
-  const display = await (await ctx()).newPage();
-  const stageTraffic = recordTraffic(display);
-  await display.goto(`/display/${room.displayToken}`);
+  const stage = await (
+    await newContext(browser, stack.origin, { viewport: { width: 1920, height: 1080 } })
+  ).newPage();
+  const stageTraffic = recordTraffic(stage);
+  await stage.goto(`/display/${room.displayToken}`);
 
-  const players = {} as Record<Name, Page>;
-  const playerCtx = {} as Record<Name, BrowserContext>;
-  await test.step('5. Vier Spieler treten über die Einladung bei', async () => {
+  const p = {} as Record<Name, Page>;
+  const traffic = {} as Record<Name, ReturnType<typeof recordTraffic>>;
+  await test.step('Vier Spieler treten bei und wählen ihr Team', async () => {
     for (const name of NAMES) {
-      playerCtx[name] = await ctx(true);
-      const p = await playerCtx[name].newPage();
-      await p.goto(`/join/${room.code}`);
-      await p.getByLabel('Dein Name').fill(name);
-      await p.getByRole('button', { name: 'Mitspielen' }).click();
-      await p.waitForURL(`**/play/${roomId}`);
-      players[name] = p;
+      p[name] = await joinAs(browser, stack.origin, { id: roomId, code: room.code }, name);
+      traffic[name] = recordTraffic(p[name]);
+      await p[name].reload();
+      await chooseTeam(p[name], MEMBERS[name]);
+      await p[name].getByRole('button', { name: 'Ich bin bereit' }).click();
     }
-    await expect(host.getByRole('listitem', { name: 'Dora' })).toBeVisible();
-  });
-  const benTraffic = recordTraffic(players.Ben);
-  await players.Ben.reload();
-
-  await test.step('6. Spieler signalisieren Bereitschaft', async () => {
-    for (const name of NAMES) await players[name].getByRole('button', { name: 'Ich bin bereit' }).click();
+    // Präsentation zeigt die Teams mit ihren Mitgliedern.
+    for (const name of NAMES) await expect(stage.getByText(name).first()).toBeVisible();
     await expect(host.getByText('bereit', { exact: true })).toHaveCount(4);
   });
 
-  await test.step('7. Moderator startet das Spiel', async () => {
+  await test.step('Regie startet; Runde 1 beginnt', async () => {
     await host.getByRole('button', { name: 'Spiel starten' }).click();
-    await phase('round_prep');
+    await api.phase('round_prep');
+    await hostKey(host, 'n');
+    await api.phase('round_intro');
+    await expect(stage.getByText(Q.monde.prompt)).toBeVisible();
+    await expect(p.Dora.getByText(Q.monde.prompt)).toBeVisible();
+    await hostKey(host, 'n');
+    await api.phase('thinking');
   });
 
-  await test.step('8. Eine Frage wird angezeigt', async () => {
-    await press('n', 'round_intro');
-    await expect(players.Anna.getByText(SET.q1.prompt)).toBeVisible();
-    await expect(display.getByText(SET.q1.prompt)).toBeVisible();
-  });
-
-  await test.step('9. Moderator startet die Überlegungsphase', async () => {
-    await press('n', 'thinking');
-  });
-
-  const notes: Record<Name, string[]> = {
-    Anna: ['Quorvanth', PRIVATE_NOTE],
-    Ben: ['Belmyrask', 'Falschmond'],
-    Cem: ['Cem-Notiz-1', 'Cem-Notiz-2'],
-    Dora: ['Toskellune'],
-  };
-  await test.step('10. Spieler erstellen private Antwortlisten', async () => {
-    for (const name of NAMES) {
-      const add = players[name].getByLabel('Neue Antwort notieren');
-      for (const n of notes[name]) {
-        await add.fill(n);
-        await add.press('Enter');
-        await expect(players[name].getByRole('button', { name: `${n} bearbeiten` }).first()).toBeVisible();
-      }
-    }
-  });
-
-  await test.step('11. Spieler bearbeiten ihre Listen', async () => {
-    const cem = players.Cem;
-    await cem.getByRole('button', { name: 'Cem-Notiz-2 bearbeiten' }).first().click();
-    const field = cem.getByLabel('Eintrag bearbeiten');
-    await field.fill('Cem-Notiz-2b');
+  const teamTab = (name: Name) => p[name].getByRole('tab', { name: /Teamliste/u });
+  const addTeamNote = async (name: Name, text: string) => {
+    await teamTab(name).click();
+    const field = p[name].getByLabel('In die Teamliste schreiben');
+    await field.fill(text);
     await field.press('Enter');
-    await expect(cem.getByText('Cem-Notiz-2b')).toBeVisible();
-  });
-
-  await test.step('12. Spieler signalisieren, dass sie fertig sind', async () => {
-    for (const name of ['Anna', 'Ben', 'Cem'] as const) {
-      await players[name].getByRole('button', { name: 'Fertig' }).click();
-      await expect(players[name].getByText('Fertig gemeldet.', { exact: false })).toBeVisible();
-    }
-    await expect(host.getByText('fertig', { exact: true })).toHaveCount(3);
-  });
-
-  await test.step('13. Moderator beendet die Überlegungsphase', async () => {
-    await press('n', 'thinking_done');
-    await press('n', 'player_select');
-    await press('n', 'answering');
-  });
-
-  const activeName = async (): Promise<Name> => {
-    const g = await game();
-    const n = g.players.find((p) => p.id === g.round?.activePlayerId)?.name;
-    if (!n) throw new Error('niemand am Zug');
-    return n as Name;
+    await expect(p[name].getByRole('button', { name: `${text} bearbeiten` })).toBeVisible();
   };
-  const submit = async (name: Name, text: string) => {
-    const p = players[name];
-    await p.getByLabel('Deine Antwort').fill(text);
-    await p.getByRole('button', { name: 'Abgeben' }).click();
-    await phase('answer_submitted');
-  };
-  const score = async (name: Name) => (await game()).players.find((p) => p.name === name)?.score ?? NaN;
 
-  let first: Name = 'Anna';
-  await test.step('14. Ein Spieler gibt eine richtige Antwort', async () => {
-    first = await activeName();
-    await expect(players[first].getByText('Du bist dran').first()).toBeVisible();
-    await submit(first, 'Quorvanth');
-    await press('Enter', 'answering');
-  });
-
-  await test.step('15. Punkte und aufgedeckte Lösung werden synchronisiert', async () => {
-    expect(await score(first)).toBe(1);
-    const other = NAMES.find((n) => n !== first) ?? 'Ben';
-    await expect(players[other].getByText('Quorvanth').first()).toBeVisible();
-    await expect(display.getByText('Quorvanth').first()).toBeVisible();
-    const seen = stageTraffic.all();
-    for (const s of [...SECRETS_Q1, PRIVATE_NOTE, 'Cem-Notiz'])
-      expect(seen, `Präsentation sah ${s}`).not.toContain(s);
-    expect(benTraffic.all()).not.toContain(PRIVATE_NOTE);
-  });
-
-  let second: Name = 'Ben';
-  await test.step('16./17. Falsche Antwort, danach korrekter Spielerwechsel', async () => {
-    await submit(first, 'Mondlos-Irrtum');
-    await press('f', 'answering');
-    second = await activeName();
-    expect(second).not.toBe(first);
-    expect(await score(first)).toBe(1);
-    await expect(players[second].getByText('Du bist dran').first()).toBeVisible();
-  });
-
-  await test.step('18. Doppelte Antwort wird nicht erneut gewertet', async () => {
-    const before = await score(second);
-    await submit(second, 'Quorvanth');
-    await key('d');
-    await api.waitFor((g) => g?.phase !== 'answer_submitted', 'Duplikat gewertet');
-    expect(await score(second)).toBe(before);
-    expect((await game()).round?.reveals).toHaveLength(1);
-  });
-
-  await test.step('19. Moderator macht eine Aktion rückgängig', async () => {
-    await key('u');
-    await phase('answer_submitted');
-    await key('d');
-    await api.waitFor((g) => g?.phase !== 'answer_submitted', 'erneut gewertet');
-  });
-
-  await test.step('20.–22. Verbindungsabbruch, Wiederverbindung, Liste bleibt erhalten', async () => {
-    await players.Cem.close();
-    await expect(host.getByRole('listitem', { name: 'Cem' }).getByLabel('getrennt')).toBeVisible();
-    const cem = await playerCtx.Cem.newPage();
-    await cem.goto(`/play/${roomId}`);
-    players.Cem = cem;
-    await expect(cem.getByText('Cem-Notiz-1')).toBeVisible();
-    await expect(cem.getByText('Cem-Notiz-2b')).toBeVisible();
-    await expect(host.getByRole('listitem', { name: 'Cem' }).getByLabel('getrennt')).toHaveCount(0);
-  });
-
-  await test.step('23./24. Pausieren und Fortsetzen', async () => {
-    const resumeTo = (await game()).phase;
-    await host.getByRole('button', { name: 'Pause', exact: true }).first().click();
-    await phase('paused');
-    await expect(players.Anna.getByText('Das Spiel ist pausiert.')).toBeVisible();
-    await host.getByRole('button', { name: 'Fortsetzen' }).first().click();
-    await phase(resumeTo);
-  });
-
-  await test.step('25.–27. Runde beenden, Restantworten aufdecken, Zwischenstand', async () => {
-    await host.getByRole('button', { name: 'Runde beenden' }).first().click();
-    await phase('round_resolution');
-    await host.getByRole('button', { name: 'Alle aufdecken' }).first().click();
-    await expect(display.getByText('Toskellune').first()).toBeVisible();
-    await expect(display.getByText('Belmyrask').first()).toBeVisible();
-    await press('n', 'standings');
-    await expect(display.getByText('Zwischenstand').first()).toBeVisible();
-  });
-
-  await test.step('28. Weitere Runde wird gespielt', async () => {
-    await press('n', 'round_prep');
-    await press('n', 'round_intro');
-    await expect(players.Dora.getByText(SET.q2.prompt)).toBeVisible();
-    await press('n', 'thinking');
-    await press('n', 'thinking_done');
-    await press('n', 'player_select');
-    await press('n', 'answering');
-    const a = await activeName();
-    await submit(a, 'Vardomeer');
-    await press('Enter', 'answering');
-    await expect(display.getByText('Vardomeer').first()).toBeVisible();
-    for (const s of SECRETS_Q2) expect(stageTraffic.all()).not.toContain(s);
-    await host.getByRole('button', { name: 'Runde beenden' }).first().click();
-    await phase('round_resolution');
-    await press('n', 'standings');
-  });
-
-  await test.step('29. Ergebnisansicht wird angezeigt', async () => {
-    await key('n');
-    await api.waitFor((g) => g === null || g.phase === 'finished', 'Spielende');
-    await expect(display.getByText(/gewinnt|Gleichstand an der Spitze/).first()).toBeVisible();
-    await expect(players.Anna.getByText('Spielende').first()).toBeVisible();
-    await expect(host.getByText(first).first()).toBeVisible();
-  });
-
-  await test.step('30. Präsentation zeigte ausschließlich öffentliche Daten', () => {
-    const seen = stageTraffic.all();
-    for (const s of [PRIVATE_NOTE, 'Cem-Notiz', 'Falschmond', 'Qvanth', 'Belmy"', 'Toskel"']) {
-      expect(seen, `Präsentation sah ${s}`).not.toContain(s);
+  await test.step('Teamliste: live bei Mitgliedern, unsichtbar für das andere Team', async () => {
+    await addTeamNote('Anna', 'Quorvanth');
+    await addTeamNote('Anna', EULEN_SECRET);
+    await addTeamNote('Cem', FUCHS_SECRET);
+    // Mitspieler sieht die Einträge ohne Neuladen, mit Verfasser.
+    await teamTab('Ben').click();
+    await expect(p.Ben.getByRole('button', { name: `${EULEN_SECRET} bearbeiten` })).toBeVisible();
+    await expect(p.Ben.getByText('von Anna').first()).toBeVisible();
+    // Ben ergänzt; Anna sieht es live.
+    await addTeamNote('Ben', 'Belmyrask');
+    await expect(p.Anna.getByRole('button', { name: 'Belmyrask bearbeiten' })).toBeVisible();
+    await teamTab('Dora').click();
+    await expect(p.Dora.getByRole('button', { name: `${FUCHS_SECRET} bearbeiten` })).toBeVisible();
+    // Gegnerteam: weder im DOM noch im Netzwerkverkehr.
+    for (const n of ['Cem', 'Dora'] as const) {
+      await expect(p[n].getByText(EULEN_SECRET)).toHaveCount(0);
+      expectAbsent(await traffic[n].all(), [EULEN_SECRET], `Verkehr von ${n}`);
     }
+    for (const n of ['Anna', 'Ben'] as const) {
+      await expect(p[n].getByText(FUCHS_SECRET)).toHaveCount(0);
+      expectAbsent(await traffic[n].all(), [FUCHS_SECRET], `Verkehr von ${n}`);
+    }
+    expectAbsent(await stageTraffic.all(), [EULEN_SECRET, FUCHS_SECRET], 'Präsentation');
+    // Positivkontrolle: der Mitschnitt sieht die Teamliste des eigenen Teams.
+    expect(await traffic.Ben.all()).toContain(EULEN_SECRET);
+  });
+
+  await test.step('Runde 1: Eulen bieten 2, Füchse passen, Beweis gelingt → Eulen +2', async () => {
+    await hostKey(host, 'n'); // Bieten starten
+    await api.phase('bidding');
+    await expect(p.Anna.getByText('Ihr seid dran').first()).toBeVisible();
+    await p.Anna.getByRole('button', { name: 'Gebot um 1 erhöhen' }).click();
+    await p.Anna.getByRole('button', { name: '2 bieten' }).click();
+    await expect(stage.getByRole('list', { name: 'Gebotsverlauf' }).getByText('2').first()).toBeVisible();
+    await expect(p.Cem.getByText('Ihr seid dran').first()).toBeVisible();
+    await p.Cem.getByRole('button', { name: 'Passen' }).click();
+    await api.phase('proving');
+
+    // Anna reicht einen Teamlisten-Eintrag per Antippen ein, Ben tippt einen Begriff.
+    await teamTab('Anna').click();
+    await p.Anna.getByRole('button', { name: 'Quorvanth einreichen' }).click();
+    const verdicts = host.getByRole('group', { name: 'Urteil' });
+    await expect(verdicts.getByRole('button', { name: /^Richtig: Quorvanth/u })).toBeVisible();
+    await pace(host);
+    await verdicts.getByRole('button', { name: /^Richtig: Quorvanth/u }).click();
+    await expect(stage.getByText('Quorvanth').first()).toBeVisible();
+
+    await p.Ben.getByLabel('Begriff einreichen').fill('Belmyrask');
+    await p.Ben.getByRole('button', { name: 'Einreichen', exact: true }).click();
+    await expect(p.Anna.getByText('Wartet auf die Regie')).toBeVisible();
+    await expect(verdicts.getByRole('button', { name: /^Richtig: Belmyrask/u })).toBeVisible();
+    await pace(host);
+    await verdicts.getByRole('button', { name: /^Richtig: Belmyrask/u }).click();
+    await api.phase('round_resolution');
+    expect(await api.scores()).toEqual({ [TEAMS.a]: 2, [TEAMS.b]: 0 });
+    await expect(stage.getByText('Geschafft').first()).toBeVisible();
+    await expect(p.Dora.getByText(`${TEAMS.a} haben 2 von 2 geschafft.`)).toBeVisible();
+    await expect(p.Anna.getByText('2 Punkte für euch')).toBeVisible();
+  });
+
+  const nextRound = async (prompt: string) => {
+    await hostKey(host, 'n');
+    await api.phase('standings');
+    await expect(stage.getByRole('heading', { name: 'Zwischenstand' })).toBeVisible();
+    await hostKey(host, 'n');
+    await api.phase('round_prep');
+    await hostKey(host, 'n');
+    await api.phase('round_intro');
+    await expect(p.Anna.getByText(prompt)).toBeVisible();
+    await hostKey(host, 'n');
+    await api.phase('thinking');
+    await hostKey(host, 'n');
+    await api.phase('bidding');
+  };
+
+  await test.step('Runde 2: Füchse bieten 3 und scheitern an drei Kreuzen → Eulen +3', async () => {
+    await nextRound(Q.ozeane.prompt);
+    await expect(p.Dora.getByText('Ihr seid dran').first()).toBeVisible();
+    await p.Dora.getByRole('button', { name: 'Gebot um 1 erhöhen' }).click();
+    await p.Dora.getByRole('button', { name: 'Gebot um 1 erhöhen' }).click();
+    await p.Dora.getByRole('button', { name: '3 bieten' }).click();
+    await p.Ben.getByRole('button', { name: 'Passen' }).click();
+    await api.phase('proving');
+
+    const verdicts = host.getByRole('group', { name: 'Urteil' });
+    for (const [i, who] of (['Cem', 'Dora', 'Cem'] as const).entries()) {
+      const guess = `Irrmeer-${String(i + 1)}`;
+      await p[who].getByLabel('Begriff einreichen').fill(guess);
+      await p[who].getByRole('button', { name: 'Einreichen', exact: true }).click();
+      await expect(host.getByRole('listbox', { name: 'Eingang' }).getByText(guess)).toBeVisible();
+      await pace(host);
+      await verdicts.getByRole('button', { name: /^Falsch/u }).click();
+      if (i < 2)
+        await expect(stage.getByRole('list', { name: `${String(i + 1)} von 3 Kreuzen` })).toBeVisible();
+    }
+    await api.phase('round_resolution');
+    const s = await api.state();
+    expect(s.round?.outcome).toMatchObject({ result: 'failure' });
+    expect(await api.scores()).toEqual({ [TEAMS.a]: 5, [TEAMS.b]: 0 });
+    await expect(stage.getByText('Gescheitert').first()).toBeVisible();
+    await expect(p.Anna.getByText('3 Punkte für euch')).toBeVisible();
+  });
+
+  await test.step('Runde 3: Regie bietet und erfasst stellvertretend → Füchse +2', async () => {
+    await nextRound(Q.gebirge.prompt);
+    // Eröffnung rotiert zu den Eulen; die Regie erfasst alle Gebote und Pässe (Gebotsfeld + Enter).
+    const bidField = (side: string) => host.getByLabel(`Gebot für ${side}`);
+    await bidField(TEAMS.a).fill('1');
+    await pace(host);
+    await bidField(TEAMS.a).press('Enter');
+    await expect(bidField(TEAMS.b)).toBeVisible();
+    // Ein Gebot gilt erst mit der Bestätigung als erfasst (Knopf „beschäftigt“); erst dann das nächste.
+    await expect(host.locator('button[aria-busy="true"]')).toHaveCount(0);
+    await bidField(TEAMS.b).fill('2');
+    await pace(host);
+    await bidField(TEAMS.b).press('Enter');
+    await expect(bidField(TEAMS.a)).toBeVisible();
+    await expect(host.locator('button[aria-busy="true"]')).toHaveCount(0);
+    // Gebote der Regie stehen als solche in der öffentlichen Leiter der Spieler.
+    await expect(p.Cem.getByRole('list', { name: 'Gebote' }).getByText('Regie')).toHaveCount(2);
+    await pace(host);
+    await host.getByRole('button', { name: 'Passen', exact: true }).click();
+    await api.phase('proving');
+    const st = await api.state();
+    expect(st.round?.proving).toMatchObject({ sideId: await api.sideId(TEAMS.b), target: 2 });
+
+    const capture = host.getByRole('combobox', { name: 'Begriff erfassen' });
+    for (const term of ['Haldrokamm', 'Tibbelhorn']) {
+      await capture.fill(term);
+      await pace(host);
+      await capture.press('Enter');
+      // Das Feld leert sich erst mit der Bestätigung; erst dann ist die Erfassung frei für den nächsten Begriff.
+      if (term === 'Haldrokamm') await expect(capture).toHaveValue('');
+      await expect(stage.getByText(term).first()).toBeVisible();
+    }
+    await api.phase('round_resolution');
+    expect(await api.scores()).toEqual({ [TEAMS.a]: 5, [TEAMS.b]: 2 });
+    await expect(p.Dora.getByText('2 Punkte für euch')).toBeVisible();
+  });
+
+  await test.step('Endstand stimmt bei Regie, Spielern und Präsentation', async () => {
+    await hostKey(host, 'n');
+    await api.phase('standings');
+    await hostKey(host, 'n');
+    await api.phase('finished');
+
+    const hostRows = host.getByRole('region', { name: 'Ergebnis' }).getByRole('listitem');
+    await expect(hostRows).toHaveCount(2);
+    await expect(hostRows.nth(0)).toContainText(TEAMS.a);
+    await expect(hostRows.nth(0)).toContainText('5');
+    await expect(hostRows.nth(1)).toContainText(TEAMS.b);
+    await expect(hostRows.nth(1)).toContainText('2');
+
+    for (const name of NAMES) {
+      const rows = p[name].getByRole('list', { name: 'Endstand' }).getByRole('listitem');
+      await expect(rows.nth(0)).toContainText(TEAMS.a);
+      await expect(rows.nth(0)).toContainText('5 Pkt.');
+      await expect(rows.nth(1)).toContainText(TEAMS.b);
+      await expect(rows.nth(1)).toContainText('2 Pkt.');
+    }
+    await expect(p.Anna.getByText('Ihr habt gewonnen!')).toBeVisible();
+    await expect(p.Cem.getByText('Platz 2 von 2')).toBeVisible();
+
+    const stageRows = stage.getByRole('list', { name: 'Endstand' }).getByRole('listitem');
+    await expect(stageRows.nth(0)).toContainText(TEAMS.a);
+    await expect(stageRows.nth(0)).toContainText('5');
+    await expect(stageRows.nth(1)).toContainText(TEAMS.b);
+    await expect(stageRows.nth(1)).toContainText('2');
+  });
+
+  await test.step('Präsentation sah nie Teamlisten oder ungenannte Lösungen', async () => {
+    expectAbsent(
+      await stageTraffic.all(),
+      [EULEN_SECRET, FUCHS_SECRET, 'Qvanth', 'Belmy"', 'Toskellune', 'Pimbrasol', 'Vardomeer', 'Wexmorgrat'],
+      'Präsentation',
+    );
   });
 });
