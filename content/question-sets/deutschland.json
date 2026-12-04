@@ -1,0 +1,1159 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Deutschland",
+  "description": "Große Listen zu Deutschland: Landeshauptstädte, Regierungsbezirke, Bundestagspräsidenten, Reichskanzler, DDR-Bezirke sowie Landkreise in Rheinland-Pfalz und Mitteldeutschland.",
+  "category": "Geografie",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Deutschland",
+    "Geografie",
+    "Städte",
+    "Politik",
+    "Geschichte",
+    "DDR",
+    "Landkreise",
+    "Verwaltung"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "de-regierungsbezirke",
+      "prompt": "Nenne die 19 Regierungsbezirke, die es heute in Deutschland gibt.",
+      "category": "Verwaltung",
+      "description": "Regierungsbezirke gibt es nur noch in Baden-Württemberg (4), Bayern (7), Hessen (3) und Nordrhein-Westfalen (5).",
+      "hints": ["Nur noch vier Bundesländer haben Regierungsbezirke.", "Bayern hat sieben."],
+      "source": "Statistisches Bundesamt (Destatis), Gemeindeverzeichnis – Administrative Gliederung",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Stuttgart",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Karlsruhe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Freiburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Tübingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Oberbayern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Niederbayern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Oberpfalz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Oberfranken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Mittelfranken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Unterfranken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Schwaben",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Darmstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gießen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kassel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Köln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Münster",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Detmold",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Arnsberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-ddr-bezirke",
+      "prompt": "Nenne die 14 Bezirke der DDR und die Hauptstadt Ost-Berlin (Gliederung 1952–1990).",
+      "category": "Geschichte",
+      "description": "Die Bezirke waren nach ihren Bezirksstädten benannt; Ost-Berlin wird üblicherweise als 15. Verwaltungseinheit mitgezählt.",
+      "hints": ["Ein Bezirk hieß nach Karl Marx.", "Alle Bezirke trugen den Namen ihrer Bezirksstadt."],
+      "source": "Bundeszentrale für politische Bildung; Gesetz über die weitere Demokratisierung des Aufbaus und der Arbeitsweise der staatlichen Organe in den Ländern der DDR (1952)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Rostock",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Schwerin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Neubrandenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Potsdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Frankfurt (Oder)",
+          "aliases": ["Frankfurt Oder", "Frankfurt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Cottbus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Magdeburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Halle",
+          "aliases": ["Halle (Saale)"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Erfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Gera",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Suhl",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Dresden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Leipzig",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Karl-Marx-Stadt",
+          "aliases": ["Chemnitz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Ost-Berlin",
+          "aliases": ["Berlin", "Berlin (Ost)", "Hauptstadt der DDR"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landkreise-rlp",
+      "prompt": "Nenne die 24 Landkreise in Rheinland-Pfalz.",
+      "category": "Landkreise",
+      "description": "Nur Landkreise; die 12 kreisfreien Städte (z. B. Mainz, Koblenz, Trier) zählen nicht. Der Landkreis Kaiserslautern zählt, die gleichnamige Stadt nicht.",
+      "hints": ["Einer heißt nach einer Weinstraße.", "Drei tragen 'Rhein' am Anfang ihres Namens."],
+      "source": "Statistisches Landesamt Rheinland-Pfalz, Verwaltungsgliederung",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ahrweiler",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Altenkirchen",
+          "aliases": ["Altenkirchen (Westerwald)"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Alzey-Worms",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bad Dürkheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bad Kreuznach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bernkastel-Wittlich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Birkenfeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Cochem-Zell",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Donnersbergkreis",
+          "aliases": ["Donnersberg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Eifelkreis Bitburg-Prüm",
+          "aliases": ["Bitburg-Prüm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Germersheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kaiserslautern",
+          "aliases": ["Landkreis Kaiserslautern"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Kusel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Mainz-Bingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Mayen-Koblenz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Neuwied",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Rhein-Hunsrück-Kreis",
+          "aliases": ["Rhein-Hunsrück"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Rhein-Lahn-Kreis",
+          "aliases": ["Rhein-Lahn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rhein-Pfalz-Kreis",
+          "aliases": ["Rhein-Pfalz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Südliche Weinstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Südwestpfalz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Trier-Saarburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Vulkaneifel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Westerwaldkreis",
+          "aliases": ["Westerwald"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landkreise-mitteldeutschland",
+      "prompt": "Nenne die 38 Landkreise in Sachsen, Sachsen-Anhalt und Thüringen.",
+      "category": "Landkreise",
+      "description": "Sachsen 10, Sachsen-Anhalt 11, Thüringen 17 Landkreise. Kreisfreie Städte (z. B. Dresden, Magdeburg, Erfurt, Jena) zählen nicht; 'Leipzig' und 'Zwickau' gelten hier als Landkreise.",
+      "hints": [
+        "Thüringen hat 17 Landkreise.",
+        "Einer heißt nach einem Mittelgebirge im Westen Sachsen-Anhalts."
+      ],
+      "source": "Statistisches Landesamt des Freistaates Sachsen; Statistisches Landesamt Sachsen-Anhalt; Thüringer Landesamt für Statistik",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bautzen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Erzgebirgskreis",
+          "aliases": ["Erzgebirge"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Görlitz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Landkreis Leipzig",
+          "aliases": ["Leipzig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Meißen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Mittelsachsen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Nordsachsen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Sächsische Schweiz-Osterzgebirge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Vogtlandkreis",
+          "aliases": ["Vogtland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Zwickau",
+          "aliases": ["Landkreis Zwickau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Altmarkkreis Salzwedel",
+          "aliases": ["Salzwedel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Anhalt-Bitterfeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Börde",
+          "aliases": ["Landkreis Börde"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Burgenlandkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Harz",
+          "aliases": ["Landkreis Harz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Jerichower Land",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Mansfeld-Südharz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Saalekreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Salzlandkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Stendal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Wittenberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Altenburger Land",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Eichsfeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Gotha",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Greiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Hildburghausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Ilm-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Kyffhäuserkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Nordhausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Saale-Holzland-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Saale-Orla-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Saalfeld-Rudolstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Schmalkalden-Meiningen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Sömmerda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Sonneberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Unstrut-Hainich-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Wartburgkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Weimarer Land",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landeshauptstaedte",
+      "prompt": "Nenne die 16 Landeshauptstädte der deutschen Bundesländer.",
+      "category": "Städte",
+      "description": "Bei den Stadtstaaten Berlin, Hamburg und Bremen ist die Stadt selbst die Hauptstadt (für Bremen gilt die Stadt Bremen).",
+      "hints": ["Drei sind zugleich Stadtstaaten.", "Zwei liegen am Rhein direkt gegenüber."],
+      "source": "Bundesrat (bundesrat.de), Die Länder; Landesverfassungen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Kiel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Hamburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Schwerin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bremen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Hannover",
+          "aliases": ["Hanover"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Potsdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Magdeburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Erfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Dresden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Wiesbaden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Mainz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Saarbrücken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Stuttgart",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "München",
+          "aliases": ["Munich"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-bundestagspraesidenten",
+      "prompt": "Nenne alle 15 Präsidentinnen und Präsidenten des Deutschen Bundestages seit 1949 (Stand Dezember 2026).",
+      "category": "Politik",
+      "description": "Von Erich Köhler (1949) bis Julia Klöckner (seit 2025). Vizepräsidenten zählen nicht.",
+      "hints": ["Vier Frauen haben das Amt innegehabt.", "Einer wurde später Bundespräsident."],
+      "source": "Deutscher Bundestag, Präsidentinnen und Präsidenten seit 1949 (bundestag.de)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Erich Köhler",
+          "aliases": ["Köhler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Hermann Ehlers",
+          "aliases": ["Ehlers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Eugen Gerstenmaier",
+          "aliases": ["Gerstenmaier"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Kai-Uwe von Hassel",
+          "aliases": ["von Hassel", "Hassel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Annemarie Renger",
+          "aliases": ["Renger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Karl Carstens",
+          "aliases": ["Carstens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Richard Stücklen",
+          "aliases": ["Stücklen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Rainer Barzel",
+          "aliases": ["Barzel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Philipp Jenninger",
+          "aliases": ["Jenninger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Rita Süssmuth",
+          "aliases": ["Süssmuth", "Süßmuth"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Wolfgang Thierse",
+          "aliases": ["Thierse"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Norbert Lammert",
+          "aliases": ["Lammert"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Wolfgang Schäuble",
+          "aliases": ["Schäuble"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Bärbel Bas",
+          "aliases": ["Bas"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Julia Klöckner",
+          "aliases": ["Klöckner"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-reichskanzler",
+      "prompt": "Nenne die 22 Regierungschefs des Deutschen Reiches von Bismarck (1871) bis Hitler (1933).",
+      "category": "Geschichte",
+      "description": "Reichskanzler des Kaiserreichs und der Weimarer Republik einschließlich Friedrich Ebert (9./10.11.1918) und Philipp Scheidemann (1919, als Reichsministerpräsident). Mehrfache Amtszeiten (Marx, Müller) zählen einmal; Goebbels und Schwerin von Krosigk (1945) zählen nicht.",
+      "hints": ["Acht davon amtierten im Kaiserreich.", "Zwei Weimarer Kanzler hatten das Amt zweimal inne."],
+      "source": "Bundesarchiv, Akten der Reichskanzlei; Deutsches Historisches Museum (LeMO), Reichskanzler",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Otto von Bismarck",
+          "aliases": ["Bismarck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Leo von Caprivi",
+          "aliases": ["Caprivi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Chlodwig zu Hohenlohe-Schillingsfürst",
+          "aliases": ["Hohenlohe-Schillingsfürst", "Hohenlohe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bernhard von Bülow",
+          "aliases": ["Bülow", "von Bülow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Theobald von Bethmann Hollweg",
+          "aliases": ["Bethmann Hollweg", "Bethmann-Hollweg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Georg Michaelis",
+          "aliases": ["Michaelis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Georg von Hertling",
+          "aliases": ["Hertling"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Max von Baden",
+          "aliases": ["Prinz Max von Baden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Friedrich Ebert",
+          "aliases": ["Ebert"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Philipp Scheidemann",
+          "aliases": ["Scheidemann"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Gustav Bauer",
+          "aliases": ["Bauer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Hermann Müller",
+          "aliases": ["Müller"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Constantin Fehrenbach",
+          "aliases": ["Fehrenbach", "Konstantin Fehrenbach"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Joseph Wirth",
+          "aliases": ["Wirth"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Wilhelm Cuno",
+          "aliases": ["Cuno"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Gustav Stresemann",
+          "aliases": ["Stresemann"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Wilhelm Marx",
+          "aliases": ["Marx"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Hans Luther",
+          "aliases": ["Luther"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Heinrich Brüning",
+          "aliases": ["Brüning"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Franz von Papen",
+          "aliases": ["Papen", "von Papen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Kurt von Schleicher",
+          "aliases": ["Schleicher", "von Schleicher"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Adolf Hitler",
+          "aliases": ["Hitler"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

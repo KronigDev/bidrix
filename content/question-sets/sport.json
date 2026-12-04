@@ -1,0 +1,1846 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Sport",
+  "description": "Große Listen aus dem Sport: WM-Gastgeber, Ballon d'Or, Deutsche Meister, Olympia Paris 2024, NHL, MLB, Wimbledon-Damen, ATP-Nummer-1 und Tour de France.",
+  "category": "Sport",
+  "difficulty": "medium",
+  "tags": [
+    "Sport",
+    "Große Listen",
+    "Fußball",
+    "Bundesliga",
+    "Olympia",
+    "Tennis",
+    "Eishockey",
+    "Baseball",
+    "US-Sport",
+    "Radsport"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "spo-wm-gastgeber",
+      "prompt": "Nenne alle Länder, die eine Fußball-WM der Männer ausgerichtet haben oder mitausgerichtet haben (1930–2026).",
+      "category": "Fußball",
+      "description": "19 Länder bis einschließlich WM 2026. Westdeutschland (1974) zählt als Deutschland; Mitausrichter (2002, 2026) zählen einzeln.",
+      "hints": ["Die WM 2026 hatte drei Gastgeber.", "Die erste WM fand in Südamerika statt."],
+      "source": "FIFA (fifa.com), Turnierhistorie; Wikipedia, FIFA World Cup hosts",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Uruguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Brasilien",
+          "aliases": ["Brazil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Schweiz",
+          "aliases": ["Switzerland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Schweden",
+          "aliases": ["Sweden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Chile",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "England",
+          "aliases": ["Großbritannien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Mexiko",
+          "aliases": ["Mexico"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Deutschland",
+          "aliases": ["Germany", "Westdeutschland", "BRD"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Argentinien",
+          "aliases": ["Argentina"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Spanien",
+          "aliases": ["Spain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "United States", "Amerika"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Südkorea",
+          "aliases": ["Korea", "South Korea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Japan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Südafrika",
+          "aliases": ["South Africa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Russland",
+          "aliases": ["Russia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Katar",
+          "aliases": ["Qatar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kanada",
+          "aliases": ["Canada"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-ballon-dor-seit-1990",
+      "prompt": "Nenne alle Spieler, die seit 1990 den Ballon d'Or gewonnen haben (1990–2026).",
+      "category": "Fußball",
+      "description": "Inklusive FIFA Ballon d'Or 2010–2015; 2020 wurde der Preis nicht vergeben. Messi und Cristiano Ronaldo zählen je einmal. Bei „Ronaldo“ ist der Brasilianer gemeint, Cristiano Ronaldo braucht den Vornamen.",
+      "hints": ["Zwei Deutsche sind dabei, beide in den 1990ern.", "Der Sieger 2026 spielt beim FC Bayern."],
+      "source": "France Football / ballondor.com; Wikipedia, Ballon d'Or; Berichte zur Verleihung 2026 (AP, The National, theScore)",
+      "asOf": "2026-10-26",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Lothar Matthäus",
+          "aliases": ["Matthäus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Jean-Pierre Papin",
+          "aliases": ["Papin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Marco van Basten",
+          "aliases": ["van Basten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Roberto Baggio",
+          "aliases": ["Baggio"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Hristo Stoichkov",
+          "aliases": ["Stoichkov", "Christo Stoitschkow", "Stoitschkow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "George Weah",
+          "aliases": ["Weah"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Matthias Sammer",
+          "aliases": ["Sammer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ronaldo",
+          "aliases": ["Ronaldo Nazário", "Ronaldo Luís Nazário de Lima"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Zinédine Zidane",
+          "aliases": ["Zidane", "Zinedine Zidane"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Rivaldo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Luís Figo",
+          "aliases": ["Figo", "Luis Figo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Michael Owen",
+          "aliases": ["Owen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Pavel Nedvěd",
+          "aliases": ["Nedved", "Pavel Nedved"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Andriy Shevchenko",
+          "aliases": ["Shevchenko", "Andrij Schewtschenko", "Schewtschenko"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Ronaldinho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Fabio Cannavaro",
+          "aliases": ["Cannavaro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kaká",
+          "aliases": ["Kaka"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Cristiano Ronaldo",
+          "aliases": ["CR7"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Lionel Messi",
+          "aliases": ["Messi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Luka Modrić",
+          "aliases": ["Modric", "Luka Modric"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Karim Benzema",
+          "aliases": ["Benzema"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Rodri",
+          "aliases": ["Rodrigo Hernández"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Ousmane Dembélé",
+          "aliases": ["Dembele", "Dembélé"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Harry Kane",
+          "aliases": ["Kane"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-deutsche-meister",
+      "prompt": "Nenne alle Vereine, die Deutscher Meister im Männerfußball geworden sind (1903–2026).",
+      "category": "Fußball",
+      "description": "30 Vereine, inklusive Endrunden-Ära vor 1963 (z. B. Rapid Wien 1941). DDR-Meister zählen nicht. Stand: Saison 2025/26.",
+      "hints": [
+        "Ein Freiburger Verein war 1907 Meister – nicht der SC.",
+        "Zuletzt kamen Wolfsburg (2009) und Leverkusen (2024) neu hinzu."
+      ],
+      "source": "DFB (dfb.de), Deutsche Meister seit 1903; Wikipedia, Liste der deutschen Fußballmeister",
+      "asOf": "2026-05-16",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "VfB Leipzig",
+          "aliases": ["Lokomotive Leipzig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Union 92 Berlin",
+          "aliases": ["BFC Union 1892", "Union 92"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Freiburger FC",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Viktoria Berlin",
+          "aliases": ["Viktoria 89 Berlin", "BFC Viktoria 1889"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Phönix Karlsruhe",
+          "aliases": ["FC Phönix Karlsruhe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Karlsruher FV",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Holstein Kiel",
+          "aliases": ["Kiel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "SpVgg Fürth",
+          "aliases": ["Greuther Fürth", "Fürth"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "1. FC Nürnberg",
+          "aliases": ["Nürnberg", "Der Club"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Hamburger SV",
+          "aliases": ["HSV", "Hamburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Hertha BSC",
+          "aliases": ["Hertha"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "FC Bayern München",
+          "aliases": ["Bayern", "Bayern München"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Fortuna Düsseldorf",
+          "aliases": ["Düsseldorf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "FC Schalke 04",
+          "aliases": ["Schalke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Hannover 96",
+          "aliases": ["Hannover"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Rapid Wien",
+          "aliases": ["SK Rapid"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Dresdner SC",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "VfR Mannheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "VfB Stuttgart",
+          "aliases": ["Stuttgart"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "1. FC Kaiserslautern",
+          "aliases": ["Kaiserslautern", "FCK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Rot-Weiss Essen",
+          "aliases": ["RWE"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Borussia Dortmund",
+          "aliases": ["Dortmund", "BVB"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Eintracht Frankfurt",
+          "aliases": ["Frankfurt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "1. FC Köln",
+          "aliases": ["Köln"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Werder Bremen",
+          "aliases": ["Bremen", "Werder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "TSV 1860 München",
+          "aliases": ["1860 München", "1860", "Sechzig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Eintracht Braunschweig",
+          "aliases": ["Braunschweig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Borussia Mönchengladbach",
+          "aliases": ["Gladbach", "Mönchengladbach"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "VfL Wolfsburg",
+          "aliases": ["Wolfsburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Bayer 04 Leverkusen",
+          "aliases": ["Leverkusen", "Bayer Leverkusen"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-olympia-sportarten-paris-2024",
+      "prompt": "Nenne die 32 Sportarten der Olympischen Sommerspiele Paris 2024.",
+      "category": "Olympia",
+      "description": "Gezählt nach IOC-Sportarten: Disziplinen werden ihrer Sportart zugeordnet (z. B. Schwimmen/Wasserball → Wassersport, Beachvolleyball → Volleyball, BMX → Radsport).",
+      "hints": ["Breaking feierte Premiere.", "Baseball/Softball und Karate waren nicht mehr dabei."],
+      "source": "IOC (olympics.com), Paris 2024 – Sports; Paris 2024 Organisationskomitee",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Wassersport",
+          "aliases": [
+            "Aquatics",
+            "Schwimmen",
+            "Wasserspringen",
+            "Wasserball",
+            "Synchronschwimmen",
+            "Kunstschwimmen",
+            "Freiwasserschwimmen",
+            "Schwimmsport"
+          ],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bogenschießen",
+          "aliases": ["Archery"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Leichtathletik",
+          "aliases": ["Athletics"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Badminton",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Basketball",
+          "aliases": ["3x3-Basketball", "3x3 Basketball"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Boxen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Breaking",
+          "aliases": ["Breakdance"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Kanu",
+          "aliases": ["Kanusport", "Kanuslalom", "Kanurennsport"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Radsport",
+          "aliases": ["Radfahren", "BMX", "Mountainbike", "Bahnradsport", "Straßenradsport"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Reiten",
+          "aliases": ["Pferdesport", "Reitsport", "Dressur", "Springreiten", "Vielseitigkeit"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Fechten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Fußball",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Golf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Turnen",
+          "aliases": [
+            "Gymnastik",
+            "Gerätturnen",
+            "Kunstturnen",
+            "Rhythmische Sportgymnastik",
+            "Trampolin",
+            "Trampolinturnen"
+          ],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Handball",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Hockey",
+          "aliases": ["Feldhockey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Judo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Moderner Fünfkampf",
+          "aliases": ["Fünfkampf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rudern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Rugby",
+          "aliases": ["Siebener-Rugby", "Rugby Sevens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Segeln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Schießen",
+          "aliases": ["Sportschießen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Skateboarding",
+          "aliases": ["Skateboard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Sportklettern",
+          "aliases": ["Klettern"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Surfen",
+          "aliases": ["Wellenreiten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Tischtennis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Taekwondo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Tennis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Triathlon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Volleyball",
+          "aliases": ["Beachvolleyball"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Gewichtheben",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Ringen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-nhl-teams",
+      "prompt": "Nenne alle 32 Teams der NHL (Saison 2026/27).",
+      "category": "US-Sport",
+      "description": "Der Spitzname allein genügt. Das Team aus Utah heißt seit 2025 „Utah Mammoth“.",
+      "hints": ["7 Teams kommen aus Kanada.", "Das jüngste Team spielt in Salt Lake City."],
+      "source": "NHL (nhl.com), Teams; Wikipedia, National Hockey League",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Anaheim Ducks",
+          "aliases": ["Ducks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Boston Bruins",
+          "aliases": ["Bruins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Buffalo Sabres",
+          "aliases": ["Sabres"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Calgary Flames",
+          "aliases": ["Flames"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Carolina Hurricanes",
+          "aliases": ["Hurricanes", "Canes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Chicago Blackhawks",
+          "aliases": ["Blackhawks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Colorado Avalanche",
+          "aliases": ["Avalanche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Columbus Blue Jackets",
+          "aliases": ["Blue Jackets"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Dallas Stars",
+          "aliases": ["Stars"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Detroit Red Wings",
+          "aliases": ["Red Wings"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Edmonton Oilers",
+          "aliases": ["Oilers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Florida Panthers",
+          "aliases": ["Panthers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Los Angeles Kings",
+          "aliases": ["LA Kings", "Kings"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Minnesota Wild",
+          "aliases": ["Wild"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Montréal Canadiens",
+          "aliases": ["Montreal Canadiens", "Canadiens", "Habs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Nashville Predators",
+          "aliases": ["Predators", "Preds"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "New Jersey Devils",
+          "aliases": ["Devils"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "New York Islanders",
+          "aliases": ["Islanders"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "New York Rangers",
+          "aliases": ["Rangers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Ottawa Senators",
+          "aliases": ["Senators", "Sens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Philadelphia Flyers",
+          "aliases": ["Flyers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Pittsburgh Penguins",
+          "aliases": ["Penguins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "San Jose Sharks",
+          "aliases": ["Sharks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Seattle Kraken",
+          "aliases": ["Kraken"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "St. Louis Blues",
+          "aliases": ["Blues"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Tampa Bay Lightning",
+          "aliases": ["Lightning"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Toronto Maple Leafs",
+          "aliases": ["Maple Leafs", "Leafs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Utah Mammoth",
+          "aliases": ["Mammoth", "Utah Hockey Club"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Vancouver Canucks",
+          "aliases": ["Canucks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Vegas Golden Knights",
+          "aliases": ["Golden Knights"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Washington Capitals",
+          "aliases": ["Capitals", "Caps"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Winnipeg Jets",
+          "aliases": ["Jets"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-mlb-teams",
+      "prompt": "Nenne alle 30 Teams der Major League Baseball (Saison 2026).",
+      "category": "US-Sport",
+      "description": "Der Spitzname allein genügt. Die Athletics (früher Oakland) tragen offiziell keinen Städtenamen.",
+      "hints": ["Nur ein Team kommt aus Kanada.", "Chicago, Los Angeles und New York haben je zwei Teams."],
+      "source": "MLB (mlb.com), Teams; Wikipedia, Major League Baseball",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Arizona Diamondbacks",
+          "aliases": ["Diamondbacks", "D-backs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Atlanta Braves",
+          "aliases": ["Braves"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Baltimore Orioles",
+          "aliases": ["Orioles"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Boston Red Sox",
+          "aliases": ["Red Sox"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Chicago Cubs",
+          "aliases": ["Cubs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Chicago White Sox",
+          "aliases": ["White Sox"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Cincinnati Reds",
+          "aliases": ["Reds"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Cleveland Guardians",
+          "aliases": ["Guardians"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Colorado Rockies",
+          "aliases": ["Rockies"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Detroit Tigers",
+          "aliases": ["Tigers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Houston Astros",
+          "aliases": ["Astros"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kansas City Royals",
+          "aliases": ["Royals"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Los Angeles Angels",
+          "aliases": ["Angels"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Los Angeles Dodgers",
+          "aliases": ["Dodgers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Miami Marlins",
+          "aliases": ["Marlins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Milwaukee Brewers",
+          "aliases": ["Brewers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Minnesota Twins",
+          "aliases": ["Twins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "New York Mets",
+          "aliases": ["Mets"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "New York Yankees",
+          "aliases": ["Yankees"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Athletics",
+          "aliases": ["A's", "Oakland Athletics", "Sacramento Athletics"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Philadelphia Phillies",
+          "aliases": ["Phillies"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Pittsburgh Pirates",
+          "aliases": ["Pirates"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "San Diego Padres",
+          "aliases": ["Padres"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "San Francisco Giants",
+          "aliases": ["Giants"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Seattle Mariners",
+          "aliases": ["Mariners"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "St. Louis Cardinals",
+          "aliases": ["Cardinals"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Tampa Bay Rays",
+          "aliases": ["Rays"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Texas Rangers",
+          "aliases": ["Rangers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Toronto Blue Jays",
+          "aliases": ["Blue Jays"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Washington Nationals",
+          "aliases": ["Nationals", "Nats"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-wimbledon-damen-open-era",
+      "prompt": "Nenne alle Wimbledon-Siegerinnen im Dameneinzel der Open Era (1968–2026).",
+      "category": "Tennis",
+      "description": "27 Spielerinnen. Bei den Williams-Schwestern ist der Vorname nötig.",
+      "hints": ["Navratilova gewann neunmal.", "2026 gewann eine 21-jährige Tschechin."],
+      "source": "AELTC (wimbledon.com), Ladies' Singles Champions; Wikipedia, List of Wimbledon ladies' singles champions; WTA (Finale 2026)",
+      "asOf": "2026-07-11",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Billie Jean King",
+          "aliases": ["King"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ann Jones",
+          "aliases": ["Ann Haydon-Jones"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Margaret Court",
+          "aliases": ["Court"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Evonne Goolagong",
+          "aliases": ["Goolagong", "Evonne Goolagong Cawley"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Chris Evert",
+          "aliases": ["Evert", "Chris Evert-Lloyd"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Virginia Wade",
+          "aliases": ["Wade"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Martina Navratilova",
+          "aliases": ["Navratilova", "Navrátilová"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Steffi Graf",
+          "aliases": ["Graf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Conchita Martínez",
+          "aliases": ["Conchita Martinez"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Martina Hingis",
+          "aliases": ["Hingis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Jana Novotná",
+          "aliases": ["Novotna", "Jana Novotna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lindsay Davenport",
+          "aliases": ["Davenport"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Venus Williams",
+          "aliases": ["Venus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Serena Williams",
+          "aliases": ["Serena"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Maria Sharapova",
+          "aliases": ["Sharapova", "Scharapowa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Amélie Mauresmo",
+          "aliases": ["Mauresmo", "Amelie Mauresmo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Petra Kvitová",
+          "aliases": ["Kvitova", "Petra Kvitova"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Marion Bartoli",
+          "aliases": ["Bartoli"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Garbiñe Muguruza",
+          "aliases": ["Muguruza", "Garbine Muguruza"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Angelique Kerber",
+          "aliases": ["Kerber"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Simona Halep",
+          "aliases": ["Halep"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Ashleigh Barty",
+          "aliases": ["Barty", "Ash Barty"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Elena Rybakina",
+          "aliases": ["Rybakina", "Jelena Rybakina"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Markéta Vondroušová",
+          "aliases": ["Vondrousova", "Marketa Vondrousova"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Barbora Krejčíková",
+          "aliases": ["Krejcikova", "Barbora Krejcikova"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Iga Świątek",
+          "aliases": ["Swiatek", "Iga Swiatek"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Linda Nosková",
+          "aliases": ["Noskova", "Linda Noskova"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-atp-nummer-eins",
+      "prompt": "Nenne alle Spieler, die die Tennis-Weltrangliste der ATP (Einzel) als Nummer 1 angeführt haben (seit 1973).",
+      "category": "Tennis",
+      "description": "30 Spieler, zuletzt Alexander Zverev (erstmals am 2. November 2026).",
+      "hints": ["Zwei Deutsche sind dabei.", "Der erste Spitzenreiter (1973) war ein Rumäne."],
+      "source": "ATP Tour (atptour.com), ATP No. 1 Club und Meldung „Zverev to reach World No. 1 on 2 November 2026“; Wikipedia, List of ATP number 1 ranked singles tennis players",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ilie Năstase",
+          "aliases": ["Nastase", "Ilie Nastase"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "John Newcombe",
+          "aliases": ["Newcombe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Jimmy Connors",
+          "aliases": ["Connors"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Björn Borg",
+          "aliases": ["Borg", "Bjorn Borg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "John McEnroe",
+          "aliases": ["McEnroe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Ivan Lendl",
+          "aliases": ["Lendl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Mats Wilander",
+          "aliases": ["Wilander"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Stefan Edberg",
+          "aliases": ["Edberg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Boris Becker",
+          "aliases": ["Becker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Jim Courier",
+          "aliases": ["Courier"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Pete Sampras",
+          "aliases": ["Sampras"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Andre Agassi",
+          "aliases": ["Agassi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Thomas Muster",
+          "aliases": ["Muster"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Marcelo Ríos",
+          "aliases": ["Rios", "Marcelo Rios"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Carlos Moyá",
+          "aliases": ["Moya", "Carlos Moya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Jewgeni Kafelnikow",
+          "aliases": ["Kafelnikov", "Yevgeny Kafelnikov", "Kafelnikow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Patrick Rafter",
+          "aliases": ["Rafter", "Pat Rafter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Marat Safin",
+          "aliases": ["Safin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Gustavo Kuerten",
+          "aliases": ["Kuerten", "Guga"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Lleyton Hewitt",
+          "aliases": ["Hewitt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Juan Carlos Ferrero",
+          "aliases": ["Ferrero"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Andy Roddick",
+          "aliases": ["Roddick"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Roger Federer",
+          "aliases": ["Federer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Rafael Nadal",
+          "aliases": ["Nadal"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Novak Djokovic",
+          "aliases": ["Djokovic", "Đoković"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Andy Murray",
+          "aliases": ["Murray"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Daniil Medvedev",
+          "aliases": ["Medvedev", "Medwedew"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Carlos Alcaraz",
+          "aliases": ["Alcaraz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Jannik Sinner",
+          "aliases": ["Sinner"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Alexander Zverev",
+          "aliases": ["Zverev", "Sascha Zverev"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "spo-tour-de-france-seit-1990",
+      "prompt": "Nenne alle offiziellen Gesamtsieger der Tour de France seit 1990 (1990–2026).",
+      "category": "Radsport",
+      "description": "Lance Armstrong (1999–2005) wurden alle Titel aberkannt, diese Jahre haben keinen Sieger. Floyd Landis (2006) und Alberto Contador (2010) wurden disqualifiziert; nachträgliche Sieger sind Óscar Pereiro und Andy Schleck. Bjarne Riis (1996) wird trotz Dopinggeständnis weiter in der Siegerliste geführt.",
+      "hints": ["Ein Deutscher gewann 1997.", "Pogačar gewann 2026 zum fünften Mal."],
+      "source": "ASO / letour.fr, Historique; Wikipedia, List of Tour de France general classification winners; euronews (Tour 2026)",
+      "asOf": "2026-07-26",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Greg LeMond",
+          "aliases": ["LeMond", "Lemond"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Miguel Induráin",
+          "aliases": ["Indurain", "Miguel Indurain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bjarne Riis",
+          "aliases": ["Riis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Jan Ullrich",
+          "aliases": ["Ullrich"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Marco Pantani",
+          "aliases": ["Pantani"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Óscar Pereiro",
+          "aliases": ["Pereiro", "Oscar Pereiro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Alberto Contador",
+          "aliases": ["Contador"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Carlos Sastre",
+          "aliases": ["Sastre"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Andy Schleck",
+          "aliases": ["Schleck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Cadel Evans",
+          "aliases": ["Evans"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Bradley Wiggins",
+          "aliases": ["Wiggins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Chris Froome",
+          "aliases": ["Froome"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Vincenzo Nibali",
+          "aliases": ["Nibali"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Geraint Thomas",
+          "aliases": ["Thomas"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Egan Bernal",
+          "aliases": ["Bernal"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Tadej Pogačar",
+          "aliases": ["Pogacar", "Tadej Pogacar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Jonas Vingegaard",
+          "aliases": ["Vingegaard"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1421 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Allgemeinwissen",
+  "description": "Gemischtes Allgemeinwissen mit geschlossenen Listen: Bibel, Shakespeare, Wiener Bezirke, Londoner Boroughs, UN-Sicherheitsrat und die Reiche von König Charles III.",
+  "category": "Allgemeinwissen",
+  "difficulty": "medium",
+  "tags": ["Allgemeinwissen", "Große Listen", "Religion", "Literatur", "Sprache", "Geografie", "Politik"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "aw-bibel-at",
+      "prompt": "Nenne die 39 Bücher des Alten Testaments nach der Lutherbibel.",
+      "category": "Religion",
+      "description": "Protestantischer Kanon der Lutherbibel (39 Bücher). Die zusätzlichen Bücher der katholischen Einheitsübersetzung (z. B. Tobit, Judit, Makkabäer) zählen nicht. Die Bücher Mose, Samuel, Könige und Chronik zählen je einzeln mit Nummer.",
+      "hints": ["Es gibt zwölf „kleine Propheten“."],
+      "source": "Deutsche Bibelgesellschaft, Lutherbibel 2017 (die-bibel.de)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "1. Mose",
+          "aliases": ["Genesis", "Erstes Buch Mose"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "2. Mose",
+          "aliases": ["Exodus", "Zweites Buch Mose"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "3. Mose",
+          "aliases": ["Levitikus", "Leviticus", "Drittes Buch Mose"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "4. Mose",
+          "aliases": ["Numeri", "Viertes Buch Mose"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "5. Mose",
+          "aliases": ["Deuteronomium", "Fünftes Buch Mose"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Josua",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Richter",
+          "aliases": ["Buch der Richter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Rut",
+          "aliases": ["Ruth"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "1. Samuel",
+          "aliases": ["Erstes Buch Samuel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "2. Samuel",
+          "aliases": ["Zweites Buch Samuel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "1. Könige",
+          "aliases": ["Erstes Buch der Könige"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "2. Könige",
+          "aliases": ["Zweites Buch der Könige"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "1. Chronik",
+          "aliases": ["Erstes Buch der Chronik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "2. Chronik",
+          "aliases": ["Zweites Buch der Chronik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Esra",
+          "aliases": ["Ezra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Nehemia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Ester",
+          "aliases": ["Esther"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Hiob",
+          "aliases": ["Ijob", "Job"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Psalmen",
+          "aliases": ["Psalter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Sprüche",
+          "aliases": ["Sprüche Salomos", "Sprichwörter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Prediger",
+          "aliases": ["Kohelet", "Prediger Salomo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Hoheslied",
+          "aliases": ["Hohelied", "Hohes Lied"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Jesaja",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Jeremia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Klagelieder",
+          "aliases": ["Klagelieder Jeremias"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Hesekiel",
+          "aliases": ["Ezechiel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Daniel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Hosea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Joel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Amos",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Obadja",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Jona",
+          "aliases": ["Jonas"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Micha",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Nahum",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Habakuk",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Zefanja",
+          "aliases": ["Zephanja"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Haggai",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Sacharja",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Maleachi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "aw-bibel-nt",
+      "prompt": "Nenne die 27 Bücher des Neuen Testaments.",
+      "category": "Religion",
+      "description": "Kanon des Neuen Testaments (in allen großen Konfessionen gleich), Namen nach der Lutherbibel 2017. Die Briefe an die Korinther, Thessalonicher, an Timotheus, des Petrus und des Johannes zählen je einzeln mit Nummer.",
+      "hints": ["Es gibt vier Evangelien.", "Das letzte Buch ist die Offenbarung."],
+      "source": "Deutsche Bibelgesellschaft, Lutherbibel 2017 (die-bibel.de)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Matthäus",
+          "aliases": ["Matthäusevangelium", "Evangelium nach Matthäus", "Matthew"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Markus",
+          "aliases": ["Markusevangelium", "Evangelium nach Markus", "Mark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Lukas",
+          "aliases": ["Lukasevangelium", "Evangelium nach Lukas", "Luke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Johannes",
+          "aliases": ["Johannesevangelium", "Evangelium nach Johannes", "John"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Apostelgeschichte",
+          "aliases": ["Apg", "Acts"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Römer",
+          "aliases": ["Römerbrief", "Brief an die Römer", "Romans"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "1. Korinther",
+          "aliases": ["Erster Korintherbrief", "1. Korintherbrief", "1 Corinthians"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "2. Korinther",
+          "aliases": ["Zweiter Korintherbrief", "2. Korintherbrief", "2 Corinthians"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Galater",
+          "aliases": ["Galaterbrief", "Galatians"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Epheser",
+          "aliases": ["Epheserbrief", "Ephesians"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Philipper",
+          "aliases": ["Philipperbrief", "Philippians"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kolosser",
+          "aliases": ["Kolosserbrief", "Colossians"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "1. Thessalonicher",
+          "aliases": ["Erster Thessalonicherbrief", "1. Thessalonicherbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "2. Thessalonicher",
+          "aliases": ["Zweiter Thessalonicherbrief", "2. Thessalonicherbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "1. Timotheus",
+          "aliases": ["Erster Timotheusbrief", "1. Timotheusbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "2. Timotheus",
+          "aliases": ["Zweiter Timotheusbrief", "2. Timotheusbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Titus",
+          "aliases": ["Titusbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Philemon",
+          "aliases": ["Philemonbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "1. Petrus",
+          "aliases": ["Erster Petrusbrief", "1. Petrusbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "2. Petrus",
+          "aliases": ["Zweiter Petrusbrief", "2. Petrusbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "1. Johannes",
+          "aliases": ["Erster Johannesbrief", "1. Johannesbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "2. Johannes",
+          "aliases": ["Zweiter Johannesbrief", "2. Johannesbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "3. Johannes",
+          "aliases": ["Dritter Johannesbrief", "3. Johannesbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Hebräer",
+          "aliases": ["Hebräerbrief", "Brief an die Hebräer", "Hebrews"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Jakobus",
+          "aliases": ["Jakobusbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Judas",
+          "aliases": ["Judasbrief"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Offenbarung",
+          "aliases": ["Offenbarung des Johannes", "Apokalypse", "Johannes-Apokalypse", "Revelation"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "aw-shakespeare-first-folio",
+      "prompt": "Nenne die 36 Dramen Shakespeares aus der „First Folio“ (1623).",
+      "category": "Literatur",
+      "description": "Die Gesamtausgabe von 1623 enthält 14 Komödien, 10 Historien und 12 Tragödien. Nicht enthalten sind „Perikles“, „Die beiden edlen Vettern“ und verschollene Stücke. Die Teile von Heinrich IV. und Heinrich VI. zählen einzeln. Deutsche (Schlegel-Tieck) oder englische Titel gelten.",
+      "hints": [
+        "Heinrich VI. hat drei Teile, Heinrich IV. zwei.",
+        "Ein Stück spielt in Venedig, eines in Verona."
+      ],
+      "source": "Folger Shakespeare Library, „Shakespeare's First Folio“ (folger.edu); Wikipedia, First Folio",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Der Sturm",
+          "aliases": ["The Tempest", "Sturm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Die beiden Veroneser",
+          "aliases": ["The Two Gentlemen of Verona", "Zwei Herren aus Verona", "Die zwei Herren aus Verona"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Die lustigen Weiber von Windsor",
+          "aliases": ["The Merry Wives of Windsor", "Lustigen Weiber von Windsor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Maß für Maß",
+          "aliases": ["Measure for Measure"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Die Komödie der Irrungen",
+          "aliases": ["The Comedy of Errors", "Komödie der Irrungen", "Komödie der Irrtümer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Viel Lärm um nichts",
+          "aliases": ["Much Ado About Nothing", "Viel Lärmen um nichts"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Verlorene Liebesmüh",
+          "aliases": ["Love's Labour's Lost", "Verlorene Liebesmühe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ein Sommernachtstraum",
+          "aliases": ["A Midsummer Night's Dream", "Sommernachtstraum"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Der Kaufmann von Venedig",
+          "aliases": ["The Merchant of Venice", "Kaufmann von Venedig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Wie es euch gefällt",
+          "aliases": ["As You Like It"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Der Widerspenstigen Zähmung",
+          "aliases": ["The Taming of the Shrew", "Die Zähmung der Widerspenstigen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Ende gut, alles gut",
+          "aliases": ["All's Well That Ends Well"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Was ihr wollt",
+          "aliases": ["Twelfth Night", "Die zwölfte Nacht"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Das Wintermärchen",
+          "aliases": ["The Winter's Tale", "Ein Wintermärchen", "Wintermärchen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "König Johann",
+          "aliases": ["King John"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Richard II.",
+          "aliases": ["Richard II", "Richard der Zweite", "König Richard II."],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Heinrich IV., Teil 1",
+          "aliases": ["Henry IV Part 1", "Heinrich der Vierte Teil 1", "Heinrich IV. Erster Teil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Heinrich IV., Teil 2",
+          "aliases": ["Henry IV Part 2", "Heinrich der Vierte Teil 2", "Heinrich IV. Zweiter Teil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Heinrich V.",
+          "aliases": ["Henry V", "Heinrich der Fünfte", "König Heinrich V."],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Heinrich VI., Teil 1",
+          "aliases": ["Henry VI Part 1", "Heinrich der Sechste Teil 1", "Heinrich VI. Erster Teil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Heinrich VI., Teil 2",
+          "aliases": ["Henry VI Part 2", "Heinrich der Sechste Teil 2", "Heinrich VI. Zweiter Teil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Heinrich VI., Teil 3",
+          "aliases": ["Henry VI Part 3", "Heinrich der Sechste Teil 3", "Heinrich VI. Dritter Teil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Richard III.",
+          "aliases": ["Richard III", "Richard der Dritte", "König Richard III."],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Heinrich VIII.",
+          "aliases": ["Henry VIII", "Heinrich der Achte", "König Heinrich VIII."],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Troilus und Cressida",
+          "aliases": ["Troilus and Cressida"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Coriolanus",
+          "aliases": ["Coriolan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Titus Andronicus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Romeo und Julia",
+          "aliases": ["Romeo and Juliet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Timon von Athen",
+          "aliases": ["Timon of Athens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Julius Caesar",
+          "aliases": ["Julius Cäsar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Macbeth",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Hamlet",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "König Lear",
+          "aliases": ["King Lear"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Othello",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Antonius und Cleopatra",
+          "aliases": ["Antony and Cleopatra", "Antonius und Kleopatra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Cymbeline",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "aw-wiener-bezirke",
+      "prompt": "Nenne die 23 Wiener Gemeindebezirke.",
+      "category": "Geografie",
+      "description": "Die 23 Bezirke der Stadt Wien (Gliederung seit 1954). Die Bezirksnummer allein reicht nicht, der Name muss genannt werden.",
+      "hints": ["Der 1. Bezirk heißt Innere Stadt.", "Der flächengrößte ist die Donaustadt."],
+      "source": "Stadt Wien, Wiener Bezirke (wien.gv.at)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Innere Stadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Leopoldstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Landstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Wieden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Margareten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Mariahilf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Neubau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Josefstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Alsergrund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Favoriten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Simmering",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Meidling",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hietzing",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Penzing",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Rudolfsheim-Fünfhaus",
+          "aliases": ["Rudolfsheim Fünfhaus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Ottakring",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Hernals",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Währing",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Döbling",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Brigittenau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Floridsdorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Donaustadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Liesing",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "aw-un-sicherheitsrat-2026",
+      "prompt": "Nenne die 15 Mitglieder des UN-Sicherheitsrats im Jahr 2026.",
+      "category": "Politik",
+      "description": "Die 5 ständigen Mitglieder und die 10 nichtständigen Mitglieder des Jahres 2026 (Amtszeiten 2025–2026 und 2026–2027). Die für 2027 gewählten Staaten (z. B. Österreich, Portugal) zählen nicht.",
+      "hints": [
+        "Fünf Mitglieder sind ständig dabei.",
+        "Aus Europa sind 2026 Dänemark, Griechenland und Lettland gewählt."
+      ],
+      "source": "Vereinte Nationen, Security Council – Current Members (un.org/securitycouncil); UN News, Wahlen 2024 und 2025",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Russland",
+          "aliases": ["Russia", "Russische Föderation"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK", "United Kingdom"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Vereinigte Staaten",
+          "aliases": ["USA", "United States"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Dänemark",
+          "aliases": ["Denmark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Griechenland",
+          "aliases": ["Greece"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Pakistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Panama",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Somalia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Bahrain",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kolumbien",
+          "aliases": ["Colombia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Demokratische Republik Kongo",
+          "aliases": ["DR Kongo", "Kongo-Kinshasa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Lettland",
+          "aliases": ["Latvia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Liberia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "aw-commonwealth-realms",
+      "prompt": "Nenne die 15 Staaten, deren Staatsoberhaupt König Charles III. ist (Stand 2026).",
+      "category": "Politik",
+      "description": "Die 15 Commonwealth Realms: das Vereinigte Königreich und 14 weitere Staaten mit dem britischen Monarchen als Staatsoberhaupt. Republiken im Commonwealth (z. B. Barbados seit 2021, Indien) und abhängige Gebiete zählen nicht.",
+      "hints": [
+        "Acht davon liegen in der Karibik bzw. in Mittelamerika.",
+        "Barbados ist seit 2021 eine Republik und zählt nicht mehr."
+      ],
+      "source": "Wikipedia, Commonwealth realm; The Royal Family, The King and the Commonwealth (royal.uk)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kanada",
+          "aliases": ["Canada"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Australien",
+          "aliases": ["Australia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Neuseeland",
+          "aliases": ["New Zealand"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Papua-Neuguinea",
+          "aliases": ["Papua New Guinea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Salomonen",
+          "aliases": ["Salomon-Inseln", "Solomon Islands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Tuvalu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Antigua und Barbuda",
+          "aliases": ["Antigua"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Bahamas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Belize",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Grenada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Jamaika",
+          "aliases": ["Jamaica"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "St. Kitts und Nevis",
+          "aliases": ["Saint Kitts und Nevis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "St. Lucia",
+          "aliases": ["Saint Lucia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "St. Vincent und die Grenadinen",
+          "aliases": ["Saint Vincent und die Grenadinen", "St. Vincent"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "aw-london-boroughs",
+      "prompt": "Nenne die 32 London Boroughs (Stadtbezirke von Greater London, ohne die City of London).",
+      "category": "Städte",
+      "description": "Die 32 Stadtbezirke von Greater London, gebildet 1965. Die City of London ist kein Borough und zählt nicht.",
+      "hints": ["Drei Bezirke tragen „and“ im Namen."],
+      "source": "Wikipedia „List of London boroughs“; London Councils, London Directory (londoncouncils.gov.uk)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Barking and Dagenham",
+          "aliases": ["Barking & Dagenham"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Barnet",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bexley",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Brent",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bromley",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Camden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Croydon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ealing",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Enfield",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Greenwich",
+          "aliases": ["Royal Borough of Greenwich"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Hackney",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Hammersmith and Fulham",
+          "aliases": ["Hammersmith & Fulham"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Haringey",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Harrow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Havering",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Hillingdon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Hounslow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Islington",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kensington and Chelsea",
+          "aliases": ["Kensington & Chelsea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Kingston upon Thames",
+          "aliases": ["Kingston"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Lambeth",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Lewisham",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Merton",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Newham",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Redbridge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Richmond upon Thames",
+          "aliases": ["Richmond"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Southwark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Sutton",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Tower Hamlets",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Waltham Forest",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Wandsworth",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Westminster",
+          "aliases": ["City of Westminster"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

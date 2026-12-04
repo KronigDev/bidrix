@@ -1,0 +1,1851 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Kurioses & Querbeet",
+  "description": "Bunte geschlossene Listen von Linksverkehr bis Tarot: Staaten mit kurzen Namen, Tierkreiszeichen aus Ost und West, Pokémon-Typen, Asterix-Bände, Feiertage und die Wörter des Jahres.",
+  "category": "Kurioses",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Kurioses",
+    "Querbeet",
+    "Geografie",
+    "Sternzeichen",
+    "Pokémon",
+    "Asterix",
+    "Tarot",
+    "Feiertage",
+    "Sprache"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "ku-linksverkehr",
+      "prompt": "Nenne die 54 UN-Mitgliedstaaten, in denen Linksverkehr gilt (Stand Dezember 2026).",
+      "category": "Verkehr",
+      "description": "Nur souveräne UN-Mitgliedstaaten; abhängige Gebiete wie Hongkong, Macau, Bermuda oder die Kanalinseln zählen nicht.",
+      "hints": [
+        "Fast alle sind ehemalige britische Kolonien – aber nicht Japan, Thailand oder Indonesien.",
+        "In Europa sind es nur vier."
+      ],
+      "source": "Wikipedia, Left- and right-hand traffic (Länderliste); Wikipedia, Linksverkehr",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Antigua und Barbuda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Australien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bahamas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bangladesch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Barbados",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bhutan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Botsuana",
+          "aliases": ["Botswana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Brunei",
+          "aliases": ["Brunei Darussalam"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Dominica",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Eswatini",
+          "aliases": ["Swasiland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Fidschi",
+          "aliases": ["Fiji"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Grenada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Guyana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Indien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Indonesien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Irland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Jamaika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Japan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kenia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Kiribati",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Lesotho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Malawi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Malaysia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Malediven",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Mauritius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Mosambik",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Namibia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Nauru",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Nepal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Neuseeland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Pakistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Papua-Neuguinea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "St. Kitts und Nevis",
+          "aliases": ["Saint Kitts und Nevis", "St. Kitts"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "St. Lucia",
+          "aliases": ["Saint Lucia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "St. Vincent und die Grenadinen",
+          "aliases": ["Saint Vincent und die Grenadinen", "St. Vincent"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Samoa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Seychellen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Singapur",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Salomonen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Südafrika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Sri Lanka",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Suriname",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Tansania",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Thailand",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Timor-Leste",
+          "aliases": ["Osttimor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Tonga",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Trinidad und Tobago",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Tuvalu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Uganda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a51",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK", "Britannien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a52",
+          "text": "Sambia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a53",
+          "text": "Simbabwe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a54",
+          "text": "Zypern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ku-tierkreiszeichen",
+      "prompt": "Nenne die 12 westlichen Sternzeichen und die 12 Tiere des chinesischen Tierkreises.",
+      "category": "Astrologie",
+      "description": "24 Antworten: westlicher Tierkreis (Widder bis Fische) und chinesischer Tierkreis (Ratte bis Schwein).",
+      "hints": [
+        "Westlich beginnt es mit dem Widder, chinesisch mit der Ratte.",
+        "Der Stier ist westlich, der Büffel chinesisch."
+      ],
+      "source": "Wikipedia, Tierkreiszeichen; Wikipedia, Chinesische Astrologie",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Widder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Stier",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Zwillinge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Krebs",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Löwe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Jungfrau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Waage",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Skorpion",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Schütze",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Steinbock",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Wassermann",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Fische",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Ratte",
+          "aliases": ["Maus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Büffel",
+          "aliases": ["Ochse", "Rind"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Tiger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Hase",
+          "aliases": ["Kaninchen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Drache",
+          "aliases": ["Drachen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Schlange",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Pferd",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Ziege",
+          "aliases": ["Schaf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Affe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Hahn",
+          "aliases": ["Huhn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Hund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Schwein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ku-pokemon-typen",
+      "prompt": "Nenne die 18 Pokémon-Typen (Stand Dezember 2026).",
+      "category": "Games",
+      "description": "Die 18 Typen der Hauptspiele seit Generation 6 (Fee seit 2013). Der Tera-Typ Stellar und der Typ ??? zählen nicht.",
+      "hints": ["Fee kam als letzter Typ hinzu.", "Unlicht und Stahl kamen in Generation 2."],
+      "source": "The Pokémon Company, pokemon.com (Pokédex-Typen); Bulbapedia, Type",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Normal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Feuer",
+          "aliases": ["Fire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Wasser",
+          "aliases": ["Water"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Pflanze",
+          "aliases": ["Grass"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Elektro",
+          "aliases": ["Electric"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Eis",
+          "aliases": ["Ice"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Kampf",
+          "aliases": ["Fighting"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Gift",
+          "aliases": ["Poison"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Boden",
+          "aliases": ["Ground"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Flug",
+          "aliases": ["Flying"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Psycho",
+          "aliases": ["Psychic"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Käfer",
+          "aliases": ["Bug"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gestein",
+          "aliases": ["Rock"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Geist",
+          "aliases": ["Ghost"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Drache",
+          "aliases": ["Dragon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Unlicht",
+          "aliases": ["Dark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Stahl",
+          "aliases": ["Steel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Fee",
+          "aliases": ["Fairy"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ku-asterix-baende",
+      "prompt": "Nenne die 41 Bände der Asterix-Hauptreihe (Stand Dezember 2026).",
+      "category": "Comics",
+      "description": "Deutsche Titel der regulären Alben von „Asterix der Gallier“ (1961) bis „Asterix in Lusitanien“ (2025). Sonderbände und Filmalben zählen nicht.",
+      "hints": [
+        "Der neueste Band spielt in Portugal.",
+        "Es gibt Bände über Briten, Belgier, Schweizer und Pikten."
+      ],
+      "source": "Wikipedia, List of Asterix volumes; Stuttgarter Zeitung, Alle Asterix-Comics in der Übersicht (2025)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Asterix der Gallier",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Die goldene Sichel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Asterix und die Goten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Asterix als Gladiator",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Tour de France",
+          "aliases": ["Tour de France Asterix"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Asterix und Kleopatra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Der Kampf der Häuptlinge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Asterix bei den Briten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Asterix und die Normannen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Asterix als Legionär",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Asterix und der Arvernerschild",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Asterix bei den Olympischen Spielen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Asterix und der Kupferkessel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Asterix in Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Streit um Asterix",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Asterix bei den Schweizern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Die Trabantenstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Die Lorbeeren des Cäsar",
+          "aliases": ["Die Lorbeeren des Caesar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Der Seher",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Asterix auf Korsika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Das Geschenk Cäsars",
+          "aliases": ["Das Geschenk Caesars"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Die große Überfahrt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Obelix GmbH & Co. KG",
+          "aliases": ["Obelix GmbH und Co. KG", "Obelix GmbH"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Asterix bei den Belgiern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Der große Graben",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Die Odyssee",
+          "aliases": ["Asterix Die Odyssee", "Odyssee"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Der Sohn des Asterix",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Asterix im Morgenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Asterix und Maestria",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Obelix auf Kreuzfahrt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Asterix und Latraviata",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Asterix plaudert aus der Schule",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Gallien in Gefahr",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Asterix & Obelix feiern Geburtstag",
+          "aliases": ["Asterix und Obelix feiern Geburtstag", "Das goldene Album"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Asterix bei den Pikten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Der Papyrus des Cäsar",
+          "aliases": ["Der Papyrus des Caesar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Asterix in Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Die Tochter des Vercingetorix",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Asterix und der Greif",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Die weiße Iris",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Asterix in Lusitanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ku-kurze-staatennamen",
+      "prompt": "Nenne alle UN-Mitgliedstaaten, deren gebräuchlicher deutscher Kurzname höchstens 5 Buchstaben hat.",
+      "category": "Geografie",
+      "description": "Gebräuchliche deutsche Kurzform (wie Iran, Laos, Nauru – das Auswärtige Amt nutzt hier teils längere Formen). 8 Staaten mit 4 Buchstaben, 20 mit 5. „Kongo“ meint die Republik Kongo; die Demokratische Republik Kongo zählt nicht. „Korea“ zählt nicht (zwei Staaten). Abkürzungen (USA, VAE) und veraltete Namen (z. B. Birma für Myanmar) zählen nicht.",
+      "hints": [
+        "Acht Staaten haben nur vier Buchstaben – darunter Kuba und Peru.",
+        "Vier davon liegen in Ozeanien."
+      ],
+      "source": "Auswärtiges Amt, Verzeichnis der Staatennamen für den amtlichen Gebrauch; Vereinte Nationen, Mitgliedstaaten",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Iran",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Irak",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Kuba",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Laos",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Mali",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Oman",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Peru",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Togo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Benin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Chile",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "China",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Gabun",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Ghana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Haiti",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Japan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Jemen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Katar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Kenia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kongo",
+          "aliases": ["Republik Kongo", "Kongo-Brazzaville"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Nauru",
+          "aliases": ["Naoero"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Nepal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Niger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Palau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Samoa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Sudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Tonga",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ku-tarot-grosse-arkana",
+      "prompt": "Nenne die 22 Karten der Großen Arkana des Tarot.",
+      "category": "Kurioses",
+      "description": "Namen nach dem Rider-Waite-Tarot (deutsche Übersetzung), Karten 0 (Der Narr) bis XXI (Die Welt). Verbreitete Alternativnamen (z. B. Gaukler, Einsiedler, Mäßigung) werden akzeptiert.",
+      "hints": ["Die Karte 0 ist der Narr, die letzte die Welt.", "Drei Himmelskörper sind dabei."],
+      "source": "Arthur Edward Waite, The Pictorial Key to the Tarot (1910); Wikipedia, Große Arkana",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Der Narr",
+          "aliases": ["Narr", "Der Tor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Der Magier",
+          "aliases": ["Magier", "Der Gaukler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Die Hohepriesterin",
+          "aliases": ["Hohepriesterin", "Die Päpstin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Die Herrscherin",
+          "aliases": ["Herrscherin", "Die Kaiserin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Der Herrscher",
+          "aliases": ["Herrscher", "Der Kaiser"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Der Hierophant",
+          "aliases": ["Hierophant", "Der Hohepriester", "Der Papst"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Die Liebenden",
+          "aliases": ["Liebenden", "Die Liebende"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Der Wagen",
+          "aliases": ["Wagen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Die Kraft",
+          "aliases": ["Kraft", "Stärke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Der Eremit",
+          "aliases": ["Eremit", "Der Einsiedler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Das Rad des Schicksals",
+          "aliases": ["Rad des Schicksals", "Schicksalsrad", "Glücksrad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Die Gerechtigkeit",
+          "aliases": ["Gerechtigkeit"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Der Gehängte",
+          "aliases": ["Gehängte", "Der Gehenkte"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Der Tod",
+          "aliases": ["Tod"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Die Mäßigkeit",
+          "aliases": ["Mäßigkeit", "Die Mäßigung", "Mäßigung"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Der Teufel",
+          "aliases": ["Teufel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Der Turm",
+          "aliases": ["Turm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Der Stern",
+          "aliases": ["Stern"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Der Mond",
+          "aliases": ["Mond"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Die Sonne",
+          "aliases": ["Sonne"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Das Gericht",
+          "aliases": ["Gericht", "Das Jüngste Gericht", "Das Gericht (Auferstehung)"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Die Welt",
+          "aliases": ["Welt"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ku-feiertage-deutschland",
+      "prompt": "Nenne die 20 gesetzlichen Feiertage, die in Deutschland bundesweit oder in mindestens einem Bundesland gelten (Stand 2026).",
+      "category": "Deutschland",
+      "description": "Alle regulären gesetzlichen Feiertage 2026, inkl. regionaler (z. B. Weltkindertag in Thüringen, Augsburger Hohes Friedensfest nur im Stadtgebiet Augsburg). Einmalige Feiertage (z. B. 8. Mai 2025 in Berlin) und Heiligabend/Silvester zählen nicht.",
+      "hints": [
+        "9 gelten bundesweit.",
+        "Der Weltkindertag gilt nur in Thüringen, der Buß- und Bettag nur in Sachsen."
+      ],
+      "source": "DGB, Gesetzliche Feiertage 2026 (dgb.de); Feiertagsgesetze der Länder",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Neujahr",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Heilige Drei Könige",
+          "aliases": ["Dreikönigstag", "Epiphanias"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Internationaler Frauentag",
+          "aliases": ["Frauentag"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Karfreitag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ostersonntag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Ostermontag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Tag der Arbeit",
+          "aliases": ["Erster Mai", "1. Mai", "Maifeiertag"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Christi Himmelfahrt",
+          "aliases": ["Himmelfahrt", "Vatertag"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Pfingstsonntag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Pfingstmontag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Fronleichnam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Augsburger Hohes Friedensfest",
+          "aliases": ["Augsburger Friedensfest", "Friedensfest"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Mariä Himmelfahrt",
+          "aliases": ["Maria Himmelfahrt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Weltkindertag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Tag der Deutschen Einheit",
+          "aliases": ["Deutsche Einheit", "3. Oktober"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Reformationstag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Allerheiligen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Buß- und Bettag",
+          "aliases": ["Buss und Bettag"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "1. Weihnachtstag",
+          "aliases": ["Erster Weihnachtstag", "Erster Weihnachtsfeiertag", "1. Weihnachtsfeiertag"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "2. Weihnachtstag",
+          "aliases": [
+            "Zweiter Weihnachtstag",
+            "Zweiter Weihnachtsfeiertag",
+            "2. Weihnachtsfeiertag",
+            "Stephanstag"
+          ],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ku-wort-des-jahres",
+      "prompt": "Nenne die „Wörter des Jahres“ der Gesellschaft für deutsche Sprache von 1990 bis 2025.",
+      "category": "Sprache",
+      "description": "Jeweils nur Platz 1 der GfdS-Wahl, 36 Wörter von „Die neuen Bundesländer“ (1990) bis „KI-Ära“ (2025). Unwörter zählen nicht.",
+      "hints": [
+        "2024 war es das „Ampel-Aus“, 2022 die „Zeitenwende“.",
+        "2002 wurde über den „Teuro“ geschimpft."
+      ],
+      "source": "Gesellschaft für deutsche Sprache (gfds.de), Wort des Jahres; Wikipedia, Wort des Jahres (Deutschland)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Die neuen Bundesländer",
+          "aliases": ["Neue Bundesländer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Besserwessi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Politikverdrossenheit",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Sozialabbau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Superwahljahr",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Multimedia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Sparpaket",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Reformstau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Rot-Grün",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Millennium",
+          "aliases": ["Millenium"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Schwarzgeldaffäre",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Der 11. September",
+          "aliases": ["11. September", "Elfter September"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Teuro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Das alte Europa",
+          "aliases": ["Altes Europa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Hartz IV",
+          "aliases": ["Hartz 4", "Hartz vier"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Bundeskanzlerin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Fanmeile",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Klimakatastrophe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Finanzkrise",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Abwrackprämie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Wutbürger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Stresstest",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Rettungsroutine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "GroKo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Lichtgrenze",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Flüchtlinge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "postfaktisch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Jamaika-Aus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Heißzeit",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Respektrente",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Corona-Pandemie",
+          "aliases": ["Corona"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Wellenbrecher",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Zeitenwende",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Krisenmodus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Ampel-Aus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "KI-Ära",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

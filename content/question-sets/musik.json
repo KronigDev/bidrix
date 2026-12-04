@@ -1,0 +1,1577 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Musik",
+  "description": "Große Listen aus der Musik: ESC-Siegerländer und deutsche Beiträge, Beatles, ABBA, Queen, Bond-Songs, Grammys und DSDS.",
+  "category": "Musik",
+  "difficulty": "medium",
+  "tags": [
+    "Musik",
+    "Große Listen",
+    "Eurovision",
+    "ESC",
+    "Pop",
+    "Rock",
+    "Grammys",
+    "Filmmusik",
+    "Castingshows"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "mu-esc-siegerlaender",
+      "prompt": "Nenne alle Länder, die den Eurovision Song Contest mindestens einmal gewonnen haben (1956–2026).",
+      "category": "Eurovision",
+      "description": "28 Länder bis einschließlich ESC 2026 (Bulgarien). Jugoslawien zählt als eigenes Land.",
+      "hints": ["Der Sieger 2026 gewann zum ersten Mal.", "Ein Stadtstaat an der Côte d'Azur ist dabei."],
+      "source": "EBU / eurovision.com, Siegerliste; Wikipedia, List of Eurovision Song Contest winners; Berichte zum ESC 2026 (SRF, RTÉ, NPR)",
+      "asOf": "2026-05-16",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Schweiz",
+          "aliases": ["Switzerland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Niederlande",
+          "aliases": ["Holland", "Netherlands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Luxemburg",
+          "aliases": ["Luxembourg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK", "England", "United Kingdom"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Spanien",
+          "aliases": ["Spain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Monaco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Schweden",
+          "aliases": ["Sweden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Irland",
+          "aliases": ["Ireland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Israel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Jugoslawien",
+          "aliases": ["Yugoslavia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Norwegen",
+          "aliases": ["Norway"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Deutschland",
+          "aliases": ["Germany", "BRD"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Belgien",
+          "aliases": ["Belgium"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Dänemark",
+          "aliases": ["Denmark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Estland",
+          "aliases": ["Estonia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Lettland",
+          "aliases": ["Latvia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Türkei",
+          "aliases": ["Turkey", "Türkiye"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Griechenland",
+          "aliases": ["Greece"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Finnland",
+          "aliases": ["Finland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Serbien",
+          "aliases": ["Serbia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Russland",
+          "aliases": ["Russia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Aserbaidschan",
+          "aliases": ["Azerbaijan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Ukraine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Österreich",
+          "aliases": ["Austria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Bulgarien",
+          "aliases": ["Bulgaria"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-esc-deutschland-seit-2000",
+      "prompt": "Nenne alle Interpreten, die Deutschland seit 2000 beim Eurovision Song Contest vertreten haben (2000–2026).",
+      "category": "Eurovision",
+      "description": "26 Interpreten. Lena (2010 und 2011) zählt einmal. Ben Dolic (2020, ESC abgesagt) zählt mit.",
+      "hints": [
+        "2010 gab es den bislang letzten deutschen Sieg.",
+        "2023 trat eine Hamburger Dark-Rock-Band an."
+      ],
+      "source": "NDR / eurovision.de, Deutschlands ESC-Teilnahmen; Wikipedia, Deutschland beim Eurovision Song Contest; zdfheute (ESC 2026)",
+      "asOf": "2026-05-16",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Stefan Raab",
+          "aliases": ["Raab"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Michelle",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Corinna May",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Lou",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Max Mutzke",
+          "aliases": ["Max", "Mutzke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Gracia",
+          "aliases": ["Gracia Baur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Texas Lightning",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Roger Cicero",
+          "aliases": ["Cicero"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "No Angels",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Alex Swings Oscar Sings!",
+          "aliases": ["Alex Swings Oscar Sings"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Lena",
+          "aliases": ["Lena Meyer-Landrut"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Roman Lob",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Cascada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Elaiza",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Ann Sophie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Jamie-Lee",
+          "aliases": ["Jamie-Lee Kriewitz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Levina",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Michael Schulte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "S!sters",
+          "aliases": ["Sisters"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Ben Dolic",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Jendrik",
+          "aliases": ["Jendrik Sigwart"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Malik Harris",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Lord of the Lost",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Isaak",
+          "aliases": ["Isaak Guderian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Abor & Tynna",
+          "aliases": ["Abor und Tynna", "Abor Tynna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Sarah Engels",
+          "aliases": ["Sarah Lombardi"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-beatles-1",
+      "prompt": "Nenne die 27 Songs auf dem Beatles-Best-of-Album „1“ (2000).",
+      "category": "Pop & Rock",
+      "description": "Das Album versammelt alle Nummer-1-Hits der Beatles in Großbritannien und den USA (Standardausgabe, 27 Titel).",
+      "hints": ["Der älteste Titel ist die Debütsingle von 1962."],
+      "source": "Apple Corps / thebeatles.com, Diskografie „1“; Wikipedia, 1 (Beatles album)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Love Me Do",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "From Me to You",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "She Loves You",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "I Want to Hold Your Hand",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Can't Buy Me Love",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "A Hard Day's Night",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "I Feel Fine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Eight Days a Week",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Ticket to Ride",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Help!",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Yesterday",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Day Tripper",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "We Can Work It Out",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Paperback Writer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Yellow Submarine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Eleanor Rigby",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Penny Lane",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "All You Need Is Love",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Hello, Goodbye",
+          "aliases": ["Hello Goodbye"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Lady Madonna",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Hey Jude",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Get Back",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "The Ballad of John and Yoko",
+          "aliases": ["Ballad of John and Yoko"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Something",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Come Together",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Let It Be",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "The Long and Winding Road",
+          "aliases": ["Long and Winding Road"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-abba-gold",
+      "prompt": "Nenne die 19 Songs auf dem Album „ABBA Gold – Greatest Hits“ (1992).",
+      "category": "Pop & Rock",
+      "description": "Originale Ausgabe von 1992 mit 19 Titeln.",
+      "hints": ["Der ESC-Siegertitel von 1974 ist der letzte Track."],
+      "source": "Polydor / abbasite.com, Diskografie; Wikipedia, ABBA Gold: Greatest Hits",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Dancing Queen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Knowing Me, Knowing You",
+          "aliases": ["Knowing Me Knowing You"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Take a Chance on Me",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Mamma Mia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Lay All Your Love on Me",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Super Trouper",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "I Have a Dream",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "The Winner Takes It All",
+          "aliases": ["Winner Takes It All"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Money, Money, Money",
+          "aliases": ["Money Money Money"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "SOS",
+          "aliases": ["S.O.S."],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Chiquitita",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Fernando",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Voulez-Vous",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Gimme! Gimme! Gimme! (A Man After Midnight)",
+          "aliases": ["Gimme Gimme Gimme", "Gimme! Gimme! Gimme!"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Does Your Mother Know",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "One of Us",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "The Name of the Game",
+          "aliases": ["Name of the Game"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Thank You for the Music",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Waterloo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-queen-studioalben",
+      "prompt": "Nenne alle 15 Studioalben von Queen.",
+      "category": "Pop & Rock",
+      "description": "Von „Queen“ (1973) bis „Made in Heaven“ (1995), inklusive des Soundtracks „Flash Gordon“. Ohne Live-Alben, Compilations und Queen + Paul Rodgers.",
+      "hints": ["Zwei Albentitel sind Marx-Brothers-Filmen entlehnt."],
+      "source": "Queen Online (queenonline.com), Diskografie; Wikipedia, Queen discography",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Queen",
+          "aliases": ["Queen I"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Queen II",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Sheer Heart Attack",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "A Night at the Opera",
+          "aliases": ["Night at the Opera"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "A Day at the Races",
+          "aliases": ["Day at the Races"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "News of the World",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Jazz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "The Game",
+          "aliases": ["Game"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Flash Gordon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Hot Space",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "The Works",
+          "aliases": ["Works"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "A Kind of Magic",
+          "aliases": ["Kind of Magic"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "The Miracle",
+          "aliases": ["Miracle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Innuendo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Made in Heaven",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-bond-interpreten",
+      "prompt": "Nenne alle Interpreten, die einen gesungenen Titelsong zu einem offiziellen James-Bond-Film gesungen haben (1963–2021).",
+      "category": "Filmmusik",
+      "description": "Nur Eon-Filme von „Liebesgrüße aus Moskau“ bis „Keine Zeit zu sterben“; „James Bond jagt Dr. No“ und „Im Geheimdienst Ihrer Majestät“ haben instrumentale Titelthemen und zählen nicht. Shirley Bassey zählt einmal; Jack White & Alicia Keys zählen als ein Duett.",
+      "hints": ["Shirley Bassey sang gleich drei Titelsongs.", "Eine norwegische Band ist dabei."],
+      "source": "Eon Productions / 007.com; Wikipedia, James Bond music / Liste der James-Bond-Titelsongs",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Matt Monro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Shirley Bassey",
+          "aliases": ["Bassey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Tom Jones",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Nancy Sinatra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Paul McCartney & Wings",
+          "aliases": ["Paul McCartney", "Wings", "McCartney"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Lulu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Carly Simon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Sheena Easton",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Rita Coolidge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Duran Duran",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "a-ha",
+          "aliases": ["aha"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Gladys Knight",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Tina Turner",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Sheryl Crow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Garbage",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Madonna",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Chris Cornell",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Jack White & Alicia Keys",
+          "aliases": ["Jack White", "Alicia Keys"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Adele",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Sam Smith",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Billie Eilish",
+          "aliases": ["Billie Eilish & Finneas"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-grammy-best-new-artist",
+      "prompt": "Nenne alle Gewinner des Grammys als „Best New Artist“ seit 2000 (Verleihungen 2000–2026).",
+      "category": "Preise",
+      "description": "27 Verleihungen von Christina Aguilera (2000) bis Olivia Dean (2026).",
+      "hints": ["2008 gewann eine Britin mit „Rehab“."],
+      "source": "Recording Academy / grammy.com, Best New Artist; NPR, Gewinnerliste 2026",
+      "asOf": "2026-02-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Christina Aguilera",
+          "aliases": ["Aguilera"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Shelby Lynne",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Alicia Keys",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Norah Jones",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Evanescence",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Maroon 5",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "John Legend",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Carrie Underwood",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Amy Winehouse",
+          "aliases": ["Winehouse"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Adele",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Zac Brown Band",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Esperanza Spalding",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Bon Iver",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Fun.",
+          "aliases": ["Fun"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Macklemore & Ryan Lewis",
+          "aliases": ["Macklemore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Sam Smith",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Meghan Trainor",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Chance the Rapper",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Alessia Cara",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Dua Lipa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Billie Eilish",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Megan Thee Stallion",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Olivia Rodrigo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Samara Joy",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Victoria Monét",
+          "aliases": ["Victoria Monet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Chappell Roan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Olivia Dean",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-grammy-album-des-jahres",
+      "prompt": "Nenne alle Künstler, die bei den Grammys 2003 bis 2026 das „Album of the Year“ gewonnen haben.",
+      "category": "Preise",
+      "description": "20 verschiedene Hauptinterpreten (Taylor Swift viermal, Adele zweimal, zählen je einmal). Robert Plant & Alison Krauss zählen als ein Duo.",
+      "hints": ["Der Gewinner 2026 sang komplett auf Spanisch."],
+      "source": "Recording Academy / grammy.com, Album of the Year; PBS NewsHour (Grammys 2026)",
+      "asOf": "2026-02-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Norah Jones",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "OutKast",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Ray Charles",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "U2",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Dixie Chicks",
+          "aliases": ["The Chicks", "Chicks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Herbie Hancock",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Robert Plant & Alison Krauss",
+          "aliases": ["Robert Plant", "Alison Krauss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Taylor Swift",
+          "aliases": ["Swift"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Arcade Fire",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Adele",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Mumford & Sons",
+          "aliases": ["Mumford and Sons"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Daft Punk",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Beck",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Bruno Mars",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Kacey Musgraves",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Billie Eilish",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Jon Batiste",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Harry Styles",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Beyoncé",
+          "aliases": ["Beyonce"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Bad Bunny",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "mu-dsds-gewinner",
+      "prompt": "Nenne alle Gewinner von „Deutschland sucht den Superstar“ (2003–2026).",
+      "category": "TV & Charts",
+      "description": "22 Staffeln; in den Jahren 2005 und 2025 gab es kein Finale. Stand nach Staffel 22 (Finale Mai 2026).",
+      "hints": ["Der Sieger 2026 war bereits 2005 und 2010 Kandidat.", "Eine Schweizerin gewann 2013."],
+      "source": "RTL; Vodafone Featured „Alle DSDS-Gewinner 2003–2024“; kino.de, infranken.de (dpa), Finale 09.05.2026",
+      "asOf": "2026-05-09",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Alexander Klaws",
+          "aliases": ["Klaws"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Elli Erl",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Tobias Regner",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Mark Medlock",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Thomas Godoj",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Daniel Schuhmacher",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Mehrzad Marashi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Pietro Lombardi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Luca Hänni",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Beatrice Egli",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Aneta Sablik",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Severino Seeger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Prince Damien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Alphonso Williams",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Marie Wegener",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Davin Herbrüggen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Ramon Roselly",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Jan-Marten Block",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Harry Laffontien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Sem Eisinger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Christian Jährig",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Menowin Fröhlich",
+          "aliases": ["Menowin"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

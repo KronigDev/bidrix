@@ -1,0 +1,1566 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Gaming",
+  "description": "Große Listen rund ums Spielen: Pokémon, Konsolen, Zelda, Call of Duty, GTA, Spiel des Jahres und Schachweltmeister.",
+  "category": "Gaming",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Gaming",
+    "Videospiele",
+    "Pokémon",
+    "Nintendo",
+    "Konsolen",
+    "Brettspiele",
+    "Schach"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "gm-pokemon-1-40",
+      "prompt": "Nenne die Pokémon mit den Pokédex-Nummern 1 bis 40.",
+      "category": "Pokémon",
+      "description": "Nationaler Pokédex Nr. 1 (Bisasam) bis Nr. 40 (Knuddeluff). Deutsche und englische Namen zählen. Bei Nidoran muss das Geschlecht genannt werden.",
+      "hints": [
+        "Die Liste beginnt mit den drei Kanto-Startern und ihren Entwicklungen.",
+        "Nr. 39 ist der singende rosa Ballon."
+      ],
+      "source": "The Pokémon Company, Pokédex auf pokemon.com/de; Bulbapedia, List of Pokémon by National Pokédex number",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bisasam",
+          "aliases": ["Bulbasaur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bisaknosp",
+          "aliases": ["Ivysaur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bisaflor",
+          "aliases": ["Venusaur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Glumanda",
+          "aliases": ["Charmander"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Glutexo",
+          "aliases": ["Charmeleon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Glurak",
+          "aliases": ["Charizard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Schiggy",
+          "aliases": ["Squirtle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Schillok",
+          "aliases": ["Wartortle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Turtok",
+          "aliases": ["Blastoise"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Raupy",
+          "aliases": ["Caterpie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Safcon",
+          "aliases": ["Metapod"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Smettbo",
+          "aliases": ["Butterfree"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hornliu",
+          "aliases": ["Weedle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kokuna",
+          "aliases": ["Kakuna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Bibor",
+          "aliases": ["Beedrill"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Taubsi",
+          "aliases": ["Pidgey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Tauboga",
+          "aliases": ["Pidgeotto"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Tauboss",
+          "aliases": ["Pidgeot"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rattfratz",
+          "aliases": ["Rattata"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Rattikarl",
+          "aliases": ["Raticate"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Habitak",
+          "aliases": ["Spearow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Ibitak",
+          "aliases": ["Fearow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Rettan",
+          "aliases": ["Ekans"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Arbok",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Pikachu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Raichu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Sandan",
+          "aliases": ["Sandshrew"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Sandamer",
+          "aliases": ["Sandslash"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Nidoran (weiblich)",
+          "aliases": ["Nidoran w", "Nidoran female", "Nidoran F", "Nidoran Weibchen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Nidorina",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Nidoqueen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Nidoran (männlich)",
+          "aliases": ["Nidoran m", "Nidoran male", "Nidoran Männchen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Nidorino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Nidoking",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Piepi",
+          "aliases": ["Clefairy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Pixi",
+          "aliases": ["Clefable"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Vulpix",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Vulnona",
+          "aliases": ["Ninetales"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Pummeluff",
+          "aliases": ["Jigglypuff"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Knuddeluff",
+          "aliases": ["Wigglytuff"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "gm-pokemon-starter",
+      "prompt": "Nenne die Starter-Pokémon der Generationen 1 bis 9.",
+      "category": "Pokémon",
+      "description": "Je drei Starter (Pflanze, Feuer, Wasser) aus Rot/Blau bis Karmesin/Purpur. Pikachu und Evoli (Gelb, Let's Go) zählen nicht, ebenso wenig die erst angekündigten Starter der 10. Generation. Deutsche und englische Namen zählen.",
+      "hints": ["Pro Generation: Pflanze, Feuer, Wasser."],
+      "source": "The Pokémon Company, Pokédex auf pokemon.com/de; Bulbapedia, Starter Pokémon",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bisasam",
+          "aliases": ["Bulbasaur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Glumanda",
+          "aliases": ["Charmander"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Schiggy",
+          "aliases": ["Squirtle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Endivie",
+          "aliases": ["Chikorita"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Feurigel",
+          "aliases": ["Cyndaquil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Karnimani",
+          "aliases": ["Totodile"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Geckarbor",
+          "aliases": ["Treecko"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Flemmli",
+          "aliases": ["Torchic"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Hydropi",
+          "aliases": ["Mudkip"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Chelast",
+          "aliases": ["Turtwig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Panflam",
+          "aliases": ["Chimchar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Plinfa",
+          "aliases": ["Piplup"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Serpifeu",
+          "aliases": ["Snivy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Floink",
+          "aliases": ["Tepig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Ottaro",
+          "aliases": ["Oshawott"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Igamaro",
+          "aliases": ["Chespin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Fynx",
+          "aliases": ["Fennekin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Froxy",
+          "aliases": ["Froakie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Bauz",
+          "aliases": ["Rowlet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Flamiau",
+          "aliases": ["Litten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Robball",
+          "aliases": ["Popplio"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Chimpep",
+          "aliases": ["Grookey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Hopplo",
+          "aliases": ["Scorbunny"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Memmeon",
+          "aliases": ["Sobble"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Felori",
+          "aliases": ["Sprigatito"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Krokel",
+          "aliases": ["Fuecoco"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Kwaks",
+          "aliases": ["Quaxly"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "gm-konsolen",
+      "prompt": "Nenne die Spielkonsolen von Sony, Microsoft und Nintendo (stationär und Handheld).",
+      "category": "Konsolen",
+      "description": "Eigenständige Konsolen der drei Hersteller, Stand Dezember 2026. Überarbeitete Modelle (Slim, Pro, Lite, XL, OLED, Pocket, New 3DS, 2DS, DSi usw.), Zubehör/Add-ons und Remote-Play-Geräte wie PlayStation Portal zählen nicht; Xbox Series X und S gelten als eine Konsole.",
+      "hints": ["Sony hat sieben, Microsoft vier Konsolen im Rennen."],
+      "source": "Herstellerangaben (playstation.com, xbox.com, nintendo.com); Wikipedia, Liste von Spielkonsolen",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "PlayStation",
+          "aliases": ["PS1", "PSX", "PS One", "Playstation 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "PlayStation 2",
+          "aliases": ["PS2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "PlayStation 3",
+          "aliases": ["PS3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "PlayStation 4",
+          "aliases": ["PS4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "PlayStation 5",
+          "aliases": ["PS5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "PlayStation Portable",
+          "aliases": ["PSP"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "PlayStation Vita",
+          "aliases": ["PS Vita", "Vita"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Xbox",
+          "aliases": ["Xbox Classic", "Ur-Xbox"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Xbox 360",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Xbox One",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Xbox Series X/S",
+          "aliases": ["Xbox Series X", "Xbox Series S", "Xbox Series"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Color TV-Game",
+          "aliases": ["Color TV Game"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Game & Watch",
+          "aliases": ["Game and Watch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Nintendo Entertainment System",
+          "aliases": ["NES", "Famicom"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Game Boy",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Super Nintendo",
+          "aliases": ["SNES", "Super Nintendo Entertainment System", "Super Famicom"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Virtual Boy",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Nintendo 64",
+          "aliases": ["N64"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Game Boy Color",
+          "aliases": ["GBC"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Game Boy Advance",
+          "aliases": ["GBA"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Nintendo GameCube",
+          "aliases": ["GameCube", "GC"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Pokémon mini",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Nintendo DS",
+          "aliases": ["DS", "NDS"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Wii",
+          "aliases": ["Nintendo Wii"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Nintendo 3DS",
+          "aliases": ["3DS"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Wii U",
+          "aliases": ["Nintendo Wii U"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Nintendo Switch",
+          "aliases": ["Switch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Nintendo Switch 2",
+          "aliases": ["Switch 2"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "gm-zelda",
+      "prompt": "Nenne die Spiele der „The Legend of Zelda“-Hauptreihe.",
+      "category": "Nintendo",
+      "description": "Hauptreihe laut Nintendo, Stand Dezember 2026. Remakes und HD-Neuauflagen (z. B. Ocarina of Time 3D oder das Ocarina-Remake 2026) zählen nicht extra, Spin-offs (Hyrule Warriors, Cadence of Hyrule, CD-i-Spiele) gar nicht.",
+      "hints": ["Das jüngste Hauptspiel (2024) ist das erste, in dem Zelda selbst die Heldin ist."],
+      "source": "Nintendo, The Legend of Zelda: Hyrule Historia / Encyclopedia und zelda.com; Wikipedia, The Legend of Zelda",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "The Legend of Zelda",
+          "aliases": ["Zelda 1", "Legend of Zelda"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Zelda II: The Adventure of Link",
+          "aliases": ["Zelda II", "Zelda 2", "The Adventure of Link", "Adventure of Link"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "A Link to the Past",
+          "aliases": ["ALttP"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Link's Awakening",
+          "aliases": ["Links Awakening"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ocarina of Time",
+          "aliases": ["OoT"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Majora's Mask",
+          "aliases": ["Majoras Mask", "MM"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Oracle of Seasons",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Oracle of Ages",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Four Swords",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "The Wind Waker",
+          "aliases": ["Wind Waker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Four Swords Adventures",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "The Minish Cap",
+          "aliases": ["Minish Cap"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Twilight Princess",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Phantom Hourglass",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Spirit Tracks",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Skyward Sword",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "A Link Between Worlds",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Tri Force Heroes",
+          "aliases": ["Triforce Heroes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Breath of the Wild",
+          "aliases": ["BotW"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Tears of the Kingdom",
+          "aliases": ["TotK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Echoes of Wisdom",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "gm-call-of-duty",
+      "prompt": "Nenne die Spiele der „Call of Duty“-Hauptreihe (2003–2026).",
+      "category": "Shooter",
+      "description": "Jährliche Hauptteile für PC/Konsole von Call of Duty (2003) bis Modern Warfare 4 (2026). Ableger wie Finest Hour, Big Red One, Mobile, Warzone oder Handheld-Spiele zählen nicht. Achtung: „Modern Warfare 2/3“ (2009/2011) und „Modern Warfare II/III“ (2022/2023) sind verschiedene Spiele – im Zweifel Jahr nennen.",
+      "hints": [],
+      "source": "Activision / callofduty.com (u. a. Ankündigung Modern Warfare 4, Mai 2026); Wikipedia, Call of Duty",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Call of Duty (2003)",
+          "aliases": ["Call of Duty 1", "CoD 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Call of Duty 2",
+          "aliases": ["CoD 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Call of Duty 3",
+          "aliases": ["CoD 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Call of Duty 4: Modern Warfare (2007)",
+          "aliases": ["Call of Duty 4", "CoD 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Call of Duty: World at War",
+          "aliases": ["World at War", "WaW"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Call of Duty: Modern Warfare 2 (2009)",
+          "aliases": ["Modern Warfare 2", "MW2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Call of Duty: Black Ops",
+          "aliases": ["Black Ops", "Black Ops 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Call of Duty: Modern Warfare 3 (2011)",
+          "aliases": ["Modern Warfare 3", "MW3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Call of Duty: Black Ops II",
+          "aliases": ["Black Ops II", "Black Ops 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Call of Duty: Ghosts",
+          "aliases": ["Ghosts"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Call of Duty: Advanced Warfare",
+          "aliases": ["Advanced Warfare"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Call of Duty: Black Ops III",
+          "aliases": ["Black Ops III", "Black Ops 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Call of Duty: Infinite Warfare",
+          "aliases": ["Infinite Warfare"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Call of Duty: WWII",
+          "aliases": ["WWII", "WW2", "World War II"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Call of Duty: Black Ops 4",
+          "aliases": ["Black Ops 4", "Black Ops IIII"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Call of Duty: Modern Warfare (2019)",
+          "aliases": ["Modern Warfare 2019"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Call of Duty: Black Ops Cold War",
+          "aliases": ["Black Ops Cold War", "Cold War"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Call of Duty: Vanguard",
+          "aliases": ["Vanguard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Call of Duty: Modern Warfare II (2022)",
+          "aliases": ["Modern Warfare II", "Modern Warfare 2022"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Call of Duty: Modern Warfare III (2023)",
+          "aliases": ["Modern Warfare III", "Modern Warfare 2023"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Call of Duty: Black Ops 6",
+          "aliases": ["Black Ops 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Call of Duty: Black Ops 7",
+          "aliases": ["Black Ops 7"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Call of Duty: Modern Warfare 4",
+          "aliases": ["Modern Warfare 4", "MW4"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "gm-gta",
+      "prompt": "Nenne die Spiele der „Grand Theft Auto“-Reihe inklusive Erweiterungen.",
+      "category": "Open World",
+      "description": "Alle GTA-Spiele von Rockstar (bzw. DMA Design) inkl. der Add-ons London 1969/1961 und der GTA-IV-Episoden, Stand Dezember 2026 (GTA VI erschien am 19.11.2026). GTA Online sowie Remaster/Trilogie-Neuauflagen zählen nicht extra.",
+      "hints": ["Zwei Erweiterungen spielen im London der 60er."],
+      "source": "Rockstar Games (rockstargames.com/games); Take-Two, Launch-Meldung GTA VI (19.11.2026); Wikipedia, Grand Theft Auto",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Grand Theft Auto (1997)",
+          "aliases": ["GTA 1", "Grand Theft Auto 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Grand Theft Auto: London 1969",
+          "aliases": ["London 1969", "GTA London"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Grand Theft Auto: London 1961",
+          "aliases": ["London 1961"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Grand Theft Auto 2",
+          "aliases": ["GTA 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Grand Theft Auto III",
+          "aliases": ["GTA III", "GTA 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Grand Theft Auto: Vice City",
+          "aliases": ["Vice City", "GTA Vice City"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Grand Theft Auto: San Andreas",
+          "aliases": ["San Andreas", "GTA San Andreas"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Grand Theft Auto Advance",
+          "aliases": ["GTA Advance"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Grand Theft Auto: Liberty City Stories",
+          "aliases": ["Liberty City Stories", "LCS"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Grand Theft Auto: Vice City Stories",
+          "aliases": ["Vice City Stories", "VCS"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Grand Theft Auto IV",
+          "aliases": ["GTA IV", "GTA 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Grand Theft Auto IV: The Lost and Damned",
+          "aliases": ["The Lost and Damned", "Lost and Damned"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Grand Theft Auto: The Ballad of Gay Tony",
+          "aliases": ["The Ballad of Gay Tony", "Ballad of Gay Tony"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Grand Theft Auto: Chinatown Wars",
+          "aliases": ["Chinatown Wars"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Grand Theft Auto V",
+          "aliases": ["GTA V", "GTA 5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Grand Theft Auto VI",
+          "aliases": ["GTA VI", "GTA 6"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "gm-spiel-des-jahres",
+      "prompt": "Nenne die Gewinner des Kritikerpreises „Spiel des Jahres“ von 1995 bis 2026.",
+      "category": "Brettspiele",
+      "description": "Nur die Hauptauszeichnung „Spiel des Jahres“ (nicht Kenner- oder Kinderspiel des Jahres), Jahrgänge 1995 bis 2026.",
+      "hints": [
+        "1995 gewann der Klassiker mit Schafen, Lehm und Erz.",
+        "2004 ging es per Eisenbahn quer durch Nordamerika."
+      ],
+      "source": "Spiel des Jahres e. V., spiel-des-jahres.de (Preisträger-Archiv; „Dito!“ Spiel des Jahres 2026)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Die Siedler von Catan",
+          "aliases": ["Catan", "Siedler von Catan", "Die Siedler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "El Grande",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Mississippi Queen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Elfenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Tikal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Torres",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Carcassonne",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Villa Paletti",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Alhambra",
+          "aliases": ["Der Palast von Alhambra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Zug um Zug",
+          "aliases": ["Ticket to Ride"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Niagara",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Thurn und Taxis",
+          "aliases": ["Thurn & Taxis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Zooloretto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Keltis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Dominion",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Dixit",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Qwirkle",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Kingdom Builder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Hanabi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Camel Up",
+          "aliases": ["Camel Cup"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Colt Express",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Codenames",
+          "aliases": ["Codenamen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Kingdomino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Azul",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Just One",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Pictures",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "MicroMacro: Crime City",
+          "aliases": ["MicroMacro", "Micro Macro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Cascadia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Dorfromantik – Das Brettspiel",
+          "aliases": ["Dorfromantik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Sky Team",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Bomb Busters",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Dito!",
+          "aliases": ["Dito", "JinxO"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "gm-schachweltmeister",
+      "prompt": "Nenne die 18 Schachweltmeister der klassischen Weltmeister-Linie bis 2025.",
+      "category": "Schach",
+      "description": "Weltmeister von Steinitz (1886) bis Gukesh (Weltmeister seit Dezember 2024), Stichtag 31.12.2025. Die FIDE-Weltmeister der Spaltungszeit 1993–2006 (Chalifman, Ponomarjow, Kasimdschanow, Topalow) zählen nicht. Der Ausgang der WM 2026 spielt keine Rolle.",
+      "hints": ["Der erste Weltmeister stammte aus Prag, der jüngste aus Indien."],
+      "source": "FIDE (fide.com), World Champions; Wikipedia, Schachweltmeisterschaft",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Wilhelm Steinitz",
+          "aliases": ["Steinitz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Emanuel Lasker",
+          "aliases": ["Lasker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "José Raúl Capablanca",
+          "aliases": ["Capablanca"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Alexander Aljechin",
+          "aliases": ["Aljechin", "Alekhine", "Alexander Alekhine"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Max Euwe",
+          "aliases": ["Euwe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Michail Botwinnik",
+          "aliases": ["Botwinnik", "Botvinnik", "Mikhail Botvinnik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Wassili Smyslow",
+          "aliases": ["Smyslow", "Smyslov", "Vasily Smyslov"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Michail Tal",
+          "aliases": ["Tal", "Mikhail Tal"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Tigran Petrosjan",
+          "aliases": ["Petrosjan", "Petrosian", "Tigran Petrosian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Boris Spasski",
+          "aliases": ["Spasski", "Spassky", "Boris Spassky"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Bobby Fischer",
+          "aliases": ["Fischer", "Robert Fischer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Anatoli Karpow",
+          "aliases": ["Karpow", "Karpov", "Anatoly Karpov"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Garri Kasparow",
+          "aliases": ["Kasparow", "Kasparov", "Garry Kasparov"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Wladimir Kramnik",
+          "aliases": ["Kramnik", "Vladimir Kramnik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Viswanathan Anand",
+          "aliases": ["Anand", "Vishy Anand"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Magnus Carlsen",
+          "aliases": ["Carlsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Ding Liren",
+          "aliases": ["Ding"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Gukesh Dommaraju",
+          "aliases": ["Gukesh", "D. Gukesh"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

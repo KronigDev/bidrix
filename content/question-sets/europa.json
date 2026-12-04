@@ -1,0 +1,1264 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Europa",
+  "description": "Große Listen zu Europa: Euro-Raum, Schengen, ESA, EU-Amtssprachen, Regionen Frankreichs, Woiwodschaften Polens und die Grafschaften Irlands.",
+  "category": "Geografie",
+  "difficulty": "hard",
+  "tags": [
+    "Große Listen",
+    "Europa",
+    "Geografie",
+    "EU",
+    "Euro",
+    "Schengen",
+    "Frankreich",
+    "Polen",
+    "Irland",
+    "Sprachen"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "eu-euro-staaten",
+      "prompt": "Nenne die 21 EU-Staaten, die den Euro als Währung eingeführt haben (Stand 2026).",
+      "category": "Währung",
+      "description": "Mitglieder des Euro-Raums. Jüngstes Mitglied ist Bulgarien (1. Januar 2026). Nicht gezählt: Staaten, die den Euro ohne EU-Mitgliedschaft nutzen (z. B. Montenegro, Kosovo, Monaco).",
+      "hints": [
+        "Das jüngste Mitglied kam am 1. Januar 2026 dazu.",
+        "Von den Nordischen Staaten ist nur einer dabei."
+      ],
+      "source": "Europäische Zentralbank, Euro-Raum (ecb.europa.eu); EZB-Pressemitteilung vom 01.01.2026 zum Beitritt Bulgariens",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": ["Belgium"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bulgarien",
+          "aliases": ["Bulgaria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Deutschland",
+          "aliases": ["Germany"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Estland",
+          "aliases": ["Estonia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Finnland",
+          "aliases": ["Finland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Griechenland",
+          "aliases": ["Greece"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Irland",
+          "aliases": ["Ireland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Kroatien",
+          "aliases": ["Croatia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Lettland",
+          "aliases": ["Latvia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Litauen",
+          "aliases": ["Lithuania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Luxemburg",
+          "aliases": ["Luxembourg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Niederlande",
+          "aliases": ["Holland", "Netherlands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Österreich",
+          "aliases": ["Austria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Slowakei",
+          "aliases": ["Slovakia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Slowenien",
+          "aliases": ["Slovenia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Spanien",
+          "aliases": ["Spain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Zypern",
+          "aliases": ["Cyprus"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "eu-schengen",
+      "prompt": "Nenne die 29 Staaten des Schengen-Raums (Stand Dezember 2026).",
+      "category": "Europäische Integration",
+      "description": "25 EU-Staaten plus Island, Liechtenstein, Norwegen und Schweiz. Irland und Zypern gehören (noch) nicht dazu; Bulgarien und Rumänien sind seit 1. Januar 2025 Vollmitglieder.",
+      "hints": ["Vier Mitglieder sind nicht in der EU.", "Zwei EU-Staaten fehlen."],
+      "source": "Europäische Kommission, Schengen Area (home-affairs.ec.europa.eu)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": ["Belgium"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bulgarien",
+          "aliases": ["Bulgaria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Dänemark",
+          "aliases": ["Denmark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Deutschland",
+          "aliases": ["Germany"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Estland",
+          "aliases": ["Estonia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Finnland",
+          "aliases": ["Finland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Griechenland",
+          "aliases": ["Greece"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Kroatien",
+          "aliases": ["Croatia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Lettland",
+          "aliases": ["Latvia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Litauen",
+          "aliases": ["Lithuania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Luxemburg",
+          "aliases": ["Luxembourg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Niederlande",
+          "aliases": ["Holland", "Netherlands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Österreich",
+          "aliases": ["Austria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Polen",
+          "aliases": ["Poland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rumänien",
+          "aliases": ["Romania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Schweden",
+          "aliases": ["Sweden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Slowakei",
+          "aliases": ["Slovakia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Slowenien",
+          "aliases": ["Slovenia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Spanien",
+          "aliases": ["Spain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik", "Czechia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Ungarn",
+          "aliases": ["Hungary"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Island",
+          "aliases": ["Iceland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Liechtenstein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Norwegen",
+          "aliases": ["Norway"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Schweiz",
+          "aliases": ["Switzerland"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "eu-esa-mitglieder",
+      "prompt": "Nenne die 23 Mitgliedstaaten der Europäischen Weltraumorganisation ESA.",
+      "category": "Organisationen",
+      "description": "Nur Vollmitglieder; Slowenien ist seit 1. Januar 2025 23. Mitglied. Assoziierte Staaten (Lettland, Litauen, Slowakei, Zypern), Kooperationsstaaten (Bulgarien, Kroatien, Malta) und Kanada zählen nicht.",
+      "hints": [
+        "Drei Mitglieder gehören nicht zur EU.",
+        "Das jüngste Mitglied (seit 2025) ist ein Nachbar Österreichs."
+      ],
+      "source": "ESA, Member States & Cooperating States (esa.int)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": ["Belgium"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Dänemark",
+          "aliases": ["Denmark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Deutschland",
+          "aliases": ["Germany"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Estland",
+          "aliases": ["Estonia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Finnland",
+          "aliases": ["Finland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Griechenland",
+          "aliases": ["Greece"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Irland",
+          "aliases": ["Ireland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Luxemburg",
+          "aliases": ["Luxembourg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Niederlande",
+          "aliases": ["Holland", "Netherlands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Norwegen",
+          "aliases": ["Norway"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Österreich",
+          "aliases": ["Austria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Polen",
+          "aliases": ["Poland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Rumänien",
+          "aliases": ["Romania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Schweden",
+          "aliases": ["Sweden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Schweiz",
+          "aliases": ["Switzerland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Slowenien",
+          "aliases": ["Slovenia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Spanien",
+          "aliases": ["Spain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik", "Czechia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Ungarn",
+          "aliases": ["Hungary"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK", "United Kingdom"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "eu-amtssprachen",
+      "prompt": "Nenne die 24 Amtssprachen der Europäischen Union.",
+      "category": "Sprachen",
+      "description": "Stand Dezember 2026. Regionalsprachen wie Katalanisch, Baskisch oder Galicisch sind keine EU-Amtssprachen (Antrag Spaniens bisher ohne Ratsbeschluss); Luxemburgisch und Türkisch ebenfalls nicht.",
+      "hints": [
+        "Irisch ist seit 2022 uneingeschränkt Amtssprache.",
+        "Eine ist die einzige semitische Amtssprache der EU."
+      ],
+      "source": "Europäische Union, Sprachen der EU (european-union.europa.eu); Verordnung Nr. 1/1958 des Rates",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bulgarisch",
+          "aliases": ["Bulgarian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Dänisch",
+          "aliases": ["Danish"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Deutsch",
+          "aliases": ["German"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Englisch",
+          "aliases": ["English"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Estnisch",
+          "aliases": ["Estonian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Finnisch",
+          "aliases": ["Finnish"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Französisch",
+          "aliases": ["French"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Griechisch",
+          "aliases": ["Greek"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Irisch",
+          "aliases": ["Irisch-Gälisch", "Irish", "Irish Gaelic"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Italienisch",
+          "aliases": ["Italian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kroatisch",
+          "aliases": ["Croatian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lettisch",
+          "aliases": ["Latvian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Litauisch",
+          "aliases": ["Lithuanian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Maltesisch",
+          "aliases": ["Maltese"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Niederländisch",
+          "aliases": ["Holländisch", "Dutch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Polnisch",
+          "aliases": ["Polish"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Portugiesisch",
+          "aliases": ["Portuguese"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Rumänisch",
+          "aliases": ["Romanian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Schwedisch",
+          "aliases": ["Swedish"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Slowakisch",
+          "aliases": ["Slovak"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Slowenisch",
+          "aliases": ["Slovenian", "Slovene"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Spanisch",
+          "aliases": ["Spanish", "Kastilisch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Tschechisch",
+          "aliases": ["Czech"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Ungarisch",
+          "aliases": ["Hungarian"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "eu-regionen-frankreich",
+      "prompt": "Nenne die 18 Regionen Frankreichs (13 im Mutterland, 5 in Übersee).",
+      "category": "Frankreich",
+      "description": "Stand seit der Reform 2016. Die Überseeregionen sind Guadeloupe, Martinique, Französisch-Guayana, Réunion und Mayotte; Korsika zählt als Region mit Sonderstatus.",
+      "hints": ["Die Hauptstadtregion heißt nach einer 'Insel'.", "Eine Region liegt in Südamerika."],
+      "source": "Insee, Code officiel géographique (insee.fr); Gesetz Nr. 2015-29 zur Gebietsreform",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Auvergne-Rhône-Alpes",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bourgogne-Franche-Comté",
+          "aliases": ["Burgund-Franche-Comté"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bretagne",
+          "aliases": ["Brittany"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Centre-Val de Loire",
+          "aliases": ["Centre"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Korsika",
+          "aliases": ["Corse", "Corsica"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Grand Est",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Hauts-de-France",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Île-de-France",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Normandie",
+          "aliases": ["Normandy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Nouvelle-Aquitaine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Okzitanien",
+          "aliases": ["Occitanie", "Occitania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Pays de la Loire",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Provence-Alpes-Côte d'Azur",
+          "aliases": ["PACA", "Provence"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Guadeloupe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Martinique",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Französisch-Guayana",
+          "aliases": ["Guyane", "French Guiana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Réunion",
+          "aliases": ["La Réunion"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Mayotte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "eu-woiwodschaften-polen",
+      "prompt": "Nenne die 16 Woiwodschaften Polens.",
+      "category": "Polen",
+      "description": "Deutsche oder polnische Namen sind gleichermaßen gültig.",
+      "hints": ["Drei tragen 'Pommern' im Namen.", "Die Hauptstadt liegt in Masowien."],
+      "source": "Główny Urząd Statystyczny (GUS), Verwaltungsgliederung; Gesetz über die Verwaltungsreform 1999",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Niederschlesien",
+          "aliases": ["Dolnośląskie", "Woiwodschaft Niederschlesien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kujawien-Pommern",
+          "aliases": ["Kujawsko-Pomorskie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Lublin",
+          "aliases": ["Lubelskie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Lebus",
+          "aliases": ["Lubuskie", "Lebuser Land"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Łódź",
+          "aliases": ["Lodz", "Łódzkie", "Lodzkie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Kleinpolen",
+          "aliases": ["Małopolskie", "Malopolska"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Masowien",
+          "aliases": ["Mazowieckie", "Mazowsze"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Oppeln",
+          "aliases": ["Opolskie", "Opole"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Karpatenvorland",
+          "aliases": ["Podkarpackie", "Vorkarpaten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Podlachien",
+          "aliases": ["Podlaskie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Pommern",
+          "aliases": ["Pomorskie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Schlesien",
+          "aliases": ["Śląskie", "Slaskie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Heiligkreuz",
+          "aliases": ["Świętokrzyskie", "Swietokrzyskie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Ermland-Masuren",
+          "aliases": ["Warmińsko-Mazurskie", "Warminsko-Mazurskie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Großpolen",
+          "aliases": ["Wielkopolskie", "Wielkopolska"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Westpommern",
+          "aliases": ["Zachodniopomorskie"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "eu-grafschaften-irland",
+      "prompt": "Nenne die 32 traditionellen Grafschaften (Counties) der Insel Irland.",
+      "category": "Irland",
+      "description": "26 in der Republik Irland und 6 in Nordirland. Gemeint sind die traditionellen Counties, nicht die heutigen Verwaltungseinheiten (z. B. Fingal oder South Dublin).",
+      "hints": ["Sechs liegen in Nordirland.", "Die größte ist Cork."],
+      "source": "Ordnance Survey Ireland / Tailte Éireann; Central Statistics Office Ireland",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Antrim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Armagh",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Carlow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Cavan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Clare",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Cork",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Derry",
+          "aliases": ["Londonderry"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Donegal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Down",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Dublin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Fermanagh",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Galway",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Kerry",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kildare",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Kilkenny",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Laois",
+          "aliases": ["Laoighis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Leitrim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Limerick",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Longford",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Louth",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Mayo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Meath",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Monaghan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Offaly",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Roscommon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Sligo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Tipperary",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Tyrone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Waterford",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Westmeath",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Wexford",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Wicklow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

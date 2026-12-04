@@ -1,0 +1,1412 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Internet & Technik",
+  "description": "Große Listen aus Internet und Technik: Domain-Endungen, Android- und macOS-Namen, Wikipedia-Sprachversionen, HTML-Farben, Python-Schlüsselwörter und die Jugendwörter des Jahres.",
+  "category": "Internet & Technik",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Internet",
+    "Technik",
+    "Domains",
+    "Betriebssysteme",
+    "Wikipedia",
+    "Programmieren",
+    "Netzkultur",
+    "Jugendsprache"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "net-eu-cctlds",
+      "prompt": "Nenne die Länder-Top-Level-Domains (ccTLDs) der 27 EU-Mitgliedstaaten.",
+      "category": "Domains",
+      "description": "Gefragt ist die Domain-Endung (z. B. .de); der Staat dient nur zur Zuordnung. Die gemeinsame Endung .eu zählt nicht, ebenso wenig .uk.",
+      "hints": ["Griechenland nutzt nicht .gc, Tschechien nicht .ch."],
+      "source": "IANA Root Zone Database (iana.org/domains/root/db); Europäische Union, Mitgliedstaaten (european-union.europa.eu)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": ".at (Österreich)",
+          "aliases": [".at", "at"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": ".be (Belgien)",
+          "aliases": [".be", "be"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": ".bg (Bulgarien)",
+          "aliases": [".bg", "bg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": ".cy (Zypern)",
+          "aliases": [".cy", "cy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": ".cz (Tschechien)",
+          "aliases": [".cz", "cz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": ".de (Deutschland)",
+          "aliases": [".de", "de"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": ".dk (Dänemark)",
+          "aliases": [".dk", "dk"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": ".ee (Estland)",
+          "aliases": [".ee", "ee"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": ".es (Spanien)",
+          "aliases": [".es", "es"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": ".fi (Finnland)",
+          "aliases": [".fi", "fi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": ".fr (Frankreich)",
+          "aliases": [".fr", "fr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": ".gr (Griechenland)",
+          "aliases": [".gr", "gr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": ".hr (Kroatien)",
+          "aliases": [".hr", "hr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": ".hu (Ungarn)",
+          "aliases": [".hu", "hu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": ".ie (Irland)",
+          "aliases": [".ie", "ie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": ".it (Italien)",
+          "aliases": [".it", "it"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": ".lt (Litauen)",
+          "aliases": [".lt", "lt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": ".lu (Luxemburg)",
+          "aliases": [".lu", "lu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": ".lv (Lettland)",
+          "aliases": [".lv", "lv"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": ".mt (Malta)",
+          "aliases": [".mt", "mt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": ".nl (Niederlande)",
+          "aliases": [".nl", "nl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": ".pl (Polen)",
+          "aliases": [".pl", "pl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": ".pt (Portugal)",
+          "aliases": [".pt", "pt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": ".ro (Rumänien)",
+          "aliases": [".ro", "ro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": ".se (Schweden)",
+          "aliases": [".se", "se"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": ".si (Slowenien)",
+          "aliases": [".si", "si"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": ".sk (Slowakei)",
+          "aliases": [".sk", "sk"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "net-legacy-gtlds",
+      "prompt": "Nenne die 22 generischen Top-Level-Domains, die es schon vor dem Start der neuen Endungen (Oktober 2013) gab.",
+      "category": "Domains",
+      "description": "Alle generischen TLDs (generic, generic-restricted, sponsored), die vor den ersten Delegierungen des New-gTLD-Programms im Oktober 2013 existierten: die sieben Ur-Domains der 1980er, die Runden von 2000 und 2004, .xxx (2011) und .post (2012). Die Infrastruktur-Domain .arpa, Länderendungen und die gelöschte .nato zählen nicht.",
+      "hints": ["Sieben davon gibt es seit den 1980ern.", "Die jüngste (2012) gehört dem Weltpostverein."],
+      "source": "IANA Root Zone Database (iana.org/domains/root/db, u. a. .post delegiert 07.08.2012); Wikipedia, Generic top-level domain",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": ".com",
+          "aliases": ["com"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": ".net",
+          "aliases": ["net"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": ".org",
+          "aliases": ["org"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": ".edu",
+          "aliases": ["edu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": ".gov",
+          "aliases": ["gov"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": ".mil",
+          "aliases": ["mil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": ".int",
+          "aliases": ["int"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": ".aero",
+          "aliases": ["aero"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": ".biz",
+          "aliases": ["biz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": ".coop",
+          "aliases": ["coop"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": ".info",
+          "aliases": ["info"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": ".museum",
+          "aliases": ["museum"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": ".name",
+          "aliases": ["name"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": ".pro",
+          "aliases": ["pro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": ".asia",
+          "aliases": ["asia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": ".cat",
+          "aliases": ["cat"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": ".jobs",
+          "aliases": ["jobs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": ".mobi",
+          "aliases": ["mobi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": ".tel",
+          "aliases": ["tel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": ".travel",
+          "aliases": ["travel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": ".xxx",
+          "aliases": ["xxx"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": ".post",
+          "aliases": ["post"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "net-android-codenamen",
+      "prompt": "Nenne die Süßspeisen-Codenamen der Android-Versionen (bis Android 17).",
+      "category": "Betriebssysteme",
+      "description": "Von Android 1.5 Cupcake bis Android 17 Cinnamon Bun (Stand Dezember 2026). Ab Android 10 sind die Namen nur noch intern, zählen aber. Die Versionsnummer allein reicht nicht.",
+      "hints": ["Die Namen folgen dem Alphabet, beginnend bei C."],
+      "source": "Android Developers / android.com (Versionsgeschichte); Android Authority (u. a. „Android 17 codename confirmed“), GSMArena",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Cupcake",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Donut",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Eclair",
+          "aliases": ["Éclair"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Froyo",
+          "aliases": ["Frozen Yogurt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Gingerbread",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Honeycomb",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Ice Cream Sandwich",
+          "aliases": ["ICS"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Jelly Bean",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "KitKat",
+          "aliases": ["Kit Kat"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Lollipop",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Marshmallow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Nougat",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Oreo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Pie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Quince Tart",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Red Velvet Cake",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Snow Cone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Tiramisu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Upside Down Cake",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Vanilla Ice Cream",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Baklava",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Cinnamon Bun",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "net-macos",
+      "prompt": "Nenne die Namen der Versionen von Mac OS X / macOS.",
+      "category": "Betriebssysteme",
+      "description": "Von Mac OS X 10.0 Cheetah bis macOS 27 Golden Gate (Stand Dezember 2026). Gefragt sind die Namen, Versionsnummern allein zählen nicht.",
+      "hints": ["Bis 10.8 Raubkatzen, danach Orte in Kalifornien."],
+      "source": "Apple (apple.com, macOS-Versionen; WWDC 2026: macOS Golden Gate); Wikipedia, macOS version history",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Cheetah",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Puma",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Jaguar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Panther",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Tiger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Leopard",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Snow Leopard",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Lion",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Mountain Lion",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Mavericks",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Yosemite",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "El Capitan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Sierra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "High Sierra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Mojave",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Catalina",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Big Sur",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Monterey",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Ventura",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Sonoma",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Sequoia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Tahoe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Golden Gate",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "net-wikipedias",
+      "prompt": "Nenne die 19 Sprachversionen der Wikipedia mit mehr als einer Million Artikeln (Stand Dezember 2026).",
+      "category": "Internet",
+      "description": "Sprachausgaben mit mindestens 1.000.000 Artikeln laut Meta-Wiki-Statistik, Stand 04.12.2026. Die nächstgrößeren (Tschetschenisch, Katalanisch, Indonesisch, Koreanisch) liegen jeweils unter 900.000 und zählen nicht. Ägyptisch-Arabisch und Arabisch sind zwei getrennte Ausgaben.",
+      "hints": [
+        "Zwei philippinische Sprachen sind dabei, dank massenhaft per Bot angelegter Artikel.",
+        "Die deutschsprachige Wikipedia ist die drittgrößte."
+      ],
+      "source": "Wikimedia Meta-Wiki, List of Wikipedias (meta.wikimedia.org/wiki/List_of_Wikipedias), abgerufen 04.12.2026",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Englisch",
+          "aliases": ["English"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Cebuano",
+          "aliases": ["Cebuanisch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Deutsch",
+          "aliases": ["German"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Französisch",
+          "aliases": ["French"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Schwedisch",
+          "aliases": ["Swedish"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Niederländisch",
+          "aliases": ["Dutch", "Holländisch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Spanisch",
+          "aliases": ["Spanish"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Russisch",
+          "aliases": ["Russian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Italienisch",
+          "aliases": ["Italian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Polnisch",
+          "aliases": ["Polish"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Ägyptisch-Arabisch",
+          "aliases": ["Egyptian Arabic", "Ägyptisches Arabisch", "Masri"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Chinesisch",
+          "aliases": ["Chinese"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Japanisch",
+          "aliases": ["Japanese"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Ukrainisch",
+          "aliases": ["Ukrainian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Arabisch",
+          "aliases": ["Arabic", "Hocharabisch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Vietnamesisch",
+          "aliases": ["Vietnamese"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Waray",
+          "aliases": ["Waray-Waray"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Portugiesisch",
+          "aliases": ["Portuguese"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Persisch",
+          "aliases": ["Persian", "Farsi"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "net-html-farben",
+      "prompt": "Nenne die 16 Grundfarbnamen aus HTML 4.01 (die ursprünglichen Web-Farbnamen).",
+      "category": "Web",
+      "description": "Die 16 in HTML 4.01 (Abschnitt 6.5) definierten Farbnamen, die auch CSS 1/2 übernommen hat. Spätere CSS-Namen wie Orange, Cyan, Magenta, Pink oder Brown zählen nicht. Deutsche Übersetzungen werden akzeptiert.",
+      "hints": [
+        "Acht helle und acht dunkle Töne, darunter Navy und Teal.",
+        "Das reine Grün heißt hier Lime, Green ist dunkler."
+      ],
+      "source": "W3C, HTML 4.01 Specification, Abschnitt 6.5 „Colors“ (w3.org/TR/html401/types.html)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Black",
+          "aliases": ["Schwarz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Silver",
+          "aliases": ["Silber"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Gray",
+          "aliases": ["Grey", "Grau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "White",
+          "aliases": ["Weiß"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Maroon",
+          "aliases": ["Kastanienbraun"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Red",
+          "aliases": ["Rot"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Purple",
+          "aliases": ["Lila"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Fuchsia",
+          "aliases": ["Fuchsie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Green",
+          "aliases": ["Grün"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Lime",
+          "aliases": ["Limette"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Olive",
+          "aliases": ["Oliv"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Yellow",
+          "aliases": ["Gelb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Navy",
+          "aliases": ["Marineblau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Blue",
+          "aliases": ["Blau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Teal",
+          "aliases": ["Petrol"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Aqua",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "net-python-keywords",
+      "prompt": "Nenne die 35 reservierten Schlüsselwörter der Programmiersprache Python 3.",
+      "category": "Programmierung",
+      "description": "Die festen Schlüsselwörter laut keyword.kwlist (Python 3.7 bis 3.14). Die „weichen“ Schlüsselwörter match, case, type und _ sowie eingebaute Funktionen wie print, len oder range zählen nicht.",
+      "hints": [
+        "Drei davon beginnen mit einem Großbuchstaben.",
+        "Zwei kamen mit Python 3.7 für asynchronen Code hinzu."
+      ],
+      "source": "Python Software Foundation, The Python Language Reference, „Keywords“ (docs.python.org/3/reference/lexical_analysis.html#keywords); keyword.kwlist",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "False",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "None",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "True",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "and",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "as",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "assert",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "async",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "await",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "break",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "class",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "continue",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "def",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "del",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "elif",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "else",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "except",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "finally",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "for",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "from",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "global",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "if",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "import",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "in",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "is",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "lambda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "nonlocal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "not",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "or",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "pass",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "raise",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "return",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "try",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "while",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "with",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "yield",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "net-jugendwort",
+      "prompt": "Nenne die Jugendwörter des Jahres (Langenscheidt/PONS) von 2008 bis 2026.",
+      "category": "Netzkultur",
+      "description": "Nur das jeweils siegreiche Wort der Wahl in Deutschland, 2008 (Gammelfleischparty) bis 2026 (Ragebait). 2019 wurde kein Jugendwort gekürt; „Ehrenmann/Ehrenfrau“ (2018) gilt als ein Wort. Platzierte (z. B. Goonen, Sus) und Schweizer/österreichische Jugendwörter zählen nicht.",
+      "hints": [
+        "Das erste Jugendwort (2008) hatte mit verdorbenem Fleisch zu tun.",
+        "2017 gewann eine bewusst falsche Schreibweise."
+      ],
+      "source": "Langenscheidt / PONS Langenscheidt (Jugendwort des Jahres); Wikipedia, Jugendwort des Jahres (Deutschland); Berichte zur Wahl 2026 (hessenschau, dpa, 10.10.2026)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Gammelfleischparty",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "hartzen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Niveaulimbo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Swag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "YOLO",
+          "aliases": ["You only live once"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Babo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Läuft bei dir",
+          "aliases": ["Läuft bei dir!"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Smombie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "fly sein",
+          "aliases": ["fly"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "I bims",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Ehrenmann / Ehrenfrau",
+          "aliases": ["Ehrenmann", "Ehrenfrau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "lost",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "cringe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "smash",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "goofy",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Aura",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "das crazy",
+          "aliases": ["crazy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Ragebait",
+          "aliases": ["Rage Bait"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

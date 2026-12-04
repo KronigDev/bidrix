@@ -1,0 +1,1858 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Essen & Trinken",
+  "description": "Geschlossene Listen rund ums Essen und Trinken: IBA-Cocktails, die größten Weinproduzenten und Weinmärkte 2025, die Bier-Weltrangliste pro Kopf, EU-geschützte Wurst- und Schinkenspezialitäten aus Deutschland, italienische Käse und die Obst- und Gemüse-Emojis.",
+  "category": "Essen & Trinken",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Essen",
+    "Trinken",
+    "Cocktails",
+    "IBA",
+    "Wein",
+    "Bier",
+    "Käse",
+    "Herkunftsschutz",
+    "Emoji"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "et-iba-unforgettables",
+      "prompt": "Nenne Cocktails aus der IBA-Kategorie „The Unforgettables“ (34 Drinks, Stand Dezember 2026).",
+      "category": "Cocktails",
+      "description": "Offizielle Cocktail-Liste der International Bartenders Association (IBA), Kategorie „The Unforgettables“ (klassische Drinks), Stand der Überarbeitung von November 2024. Maßgeblich ist die Liste auf iba-world.com (102 Drinks); das Buch „The Official IBA 101 Cocktails 2026“ ist nicht maßgeblich.",
+      "hints": ["Negroni, Manhattan und Old Fashioned gehören dazu.", "Auch Daiquiri und Whiskey Sour."],
+      "source": "International Bartenders Association, iba-world.com/cocktails/all-cocktails; Wikipedia, List of IBA official cocktails",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Alexander",
+          "aliases": ["Brandy Alexander"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Americano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Angel Face",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Aviation",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Between the Sheets",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Boulevardier",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Brandy Crusta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Casino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Clover Club",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Daiquiri",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Dry Martini",
+          "aliases": ["Martini", "Martini Cocktail"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Gin Fizz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hanky Panky",
+          "aliases": ["Hanky-Panky"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "John Collins",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Last Word",
+          "aliases": ["The Last Word"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Manhattan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Martinez",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Mary Pickford",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Monkey Gland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Negroni",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Old Fashioned",
+          "aliases": ["Old-Fashioned"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Paradise",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Planter's Punch",
+          "aliases": ["Planters Punch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Porto Flip",
+          "aliases": ["Port Flip"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Ramos Fizz",
+          "aliases": ["Ramos Gin Fizz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Remember the Maine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Rusty Nail",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Sazerac",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Sidecar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Stinger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Tuxedo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Vieux Carré",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Whiskey Sour",
+          "aliases": ["Whisky Sour"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "White Lady",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "et-iba-contemporary-classics",
+      "prompt": "Nenne Cocktails aus der IBA-Kategorie „Contemporary Classics“ (34 Drinks, Stand Dezember 2026).",
+      "category": "Cocktails",
+      "description": "Offizielle Cocktail-Liste der International Bartenders Association (IBA), Kategorie „Contemporary Classics“. Varianten wie Kir Royal oder Tom Collins zählen nicht. Maßgeblich ist die Liste auf iba-world.com (102 Drinks); das Buch „The Official IBA 101 Cocktails 2026“ ist nicht maßgeblich.",
+      "hints": ["Mojito, Caipirinha und Piña Colada gehören dazu.", "Auch Mimosa, Bellini und Irish Coffee."],
+      "source": "International Bartenders Association, iba-world.com/cocktails/all-cocktails; Wikipedia, List of IBA official cocktails",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bellini",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Black Russian",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bloody Mary",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Caipirinha",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Cardinale",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Champagne Cocktail",
+          "aliases": ["Champagner-Cocktail", "Champagnercocktail"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Corpse Reviver #2",
+          "aliases": ["Corpse Reviver", "Corpse Reviver No. 2", "Corpse Reviver Nr. 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Cosmopolitan",
+          "aliases": ["Cosmo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Cuba Libre",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "French 75",
+          "aliases": ["French Seventy-Five"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "French Connection",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Garibaldi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Grasshopper",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Hemingway Special",
+          "aliases": ["Hemingway Daiquiri"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Horse's Neck",
+          "aliases": ["Horses Neck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Irish Coffee",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kir",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Lemon Drop Martini",
+          "aliases": ["Lemon Drop"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Long Island Iced Tea",
+          "aliases": ["Long Island Ice Tea", "Long Island"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Mai Tai",
+          "aliases": ["Mai-Tai"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Margarita",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Mimosa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Mint Julep",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Mojito",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Moscow Mule",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Piña Colada",
+          "aliases": ["Pina Colada"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Pisco Sour",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Rabo de Galo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Sea Breeze",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Sex on the Beach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Singapore Sling",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Tequila Sunrise",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Vesper",
+          "aliases": ["Vesper Martini"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Zombie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "et-weinproduktion-2025",
+      "prompt": "Nenne die 20 Länder mit der größten Weinproduktion im Jahr 2025 – in der Reihenfolge.",
+      "category": "Wein",
+      "description": "Weinproduktion 2025 (ohne Säfte und Moste) laut OIV, alle Länder mit mindestens 1 Mio. Hektoliter. Italien führt mit 44,4 Mio. hl.",
+      "hints": ["Italien, Frankreich und Spanien liegen vorne.", "Deutschland liegt auf Platz 9."],
+      "source": "OIV – International Organisation of Vine and Wine, State of the World Wine Sector in 2025 (Mai 2026), Tabelle 2",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "Vereinigte Staaten von Amerika", "Amerika"],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Australien",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Argentinien",
+          "aliases": [],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Südafrika",
+          "aliases": [],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Chile",
+          "aliases": [],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Russland",
+          "aliases": [],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Neuseeland",
+          "aliases": [],
+          "points": null,
+          "rank": 12
+        },
+        {
+          "id": "a13",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": 13
+        },
+        {
+          "id": "a14",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": 14
+        },
+        {
+          "id": "a15",
+          "text": "Brasilien",
+          "aliases": [],
+          "points": null,
+          "rank": 15
+        },
+        {
+          "id": "a16",
+          "text": "Georgien",
+          "aliases": [],
+          "points": null,
+          "rank": 16
+        },
+        {
+          "id": "a17",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": 17
+        },
+        {
+          "id": "a18",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": 18
+        },
+        {
+          "id": "a19",
+          "text": "Moldau",
+          "aliases": ["Moldawien", "Republik Moldau", "Moldova"],
+          "points": null,
+          "rank": 19
+        },
+        {
+          "id": "a20",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": 20
+        }
+      ]
+    },
+    {
+      "id": "et-weinkonsum-2025",
+      "prompt": "Nenne die 20 Länder, in denen 2025 laut OIV mindestens 2 Millionen Hektoliter Wein konsumiert wurden.",
+      "category": "Wein",
+      "description": "Weinkonsum 2025 (vorläufig) laut OIV, Tabelle 3 „Wine consumption in major countries“: alle 20 Länder mit mindestens 2 mhl. Die USA liegen mit 31,9 mhl vorn, Tschechien ist als 20. knapp dabei. Die Reihenfolge spielt keine Rolle.",
+      "hints": [
+        "Größter Markt sind die USA, dahinter Frankreich und Italien.",
+        "Auch die Schweiz und Tschechien sind dabei."
+      ],
+      "source": "OIV – International Organisation of Vine and Wine, State of the World Wine Sector in 2025 (Mai 2026), Tabelle 3",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "Vereinigte Staaten von Amerika", "Amerika"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Russland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Argentinien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Australien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Brasilien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Südafrika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Japan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kanada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "et-bierkonsum-pro-kopf-2024",
+      "prompt": "Nenne die 20 Länder mit dem höchsten Pro-Kopf-Bierkonsum 2024 – in der Reihenfolge.",
+      "category": "Bier",
+      "description": "Rangliste der Kirin Holdings (Global Beer Consumption by Country in 2024, veröffentlicht 22.12.2025), Tabelle 3. Tschechien führt mit 148,8 Litern pro Kopf, Platz 20 ist Bosnien und Herzegowina mit 71,4 Litern.",
+      "hints": [
+        "Tschechien ist seit 1993 ununterbrochen Spitzenreiter.",
+        "Deutschland liegt auf Platz 10, zwei Länder liegen in Amerika, zwei in Afrika."
+      ],
+      "source": "Kirin Holdings, Global Beer Consumption by Country in 2024 (kirinholdings.com, 22.12.2025), Table 3",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik", "Czech Republic"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Litauen",
+          "aliases": ["Lithuania"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Österreich",
+          "aliases": ["Austria"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Irland",
+          "aliases": ["Ireland", "Republik Irland"],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Kroatien",
+          "aliases": ["Croatia"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Estland",
+          "aliases": ["Estonia"],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Spanien",
+          "aliases": ["Spain"],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Slowenien",
+          "aliases": ["Slovenia"],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Rumänien",
+          "aliases": ["Romania"],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Deutschland",
+          "aliases": ["Germany"],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Panama",
+          "aliases": [],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Mexiko",
+          "aliases": ["Mexico"],
+          "points": null,
+          "rank": 12
+        },
+        {
+          "id": "a13",
+          "text": "Polen",
+          "aliases": ["Poland"],
+          "points": null,
+          "rank": 13
+        },
+        {
+          "id": "a14",
+          "text": "Bulgarien",
+          "aliases": ["Bulgaria"],
+          "points": null,
+          "rank": 14
+        },
+        {
+          "id": "a15",
+          "text": "Slowakei",
+          "aliases": ["Slovakia"],
+          "points": null,
+          "rank": 15
+        },
+        {
+          "id": "a16",
+          "text": "Gabun",
+          "aliases": ["Gabon"],
+          "points": null,
+          "rank": 16
+        },
+        {
+          "id": "a17",
+          "text": "Lettland",
+          "aliases": ["Latvia"],
+          "points": null,
+          "rank": 17
+        },
+        {
+          "id": "a18",
+          "text": "Südafrika",
+          "aliases": ["South Africa"],
+          "points": null,
+          "rank": 18
+        },
+        {
+          "id": "a19",
+          "text": "Ungarn",
+          "aliases": ["Hungary"],
+          "points": null,
+          "rank": 19
+        },
+        {
+          "id": "a20",
+          "text": "Bosnien und Herzegowina",
+          "aliases": ["Bosnien", "Bosnien-Herzegowina"],
+          "points": null,
+          "rank": 20
+        }
+      ]
+    },
+    {
+      "id": "et-eu-schutz-wurst-schinken",
+      "prompt": "Nenne die 20 deutschen Wurst- und Schinkenspezialitäten, deren Name EU-weit geschützt ist (g.g.A., Stand Dezember 2026).",
+      "category": "Regionale Spezialitäten",
+      "description": "Alle für Deutschland eingetragenen Namen der eAmbrosia-Produktklasse 1.2 „Fleischerzeugnisse“ (alle g.g.A.). Dazu zählt auch die Spreewälder Gurkensülze (Sülze mit Fleisch). Frischfleisch (z. B. Bayerisches Rindfleisch), beantragte Namen und g.t.S. zählen nicht. Die Herkunftsangabe gehört zum Namen (nur „Bratwurst“ reicht nicht).",
+      "hints": ["Thüringen ist dreimal vertreten.", "Aus Aachen kommen zwei, aus Göttingen auch zwei."],
+      "source": "Europäische Kommission, eAmbrosia – EU-Register geografischer Angaben (Deutschland, Kategorie Fleischerzeugnisse, Status registriert)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Aachener Weihnachts-Leberwurst",
+          "aliases": ["Oecher Weihnachtsleberwurst", "Aachener Weihnachtsleberwurst"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ammerländer Dielenrauchschinken",
+          "aliases": ["Ammerländer Katenschinken"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Ammerländer Schinken",
+          "aliases": ["Ammerländer Knochenschinken"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Eichsfelder Feldgieker",
+          "aliases": ["Eichsfelder Feldkieker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Flönz",
+          "aliases": ["Kölner Flönz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Greußener Salami",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Göttinger Feldkieker",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Göttinger Stracke",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Halberstädter Würstchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Hofer Rindfleischwurst",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Holsteiner Katenschinken",
+          "aliases": ["Holsteiner Schinken", "Holsteiner Katenrauchschinken", "Holsteiner Knochenschinken"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Nordhessische Ahle Wurscht",
+          "aliases": ["Nordhessische Ahle Worscht", "Ahle Wurscht", "Ahle Worscht"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Nürnberger Bratwürste",
+          "aliases": ["Nürnberger Rostbratwürste", "Nürnberger Bratwurst", "Nürnberger Rostbratwurst"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Oecher Puttes",
+          "aliases": ["Aachener Puttes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Schwarzwälder Schinken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Spreewälder Gurkensülze",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Thüringer Leberwurst",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Thüringer Rostbratwurst",
+          "aliases": ["Thüringer Rostbratwürste", "Thüringer Bratwurst"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Thüringer Rotwurst",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Westfälischer Knochenschinken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "et-italienische-kaese-gu",
+      "prompt": "Nenne italienische Käse, deren Name EU-weit als g.U. oder g.g.A. geschützt ist (58, inkl. Ricotta; Stand Dezember 2026).",
+      "category": "Käse",
+      "description": "Eingetragene Käse (inkl. der beiden geschützten Ricotta) Italiens im EU-Register eAmbrosia. Gattungsnamen allein (z. B. „Pecorino“, „Provolone“, „Mozzarella“) zählen nicht – es gibt mehrere bzw. keinen geschützten Käse dieses Namens.",
+      "hints": [
+        "Allein 9 geschützte Pecorino-Sorten.",
+        "Parmigiano Reggiano, Grana Padano und Gorgonzola sind dabei."
+      ],
+      "source": "Europäische Kommission, eAmbrosia – EU-Register geografischer Angaben (Abfrage Italien, Kategorie Käse)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Asiago",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bitto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Burrata di Andria",
+          "aliases": ["Burrata"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Caciocavallo Silano",
+          "aliases": ["Caciocavallo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Caciottone di Norcia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Canestrato Pugliese",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Canestrato di Moliterno",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Casatella Trevigiana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Casciotta d'Urbino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Castelmagno",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Fiore Sardo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Fontina",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Formaggella del Luinese",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Formaggio di Fossa di Sogliano",
+          "aliases": ["Formaggio di Fossa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Formai de Mut dell'Alta Valle Brembana",
+          "aliases": ["Formai de Mut"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Gorgonzola",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Grana Padano",
+          "aliases": ["Grana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Montasio",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Monte Veronese",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Mozzarella di Bufala Campana",
+          "aliases": ["Büffelmozzarella", "Mozzarella di Bufala"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Mozzarella di Gioia del Colle",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Murazzano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Nostrano Valtrompia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Ossolano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Parmigiano Reggiano",
+          "aliases": ["Parmesan", "Parmigiano"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Pecorino Crotonese",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Pecorino Romano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Pecorino Sardo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Pecorino Siciliano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Pecorino Toscano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Pecorino del Monte Poro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Pecorino delle Balze Volterrane",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Pecorino di Filiano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Pecorino di Picinisco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Piacentinu Ennese",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Piave",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Provola dei Nebrodi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Provolone Valpadana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Provolone del Monaco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Puzzone di Moena",
+          "aliases": ["Spretz Tzaorì"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Quartirolo Lombardo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Ragusano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Raschera",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Ricotta Romana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Ricotta di Bufala Campana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Robiola di Roccaverano",
+          "aliases": ["Roccaverano"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Salva Cremasco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Silter",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Spressa delle Giudicarie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a51",
+          "text": "Squacquerone di Romagna",
+          "aliases": ["Squacquerone"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a52",
+          "text": "Stelvio",
+          "aliases": ["Stilfser", "Stilfser Käse"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a53",
+          "text": "Strachitunt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a54",
+          "text": "Taleggio",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a55",
+          "text": "Toma Piemontese",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a56",
+          "text": "Valle d'Aosta Fromadzo",
+          "aliases": ["Fromadzo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a57",
+          "text": "Valtellina Casera",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a58",
+          "text": "Vastedda della valle del Belìce",
+          "aliases": ["Vastedda"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "et-emoji-obst-gemuese",
+      "prompt": "Nenne die 40 Emojis der Unicode-Unterkategorien „Obst“ und „Gemüse“ (Emoji 18.0).",
+      "category": "Emojis",
+      "description": "Unicode-Gruppen food-fruit (20) und food-vegetable (20) mit den deutschen CLDR-Namen. Tomate, Olive und Kokosnuss zählen bei Unicode zum Obst, Erdnuss und Kastanie zum Gemüse. Der rote Fliegenpilz zählt nicht (Natur-Kategorie).",
+      "hints": ["Es gibt zwei Äpfel und zwei Gurken.", "Die neuesten sind Wurzelgemüse und saure Gurke."],
+      "source": "Unicode Consortium, emoji-test.txt (Emoji 18.0); Unicode CLDR, deutsche Emoji-Namen",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Trauben",
+          "aliases": ["Weintrauben", "Traube", "Weintraube"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Honigmelone",
+          "aliases": ["Melone", "Cantaloupe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Wassermelone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Mandarine",
+          "aliases": ["Orange", "Apfelsine", "Clementine"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Zitrone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Limette",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Banane",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ananas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Mango",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Roter Apfel",
+          "aliases": ["Apfel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Grüner Apfel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Birne",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Pfirsich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kirschen",
+          "aliases": ["Kirsche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Erdbeere",
+          "aliases": ["Erdbeeren"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Blaubeeren",
+          "aliases": ["Blaubeere", "Heidelbeeren", "Heidelbeere"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kiwi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Tomate",
+          "aliases": ["Tomaten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Olive",
+          "aliases": ["Oliven"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Kokosnuss",
+          "aliases": ["Kokos"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Avocado",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Aubergine",
+          "aliases": ["Melanzani"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Kartoffel",
+          "aliases": ["Kartoffeln"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Karotte",
+          "aliases": ["Möhre", "Mohrrübe", "Karotten", "Möhren"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Maiskolben",
+          "aliases": ["Mais"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Peperoni",
+          "aliases": ["Chili", "Chilischote", "Pfefferschote"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Paprika",
+          "aliases": ["Gemüsepaprika", "Paprikaschote"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Gurke",
+          "aliases": ["Salatgurke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Saure Gurke",
+          "aliases": ["Gewürzgurke", "Essiggurke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Blattgemüse",
+          "aliases": ["Pak Choi", "Mangold", "Spinat", "Grünkohl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Brokkoli",
+          "aliases": ["Broccoli"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Knoblauch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Zwiebel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Erdnuss",
+          "aliases": ["Erdnüsse"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Bohnen",
+          "aliases": ["Bohne", "Kidneybohnen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Kastanie",
+          "aliases": ["Marone", "Maroni", "Esskastanie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Ingwer",
+          "aliases": ["Ingwerwurzel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Erbsenschote",
+          "aliases": ["Erbsen", "Erbse", "Zuckerschote", "Edamame"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Brauner Pilz",
+          "aliases": ["Pilz", "Champignon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Wurzelgemüse",
+          "aliases": ["Rübe", "Rote Bete", "Rote Rübe"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1516 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Geschichte",
+  "description": "Herrscher, Päpste, Präsidenten und Premierminister, das alte Berlin und das Afrikanische Jahr 1960.",
+  "category": "Geschichte",
+  "difficulty": "hard",
+  "tags": [
+    "Große Listen",
+    "Geschichte",
+    "Antike",
+    "Monarchien",
+    "Päpste",
+    "Politik",
+    "Großbritannien",
+    "Frankreich",
+    "Russland",
+    "Berlin",
+    "Afrika"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "hi-roemische-kaiser-bis-235",
+      "prompt": "Nenne die römischen Kaiser von Augustus bis Severus Alexander (27 v. Chr. – 235 n. Chr.), einschließlich der offiziellen Mitkaiser.",
+      "category": "Antike",
+      "description": "27 Kaiser: Julisch-claudische Dynastie, Vierkaiserjahr, Flavier, Adoptivkaiser und Severer. Mitkaiser mit Augustus-Titel (Lucius Verus, Geta, Diadumenian) zählen; Usurpatoren wie Pescennius Niger oder Clodius Albinus nicht.",
+      "hints": ["Das Vierkaiserjahr 69 n. Chr. bringt allein vier Namen."],
+      "source": "Wikipedia, Liste der römischen Kaiser der Antike; Der Neue Pauly (Kaiserlisten)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Augustus",
+          "aliases": ["Octavian", "Oktavian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Tiberius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Caligula",
+          "aliases": ["Gaius"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Claudius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Nero",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Galba",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Otho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Vitellius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Vespasian",
+          "aliases": ["Vespasianus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Titus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Domitian",
+          "aliases": ["Domitianus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Nerva",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Trajan",
+          "aliases": ["Traianus", "Trajanus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Hadrian",
+          "aliases": ["Hadrianus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Antoninus Pius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Mark Aurel",
+          "aliases": ["Marc Aurel", "Marcus Aurelius"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Lucius Verus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Commodus",
+          "aliases": ["Kommodus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Pertinax",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Didius Julianus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Septimius Severus",
+          "aliases": ["Septimus Severus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Caracalla",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Geta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Macrinus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Diadumenian",
+          "aliases": ["Diadumenianus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Elagabal",
+          "aliases": ["Heliogabal", "Elagabalus", "Heliogabalus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Severus Alexander",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "hi-paepste-seit-1800",
+      "prompt": "Nenne alle Päpste seit 1800 (Stand: Dezember 2026).",
+      "category": "Kirchengeschichte",
+      "description": "17 Päpste von Pius VII. (gewählt 1800) bis Leo XIV. (seit 2025). Name mit Ordnungszahl nötig.",
+      "hints": ["Allein sechs heißen Pius."],
+      "source": "Vatikan (vatican.va), Liste der Päpste; Wikipedia, Liste der Päpste",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Pius VII.",
+          "aliases": ["Pius 7"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Leo XII.",
+          "aliases": ["Leo 12"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Pius VIII.",
+          "aliases": ["Pius 8"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Gregor XVI.",
+          "aliases": ["Gregor 16"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Pius IX.",
+          "aliases": ["Pius 9"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Leo XIII.",
+          "aliases": ["Leo 13"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Pius X.",
+          "aliases": ["Pius 10"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Benedikt XV.",
+          "aliases": ["Benedikt 15"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Pius XI.",
+          "aliases": ["Pius 11"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Pius XII.",
+          "aliases": ["Pius 12"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Johannes XXIII.",
+          "aliases": ["Johannes 23", "Roncalli", "Angelo Roncalli"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Paul VI.",
+          "aliases": ["Paul 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Johannes Paul I.",
+          "aliases": ["Johannes Paul 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Johannes Paul II.",
+          "aliases": ["Karol Wojtyla", "Wojtyla", "Johannes Paul 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Benedikt XVI.",
+          "aliases": ["Joseph Ratzinger", "Ratzinger", "Benedikt 16"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Franziskus",
+          "aliases": ["Jorge Mario Bergoglio", "Bergoglio", "Franziskus I.", "Franziskus 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Leo XIV.",
+          "aliases": ["Robert Francis Prevost", "Prevost", "Leo 14"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "hi-englische-britische-monarchen",
+      "prompt": "Nenne alle englischen bzw. britischen Monarchen seit 1066 (Wilhelm der Eroberer) bis heute.",
+      "category": "Monarchien",
+      "description": "42 Monarchen bis Karl III. (Stand Dezember 2026). Jane Grey (1553) und Kaiserin Matilda zählen nicht; Wilhelm III. und Maria II. zählen einzeln. Name mit Ordnungszahl nötig; deutsche oder englische Namensform gilt.",
+      "hints": ["Acht Heinriche und acht Eduarde."],
+      "source": "The Royal Family (royal.uk), Kings and Queens of England/of the United Kingdom; Wikipedia, Liste der Herrscher von England / des Vereinigten Königreichs",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Wilhelm I.",
+          "aliases": [
+            "William I.",
+            "Wilhelm der Eroberer",
+            "William the Conqueror",
+            "Wilhelm 1",
+            "William 1"
+          ],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Wilhelm II.",
+          "aliases": ["William II.", "William Rufus", "Wilhelm 2", "William 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Heinrich I.",
+          "aliases": ["Henry I.", "Heinrich 1", "Henry 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Stephan",
+          "aliases": ["Stephen", "Stephan von Blois"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Heinrich II.",
+          "aliases": ["Henry II.", "Heinrich 2", "Henry 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Richard I.",
+          "aliases": ["Richard Löwenherz", "Richard Lionheart", "Richard 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Johann",
+          "aliases": ["John", "Johann Ohneland", "John Lackland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Heinrich III.",
+          "aliases": ["Henry III.", "Heinrich 3", "Henry 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Eduard I.",
+          "aliases": ["Edward I.", "Eduard 1", "Edward 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Eduard II.",
+          "aliases": ["Edward II.", "Eduard 2", "Edward 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Eduard III.",
+          "aliases": ["Edward III.", "Eduard 3", "Edward 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Richard II.",
+          "aliases": ["Richard 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Heinrich IV.",
+          "aliases": ["Henry IV.", "Heinrich 4", "Henry 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Heinrich V.",
+          "aliases": ["Henry V.", "Heinrich 5", "Henry 5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Heinrich VI.",
+          "aliases": ["Henry VI.", "Heinrich 6", "Henry 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Eduard IV.",
+          "aliases": ["Edward IV.", "Eduard 4", "Edward 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Eduard V.",
+          "aliases": ["Edward V.", "Eduard 5", "Edward 5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Richard III.",
+          "aliases": ["Richard 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Heinrich VII.",
+          "aliases": ["Henry VII.", "Heinrich 7", "Henry 7"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Heinrich VIII.",
+          "aliases": ["Henry VIII.", "Heinrich 8", "Henry 8"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Eduard VI.",
+          "aliases": ["Edward VI.", "Eduard 6", "Edward 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Maria I.",
+          "aliases": ["Mary I.", "Bloody Mary", "Maria die Katholische", "Maria 1", "Mary 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Elisabeth I.",
+          "aliases": ["Elizabeth I.", "Elisabeth 1", "Elizabeth 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Jakob I.",
+          "aliases": ["James I.", "Jakob VI.", "Jakob 1", "James 1", "Jakob 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Karl I.",
+          "aliases": ["Charles I.", "Karl 1", "Charles 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Karl II.",
+          "aliases": ["Charles II.", "Karl 2", "Charles 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Jakob II.",
+          "aliases": ["James II.", "Jakob 2", "James 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Wilhelm III.",
+          "aliases": ["William III.", "Wilhelm von Oranien", "William of Orange", "Wilhelm 3", "William 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Maria II.",
+          "aliases": ["Mary II.", "Maria 2", "Mary 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Anna",
+          "aliases": ["Anne", "Queen Anne"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Georg I.",
+          "aliases": ["George I.", "Georg 1", "George 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Georg II.",
+          "aliases": ["George II.", "Georg 2", "George 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Georg III.",
+          "aliases": ["George III.", "Georg 3", "George 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Georg IV.",
+          "aliases": ["George IV.", "Georg 4", "George 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Wilhelm IV.",
+          "aliases": ["William IV.", "Wilhelm 4", "William 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Victoria",
+          "aliases": ["Viktoria", "Queen Victoria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Eduard VII.",
+          "aliases": ["Edward VII.", "Eduard 7", "Edward 7"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Georg V.",
+          "aliases": ["George V.", "Georg 5", "George 5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Eduard VIII.",
+          "aliases": ["Edward VIII.", "Eduard 8", "Edward 8"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Georg VI.",
+          "aliases": ["George VI.", "Georg 6", "George 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Elisabeth II.",
+          "aliases": ["Elizabeth II.", "Elisabeth 2", "Elizabeth 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Karl III.",
+          "aliases": ["Charles III.", "Karl 3", "Charles 3"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "hi-britische-premierminister-seit-1900",
+      "prompt": "Nenne alle britischen Premierminister, die seit dem 1. Januar 1900 im Amt waren (Stand: Dezember 2026).",
+      "category": "Politikgeschichte",
+      "description": "28 Personen von Lord Salisbury (im Amt bis 1902) bis Andy Burnham (seit Juli 2026). Mehrfache Amtszeiten (z. B. Baldwin, MacDonald, Churchill, Wilson) zählen einmal. Nachname genügt.",
+      "hints": ["Drei Frauen sind dabei."],
+      "source": "GOV.UK, Past Prime Ministers / Andy Burnham (gov.uk); NPR und AP, 20.07.2026: Ernennung Burnhams durch König Charles III.",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Lord Salisbury",
+          "aliases": ["Salisbury", "Robert Gascoyne-Cecil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Arthur Balfour",
+          "aliases": ["Balfour"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Henry Campbell-Bannerman",
+          "aliases": ["Campbell-Bannerman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "H. H. Asquith",
+          "aliases": ["Asquith", "Herbert Henry Asquith"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "David Lloyd George",
+          "aliases": ["Lloyd George"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Andrew Bonar Law",
+          "aliases": ["Bonar Law"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Stanley Baldwin",
+          "aliases": ["Baldwin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ramsay MacDonald",
+          "aliases": ["MacDonald", "McDonald"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Neville Chamberlain",
+          "aliases": ["Chamberlain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Winston Churchill",
+          "aliases": ["Churchill"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Clement Attlee",
+          "aliases": ["Attlee"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Anthony Eden",
+          "aliases": ["Eden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Harold Macmillan",
+          "aliases": ["Macmillan", "MacMillan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Alec Douglas-Home",
+          "aliases": ["Douglas-Home", "Alec Douglas Home"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Harold Wilson",
+          "aliases": ["Wilson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Edward Heath",
+          "aliases": ["Heath", "Ted Heath"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "James Callaghan",
+          "aliases": ["Callaghan", "Jim Callaghan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Margaret Thatcher",
+          "aliases": ["Thatcher"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "John Major",
+          "aliases": ["Major"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Tony Blair",
+          "aliases": ["Blair"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Gordon Brown",
+          "aliases": ["Brown"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "David Cameron",
+          "aliases": ["Cameron"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Theresa May",
+          "aliases": ["May"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Boris Johnson",
+          "aliases": ["Johnson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Liz Truss",
+          "aliases": ["Truss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Rishi Sunak",
+          "aliases": ["Sunak"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Keir Starmer",
+          "aliases": ["Starmer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Andy Burnham",
+          "aliases": ["Burnham"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "hi-franzoesische-staatspraesidenten",
+      "prompt": "Nenne alle Präsidenten der Französischen Republik seit 1848 (Stand: Dezember 2026).",
+      "category": "Politikgeschichte",
+      "description": "25 gewählte Präsidenten der II. bis V. Republik, von Louis-Napoléon Bonaparte bis Emmanuel Macron. Interimspräsidenten (z. B. Alain Poher) und Staatschefs ohne Präsidententitel (Vichy, Provisorische Regierung) zählen nicht. Nachname genügt.",
+      "hints": ["Acht davon gehören zur Fünften Republik."],
+      "source": "Élysée (elysee.fr), Les Présidents de la République; Wikipedia, Liste der Staatsoberhäupter Frankreichs",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Louis-Napoléon Bonaparte",
+          "aliases": ["Louis Napoleon", "Napoleon III.", "Louis-Napoleon Bonaparte"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Adolphe Thiers",
+          "aliases": ["Thiers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Patrice de Mac-Mahon",
+          "aliases": ["Mac-Mahon", "MacMahon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Jules Grévy",
+          "aliases": ["Grévy", "Grevy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Sadi Carnot",
+          "aliases": ["Carnot"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Jean Casimir-Perier",
+          "aliases": ["Casimir-Perier", "Casimir-Périer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Félix Faure",
+          "aliases": ["Felix Faure", "Faure"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Émile Loubet",
+          "aliases": ["Loubet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Armand Fallières",
+          "aliases": ["Fallières", "Fallieres"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Raymond Poincaré",
+          "aliases": ["Poincaré", "Poincare"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Paul Deschanel",
+          "aliases": ["Deschanel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Alexandre Millerand",
+          "aliases": ["Millerand"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gaston Doumergue",
+          "aliases": ["Doumergue"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Paul Doumer",
+          "aliases": ["Doumer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Albert Lebrun",
+          "aliases": ["Lebrun"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Vincent Auriol",
+          "aliases": ["Auriol"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "René Coty",
+          "aliases": ["Coty"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Charles de Gaulle",
+          "aliases": ["de Gaulle", "De Gaulle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Georges Pompidou",
+          "aliases": ["Pompidou"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Valéry Giscard d'Estaing",
+          "aliases": ["Giscard d'Estaing", "Giscard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "François Mitterrand",
+          "aliases": ["Mitterrand"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Jacques Chirac",
+          "aliases": ["Chirac"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Nicolas Sarkozy",
+          "aliases": ["Sarkozy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "François Hollande",
+          "aliases": ["Hollande"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Emmanuel Macron",
+          "aliases": ["Macron"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "hi-romanow-herrscher",
+      "prompt": "Nenne alle Zaren und Kaiser(innen) Russlands aus dem Haus Romanow (1613–1917).",
+      "category": "Monarchien",
+      "description": "18 Herrscher von Michael I. bis Nikolaus II., einschließlich der Linie Holstein-Gottorp-Romanow ab Peter III. Iwan V. (Mitzar mit Peter I.) zählt; die Regentin Sophia nicht. Name mit Ordnungszahl nötig.",
+      "hints": ["Vier Frauen regierten im 18. Jahrhundert."],
+      "source": "Wikipedia, Liste der Herrscher Russlands; Encyclopaedia Britannica, Romanov dynasty",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Michael I.",
+          "aliases": ["Michail I.", "Michail Fjodorowitsch", "Michael 1", "Michail 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Alexei I.",
+          "aliases": ["Alexej I.", "Alexei Michailowitsch", "Alexei 1", "Alexej 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Fjodor III.",
+          "aliases": ["Feodor III.", "Fjodor 3", "Feodor 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Iwan V.",
+          "aliases": ["Ivan V.", "Iwan 5", "Ivan 5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Peter I.",
+          "aliases": ["Peter der Große", "Peter 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Katharina I.",
+          "aliases": ["Katharina 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Peter II.",
+          "aliases": ["Peter 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Anna",
+          "aliases": ["Anna Iwanowna", "Anna I.", "Anna 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Iwan VI.",
+          "aliases": ["Ivan VI.", "Iwan 6", "Ivan 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Elisabeth",
+          "aliases": ["Elisabeth Petrowna", "Elisabeth I.", "Jelisaweta Petrowna", "Elisabeth 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Peter III.",
+          "aliases": ["Peter 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Katharina II.",
+          "aliases": ["Katharina die Große", "Katharina 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Paul I.",
+          "aliases": ["Paul 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Alexander I.",
+          "aliases": ["Alexander 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Nikolaus I.",
+          "aliases": ["Nikolai I.", "Nikolaus 1", "Nikolai 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Alexander II.",
+          "aliases": ["Alexander 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Alexander III.",
+          "aliases": ["Alexander 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Nikolaus II.",
+          "aliases": ["Nikolai II.", "Nikolaus 2", "Nikolai 2"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "hi-berliner-bezirke-vor-2001",
+      "prompt": "Nenne die 23 Berliner Bezirke vor der Bezirksreform 2001 (12 im Westteil, 11 im Ostteil).",
+      "category": "Deutsche Geschichte",
+      "description": "Stand 1990–2000. Heutige Fusionsbezirke wie Friedrichshain-Kreuzberg zählen nicht als eigene Antwort.",
+      "hints": ["Drei Ostbezirke entstanden erst zwischen 1979 und 1986."],
+      "source": "Land Berlin (berlin.de), Bezirksgebietsreform 2001; Wikipedia, Verwaltungsgliederung Berlins",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Charlottenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kreuzberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Neukölln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Reinickendorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Schöneberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Spandau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Steglitz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Tempelhof",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Tiergarten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Wedding",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Wilmersdorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Zehlendorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Mitte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Prenzlauer Berg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Friedrichshain",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Treptow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Köpenick",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Lichtenberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Weißensee",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Pankow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Marzahn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Hohenschönhausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Hellersdorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "hi-afrikanisches-jahr-1960",
+      "prompt": "Nenne die 17 afrikanischen Staaten, die 1960 – im \"Afrikanischen Jahr\" – unabhängig wurden.",
+      "category": "Zeitgeschichte",
+      "description": "Heutige Staatsnamen gelten ebenso wie die damaligen (z. B. Dahomey, Obervolta). Bei Kongo ist anzugeben, welcher Staat gemeint ist. Senegal und Mali zählen getrennt (Mali-Föderation zerfiel im August 1960); Somalia zählt einmal.",
+      "hints": [
+        "Vierzehn waren französische Kolonien bzw. Treuhandgebiete.",
+        "Der bevölkerungsreichste wurde am 1. Oktober unabhängig."
+      ],
+      "source": "Bundeszentrale für politische Bildung, \"1960 – das Jahr Afrikas\" (bpb.de); Afrika-Studiecentrum Leiden, Infosheets zu den 17 Staaten von 1960",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Kamerun",
+          "aliases": ["Cameroon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Togo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Madagaskar",
+          "aliases": ["Madagascar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Demokratische Republik Kongo",
+          "aliases": ["DR Kongo", "Kongo-Kinshasa", "Kongo-Léopoldville", "Belgisch-Kongo", "Zaire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Somalia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Benin",
+          "aliases": ["Dahomey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Niger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Burkina Faso",
+          "aliases": ["Obervolta"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Elfenbeinküste",
+          "aliases": ["Côte d'Ivoire", "Ivory Coast"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Tschad",
+          "aliases": ["Chad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Zentralafrikanische Republik",
+          "aliases": ["ZAR", "Central African Republic"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Republik Kongo",
+          "aliases": ["Kongo-Brazzaville"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gabun",
+          "aliases": ["Gabon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Senegal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Mali",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Nigeria",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Mauretanien",
+          "aliases": ["Mauritania"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

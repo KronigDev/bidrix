@@ -1,0 +1,1617 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Film & Fernsehen",
+  "description": "Große Listen aus Kino und TV: Oscars, Ghibli, Disney, Star Wars, Star Trek, Nolan & Tarantino und Emmy-Serien.",
+  "category": "Film & Fernsehen",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Film",
+    "Fernsehen",
+    "Oscars",
+    "Emmys",
+    "Disney",
+    "Star Wars",
+    "Star Trek",
+    "Anime"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "ft-oscar-hauptdarsteller",
+      "prompt": "Nenne die Oscar-Gewinner „Bester Hauptdarsteller“ der Verleihungen 2000 bis 2026.",
+      "category": "Oscars",
+      "description": "Verleihungsjahre 2000 (Kevin Spacey) bis 2026 (Michael B. Jordan). Mehrfachsieger (Sean Penn, Daniel Day-Lewis, Adrien Brody) zählen einmal.",
+      "hints": [
+        "Drei Schauspieler gewannen in diesem Zeitraum zweimal.",
+        "2016 klappte es für DiCaprio endlich."
+      ],
+      "source": "Academy of Motion Picture Arts and Sciences, Oscars.org Awards Database; Berichte zur 98. Verleihung (PBS, ABC News, März 2026)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Kevin Spacey",
+          "aliases": ["Spacey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Russell Crowe",
+          "aliases": ["Crowe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Denzel Washington",
+          "aliases": ["Washington"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Adrien Brody",
+          "aliases": ["Brody"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Sean Penn",
+          "aliases": ["Penn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Jamie Foxx",
+          "aliases": ["Foxx"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Philip Seymour Hoffman",
+          "aliases": ["Hoffman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Forest Whitaker",
+          "aliases": ["Whitaker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Daniel Day-Lewis",
+          "aliases": ["Day-Lewis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Jeff Bridges",
+          "aliases": ["Bridges"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Colin Firth",
+          "aliases": ["Firth"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Jean Dujardin",
+          "aliases": ["Dujardin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Matthew McConaughey",
+          "aliases": ["McConaughey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Eddie Redmayne",
+          "aliases": ["Redmayne"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Leonardo DiCaprio",
+          "aliases": ["DiCaprio"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Casey Affleck",
+          "aliases": ["Affleck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Gary Oldman",
+          "aliases": ["Oldman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Rami Malek",
+          "aliases": ["Malek"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Joaquin Phoenix",
+          "aliases": ["Phoenix"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Anthony Hopkins",
+          "aliases": ["Hopkins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Will Smith",
+          "aliases": ["Smith"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Brendan Fraser",
+          "aliases": ["Fraser"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Cillian Murphy",
+          "aliases": ["Murphy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Michael B. Jordan",
+          "aliases": ["Michael Jordan", "Jordan"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ft-ghibli",
+      "prompt": "Nenne die Spielfilme von Studio Ghibli.",
+      "category": "Anime",
+      "description": "Kino- und Spielfilme von Studio Ghibli inklusive Nausicaä (1984, vor Studiogründung, von Ghibli geführt), des TV-Films Flüstern des Meeres und der Koproduktion Die rote Schildkröte; Kurzfilme zählen nicht. Stand Dezember 2026. Deutsche, englische und japanische Titel zählen.",
+      "hints": [
+        "Zwei Ghibli-Filme gewannen den Oscar als bester Animationsfilm.",
+        "Ein Film handelt von Marderhunden (Tanuki)."
+      ],
+      "source": "Studio Ghibli, Filmografie (ghibli.jp); Wikipedia, Studio Ghibli",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Nausicaä aus dem Tal der Winde",
+          "aliases": ["Nausicaä", "Nausicaa", "Nausicaä of the Valley of the Wind"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Das Schloss im Himmel",
+          "aliases": ["Laputa", "Castle in the Sky"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Mein Nachbar Totoro",
+          "aliases": ["Totoro", "My Neighbor Totoro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Die letzten Glühwürmchen",
+          "aliases": ["Grave of the Fireflies", "Hotaru no Haka"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Kikis kleiner Lieferservice",
+          "aliases": ["Kiki's Delivery Service", "Kiki"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Tränen der Erinnerung – Only Yesterday",
+          "aliases": ["Only Yesterday", "Tränen der Erinnerung"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Porco Rosso",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Flüstern des Meeres – Ocean Waves",
+          "aliases": ["Ocean Waves", "Flüstern des Meeres"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Pom Poko",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Stimme des Herzens – Whisper of the Heart",
+          "aliases": ["Whisper of the Heart", "Stimme des Herzens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Prinzessin Mononoke",
+          "aliases": ["Princess Mononoke", "Mononoke-hime", "Mononoke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Meine Nachbarn die Yamadas",
+          "aliases": ["My Neighbors the Yamadas"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Chihiros Reise ins Zauberland",
+          "aliases": ["Chihiro", "Spirited Away", "Chihiros Reise"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Das Königreich der Katzen",
+          "aliases": ["The Cat Returns"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Das wandelnde Schloss",
+          "aliases": ["Howl's Moving Castle", "Howls wandelndes Schloss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Die Chroniken von Erdsee",
+          "aliases": ["Tales from Earthsea", "Erdsee"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Ponyo – Das große Abenteuer am Meer",
+          "aliases": ["Ponyo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Arrietty – Die wundersame Welt der Borger",
+          "aliases": ["Arrietty"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Der Mohnblumenberg",
+          "aliases": ["From Up on Poppy Hill"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Wie der Wind sich hebt",
+          "aliases": ["The Wind Rises", "Kaze Tachinu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Die Legende der Prinzessin Kaguya",
+          "aliases": ["The Tale of the Princess Kaguya", "Prinzessin Kaguya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Erinnerungen an Marnie",
+          "aliases": ["When Marnie Was There", "Marnie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Die rote Schildkröte",
+          "aliases": ["The Red Turtle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Aya und die Hexe",
+          "aliases": ["Earwig and the Witch", "Aya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Der Junge und der Reiher",
+          "aliases": ["The Boy and the Heron"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ft-disney-seit-1989",
+      "prompt": "Nenne die Disney-Meisterwerke (Walt Disney Animation Studios) von Arielle (1989) bis heute.",
+      "category": "Disney",
+      "description": "Offizieller Kanon der Walt Disney Animation Studios, Nr. 28 Arielle, die Meerjungfrau (1989) bis Nr. 65 Wie verhext (Hexed, November 2026). Pixar-Filme, Realverfilmungen und Direct-to-Video-Fortsetzungen zählen nicht.",
+      "hints": [
+        "Auch mehrere Fortsetzungen gehören zum Kanon.",
+        "Der Jubiläumsfilm Nr. 50 erzählt ein Märchen der Brüder Grimm."
+      ],
+      "source": "Walt Disney Animation Studios / The Walt Disney Company (thewaltdisneycompany.com/news/hexed: 65. Film, US-Start 25.11.2026); filmstarts.de (Wie verhext, Start 26.11.2026)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Arielle, die Meerjungfrau",
+          "aliases": ["Arielle", "The Little Mermaid"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bernard und Bianca im Känguruland",
+          "aliases": ["The Rescuers Down Under", "Bernard und Bianca 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Die Schöne und das Biest",
+          "aliases": ["Beauty and the Beast"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Aladdin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Der König der Löwen",
+          "aliases": ["The Lion King", "König der Löwen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Pocahontas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Der Glöckner von Notre Dame",
+          "aliases": ["The Hunchback of Notre Dame", "Glöckner von Notre Dame"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Hercules",
+          "aliases": ["Herkules"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Mulan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Tarzan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Fantasia 2000",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Dinosaurier",
+          "aliases": ["Dinosaur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Ein Königreich für ein Lama",
+          "aliases": ["The Emperor's New Groove"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Atlantis – Das Geheimnis der verlorenen Stadt",
+          "aliases": ["Atlantis", "Atlantis: The Lost Empire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Lilo & Stitch",
+          "aliases": ["Lilo und Stitch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Der Schatzplanet",
+          "aliases": ["Treasure Planet", "Schatzplanet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Bärenbrüder",
+          "aliases": ["Brother Bear"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Die Kühe sind los!",
+          "aliases": ["Home on the Range", "Die Kühe sind los"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Himmel und Huhn",
+          "aliases": ["Chicken Little"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Triff die Robinsons",
+          "aliases": ["Meet the Robinsons"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Bolt – Ein Hund für alle Fälle",
+          "aliases": ["Bolt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Küss den Frosch",
+          "aliases": ["The Princess and the Frog"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Rapunzel – Neu verföhnt",
+          "aliases": ["Rapunzel", "Tangled"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Winnie Puuh",
+          "aliases": ["Winnie the Pooh", "Winnie Puuh (2011)"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Ralph reicht's",
+          "aliases": ["Wreck-It Ralph", "Ralph reichts"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Die Eiskönigin – Völlig unverfroren",
+          "aliases": ["Die Eiskönigin", "Frozen", "Eiskönigin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Baymax – Riesiges Robowabohu",
+          "aliases": ["Baymax", "Big Hero 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Zoomania",
+          "aliases": ["Zootopia", "Zootropolis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Vaiana",
+          "aliases": ["Moana", "Vaiana – Das Paradies hat einen Haken"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Chaos im Netz",
+          "aliases": ["Ralph Breaks the Internet", "Ralph reicht's 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Die Eiskönigin II",
+          "aliases": ["Die Eiskönigin 2", "Frozen II", "Frozen 2", "Eiskönigin 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Raya und der letzte Drache",
+          "aliases": ["Raya", "Raya and the Last Dragon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Encanto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Strange World",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Wish",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Vaiana 2",
+          "aliases": ["Moana 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Zoomania 2",
+          "aliases": ["Zootopia 2", "Zootropolis 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Wie verhext",
+          "aliases": ["Hexed"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ft-star-wars",
+      "prompt": "Nenne die Star-Wars-Realfilme fürs Kino und die Star-Wars-Realserien.",
+      "category": "Star Wars",
+      "description": "Live-Action-Kinofilme (Episoden I–IX, Rogue One, Solo, The Mandalorian & Grogu) und Live-Action-Serien bei Disney+, Stand Dezember 2026. Animationsfilme/-serien (Clone Wars, Rebels, Maul …), das Holiday Special und die Ewok-TV-Filme zählen nicht.",
+      "hints": [
+        "Zwölf Kinofilme, sieben Realserien.",
+        "Der jüngste Kinofilm startete im Mai 2026 mit Grogu."
+      ],
+      "source": "Lucasfilm / starwars.com (Filme und Serien); Box Office Mojo (The Mandalorian and Grogu, Start 22.05.2026)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Star Wars: Episode I – Die dunkle Bedrohung",
+          "aliases": ["Die dunkle Bedrohung", "The Phantom Menace", "Episode I", "Episode 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Star Wars: Episode II – Angriff der Klonkrieger",
+          "aliases": ["Angriff der Klonkrieger", "Attack of the Clones", "Episode II", "Episode 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Star Wars: Episode III – Die Rache der Sith",
+          "aliases": ["Die Rache der Sith", "Revenge of the Sith", "Episode III", "Episode 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Krieg der Sterne / Episode IV – Eine neue Hoffnung",
+          "aliases": ["Krieg der Sterne", "Eine neue Hoffnung", "A New Hope", "Episode IV", "Episode 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Star Wars: Episode V – Das Imperium schlägt zurück",
+          "aliases": ["Das Imperium schlägt zurück", "The Empire Strikes Back", "Episode V", "Episode 5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Star Wars: Episode VI – Die Rückkehr der Jedi-Ritter",
+          "aliases": ["Die Rückkehr der Jedi-Ritter", "Return of the Jedi", "Episode VI", "Episode 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Star Wars: Episode VII – Das Erwachen der Macht",
+          "aliases": ["Das Erwachen der Macht", "The Force Awakens", "Episode VII", "Episode 7"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Star Wars: Episode VIII – Die letzten Jedi",
+          "aliases": ["Die letzten Jedi", "The Last Jedi", "Episode VIII", "Episode 8"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Star Wars: Episode IX – Der Aufstieg Skywalkers",
+          "aliases": ["Der Aufstieg Skywalkers", "The Rise of Skywalker", "Episode IX", "Episode 9"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Rogue One: A Star Wars Story",
+          "aliases": ["Rogue One"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Solo: A Star Wars Story",
+          "aliases": ["Solo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "The Mandalorian & Grogu",
+          "aliases": ["Mandalorian and Grogu", "The Mandalorian and Grogu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "The Mandalorian",
+          "aliases": ["Mandalorian"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Das Buch von Boba Fett",
+          "aliases": ["The Book of Boba Fett", "Boba Fett"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Obi-Wan Kenobi",
+          "aliases": ["Obi-Wan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Andor",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Ahsoka",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "The Acolyte",
+          "aliases": ["Acolyte"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Skeleton Crew",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ft-star-trek",
+      "prompt": "Nenne die Star-Trek-Kinofilme und -Serien.",
+      "category": "Star Trek",
+      "description": "Alle 13 Kinofilme, alle Fernseh-/Streamingserien (Real und Animation, inkl. Short Treks) sowie der Streaming-Film Section 31, Stand Dezember 2026. Deutsche und Originaltitel zählen.",
+      "hints": [
+        "Seit 2017 erschienen sieben neue Serien.",
+        "Drei Kinofilme spielen in der „Kelvin-Zeitlinie“."
+      ],
+      "source": "Paramount / startrek.com (Serien und Filme); Wikipedia, Star Trek",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Raumschiff Enterprise",
+          "aliases": ["Star Trek: The Original Series", "The Original Series", "TOS"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Die Enterprise",
+          "aliases": ["Star Trek: The Animated Series", "The Animated Series", "TAS"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Star Trek: Das nächste Jahrhundert",
+          "aliases": ["The Next Generation", "Das nächste Jahrhundert", "TNG"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Star Trek: Deep Space Nine",
+          "aliases": ["Deep Space Nine", "DS9"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Star Trek: Raumschiff Voyager",
+          "aliases": ["Voyager", "Raumschiff Voyager"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Star Trek: Enterprise",
+          "aliases": ["Enterprise"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Star Trek: Discovery",
+          "aliases": ["Discovery"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Star Trek: Short Treks",
+          "aliases": ["Short Treks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Star Trek: Picard",
+          "aliases": ["Picard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Star Trek: Lower Decks",
+          "aliases": ["Lower Decks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Star Trek: Prodigy",
+          "aliases": ["Prodigy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Star Trek: Strange New Worlds",
+          "aliases": ["Strange New Worlds"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Star Trek: Starfleet Academy",
+          "aliases": ["Starfleet Academy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Star Trek: Der Film",
+          "aliases": ["Star Trek: The Motion Picture", "Star Trek 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Star Trek II: Der Zorn des Khan",
+          "aliases": ["Der Zorn des Khan", "The Wrath of Khan", "Star Trek 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Star Trek III: Auf der Suche nach Mr. Spock",
+          "aliases": ["Auf der Suche nach Mr. Spock", "The Search for Spock", "Star Trek 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Star Trek IV: Zurück in die Gegenwart",
+          "aliases": ["Zurück in die Gegenwart", "The Voyage Home", "Star Trek 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Star Trek V: Am Rande des Universums",
+          "aliases": ["Am Rande des Universums", "The Final Frontier", "Star Trek 5"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Star Trek VI: Das unentdeckte Land",
+          "aliases": ["Das unentdeckte Land", "The Undiscovered Country", "Star Trek 6"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Star Trek: Treffen der Generationen",
+          "aliases": ["Treffen der Generationen", "Star Trek Generations", "Star Trek 7"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Star Trek: Der erste Kontakt",
+          "aliases": ["Der erste Kontakt", "First Contact", "Star Trek 8"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Star Trek: Der Aufstand",
+          "aliases": ["Der Aufstand", "Insurrection", "Star Trek 9"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Star Trek: Nemesis",
+          "aliases": ["Nemesis", "Star Trek 10"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Star Trek (2009)",
+          "aliases": ["Star Trek 11"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Star Trek Into Darkness",
+          "aliases": ["Into Darkness"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Star Trek Beyond",
+          "aliases": ["Beyond"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Star Trek: Section 31",
+          "aliases": ["Section 31"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ft-nolan-tarantino",
+      "prompt": "Nenne die Spielfilme von Christopher Nolan und Quentin Tarantino.",
+      "category": "Regie",
+      "description": "Alle Langfilme, bei denen Nolan bzw. Tarantino (allein) Regie führte, Stand Dezember 2026 (inkl. Nolans The Odyssey, Juli 2026). Kill Bill zählt als zwei Filme. Kurzfilme, Episodenbeiträge (Four Rooms) und Gastregie (Sin City) zählen nicht.",
+      "hints": ["Nolan: 13 Filme, Tarantino: 10 Filme."],
+      "source": "Warner Bros. / Universal Pictures; Box Office Mojo; Wikipedia, Christopher Nolan und Quentin Tarantino (Filmografien)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Following",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Memento",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Insomnia – Schlaflos",
+          "aliases": ["Insomnia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Batman Begins",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Prestige – Die Meister der Magie",
+          "aliases": ["The Prestige", "Prestige"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "The Dark Knight",
+          "aliases": ["Dark Knight"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Inception",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "The Dark Knight Rises",
+          "aliases": ["Dark Knight Rises"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Interstellar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Dunkirk",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Tenet",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Oppenheimer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "The Odyssey",
+          "aliases": ["Die Odyssee", "Odyssey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Reservoir Dogs – Wilde Hunde",
+          "aliases": ["Reservoir Dogs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Pulp Fiction",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Jackie Brown",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kill Bill: Volume 1",
+          "aliases": ["Kill Bill Vol. 1", "Kill Bill 1"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Kill Bill: Volume 2",
+          "aliases": ["Kill Bill Vol. 2", "Kill Bill 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Death Proof – Todsicher",
+          "aliases": ["Death Proof"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Inglourious Basterds",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Django Unchained",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "The Hateful 8",
+          "aliases": ["The Hateful Eight", "Hateful 8"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Once Upon a Time in Hollywood",
+          "aliases": ["Once Upon a Time … in Hollywood"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ft-emmy-serien",
+      "prompt": "Nenne die Serien, die seit 2000 den Emmy als „Beste Dramaserie“ oder „Beste Comedyserie“ gewonnen haben.",
+      "category": "Fernsehen",
+      "description": "Primetime Emmy Awards 2000 bis 2026 (52. bis 78. Verleihung), Kategorien Outstanding Drama Series und Outstanding Comedy Series. Mehrfachsieger zählen einmal.",
+      "hints": [
+        "Game of Thrones und Modern Family gewannen je mehrfach.",
+        "Die Comedy-Siegerin 2026 ist eine Horror-Komödie."
+      ],
+      "source": "Television Academy (emmys.com, Awards Search); Berichte zur 78. Verleihung am 14.09.2026 (Al Jazeera, Deseret News, ABC News)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "The West Wing",
+          "aliases": ["The West Wing – Im Zentrum der Macht", "West Wing"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Die Sopranos",
+          "aliases": ["The Sopranos", "Sopranos"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Lost",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "24",
+          "aliases": ["Twenty Four"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Mad Men",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Homeland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Breaking Bad",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Game of Thrones",
+          "aliases": ["GoT"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "The Handmaid's Tale",
+          "aliases": ["Der Report der Magd", "Handmaid's Tale"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Succession",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "The Crown",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Shōgun",
+          "aliases": ["Shogun"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "The Pitt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Will & Grace",
+          "aliases": ["Will and Grace"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Sex and the City",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Friends",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Alle lieben Raymond",
+          "aliases": ["Everybody Loves Raymond"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Arrested Development",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "The Office",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "30 Rock",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Modern Family",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Veep",
+          "aliases": ["Veep – Die Vizepräsidentin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "The Marvelous Mrs. Maisel",
+          "aliases": ["Mrs. Maisel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Fleabag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Schitt's Creek",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Ted Lasso",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "The Bear",
+          "aliases": ["The Bear: King of the Kitchen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Hacks",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "The Studio",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Widow's Bay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ft-oscar-hauptdarstellerin",
+      "prompt": "Nenne die Oscar-Gewinnerinnen „Beste Hauptdarstellerin“ der Verleihungen 2000 bis 2026.",
+      "category": "Oscars",
+      "description": "Verleihungsjahre 2000 (Hilary Swank) bis 2026 (Jessie Buckley). Mehrfachsiegerinnen (Hilary Swank, Frances McDormand, Emma Stone) zählen einmal.",
+      "hints": [
+        "Drei Schauspielerinnen gewannen in diesem Zeitraum zweimal.",
+        "2026 gewann die Hauptdarstellerin von „Hamnet“."
+      ],
+      "source": "Wikipedia „Academy Award for Best Actress“; Britannica „Academy Award for best actress“; ABC News, „Oscars 2026: Full winners list“ (März 2026)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Hilary Swank",
+          "aliases": ["Swank"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Julia Roberts",
+          "aliases": ["Roberts"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Halle Berry",
+          "aliases": ["Berry"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Nicole Kidman",
+          "aliases": ["Kidman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Charlize Theron",
+          "aliases": ["Theron"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Reese Witherspoon",
+          "aliases": ["Witherspoon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Helen Mirren",
+          "aliases": ["Mirren"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Marion Cotillard",
+          "aliases": ["Cotillard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Kate Winslet",
+          "aliases": ["Winslet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Sandra Bullock",
+          "aliases": ["Bullock"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Natalie Portman",
+          "aliases": ["Portman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Meryl Streep",
+          "aliases": ["Streep"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Jennifer Lawrence",
+          "aliases": ["Lawrence"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Cate Blanchett",
+          "aliases": ["Blanchett"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Julianne Moore",
+          "aliases": ["Moore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Brie Larson",
+          "aliases": ["Larson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Emma Stone",
+          "aliases": ["Stone"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Frances McDormand",
+          "aliases": ["McDormand"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Olivia Colman",
+          "aliases": ["Colman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Renée Zellweger",
+          "aliases": ["Zellweger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Jessica Chastain",
+          "aliases": ["Chastain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Michelle Yeoh",
+          "aliases": ["Yeoh"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Mikey Madison",
+          "aliases": ["Madison"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Jessie Buckley",
+          "aliases": ["Buckley"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

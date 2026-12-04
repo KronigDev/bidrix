@@ -1,0 +1,1454 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Wissenschaft",
+  "description": "Astronomie, Teilchenphysik, Chemie, Mathematik und Wissenschaftsgeschichte: Monde, Sterne, Elementarteilchen, Alkane, Solvay 1927, Nobelpreisträgerinnen und mehr.",
+  "category": "Wissenschaft",
+  "difficulty": "hard",
+  "tags": [
+    "Große Listen",
+    "Wissenschaft",
+    "Astronomie",
+    "Physik",
+    "Chemie",
+    "Mathematik",
+    "Nobelpreis",
+    "Wissenschaftsgeschichte"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "sci-groesste-planetenmonde",
+      "prompt": "Nenne die 20 größten Monde der Planeten unseres Sonnensystems – sortiert nach mittlerem Durchmesser.",
+      "category": "Astronomie",
+      "description": "Nur Monde von Planeten (Charon und andere Zwergplanetenmonde zählen nicht). Platz 1 Ganymed (ca. 5268 km), Platz 20 Nereid (ca. 357 km). Auch der Erdmond gehört dazu.",
+      "hints": ["Saturn stellt sieben davon, Uranus fünf, Jupiter vier."],
+      "source": "NASA/JPL Solar System Dynamics, Planetary Satellite Physical Parameters; Wikipedia, Liste der Monde von Planeten (nach Größe)",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ganymed",
+          "aliases": ["Ganymede"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Titan",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Kallisto",
+          "aliases": ["Callisto"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Io",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Erdmond",
+          "aliases": ["Mond", "Luna"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Europa",
+          "aliases": [],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Triton",
+          "aliases": [],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Titania",
+          "aliases": [],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Rhea",
+          "aliases": [],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Oberon",
+          "aliases": [],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Iapetus",
+          "aliases": ["Japetus"],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Umbriel",
+          "aliases": [],
+          "points": null,
+          "rank": 12
+        },
+        {
+          "id": "a13",
+          "text": "Ariel",
+          "aliases": [],
+          "points": null,
+          "rank": 13
+        },
+        {
+          "id": "a14",
+          "text": "Dione",
+          "aliases": [],
+          "points": null,
+          "rank": 14
+        },
+        {
+          "id": "a15",
+          "text": "Tethys",
+          "aliases": ["Thetys"],
+          "points": null,
+          "rank": 15
+        },
+        {
+          "id": "a16",
+          "text": "Enceladus",
+          "aliases": [],
+          "points": null,
+          "rank": 16
+        },
+        {
+          "id": "a17",
+          "text": "Miranda",
+          "aliases": [],
+          "points": null,
+          "rank": 17
+        },
+        {
+          "id": "a18",
+          "text": "Proteus",
+          "aliases": [],
+          "points": null,
+          "rank": 18
+        },
+        {
+          "id": "a19",
+          "text": "Mimas",
+          "aliases": [],
+          "points": null,
+          "rank": 19
+        },
+        {
+          "id": "a20",
+          "text": "Nereid",
+          "aliases": ["Nereide"],
+          "points": null,
+          "rank": 20
+        }
+      ]
+    },
+    {
+      "id": "sci-hellste-sterne",
+      "prompt": "Nenne die 20 hellsten Sterne am Nachthimmel (ohne Sonne, nach scheinbarer Helligkeit).",
+      "category": "Astronomie",
+      "description": "Klassische Liste nach scheinbarer visueller Helligkeit; Doppelsterne wie Alpha Centauri und Acrux zählen als ein Lichtpunkt. Platz 21 wäre Regulus (zählt nicht).",
+      "hints": ["Wega, Deneb und Altair bilden das Sommerdreieck."],
+      "source": "Wikipedia, Liste der hellsten Sterne; Yale Bright Star Catalogue / Hipparcos-Helligkeiten",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Sirius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Canopus",
+          "aliases": ["Kanopus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Alpha Centauri",
+          "aliases": ["Rigil Kentaurus", "Toliman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Arktur",
+          "aliases": ["Arcturus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Wega",
+          "aliases": ["Vega"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Kapella",
+          "aliases": ["Capella"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Rigel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Prokyon",
+          "aliases": ["Procyon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Achernar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Beteigeuze",
+          "aliases": ["Betelgeuse"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Hadar",
+          "aliases": ["Agena", "Beta Centauri"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Altair",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Acrux",
+          "aliases": ["Alpha Crucis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Aldebaran",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Antares",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Spica",
+          "aliases": ["Spika"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Pollux",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Fomalhaut",
+          "aliases": ["Formalhaut"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Deneb",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Mimosa",
+          "aliases": ["Becrux", "Beta Crucis"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sci-standardmodell-teilchen",
+      "prompt": "Nenne die 17 Elementarteilchen des Standardmodells der Teilchenphysik.",
+      "category": "Physik",
+      "description": "6 Quarks, 6 Leptonen, 4 Eichbosonen (Photon, Gluon, W, Z) und das Higgs-Boson. Antiteilchen zählen nicht separat; das Graviton ist nicht Teil des Standardmodells.",
+      "hints": ["Die Quarks tragen Namen wie up und charm."],
+      "source": "CERN, The Standard Model (home.cern); Particle Data Group, Review of Particle Physics",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Up-Quark",
+          "aliases": ["Up"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Down-Quark",
+          "aliases": ["Down"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Charm-Quark",
+          "aliases": ["Charm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Strange-Quark",
+          "aliases": ["Strange"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Top-Quark",
+          "aliases": ["Top", "Truth-Quark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bottom-Quark",
+          "aliases": ["Bottom", "Beauty-Quark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Elektron",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Myon",
+          "aliases": ["Müon", "Muon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Tauon",
+          "aliases": ["Tau", "Tau-Lepton"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Elektron-Neutrino",
+          "aliases": ["Elektronneutrino"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Myon-Neutrino",
+          "aliases": ["Myonneutrino", "Muon-Neutrino"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Tau-Neutrino",
+          "aliases": ["Tauneutrino"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Photon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Gluon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "W-Boson",
+          "aliases": ["W"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Z-Boson",
+          "aliases": ["Z"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Higgs-Boson",
+          "aliases": ["Higgs", "Higgs-Teilchen"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sci-alkane-c1-c20",
+      "prompt": "Nenne die unverzweigten Alkane mit 1 bis 20 Kohlenstoffatomen.",
+      "category": "Chemie",
+      "description": "n-Alkane von Methan (C1) bis Icosan (C20). Schreibweisen mit c oder k (Octan/Oktan) zählen gleich.",
+      "hints": ["Ab C5 helfen griechische Zahlwörter."],
+      "source": "IUPAC Nomenclature of Organic Chemistry (Blue Book, P-21.2.1); Wikipedia, Alkane",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Methan",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Ethan",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Propan",
+          "aliases": [],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Butan",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Pentan",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Hexan",
+          "aliases": [],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Heptan",
+          "aliases": [],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Octan",
+          "aliases": ["Oktan"],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Nonan",
+          "aliases": [],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Decan",
+          "aliases": ["Dekan"],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Undecan",
+          "aliases": ["Undekan", "Hendecan"],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Dodecan",
+          "aliases": ["Dodekan"],
+          "points": null,
+          "rank": 12
+        },
+        {
+          "id": "a13",
+          "text": "Tridecan",
+          "aliases": ["Tridekan"],
+          "points": null,
+          "rank": 13
+        },
+        {
+          "id": "a14",
+          "text": "Tetradecan",
+          "aliases": ["Tetradekan"],
+          "points": null,
+          "rank": 14
+        },
+        {
+          "id": "a15",
+          "text": "Pentadecan",
+          "aliases": ["Pentadekan"],
+          "points": null,
+          "rank": 15
+        },
+        {
+          "id": "a16",
+          "text": "Hexadecan",
+          "aliases": ["Hexadekan", "Cetan"],
+          "points": null,
+          "rank": 16
+        },
+        {
+          "id": "a17",
+          "text": "Heptadecan",
+          "aliases": ["Heptadekan"],
+          "points": null,
+          "rank": 17
+        },
+        {
+          "id": "a18",
+          "text": "Octadecan",
+          "aliases": ["Oktadekan", "Octadekan"],
+          "points": null,
+          "rank": 18
+        },
+        {
+          "id": "a19",
+          "text": "Nonadecan",
+          "aliases": ["Nonadekan"],
+          "points": null,
+          "rank": 19
+        },
+        {
+          "id": "a20",
+          "text": "Icosan",
+          "aliases": ["Eicosan", "Ikosan", "Eikosan"],
+          "points": null,
+          "rank": 20
+        }
+      ]
+    },
+    {
+      "id": "sci-solvay-1927",
+      "prompt": "Nenne die 29 Personen auf dem berühmten Gruppenfoto der 5. Solvay-Konferenz 1927 in Brüssel.",
+      "category": "Wissenschaftsgeschichte",
+      "description": "Das „klügste Foto der Welt“: 29 Teilnehmer, darunter 17 spätere oder damalige Nobelpreisträger. Nachname genügt (bei Bragg ist William Lawrence Bragg gemeint).",
+      "hints": ["Nur eine Frau ist auf dem Foto."],
+      "source": "Institut International de Physique Solvay; Nobelprize.org, Fotogalerien; Wikipedia, Solvay-Konferenz",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Irving Langmuir",
+          "aliases": ["Langmuir"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Max Planck",
+          "aliases": ["Planck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Marie Curie",
+          "aliases": ["Curie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Hendrik Antoon Lorentz",
+          "aliases": ["Lorentz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Albert Einstein",
+          "aliases": ["Einstein"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Paul Langevin",
+          "aliases": ["Langevin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Charles-Eugène Guye",
+          "aliases": ["Guye"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Charles Thomson Rees Wilson",
+          "aliases": ["C. T. R. Wilson", "Wilson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Owen Willans Richardson",
+          "aliases": ["Richardson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Peter Debye",
+          "aliases": ["Debye"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Martin Knudsen",
+          "aliases": ["Knudsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "William Lawrence Bragg",
+          "aliases": ["Bragg", "Lawrence Bragg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hendrik Kramers",
+          "aliases": ["Kramers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Paul Dirac",
+          "aliases": ["Dirac"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Arthur Compton",
+          "aliases": ["Compton"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Louis de Broglie",
+          "aliases": ["de Broglie", "De Broglie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Max Born",
+          "aliases": ["Born"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Niels Bohr",
+          "aliases": ["Bohr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Auguste Piccard",
+          "aliases": ["Piccard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Émile Henriot",
+          "aliases": ["Henriot"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Paul Ehrenfest",
+          "aliases": ["Ehrenfest"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Édouard Herzen",
+          "aliases": ["Herzen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Théophile de Donder",
+          "aliases": ["de Donder", "De Donder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Erwin Schrödinger",
+          "aliases": ["Schrödinger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Jules-Émile Verschaffelt",
+          "aliases": ["Verschaffelt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Wolfgang Pauli",
+          "aliases": ["Pauli"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Werner Heisenberg",
+          "aliases": ["Heisenberg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Ralph Fowler",
+          "aliases": ["Fowler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Léon Brillouin",
+          "aliases": ["Brillouin"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sci-nobelpreistraegerinnen-naturwissenschaften",
+      "prompt": "Nenne alle Frauen, die einen Nobelpreis für Physik, Chemie oder Physiologie/Medizin erhalten haben (1901–2026).",
+      "category": "Wissenschaftsgeschichte",
+      "description": "26 Frauen (Marie Curie zählt einmal, obwohl sie zwei Preise erhielt): 5 Physik, 8 Chemie, 14 Medizin. 2026 ging keiner der drei Preise an eine Frau.",
+      "hints": ["14 davon erhielten den Medizin-Nobelpreis."],
+      "source": "Nobelprize.org, Nobel Prize awarded women; Nobelprize.org, Preisbekanntgaben 2025 und 2026",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Marie Curie",
+          "aliases": ["Curie", "Marie Skłodowska-Curie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Maria Goeppert-Mayer",
+          "aliases": ["Goeppert-Mayer", "Göppert-Mayer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Donna Strickland",
+          "aliases": ["Strickland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Andrea Ghez",
+          "aliases": ["Ghez"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Anne L'Huillier",
+          "aliases": ["L'Huillier", "LHuillier"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Irène Joliot-Curie",
+          "aliases": ["Joliot-Curie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Dorothy Crowfoot Hodgkin",
+          "aliases": ["Dorothy Hodgkin", "Hodgkin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ada Yonath",
+          "aliases": ["Yonath"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Frances Arnold",
+          "aliases": ["Arnold"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Emmanuelle Charpentier",
+          "aliases": ["Charpentier"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Jennifer Doudna",
+          "aliases": ["Doudna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Carolyn Bertozzi",
+          "aliases": ["Bertozzi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gerty Cori",
+          "aliases": ["Cori"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Rosalyn Yalow",
+          "aliases": ["Yalow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Barbara McClintock",
+          "aliases": ["McClintock"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Rita Levi-Montalcini",
+          "aliases": ["Levi-Montalcini"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Gertrude Elion",
+          "aliases": ["Elion"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Christiane Nüsslein-Volhard",
+          "aliases": ["Nüsslein-Volhard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Linda Buck",
+          "aliases": ["Buck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Françoise Barré-Sinoussi",
+          "aliases": ["Barré-Sinoussi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Elizabeth Blackburn",
+          "aliases": ["Blackburn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Carol Greider",
+          "aliases": ["Greider"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "May-Britt Moser",
+          "aliases": ["Moser"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Tu Youyou",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Katalin Karikó",
+          "aliases": ["Karikó", "Kariko"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Mary Brunkow",
+          "aliases": ["Mary E. Brunkow", "Brunkow"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sci-elemente-101-118",
+      "prompt": "Nenne die chemischen Elemente mit den Ordnungszahlen 101 bis 118 (deutsche Namen).",
+      "category": "Chemie",
+      "description": "18 Elemente von Mendelevium bis Oganesson, alle künstlich erzeugt. Elementsymbole allein zählen nicht.",
+      "hints": ["Darmstadt und Hessen stehen Pate."],
+      "source": "IUPAC, Periodic Table of Elements (iupac.org); GDCh, deutsche Elementnamen",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Mendelevium",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Nobelium",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Lawrencium",
+          "aliases": ["Lawrentium"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Rutherfordium",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Dubnium",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Seaborgium",
+          "aliases": [],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Bohrium",
+          "aliases": [],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Hassium",
+          "aliases": [],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Meitnerium",
+          "aliases": [],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Darmstadtium",
+          "aliases": [],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Roentgenium",
+          "aliases": ["Röntgenium"],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Copernicium",
+          "aliases": ["Kopernicium"],
+          "points": null,
+          "rank": 12
+        },
+        {
+          "id": "a13",
+          "text": "Nihonium",
+          "aliases": [],
+          "points": null,
+          "rank": 13
+        },
+        {
+          "id": "a14",
+          "text": "Flerovium",
+          "aliases": [],
+          "points": null,
+          "rank": 14
+        },
+        {
+          "id": "a15",
+          "text": "Moscovium",
+          "aliases": [],
+          "points": null,
+          "rank": 15
+        },
+        {
+          "id": "a16",
+          "text": "Livermorium",
+          "aliases": [],
+          "points": null,
+          "rank": 16
+        },
+        {
+          "id": "a17",
+          "text": "Tenness",
+          "aliases": ["Tennessin", "Tennessine"],
+          "points": null,
+          "rank": 17
+        },
+        {
+          "id": "a18",
+          "text": "Oganesson",
+          "aliases": [],
+          "points": null,
+          "rank": 18
+        }
+      ]
+    },
+    {
+      "id": "sci-zahlwoerter-lange-skala",
+      "prompt": "Nenne die deutschen Zahlwörter der langen Skala von Million (10^6) bis Dezilliarde (10^63) – in aufsteigender Reihenfolge.",
+      "category": "Mathematik",
+      "description": "20 Zahlwörter im Dreierschritt der Zehnerpotenzen: jede -illion hat eine -illiarde.",
+      "hints": ["Nach der Million kommt nicht die Billion."],
+      "source": "Duden, Zahlwörter; DIN 1333 / Wikipedia, Zahlennamen (lange Skala)",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Million",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Milliarde",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Billion",
+          "aliases": [],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Billiarde",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Trillion",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Trilliarde",
+          "aliases": [],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Quadrillion",
+          "aliases": [],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Quadrilliarde",
+          "aliases": [],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Quintillion",
+          "aliases": [],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Quintilliarde",
+          "aliases": [],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Sextillion",
+          "aliases": [],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Sextilliarde",
+          "aliases": [],
+          "points": null,
+          "rank": 12
+        },
+        {
+          "id": "a13",
+          "text": "Septillion",
+          "aliases": [],
+          "points": null,
+          "rank": 13
+        },
+        {
+          "id": "a14",
+          "text": "Septilliarde",
+          "aliases": [],
+          "points": null,
+          "rank": 14
+        },
+        {
+          "id": "a15",
+          "text": "Oktillion",
+          "aliases": ["Octillion"],
+          "points": null,
+          "rank": 15
+        },
+        {
+          "id": "a16",
+          "text": "Oktilliarde",
+          "aliases": ["Octilliarde"],
+          "points": null,
+          "rank": 16
+        },
+        {
+          "id": "a17",
+          "text": "Nonillion",
+          "aliases": [],
+          "points": null,
+          "rank": 17
+        },
+        {
+          "id": "a18",
+          "text": "Nonilliarde",
+          "aliases": [],
+          "points": null,
+          "rank": 18
+        },
+        {
+          "id": "a19",
+          "text": "Dezillion",
+          "aliases": ["Decillion"],
+          "points": null,
+          "rank": 19
+        },
+        {
+          "id": "a20",
+          "text": "Dezilliarde",
+          "aliases": ["Decilliarde"],
+          "points": null,
+          "rank": 20
+        }
+      ]
+    },
+    {
+      "id": "sci-platonische-archimedische-koerper",
+      "prompt": "Nenne die 5 platonischen und die 13 archimedischen Körper.",
+      "category": "Mathematik",
+      "description": "18 Körper. Die beiden chiralen Formen (abgeschrägtes Hexaeder/Dodekaeder) zählen je einmal. Prismen und Antiprismen zählen nicht.",
+      "hints": ["Ein Fußball ist einer davon."],
+      "source": "Wikipedia, Platonischer Körper / Archimedischer Körper; Weisstein, MathWorld (Archimedean Solid)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Tetraeder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Hexaeder",
+          "aliases": ["Würfel", "Kubus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Oktaeder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Dodekaeder",
+          "aliases": ["Pentagondodekaeder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ikosaeder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Tetraederstumpf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Hexaederstumpf",
+          "aliases": ["Würfelstumpf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Oktaederstumpf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Dodekaederstumpf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Ikosaederstumpf",
+          "aliases": ["Fußball", "Fussballkörper"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kuboktaeder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Ikosidodekaeder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Rhombenkuboktaeder",
+          "aliases": ["Kleines Rhombenkuboktaeder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Rhombenikosidodekaeder",
+          "aliases": ["Kleines Rhombenikosidodekaeder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Großes Rhombenkuboktaeder",
+          "aliases": ["Kuboktaederstumpf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Großes Rhombenikosidodekaeder",
+          "aliases": ["Ikosidodekaederstumpf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Abgeschrägtes Hexaeder",
+          "aliases": ["Cubus simus", "Abgeschrägter Würfel", "Stumpfer Würfel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Abgeschrägtes Dodekaeder",
+          "aliases": ["Dodecaedron simum"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

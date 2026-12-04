@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { QuestionSetFileSchema, type QuestionSetFile } from '@bidrix/shared';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -347,24 +348,30 @@ describe('versions and snapshots', () => {
 });
 
 describe('seed', () => {
-  // TODO(Task 12/13): content/question-sets is empty after the fork, so these tests seed from a fixture directory.
-  // Task 20 switches them back to the bundled sets.
-  test('imports shipped sets once as published instance sets', async () => {
-    const dir = await seedDir('deutschland', sampleFile({ title: 'Deutschland' }));
-    const first = await seedContent(t.db.db, dir);
-    expect(first.imported).toBe(1);
-    const second = await seedContent(t.db.db, dir);
-    expect(second.imported).toBe(0);
+  // Die mitgelieferten Sets aus content/question-sets, wie main.ts sie beim ersten Start importiert.
+  const BUNDLED = fileURLToPath(new URL('../../../content/question-sets', import.meta.url));
+  const bundledFiles = readdirSync(BUNDLED).filter((f) => f.endsWith('.json'));
+
+  test('imports the bundled sets once as published instance sets', async () => {
+    const first = await seedContent(t.db.db, BUNDLED);
+    expect(first.imported).toBe(bundledFiles.length);
+    expect(first.imported).toBeGreaterThanOrEqual(15);
+    const second = await seedContent(t.db.db, BUNDLED);
+    expect(second).toMatchObject({ imported: 0, updated: 0 });
     const list = (await tom.get('/api/question-sets?status=published')).json<{
       sets: { title: string; owner: string | null }[];
     }>().sets;
     expect(list.map((s) => s.title)).toContain('Deutschland');
     const de = list.find((s) => s.title === 'Deutschland');
     expect(de?.owner).toBeNull();
+    const counted = await t.db.pool.query<{ n: number }>(
+      'SELECT count(*)::int AS n FROM bidrix.question_sets WHERE seed_key IS NOT NULL',
+    );
+    expect(counted.rows[0]?.n).toBe(bundledFiles.length);
   });
 
   test('a deleted shipped set stays deleted after a restart', async () => {
-    const dir = await seedDir('deutschland', sampleFile({ title: 'Deutschland' }));
+    const dir = BUNDLED;
     await seedContent(t.db.db, dir);
     const keyed = async () =>
       (

@@ -1,0 +1,1905 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Geografie",
+  "description": "Große Listen zur Weltgeografie: Staaten Afrikas, Südostasien und Ozeanien, Nachbarn Chinas und Russlands, bevölkerungsreichste Staaten, größte Inseln, Bundesstaaten Brasiliens, Arabische Liga und Commonwealth.",
+  "category": "Geografie",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Geografie",
+    "Staaten",
+    "Afrika",
+    "Asien",
+    "Ozeanien",
+    "Inseln",
+    "Bevölkerung",
+    "Organisationen",
+    "Südamerika"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "geo-afrika-staaten",
+      "prompt": "Nenne die 54 Staaten Afrikas (alle afrikanischen UN-Mitgliedstaaten).",
+      "category": "Afrika",
+      "description": "Nur die 54 UN-Mitgliedstaaten; Westsahara und Somaliland zählen nicht. Zum Kongo ist anzugeben, welcher Staat gemeint ist.",
+      "hints": ["Zwei Staaten tragen 'Kongo' im Namen.", "Der jüngste Staat ist der Südsudan (2011)."],
+      "source": "Vereinte Nationen, Member States (un.org); Auswärtiges Amt, Länderinformationen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ägypten",
+          "aliases": ["Egypt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Algerien",
+          "aliases": ["Algeria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Angola",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Äquatorialguinea",
+          "aliases": ["Equatorial Guinea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Äthiopien",
+          "aliases": ["Ethiopia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Benin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Botswana",
+          "aliases": ["Botsuana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Burkina Faso",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Burundi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Dschibuti",
+          "aliases": ["Djibouti"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Elfenbeinküste",
+          "aliases": ["Côte d'Ivoire", "Cote d Ivoire", "Ivory Coast"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Eritrea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Eswatini",
+          "aliases": ["Swasiland", "Swaziland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Gabun",
+          "aliases": ["Gabon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Gambia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Ghana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Guinea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Guinea-Bissau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kamerun",
+          "aliases": ["Cameroon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Kap Verde",
+          "aliases": ["Cabo Verde", "Kapverden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Kenia",
+          "aliases": ["Kenya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Komoren",
+          "aliases": ["Comoros"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Republik Kongo",
+          "aliases": ["Kongo-Brazzaville", "Kongo Brazzaville"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Demokratische Republik Kongo",
+          "aliases": ["DR Kongo", "Kongo-Kinshasa", "DRC", "Zaire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Lesotho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Liberia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Libyen",
+          "aliases": ["Libya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Madagaskar",
+          "aliases": ["Madagascar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Malawi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Mali",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Marokko",
+          "aliases": ["Morocco"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Mauretanien",
+          "aliases": ["Mauritania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Mauritius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Mosambik",
+          "aliases": ["Mozambique"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Namibia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Niger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Nigeria",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Ruanda",
+          "aliases": ["Rwanda"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Sambia",
+          "aliases": ["Zambia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "São Tomé und Príncipe",
+          "aliases": ["Sao Tome", "São Tomé"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Senegal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Seychellen",
+          "aliases": ["Seychelles"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Sierra Leone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Simbabwe",
+          "aliases": ["Zimbabwe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Somalia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Südafrika",
+          "aliases": ["South Africa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Sudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Südsudan",
+          "aliases": ["South Sudan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Tansania",
+          "aliases": ["Tanzania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Togo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a51",
+          "text": "Tschad",
+          "aliases": ["Chad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a52",
+          "text": "Tunesien",
+          "aliases": ["Tunisia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a53",
+          "text": "Uganda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a54",
+          "text": "Zentralafrikanische Republik",
+          "aliases": ["ZAR", "Central African Republic"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "geo-suedostasien-ozeanien",
+      "prompt": "Nenne die 25 UN-Mitgliedstaaten Südostasiens und Ozeaniens.",
+      "category": "Asien & Ozeanien",
+      "description": "11 Staaten Südostasiens (inkl. Osttimor) und 14 Staaten Ozeaniens (alle UN-Mitglieder). Nicht gezählt: Taiwan, Cookinseln, Niue und abhängige Gebiete.",
+      "hints": ["Elf davon liegen in Südostasien.", "Die kleinste Republik der Welt liegt im Pazifik."],
+      "source": "Vereinte Nationen, Member States (un.org); UN Statistics Division, M49-Regionen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Brunei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Indonesien",
+          "aliases": ["Indonesia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Kambodscha",
+          "aliases": ["Cambodia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Laos",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Malaysia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Myanmar",
+          "aliases": ["Birma", "Burma"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Philippinen",
+          "aliases": ["Philippines"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Singapur",
+          "aliases": ["Singapore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Thailand",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Vietnam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Osttimor",
+          "aliases": ["Timor-Leste", "East Timor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Australien",
+          "aliases": ["Australia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Neuseeland",
+          "aliases": ["New Zealand"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Papua-Neuguinea",
+          "aliases": ["Papua New Guinea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Fidschi",
+          "aliases": ["Fiji"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Salomonen",
+          "aliases": ["Salomoninseln", "Solomon Islands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Vanuatu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Samoa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Tonga",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Kiribati",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Tuvalu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Nauru",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Marshallinseln",
+          "aliases": ["Marshall Islands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Mikronesien",
+          "aliases": ["Föderierte Staaten von Mikronesien", "Micronesia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Palau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "geo-nachbarn-china-russland",
+      "prompt": "Nenne alle Staaten, die eine Landgrenze mit China oder mit Russland haben. China und Russland selbst zählen mit, da sie aneinandergrenzen.",
+      "category": "Grenzen",
+      "description": "China hat 14 Nachbarstaaten an Land, Russland 14 (inkl. Polen und Litauen über Kaliningrad); zusammen 25 verschiedene Staaten, Russland und China eingeschlossen. Seegrenzen (z. B. Japan, USA) zählen nicht.",
+      "hints": ["Kaliningrad zählt mit.", "Drei Staaten grenzen an beide."],
+      "source": "CIA World Factbook, Land boundaries (China, Russia); Auswärtiges Amt, Länderinformationen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Afghanistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bhutan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Indien",
+          "aliases": ["India"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Kasachstan",
+          "aliases": ["Kazakhstan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Kirgisistan",
+          "aliases": ["Kirgistan", "Kyrgyzstan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Laos",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Mongolei",
+          "aliases": ["Mongolia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Myanmar",
+          "aliases": ["Birma", "Burma"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Nepal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Nordkorea",
+          "aliases": ["North Korea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Pakistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Russland",
+          "aliases": ["Russia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Tadschikistan",
+          "aliases": ["Tajikistan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Vietnam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Norwegen",
+          "aliases": ["Norway"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Finnland",
+          "aliases": ["Finland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Estland",
+          "aliases": ["Estonia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Lettland",
+          "aliases": ["Latvia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Litauen",
+          "aliases": ["Lithuania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Polen",
+          "aliases": ["Poland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Belarus",
+          "aliases": ["Weißrussland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Ukraine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Georgien",
+          "aliases": ["Georgia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Aserbaidschan",
+          "aliases": ["Azerbaijan"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "geo-bevoelkerungsreichste-staaten",
+      "prompt": "Nenne die 25 bevölkerungsreichsten Staaten der Welt (UN-Schätzung, World Population Prospects 2024).",
+      "category": "Bevölkerung",
+      "description": "Rangfolge nach den UN-Schätzungen für Mitte 2024. Platz 25 ist Italien (ca. 59 Mio.); knapp dahinter folgen Kenia und Myanmar.",
+      "hints": ["Alle haben mehr als 55 Millionen Einwohner.", "Drei EU-Staaten sind dabei."],
+      "source": "UN DESA, World Population Prospects 2024 (Schätzwerte 2023/2024)",
+      "asOf": "2024-07-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Indien",
+          "aliases": ["India"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "United States", "Amerika"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Indonesien",
+          "aliases": ["Indonesia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Pakistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Nigeria",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Brasilien",
+          "aliases": ["Brazil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Bangladesch",
+          "aliases": ["Bangladesh"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Russland",
+          "aliases": ["Russia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Äthiopien",
+          "aliases": ["Ethiopia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Mexiko",
+          "aliases": ["Mexico"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Japan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Ägypten",
+          "aliases": ["Egypt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Philippinen",
+          "aliases": ["Philippines"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Demokratische Republik Kongo",
+          "aliases": ["DR Kongo", "Kongo-Kinshasa", "Kongo", "Zaire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Vietnam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Iran",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Türkei",
+          "aliases": ["Turkey", "Türkiye"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Deutschland",
+          "aliases": ["Germany"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Thailand",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK", "United Kingdom"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Tansania",
+          "aliases": ["Tanzania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Frankreich",
+          "aliases": ["France"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Südafrika",
+          "aliases": ["South Africa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Italien",
+          "aliases": ["Italy"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "geo-groesste-inseln",
+      "prompt": "Nenne die 20 größten Inseln der Welt.",
+      "category": "Inseln",
+      "description": "Nach Fläche; Australien gilt als Kontinent und zählt nicht. Platz 20 ist Irland, danach folgt Hokkaido.",
+      "hints": ["Drei liegen in der kanadischen Arktis.", "Japan und Neuseeland sind je mit Inseln dabei."],
+      "source": "UNEP Island Directory; Wikipedia, Liste der größten Inseln der Erde",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Grönland",
+          "aliases": ["Greenland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Neuguinea",
+          "aliases": ["New Guinea", "Papua"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Borneo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Madagaskar",
+          "aliases": ["Madagascar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Baffininsel",
+          "aliases": ["Baffin Island", "Baffin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Sumatra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Honshu",
+          "aliases": ["Honshū"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Victoria-Insel",
+          "aliases": ["Victoria Island"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Großbritannien",
+          "aliases": ["Great Britain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Ellesmere-Insel",
+          "aliases": ["Ellesmere Island", "Ellesmere"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Sulawesi",
+          "aliases": ["Celebes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Südinsel",
+          "aliases": ["South Island"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Java",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Nordinsel",
+          "aliases": ["North Island"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Luzon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Neufundland",
+          "aliases": ["Newfoundland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kuba",
+          "aliases": ["Cuba"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Island",
+          "aliases": ["Iceland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Mindanao",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Irland",
+          "aliases": ["Ireland"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "geo-arabische-liga",
+      "prompt": "Nenne die 22 Mitglieder der Arabischen Liga.",
+      "category": "Organisationen",
+      "description": "Syrien ist seit 2023 wieder Vollmitglied; Palästina ist Mitglied.",
+      "hints": ["Auch die Komoren gehören dazu.", "Zehn Mitglieder liegen in Afrika."],
+      "source": "Liga der Arabischen Staaten (lasportal.org); Auswärtiges Amt",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ägypten",
+          "aliases": ["Egypt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Algerien",
+          "aliases": ["Algeria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bahrain",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Dschibuti",
+          "aliases": ["Djibouti"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Irak",
+          "aliases": ["Iraq"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Jemen",
+          "aliases": ["Yemen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Jordanien",
+          "aliases": ["Jordan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Katar",
+          "aliases": ["Qatar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Komoren",
+          "aliases": ["Comoros"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Kuwait",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Libanon",
+          "aliases": ["Lebanon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Libyen",
+          "aliases": ["Libya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Marokko",
+          "aliases": ["Morocco"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Mauretanien",
+          "aliases": ["Mauritania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Oman",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Palästina",
+          "aliases": ["Palestine", "Palästinensische Gebiete"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Saudi-Arabien",
+          "aliases": ["Saudi Arabia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Somalia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Sudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Syrien",
+          "aliases": ["Syria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Tunesien",
+          "aliases": ["Tunisia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Vereinigte Arabische Emirate",
+          "aliases": ["VAE", "Emirate", "UAE"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "geo-commonwealth",
+      "prompt": "Nenne die 56 Mitgliedstaaten des Commonwealth of Nations.",
+      "category": "Organisationen",
+      "description": "Stand Ende 2026: 21 Staaten in Afrika, 8 in Asien, 13 in Amerika und der Karibik, 3 in Europa, 11 im Pazifik. Jüngste Mitglieder: Gabun und Togo (2022).",
+      "hints": ["Auch frühere französische Kolonien sind dabei.", "Drei Mitglieder liegen in Europa."],
+      "source": "Commonwealth Secretariat, Member countries (thecommonwealth.org)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Botswana",
+          "aliases": ["Botsuana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kamerun",
+          "aliases": ["Cameroon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Eswatini",
+          "aliases": ["Swasiland", "Swaziland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Gabun",
+          "aliases": ["Gabon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Gambia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Ghana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Kenia",
+          "aliases": ["Kenya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Lesotho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Malawi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Mauritius",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Mosambik",
+          "aliases": ["Mozambique"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Namibia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Nigeria",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Ruanda",
+          "aliases": ["Rwanda"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Seychellen",
+          "aliases": ["Seychelles"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Sierra Leone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Südafrika",
+          "aliases": ["South Africa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Tansania",
+          "aliases": ["Tanzania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Togo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Uganda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Sambia",
+          "aliases": ["Zambia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Bangladesch",
+          "aliases": ["Bangladesh"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Brunei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Indien",
+          "aliases": ["India"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Malaysia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Malediven",
+          "aliases": ["Maldives"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Pakistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Singapur",
+          "aliases": ["Singapore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Sri Lanka",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Antigua und Barbuda",
+          "aliases": ["Antigua"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Bahamas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Barbados",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Belize",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Kanada",
+          "aliases": ["Canada"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Dominica",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Grenada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Guyana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Jamaika",
+          "aliases": ["Jamaica"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "St. Kitts und Nevis",
+          "aliases": ["Saint Kitts und Nevis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "St. Lucia",
+          "aliases": ["Saint Lucia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "St. Vincent und die Grenadinen",
+          "aliases": ["Saint Vincent"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Trinidad und Tobago",
+          "aliases": ["Trinidad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK", "United Kingdom"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Zypern",
+          "aliases": ["Cyprus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Australien",
+          "aliases": ["Australia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Fidschi",
+          "aliases": ["Fiji"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Kiribati",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Nauru",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Neuseeland",
+          "aliases": ["New Zealand"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a51",
+          "text": "Papua-Neuguinea",
+          "aliases": ["Papua New Guinea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a52",
+          "text": "Samoa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a53",
+          "text": "Salomonen",
+          "aliases": ["Salomoninseln", "Solomon Islands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a54",
+          "text": "Tonga",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a55",
+          "text": "Tuvalu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a56",
+          "text": "Vanuatu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "geo-brasilien-bundesstaaten",
+      "prompt": "Nenne die 26 Bundesstaaten Brasiliens und den Bundesdistrikt.",
+      "category": "Südamerika",
+      "description": "Die 27 Gliedstaaten (unidades federativas) Brasiliens: 26 Bundesstaaten plus der Bundesdistrikt mit der Hauptstadt Brasília.",
+      "hints": ["Drei Bundesstaaten beginnen mit „Rio“.", "Der größte Bundesstaat ist Amazonas."],
+      "source": "Wikipedia „Federative units of Brazil“",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Acre",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Alagoas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Amapá",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Amazonas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bahia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Ceará",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Espírito Santo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Goiás",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Maranhão",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Mato Grosso",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Mato Grosso do Sul",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Minas Gerais",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Pará",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Paraíba",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Paraná",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Pernambuco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Piauí",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Rio de Janeiro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rio Grande do Norte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Rio Grande do Sul",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Rondônia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Roraima",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Santa Catarina",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "São Paulo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Sergipe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Tocantins",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Bundesdistrikt",
+          "aliases": ["Distrito Federal", "Bundesdistrikt Brasília"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

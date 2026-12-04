@@ -1,0 +1,1577 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Natur & Tiere",
+  "description": "Nationalparks in Deutschland und im Westen der USA, Pinguine, heimische Amphibien, Baum, Vogel und Blume des Jahres sowie das Haarwild im Jagdrecht.",
+  "category": "Natur & Tiere",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Natur",
+    "Tiere",
+    "Vögel",
+    "Pflanzen",
+    "Bäume",
+    "Nationalparks",
+    "Deutschland",
+    "USA",
+    "Amphibien",
+    "Jagd"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "nat-nationalparks-deutschland",
+      "prompt": "Nenne die 16 Nationalparks in Deutschland (Stand: Dezember 2026).",
+      "category": "Schutzgebiete",
+      "description": "Die drei Wattenmeer-Nationalparks (Schleswig-Holstein, Niedersachsen, Hamburg) zählen einzeln. Bei den Wattenmeer-Parks muss das Land genannt werden.",
+      "hints": ["Der älteste ist der Bayerische Wald (1970)."],
+      "source": "Bundesamt für Naturschutz (bfn.de), Nationalparke; Nationale Naturlandschaften e. V.",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bayerischer Wald",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Berchtesgaden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Schleswig-Holsteinisches Wattenmeer",
+          "aliases": ["Wattenmeer Schleswig-Holstein"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Niedersächsisches Wattenmeer",
+          "aliases": ["Wattenmeer Niedersachsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Hamburgisches Wattenmeer",
+          "aliases": ["Wattenmeer Hamburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Jasmund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Vorpommersche Boddenlandschaft",
+          "aliases": ["Boddenlandschaft"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Müritz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Harz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Sächsische Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Hainich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Unteres Odertal",
+          "aliases": ["Odertal"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Eifel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kellerwald-Edersee",
+          "aliases": ["Kellerwald"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Hunsrück-Hochwald",
+          "aliases": ["Hunsrück"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Schwarzwald",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "nat-nationalparks-usa-westen",
+      "prompt": "Nenne die 30 Nationalparks der USA in Alaska, Kalifornien, Arizona, Utah und Colorado (Stand: Dezember 2026).",
+      "category": "Schutzgebiete",
+      "description": "Nur Gebiete mit dem Status National Park in diesen fünf Bundesstaaten: Alaska 8, Kalifornien 9, Arizona 4, Utah 5, Colorado 4. Death Valley zählt (liegt überwiegend in Kalifornien). Neuester ist Chiricahua (Arizona, Nationalpark seit 20.10.2026). Kurzname genügt.",
+      "hints": ["Alaska hat acht davon, Kalifornien neun.", "Utah ist mit den „Mighty 5“ dabei."],
+      "source": "National Park Service (nps.gov), National Park System; NPS-Pressemitteilung „Chiricahua National Monument Becomes America’s Newest National Park“ (20.10.2026)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a3",
+          "text": "Arches",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Black Canyon of the Gunnison",
+          "aliases": ["Black Canyon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Bryce Canyon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Canyonlands",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Capitol Reef",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Channel Islands",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Chiricahua",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Death Valley",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Denali",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Gates of the Arctic",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Glacier Bay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Grand Canyon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Great Sand Dunes",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Joshua Tree",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Katmai",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Kenai Fjords",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Kings Canyon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Kobuk Valley",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Lake Clark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Lassen Volcanic",
+          "aliases": ["Lassen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Mesa Verde",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Petrified Forest",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Pinnacles",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a51",
+          "text": "Redwood",
+          "aliases": ["Redwood National and State Parks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a52",
+          "text": "Rocky Mountain",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a53",
+          "text": "Saguaro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a54",
+          "text": "Sequoia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a61",
+          "text": "Wrangell–St. Elias",
+          "aliases": ["Wrangell-St. Elias", "Wrangell St Elias"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a63",
+          "text": "Yosemite",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a64",
+          "text": "Zion",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "nat-pinguinarten",
+      "prompt": "Nenne die 18 Pinguinarten nach der IOC World Bird List (v14).",
+      "category": "Vögel",
+      "description": "Taxonomie nach IOC World Bird List v14.x (6 Gattungen, 18 Arten). Die spätere Aufspaltung des Südlichen Felsenpinguins (Östlicher Felsenpinguin, Eudyptes filholi, ab IOC v15.1 bzw. AviList 2025) zählt nicht extra.",
+      "hints": ["Sieben davon sind Schopfpinguine (Eudyptes)."],
+      "source": "IOC World Bird List v14.2 (worldbirdnames.org) und IOC Species Updates (Split E. filholi erst in v15.1); Wikipedia, List of penguins",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Kaiserpinguin",
+          "aliases": ["Emperor Penguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Königspinguin",
+          "aliases": ["King Penguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Adeliepinguin",
+          "aliases": ["Adéliepinguin", "Adelie-Pinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Zügelpinguin",
+          "aliases": ["Kehlstreifpinguin", "Chinstrap"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Eselspinguin",
+          "aliases": ["Gentoo", "Rotschnabelpinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Südlicher Felsenpinguin",
+          "aliases": ["Southern Rockhopper"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Nördlicher Felsenpinguin",
+          "aliases": ["Moseley-Felsenpinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Goldschopfpinguin",
+          "aliases": ["Macaroni-Pinguin", "Macaronipinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Haubenpinguin",
+          "aliases": ["Schlegelpinguin", "Royal Penguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Snares-Pinguin",
+          "aliases": ["Snaresinselpinguin", "Snares-Dickschnabelpinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Dickschnabelpinguin",
+          "aliases": ["Fiordland-Pinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kronenpinguin",
+          "aliases": ["Sclaterpinguin", "Erect-crested Penguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gelbaugenpinguin",
+          "aliases": ["Megadyptes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Zwergpinguin",
+          "aliases": ["Little Penguin", "Blauer Pinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Brillenpinguin",
+          "aliases": ["Afrikanischer Pinguin", "Afrikapinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Humboldtpinguin",
+          "aliases": ["Humboldt-Pinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Magellanpinguin",
+          "aliases": ["Magellan-Pinguin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Galápagospinguin",
+          "aliases": ["Galapagospinguin", "Galapagos-Pinguin"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "nat-amphibien-deutschland",
+      "prompt": "Nenne die 20 heimischen Amphibienarten Deutschlands, die in der Roten Liste 2020 bewertet wurden.",
+      "category": "Heimische Tiere",
+      "description": "Rote Liste und Gesamtartenliste der Amphibien Deutschlands (2020). Nicht bewertet und daher nicht gültig: Ochsenfrosch (eingeschleppt) und Italienischer Kammmolch (Triturus carnifex).",
+      "hints": ["Zwei Salamander, vier Molche, der Rest Frösche, Kröten und Unken."],
+      "source": "Rote-Liste-Zentrum / BfN, Rote Liste der Amphibien Deutschlands (Naturschutz und Biologische Vielfalt 170 (4), 2020)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Feuersalamander",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Alpensalamander",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bergmolch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Kammmolch",
+          "aliases": ["Nördlicher Kammmolch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Teichmolch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Fadenmolch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Rotbauchunke",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Gelbbauchunke",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Geburtshelferkröte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Knoblauchkröte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Erdkröte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kreuzkröte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Wechselkröte",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Laubfrosch",
+          "aliases": ["Europäischer Laubfrosch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Moorfrosch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Springfrosch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Grasfrosch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Seefrosch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kleiner Wasserfrosch",
+          "aliases": ["Kleiner Teichfrosch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Teichfrosch",
+          "aliases": ["Wasserfrosch"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "nat-baum-des-jahres",
+      "prompt": "Nenne alle Baumarten, die von 1989 bis 2026 in Deutschland „Baum des Jahres“ waren.",
+      "category": "Pflanzen",
+      "description": "37 verschiedene Bäume aus 38 Jahrgängen (die Rotbuche wurde 1990 und 2022 gewählt). Vergeben von der Dr. Silvius Wodarz Stiftung. Esche (2001) zählt; Esche als Baum des Jahres 2027 ist schon angekündigt.",
+      "hints": ["Der erste war 1989 die Stieleiche, 2026 die Zitterpappel."],
+      "source": "Baum des Jahres – Dr. Silvius Wodarz Stiftung (baum-des-jahres.de); waldwissen.net, Die Bäume des Jahres",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Stieleiche",
+          "aliases": ["Stiel-Eiche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Rotbuche",
+          "aliases": ["Buche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Sommerlinde",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bergulme",
+          "aliases": ["Berg-Ulme"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Speierling",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Eibe",
+          "aliases": ["Gemeine Eibe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Spitzahorn",
+          "aliases": ["Spitz-Ahorn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Hainbuche",
+          "aliases": ["Hagebuche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Eberesche",
+          "aliases": ["Vogelbeere"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Wildbirne",
+          "aliases": ["Holzbirne"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Silberweide",
+          "aliases": ["Silber-Weide"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Sandbirke",
+          "aliases": ["Hängebirke", "Weißbirke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Esche",
+          "aliases": ["Gemeine Esche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Wacholder",
+          "aliases": ["Gemeiner Wacholder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Schwarzerle",
+          "aliases": ["Schwarz-Erle", "Roterle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Weißtanne",
+          "aliases": ["Weisstanne", "Tanne"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Rosskastanie",
+          "aliases": ["Gewöhnliche Rosskastanie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Schwarzpappel",
+          "aliases": ["Schwarz-Pappel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Waldkiefer",
+          "aliases": ["Kiefer", "Waldföhre", "Föhre"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Walnuss",
+          "aliases": ["Walnussbaum"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Bergahorn",
+          "aliases": ["Berg-Ahorn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Vogelkirsche",
+          "aliases": ["Wildkirsche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Elsbeere",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Europäische Lärche",
+          "aliases": ["Lärche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Wildapfel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Traubeneiche",
+          "aliases": ["Trauben-Eiche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Feldahorn",
+          "aliases": ["Feld-Ahorn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Winterlinde",
+          "aliases": ["Winter-Linde"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Fichte",
+          "aliases": ["Gemeine Fichte", "Rotfichte"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Esskastanie",
+          "aliases": ["Edelkastanie", "Marone"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Flatterulme",
+          "aliases": ["Flatter-Ulme"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Robinie",
+          "aliases": ["Gewöhnliche Robinie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Stechpalme",
+          "aliases": ["Europäische Stechpalme", "Ilex"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Moorbirke",
+          "aliases": ["Moor-Birke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Echte Mehlbeere",
+          "aliases": ["Mehlbeere"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Roteiche",
+          "aliases": ["Amerikanische Roteiche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Zitterpappel",
+          "aliases": ["Espe", "Aspe"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "nat-vogel-des-jahres-seit-1990",
+      "prompt": "Nenne alle Vogelarten, die von 1990 bis 2026 in Deutschland „Vogel des Jahres“ waren.",
+      "category": "Vögel",
+      "description": "33 verschiedene Arten aus 37 Jahrgängen (NABU/LBV). Mehrfach gewählt: Rebhuhn (1991, 2026), Rotkehlchen (1992, 2021), Kiebitz (1996, 2024), Feldlerche (1998, 2019). Die Mehlschwalbe (2027) zählt noch nicht.",
+      "hints": ["Der Spatz heißt offiziell Haussperling."],
+      "source": "NABU, Der Vogel des Jahres seit 1971 (nabu.de)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Pirol",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Rebhuhn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Rotkehlchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Flussregenpfeifer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Weißstorch",
+          "aliases": ["Storch", "Klapperstorch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Nachtigall",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Kiebitz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Buntspecht",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Feldlerche",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Goldammer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Rotmilan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Haubentaucher",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Haussperling",
+          "aliases": ["Spatz", "Sperling"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Mauersegler",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Zaunkönig",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Uhu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kleiber",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Turmfalke",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kuckuck",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Eisvogel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Kormoran",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Gartenrotschwanz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Dohle",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Bekassine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Grünspecht",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Habicht",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Stieglitz",
+          "aliases": ["Distelfink"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Waldkauz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Star",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Turteltaube",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Wiedehopf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Braunkehlchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Hausrotschwanz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "nat-blume-des-jahres-seit-2000",
+      "prompt": "Nenne alle Pflanzen, die von 2000 bis 2026 in Deutschland „Blume des Jahres“ waren.",
+      "category": "Pflanzen",
+      "description": "27 Blumen der Loki Schmidt Stiftung, keine doppelt. Die Gelbe Wiesenraute (2027) zählt noch nicht.",
+      "hints": ["Klatschmohn, Kornrade und Wegwarte sind dabei."],
+      "source": "Loki Schmidt Stiftung (loki-schmidt-stiftung.de), Blume des Jahres – Übersicht 2000–2027",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Purpurblauer Steinsame",
+          "aliases": ["Steinsame"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Blutroter Storchschnabel",
+          "aliases": ["Storchschnabel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Hainveilchen",
+          "aliases": ["Hain-Veilchen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Kornrade",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Alpenglöckchen",
+          "aliases": ["Alpen-Troddelblume"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Großer Klappertopf",
+          "aliases": ["Klappertopf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Wiesenschaumkraut",
+          "aliases": ["Wiesen-Schaumkraut"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Bach-Nelkenwurz",
+          "aliases": ["Bachnelkenwurz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Nickende Distel",
+          "aliases": ["Nickdistel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Gemeine Wegwarte",
+          "aliases": ["Wegwarte", "Zichorie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Sibirische Schwertlilie",
+          "aliases": ["Schwertlilie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Moorlilie",
+          "aliases": ["Beinbrech"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Heide-Nelke",
+          "aliases": ["Heidenelke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Leberblümchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Schwanenblume",
+          "aliases": ["Blumenbinse"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Gewöhnlicher Teufelsabbiss",
+          "aliases": ["Teufelsabbiss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Wiesen-Schlüsselblume",
+          "aliases": ["Schlüsselblume", "Echte Schlüsselblume", "Wiesenschlüsselblume"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Klatschmohn",
+          "aliases": ["Mohn", "Klatsch-Mohn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Langblättriger Ehrenpreis",
+          "aliases": ["Ehrenpreis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Besenheide",
+          "aliases": ["Heidekraut", "Calluna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Fieberklee",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Großer Wiesenknopf",
+          "aliases": ["Wiesenknopf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Vierblättrige Einbeere",
+          "aliases": ["Einbeere"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Kleine Braunelle",
+          "aliases": ["Braunelle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Grasnelke",
+          "aliases": ["Gewöhnliche Grasnelke", "Strand-Grasnelke", "Strandgrasnelke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Sumpf-Blutauge",
+          "aliases": ["Blutauge", "Sumpfblutauge"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Feldrittersporn",
+          "aliases": ["Acker-Rittersporn", "Rittersporn"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "nat-haarwild-bjagdg",
+      "prompt": "Nenne die 26 Tierarten, die laut Bundesjagdgesetz (§ 2) als Haarwild dem Jagdrecht unterliegen (Stand: Dezember 2026).",
+      "category": "Heimische Tiere",
+      "description": "Haarwild nach § 2 Abs. 1 Nr. 1 BJagdG, inzwischen einschließlich Wolf. Federwild und landesrechtlich ergänzte Arten (z. B. Waschbär) zählen nicht. Die Gesetzesbezeichnung (z. B. Rotwild) oder der Artname gilt.",
+      "hints": ["Zehn Arten Schalenwild, ein Meeressäuger."],
+      "source": "Bundesjagdgesetz § 2 Abs. 1 Nr. 1, Fassung ab 02.04.2026 (Gesetz vom 29.03.2026, BGBl. 2026 I Nr. 87; buzer.de); Bundesregierung, „Wolf ins Jagdrecht aufgenommen“",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Wisent",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Elchwild",
+          "aliases": ["Elch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Rotwild",
+          "aliases": ["Rothirsch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Damwild",
+          "aliases": ["Damhirsch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Sikawild",
+          "aliases": ["Sikahirsch"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Rehwild",
+          "aliases": ["Reh"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Gamswild",
+          "aliases": ["Gämse", "Gams"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Steinwild",
+          "aliases": ["Steinbock", "Alpensteinbock"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Muffelwild",
+          "aliases": ["Mufflon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Schwarzwild",
+          "aliases": ["Wildschwein"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Feldhase",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Schneehase",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Wildkaninchen",
+          "aliases": ["Kaninchen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Murmeltier",
+          "aliases": ["Alpenmurmeltier"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Wolf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Wildkatze",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Luchs",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Fuchs",
+          "aliases": ["Rotfuchs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Steinmarder",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Baummarder",
+          "aliases": ["Edelmarder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Iltis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Hermelin",
+          "aliases": ["Großes Wiesel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Mauswiesel",
+          "aliases": ["Kleines Wiesel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Dachs",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Fischotter",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Seehund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

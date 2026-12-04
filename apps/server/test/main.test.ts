@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,8 +64,9 @@ describe('production entry point', () => {
     const sets = await t.db.pool.query<{ n: number }>(
       'SELECT count(*)::int AS n FROM bidrix.question_sets WHERE seed_key IS NOT NULL',
     );
-    // Vorerst liefert nur die Beispieldatei; Task 20 importiert die echten Sets.
-    expect(sets.rows[0]?.n).toBeGreaterThanOrEqual(1);
+    // Alle mitgelieferten Sets werden beim ersten Start importiert.
+    expect(sets.rows[0]?.n).toBe(readdirSync(CONTENT).filter((f) => f.endsWith('.json')).length);
+    expect(sets.rows[0]?.n).toBeGreaterThanOrEqual(15);
     const hb = await t.db.pool.query<{ at: Date | null }>(
       'SELECT last_heartbeat_at AS at FROM bidrix.instance_settings',
     );

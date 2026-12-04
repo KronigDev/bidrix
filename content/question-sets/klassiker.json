@@ -1,0 +1,2824 @@
+{
+  "format": "bidrix.question-set",
+  "version": 1,
+  "title": "Klassiker: Wer bietet mehr?",
+  "description": "Große geschlossene Listen im Stil der Show: Bond-Filme, Elemente, Flächenstaaten, Länder mit S, Pixar, Marvel, US-Präsidenten, Kanzler und Bundespräsidenten, ESC-Gastgeberstädte, Wasser-Pokémon und mehr.",
+  "category": "Gemischt",
+  "difficulty": "medium",
+  "tags": [
+    "Klassiker",
+    "Große Listen",
+    "Film",
+    "Geografie",
+    "Geschichte",
+    "Politik",
+    "Wissenschaft",
+    "Musik",
+    "Pokémon"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "kl-bond-filme",
+      "prompt": "Nenne die 25 offiziellen James-Bond-Filme der Eon-Reihe (1962–2021).",
+      "category": "Film",
+      "description": "Nur die offizielle Eon-Productions-Reihe von „James Bond jagt Dr. No“ bis „Keine Zeit zu sterben“. Nicht dazu zählen „Sag niemals nie“ (1983) und die Parodie „Casino Royale“ von 1967. Deutsche oder englische Titel gelten.",
+      "hints": ["Roger Moore spielte Bond in sieben Filmen.", "Daniel Craig spielte in fünf Filmen."],
+      "source": "EON Productions / 007.com, Filmografie; Wikipedia, Liste der James-Bond-Filme",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "James Bond jagt Dr. No",
+          "aliases": ["Dr. No"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Liebesgrüße aus Moskau",
+          "aliases": ["From Russia with Love"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Goldfinger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Feuerball",
+          "aliases": ["Thunderball"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Man lebt nur zweimal",
+          "aliases": ["You Only Live Twice"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Im Geheimdienst Ihrer Majestät",
+          "aliases": ["On Her Majesty's Secret Service"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Diamantenfieber",
+          "aliases": ["Diamonds Are Forever"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Leben und sterben lassen",
+          "aliases": ["Live and Let Die"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Der Mann mit dem goldenen Colt",
+          "aliases": ["The Man with the Golden Gun", "Mann mit dem goldenen Colt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Der Spion, der mich liebte",
+          "aliases": ["The Spy Who Loved Me"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Moonraker – Streng geheim",
+          "aliases": ["Moonraker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "In tödlicher Mission",
+          "aliases": ["For Your Eyes Only"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Octopussy",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Im Angesicht des Todes",
+          "aliases": ["A View to a Kill"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Der Hauch des Todes",
+          "aliases": ["The Living Daylights"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Lizenz zum Töten",
+          "aliases": ["Licence to Kill", "License to Kill"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "GoldenEye",
+          "aliases": ["Golden Eye"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Der Morgen stirbt nie",
+          "aliases": ["Tomorrow Never Dies"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Die Welt ist nicht genug",
+          "aliases": ["The World Is Not Enough"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Stirb an einem anderen Tag",
+          "aliases": ["Die Another Day"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Casino Royale",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Ein Quantum Trost",
+          "aliases": ["Quantum of Solace"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Skyfall",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Spectre",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Keine Zeit zu sterben",
+          "aliases": ["No Time to Die"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-elemente-1-30",
+      "prompt": "Nenne die ersten 30 Elemente des Periodensystems (Ordnungszahl 1 bis 30).",
+      "category": "Wissenschaft",
+      "description": "Von Wasserstoff (1) bis Zink (30). Deutsche Namen, englische Namen oder Elementsymbole gelten. Rang = Ordnungszahl.",
+      "hints": ["Die Reihe endet mit Zink."],
+      "source": "IUPAC, Periodic Table of the Elements",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Wasserstoff",
+          "aliases": ["H", "Hydrogen", "Hydrogenium"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Helium",
+          "aliases": ["He"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Lithium",
+          "aliases": ["Li"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Beryllium",
+          "aliases": ["Be"],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Bor",
+          "aliases": ["B", "Boron"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Kohlenstoff",
+          "aliases": ["C", "Carbon", "Carboneum"],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Stickstoff",
+          "aliases": ["N", "Nitrogen", "Nitrogenium"],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Sauerstoff",
+          "aliases": ["O", "Oxygen", "Oxygenium"],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Fluor",
+          "aliases": ["F", "Fluorine"],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Neon",
+          "aliases": ["Ne"],
+          "points": null,
+          "rank": 10
+        },
+        {
+          "id": "a11",
+          "text": "Natrium",
+          "aliases": ["Na", "Sodium"],
+          "points": null,
+          "rank": 11
+        },
+        {
+          "id": "a12",
+          "text": "Magnesium",
+          "aliases": ["Mg"],
+          "points": null,
+          "rank": 12
+        },
+        {
+          "id": "a13",
+          "text": "Aluminium",
+          "aliases": ["Al", "Aluminum"],
+          "points": null,
+          "rank": 13
+        },
+        {
+          "id": "a14",
+          "text": "Silicium",
+          "aliases": ["Si", "Silizium", "Silicon"],
+          "points": null,
+          "rank": 14
+        },
+        {
+          "id": "a15",
+          "text": "Phosphor",
+          "aliases": ["P", "Phosphorus"],
+          "points": null,
+          "rank": 15
+        },
+        {
+          "id": "a16",
+          "text": "Schwefel",
+          "aliases": ["S", "Sulfur", "Sulphur"],
+          "points": null,
+          "rank": 16
+        },
+        {
+          "id": "a17",
+          "text": "Chlor",
+          "aliases": ["Cl", "Chlorine"],
+          "points": null,
+          "rank": 17
+        },
+        {
+          "id": "a18",
+          "text": "Argon",
+          "aliases": ["Ar"],
+          "points": null,
+          "rank": 18
+        },
+        {
+          "id": "a19",
+          "text": "Kalium",
+          "aliases": ["K", "Potassium"],
+          "points": null,
+          "rank": 19
+        },
+        {
+          "id": "a20",
+          "text": "Calcium",
+          "aliases": ["Ca", "Kalzium"],
+          "points": null,
+          "rank": 20
+        },
+        {
+          "id": "a21",
+          "text": "Scandium",
+          "aliases": ["Sc"],
+          "points": null,
+          "rank": 21
+        },
+        {
+          "id": "a22",
+          "text": "Titan",
+          "aliases": ["Ti", "Titanium"],
+          "points": null,
+          "rank": 22
+        },
+        {
+          "id": "a23",
+          "text": "Vanadium",
+          "aliases": ["V"],
+          "points": null,
+          "rank": 23
+        },
+        {
+          "id": "a24",
+          "text": "Chrom",
+          "aliases": ["Cr", "Chromium"],
+          "points": null,
+          "rank": 24
+        },
+        {
+          "id": "a25",
+          "text": "Mangan",
+          "aliases": ["Mn", "Manganese"],
+          "points": null,
+          "rank": 25
+        },
+        {
+          "id": "a26",
+          "text": "Eisen",
+          "aliases": ["Fe", "Iron", "Ferrum"],
+          "points": null,
+          "rank": 26
+        },
+        {
+          "id": "a27",
+          "text": "Cobalt",
+          "aliases": ["Co", "Kobalt"],
+          "points": null,
+          "rank": 27
+        },
+        {
+          "id": "a28",
+          "text": "Nickel",
+          "aliases": ["Ni"],
+          "points": null,
+          "rank": 28
+        },
+        {
+          "id": "a29",
+          "text": "Kupfer",
+          "aliases": ["Cu", "Copper", "Cuprum"],
+          "points": null,
+          "rank": 29
+        },
+        {
+          "id": "a30",
+          "text": "Zink",
+          "aliases": ["Zn", "Zinc"],
+          "points": null,
+          "rank": 30
+        }
+      ]
+    },
+    {
+      "id": "kl-flaechenstaaten",
+      "prompt": "Nenne die 30 flächengrößten Staaten der Erde.",
+      "category": "Geografie",
+      "description": "Souveräne Staaten nach Gesamtfläche (Land + Binnengewässer). Grönland (zu Dänemark) und die Antarktis zählen nicht. Platz 30 ist Tansania, knapp vor Nigeria. Die Reihenfolge spielt keine Rolle.",
+      "hints": ["13 der 30 liegen in Afrika."],
+      "source": "CIA World Factbook, Country Comparisons – Area; Wikipedia, Liste der Staaten der Erde nach Fläche",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Russland",
+          "aliases": ["Russische Föderation", "Russia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kanada",
+          "aliases": ["Canada"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Vereinigte Staaten",
+          "aliases": ["USA", "Vereinigte Staaten von Amerika", "United States", "Amerika"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Brasilien",
+          "aliases": ["Brazil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Australien",
+          "aliases": ["Australia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Indien",
+          "aliases": ["India"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Argentinien",
+          "aliases": ["Argentina"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Kasachstan",
+          "aliases": ["Kazakhstan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Algerien",
+          "aliases": ["Algeria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Demokratische Republik Kongo",
+          "aliases": ["DR Kongo", "Kongo-Kinshasa", "DRC"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Saudi-Arabien",
+          "aliases": ["Saudi Arabia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Mexiko",
+          "aliases": ["Mexico"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Indonesien",
+          "aliases": ["Indonesia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Sudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Libyen",
+          "aliases": ["Libya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Iran",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Mongolei",
+          "aliases": ["Mongolia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Peru",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Tschad",
+          "aliases": ["Chad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Niger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Angola",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Mali",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Südafrika",
+          "aliases": ["South Africa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Kolumbien",
+          "aliases": ["Colombia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Äthiopien",
+          "aliases": ["Ethiopia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Bolivien",
+          "aliases": ["Bolivia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Mauretanien",
+          "aliases": ["Mauritania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Ägypten",
+          "aliases": ["Egypt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Tansania",
+          "aliases": ["Tanzania"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-laender-mit-s",
+      "prompt": "Nenne alle UN-Mitgliedstaaten, deren deutscher Kurzname mit „S“ beginnt (inkl. „St.“).",
+      "category": "Geografie",
+      "description": "Maßgeblich sind die Kurzformen im Länderverzeichnis des Auswärtigen Amts. Eswatini (früher Swasiland) zählt nicht, da der amtliche Name mit E beginnt. Zählt auch Schweden, Schweiz und die drei „St.“-Staaten der Karibik.",
+      "hints": ["Drei Staaten beginnen mit „St.“"],
+      "source": "Auswärtiges Amt, Verzeichnis der Staatennamen für den amtlichen Gebrauch; Vereinte Nationen, Member States",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Salomonen",
+          "aliases": ["Salomon-Inseln", "Solomon Islands"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Sambia",
+          "aliases": ["Zambia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Samoa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "San Marino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "São Tomé und Príncipe",
+          "aliases": ["São Tomé"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Saudi-Arabien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Schweden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Senegal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Serbien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Seychellen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Sierra Leone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Simbabwe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Singapur",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Somalia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Sri Lanka",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "St. Kitts und Nevis",
+          "aliases": ["Sankt Kitts und Nevis", "St. Christopher und Nevis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "St. Lucia",
+          "aliases": ["Sankt Lucia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "St. Vincent und die Grenadinen",
+          "aliases": ["Sankt Vincent und die Grenadinen", "St. Vincent"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Südafrika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Sudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Südsudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Suriname",
+          "aliases": ["Surinam"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Syrien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-pixar-filme",
+      "prompt": "Nenne alle abendfüllenden Pixar-Spielfilme von „Toy Story“ (1995) bis einschließlich 2025.",
+      "category": "Film",
+      "description": "29 Filme von „Toy Story“ bis „Elio“ (2025), einschließlich der drei Filme, die ohne regulären Kinostart direkt bei Disney+ erschienen. Kurzfilme, Serien und Filme ab 2026 („Hoppers“, „Toy Story 5“) zählen nicht. Deutsche oder englische Titel gelten.",
+      "hints": ["Es gibt drei Cars-Filme."],
+      "source": "Pixar Animation Studios, Feature Films (pixar.com); Wikipedia, Liste der Pixar-Filme",
+      "asOf": "2025-12-31",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Toy Story",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Das große Krabbeln",
+          "aliases": ["A Bug's Life"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Toy Story 2",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Die Monster AG",
+          "aliases": ["Monster AG", "Monsters, Inc."],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Findet Nemo",
+          "aliases": ["Finding Nemo", "Nemo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Die Unglaublichen",
+          "aliases": ["The Incredibles", "Die Unglaublichen – The Incredibles"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Cars",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ratatouille",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "WALL·E",
+          "aliases": ["WALL·E – Der Letzte räumt die Erde auf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Oben",
+          "aliases": ["Up"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Toy Story 3",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Cars 2",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Merida – Legende der Highlands",
+          "aliases": ["Merida", "Brave"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Die Monster Uni",
+          "aliases": ["Monster Uni", "Monsters University"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Alles steht Kopf",
+          "aliases": ["Inside Out"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Arlo & Spot",
+          "aliases": ["Arlo und Spot", "The Good Dinosaur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Findet Dorie",
+          "aliases": ["Finding Dory", "Dorie"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Cars 3: Evolution",
+          "aliases": ["Cars 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Coco – Lebendiger als das Leben!",
+          "aliases": ["Coco"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Die Unglaublichen 2",
+          "aliases": ["Incredibles 2", "The Incredibles 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "A Toy Story: Alles hört auf kein Kommando",
+          "aliases": ["Toy Story 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Onward: Keine halben Sachen",
+          "aliases": ["Onward"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Soul",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Luca",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Rot",
+          "aliases": ["Turning Red"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Lightyear",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Elemental",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Alles steht Kopf 2",
+          "aliases": ["Inside Out 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Elio",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-mcu-filme",
+      "prompt": "Nenne alle Kinofilme des Marvel Cinematic Universe bis einschließlich 2025.",
+      "category": "Film",
+      "description": "37 Filme von „Iron Man“ (2008) bis „The Fantastic Four: First Steps“ (2025). Serien und Sony-Spin-offs ohne MCU-Kennzeichnung (z. B. „Venom“) zählen nicht. Deutsche oder englische Titel gelten.",
+      "hints": ["Es gibt vier Thor-Filme."],
+      "source": "Marvel Studios, Filmografie (marvel.com); Wikipedia, Marvel Cinematic Universe",
+      "asOf": "2025-12-31",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Iron Man",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Der unglaubliche Hulk",
+          "aliases": ["The Incredible Hulk"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Iron Man 2",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Thor",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Captain America: The First Avenger",
+          "aliases": ["The First Avenger", "Captain America"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Marvel's The Avengers",
+          "aliases": ["The Avengers", "Avengers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Iron Man 3",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Thor – The Dark Kingdom",
+          "aliases": ["Thor: The Dark World", "Thor 2", "The Dark Kingdom"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "The Return of the First Avenger",
+          "aliases": ["Captain America: The Winter Soldier", "Captain America 2", "The Winter Soldier"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Guardians of the Galaxy",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Avengers: Age of Ultron",
+          "aliases": ["Age of Ultron"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Ant-Man",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "The First Avenger: Civil War",
+          "aliases": ["Captain America: Civil War", "Civil War", "Captain America 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Doctor Strange",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Guardians of the Galaxy Vol. 2",
+          "aliases": ["Guardians of the Galaxy 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Spider-Man: Homecoming",
+          "aliases": ["Homecoming"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Thor: Tag der Entscheidung",
+          "aliases": ["Thor: Ragnarok", "Thor 3", "Ragnarok"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Black Panther",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Avengers: Infinity War",
+          "aliases": ["Infinity War"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Ant-Man and the Wasp",
+          "aliases": ["Ant-Man 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Captain Marvel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Avengers: Endgame",
+          "aliases": ["Endgame"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Spider-Man: Far From Home",
+          "aliases": ["Far From Home"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Black Widow",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Shang-Chi and the Legend of the Ten Rings",
+          "aliases": ["Shang-Chi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Eternals",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Spider-Man: No Way Home",
+          "aliases": ["No Way Home"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Doctor Strange in the Multiverse of Madness",
+          "aliases": ["Doctor Strange 2", "Multiverse of Madness"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Thor: Love and Thunder",
+          "aliases": ["Thor 4", "Love and Thunder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Black Panther: Wakanda Forever",
+          "aliases": ["Wakanda Forever", "Black Panther 2"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Ant-Man and the Wasp: Quantumania",
+          "aliases": ["Quantumania", "Ant-Man 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Guardians of the Galaxy Vol. 3",
+          "aliases": ["Guardians of the Galaxy 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "The Marvels",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Deadpool & Wolverine",
+          "aliases": ["Deadpool und Wolverine", "Deadpool 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Captain America: Brave New World",
+          "aliases": ["Brave New World", "Captain America 4"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Thunderbolts*",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "The Fantastic Four: First Steps",
+          "aliases": ["Fantastic Four: First Steps", "First Steps"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-us-praesidenten",
+      "prompt": "Nenne alle Personen, die Präsident der USA waren (Stand 2026).",
+      "category": "Geschichte",
+      "description": "45 Personen von George Washington bis Joe Biden bzw. Donald Trump. Grover Cleveland und Donald Trump hatten zwei nicht aufeinanderfolgende Amtszeiten, zählen aber jeweils nur einmal. Bei Adams, Harrison, Johnson, Roosevelt und Bush ist der Vorname nötig.",
+      "hints": ["Zwei Personen namens Adams, Harrison, Johnson, Roosevelt und Bush."],
+      "source": "The White House, Presidents (whitehouse.gov); Wikipedia, Liste der Präsidenten der Vereinigten Staaten",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "George Washington",
+          "aliases": ["Washington"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "John Adams",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Thomas Jefferson",
+          "aliases": ["Jefferson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "James Madison",
+          "aliases": ["Madison"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "James Monroe",
+          "aliases": ["Monroe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "John Quincy Adams",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Andrew Jackson",
+          "aliases": ["Jackson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Martin Van Buren",
+          "aliases": ["Van Buren"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "William Henry Harrison",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "John Tyler",
+          "aliases": ["Tyler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "James K. Polk",
+          "aliases": ["James Polk", "Polk"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Zachary Taylor",
+          "aliases": ["Taylor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Millard Fillmore",
+          "aliases": ["Fillmore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Franklin Pierce",
+          "aliases": ["Pierce"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "James Buchanan",
+          "aliases": ["Buchanan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Abraham Lincoln",
+          "aliases": ["Lincoln"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Andrew Johnson",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Ulysses S. Grant",
+          "aliases": ["Ulysses Grant", "Grant"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rutherford B. Hayes",
+          "aliases": ["Rutherford Hayes", "Hayes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "James A. Garfield",
+          "aliases": ["James Garfield", "Garfield"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Chester A. Arthur",
+          "aliases": ["Chester Arthur", "Arthur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Grover Cleveland",
+          "aliases": ["Cleveland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Benjamin Harrison",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "William McKinley",
+          "aliases": ["McKinley"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Theodore Roosevelt",
+          "aliases": ["Teddy Roosevelt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "William Howard Taft",
+          "aliases": ["Taft"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Woodrow Wilson",
+          "aliases": ["Wilson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Warren G. Harding",
+          "aliases": ["Warren Harding", "Harding"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Calvin Coolidge",
+          "aliases": ["Coolidge"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Herbert Hoover",
+          "aliases": ["Hoover"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Franklin D. Roosevelt",
+          "aliases": ["Franklin Delano Roosevelt", "Franklin Roosevelt", "FDR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Harry S. Truman",
+          "aliases": ["Harry Truman", "Truman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Dwight D. Eisenhower",
+          "aliases": ["Dwight Eisenhower", "Eisenhower"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "John F. Kennedy",
+          "aliases": ["JFK", "Kennedy", "John Kennedy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Lyndon B. Johnson",
+          "aliases": ["Lyndon Johnson", "LBJ"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Richard Nixon",
+          "aliases": ["Nixon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Gerald Ford",
+          "aliases": ["Ford"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Jimmy Carter",
+          "aliases": ["Carter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Ronald Reagan",
+          "aliases": ["Reagan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "George H. W. Bush",
+          "aliases": ["George Bush senior", "Bush senior"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Bill Clinton",
+          "aliases": ["Clinton"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "George W. Bush",
+          "aliases": ["Bush junior"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Barack Obama",
+          "aliases": ["Obama"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Donald Trump",
+          "aliases": ["Trump"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Joe Biden",
+          "aliases": ["Biden"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-kanzler-bundespraesidenten",
+      "prompt": "Nenne alle Bundeskanzler und Bundespräsidenten der Bundesrepublik Deutschland (Stand 2026).",
+      "category": "Politik",
+      "description": "10 Bundeskanzler (Adenauer bis Merz) und 12 Bundespräsidenten (Heuss bis Steinmeier). Nur gewählte Amtsinhaber, keine kommissarischen Vertreter.",
+      "hints": ["Walter Scheel war Bundespräsident."],
+      "source": "Bundesregierung, Bundeskanzler seit 1949 (bundesregierung.de); Bundespräsidialamt, Bundespräsidenten seit 1949 (bundespraesident.de)",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Konrad Adenauer",
+          "aliases": ["Adenauer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ludwig Erhard",
+          "aliases": ["Erhard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Kurt Georg Kiesinger",
+          "aliases": ["Kiesinger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Willy Brandt",
+          "aliases": ["Brandt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Helmut Schmidt",
+          "aliases": ["Schmidt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Helmut Kohl",
+          "aliases": ["Kohl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Gerhard Schröder",
+          "aliases": ["Schröder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Angela Merkel",
+          "aliases": ["Merkel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Olaf Scholz",
+          "aliases": ["Scholz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Friedrich Merz",
+          "aliases": ["Merz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Theodor Heuss",
+          "aliases": ["Heuss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Heinrich Lübke",
+          "aliases": ["Lübke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gustav Heinemann",
+          "aliases": ["Heinemann"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Walter Scheel",
+          "aliases": ["Scheel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Karl Carstens",
+          "aliases": ["Carstens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Richard von Weizsäcker",
+          "aliases": ["Weizsäcker", "von Weizsäcker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Roman Herzog",
+          "aliases": ["Herzog"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Johannes Rau",
+          "aliases": ["Rau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Horst Köhler",
+          "aliases": ["Köhler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Christian Wulff",
+          "aliases": ["Wulff"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Joachim Gauck",
+          "aliases": ["Gauck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Frank-Walter Steinmeier",
+          "aliases": ["Steinmeier"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-esc-gastgeberstaedte",
+      "prompt": "Nenne alle Städte, die den Eurovision Song Contest ausgerichtet haben (1956–2026).",
+      "category": "Musik",
+      "description": "46 verschiedene Städte von Lugano (1956) bis Wien (2026). Rotterdam zählt (2021). Mehrfache Gastgeber wie London, Dublin oder Malmö zählen nur einmal.",
+      "hints": ["Irland war siebenmal Gastgeber, fast immer in Dublin."],
+      "source": "EBU / eurovision.tv, Event History; Wikipedia, Liste der Austragungsorte des Eurovision Song Contests",
+      "asOf": "2026-12-04",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Lugano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Frankfurt am Main",
+          "aliases": ["Frankfurt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Hilversum",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Cannes",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "London",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Luxemburg",
+          "aliases": ["Luxembourg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Kopenhagen",
+          "aliases": ["Copenhagen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Neapel",
+          "aliases": ["Naples", "Napoli"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Wien",
+          "aliases": ["Vienna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Madrid",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Amsterdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Dublin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Edinburgh",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Brighton",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Stockholm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Den Haag",
+          "aliases": ["The Hague"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Paris",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Jerusalem",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Harrogate",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "München",
+          "aliases": ["Munich"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Göteborg",
+          "aliases": ["Gothenburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Bergen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Brüssel",
+          "aliases": ["Brussels", "Bruxelles"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Lausanne",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Zagreb",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Rom",
+          "aliases": ["Rome", "Roma"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Malmö",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Millstreet",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Oslo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Birmingham",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Tallinn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Riga",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Istanbul",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Kiew",
+          "aliases": ["Kyjiw", "Kyiv", "Kiev"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Athen",
+          "aliases": ["Athens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Helsinki",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Belgrad",
+          "aliases": ["Belgrade", "Beograd"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Moskau",
+          "aliases": ["Moscow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Baku",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Lissabon",
+          "aliases": ["Lisbon", "Lisboa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Tel Aviv",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Rotterdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Turin",
+          "aliases": ["Torino"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Liverpool",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Basel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-pokemon-wasser-gen1",
+      "prompt": "Nenne alle Pokémon der 1. Generation (Nr. 1–151) mit dem Typ Wasser.",
+      "category": "Spiele",
+      "description": "32 Pokémon, bei denen Wasser Primär- oder Sekundärtyp ist (z. B. Garados, Lapras, Amonitas). Deutsche oder englische Namen gelten.",
+      "hints": ["Die Schiggy-Linie zählt dreifach."],
+      "source": "The Pokémon Company, Pokédex (pokemon.com/de/pokedex)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Schiggy",
+          "aliases": ["Squirtle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Schillok",
+          "aliases": ["Wartortle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Turtok",
+          "aliases": ["Blastoise"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Enton",
+          "aliases": ["Psyduck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Entoron",
+          "aliases": ["Golduck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Quapsel",
+          "aliases": ["Poliwag"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Quaputzi",
+          "aliases": ["Poliwhirl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Quappo",
+          "aliases": ["Poliwrath"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Tentacha",
+          "aliases": ["Tentacool"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Tentoxa",
+          "aliases": ["Tentacruel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Flegmon",
+          "aliases": ["Slowpoke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lahmus",
+          "aliases": ["Slowbro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Jurob",
+          "aliases": ["Seel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Jugong",
+          "aliases": ["Dewgong"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Muschas",
+          "aliases": ["Shellder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Austos",
+          "aliases": ["Cloyster"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Krabby",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Kingler",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Seeper",
+          "aliases": ["Horsea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Seemon",
+          "aliases": ["Seadra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Goldini",
+          "aliases": ["Goldeen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Golking",
+          "aliases": ["Seaking"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Sterndu",
+          "aliases": ["Staryu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Starmie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Karpador",
+          "aliases": ["Magikarp"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Garados",
+          "aliases": ["Gyarados"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Lapras",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Aquana",
+          "aliases": ["Vaporeon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Amonitas",
+          "aliases": ["Omanyte"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Amoroso",
+          "aliases": ["Omastar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Kabuto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Kabutops",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-afrika-flaeche",
+      "prompt": "Nenne die 30 flächengrößten Staaten Afrikas.",
+      "category": "Geografie",
+      "description": "Souveräne Staaten nach Gesamtfläche. Marokko zählt unabhängig davon, ob die Westsahara eingerechnet wird. Die Westsahara selbst zählt nicht. Platz 30 ist Gabun. Die Reihenfolge spielt keine Rolle.",
+      "hints": ["Der größte Staat ist Algerien."],
+      "source": "CIA World Factbook, Country Comparisons – Area; Wikipedia, Liste der Staaten Afrikas",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Algerien",
+          "aliases": ["Algeria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Demokratische Republik Kongo",
+          "aliases": ["DR Kongo", "Kongo-Kinshasa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Sudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Libyen",
+          "aliases": ["Libya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Tschad",
+          "aliases": ["Chad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Niger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Angola",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Mali",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Südafrika",
+          "aliases": ["South Africa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Äthiopien",
+          "aliases": ["Ethiopia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Mauretanien",
+          "aliases": ["Mauritania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Ägypten",
+          "aliases": ["Egypt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Tansania",
+          "aliases": ["Tanzania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Nigeria",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Namibia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Mosambik",
+          "aliases": ["Mozambique"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Sambia",
+          "aliases": ["Zambia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Südsudan",
+          "aliases": ["South Sudan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Somalia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Zentralafrikanische Republik",
+          "aliases": ["ZAR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Madagaskar",
+          "aliases": ["Madagascar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Botswana",
+          "aliases": ["Botsuana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Kenia",
+          "aliases": ["Kenya"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Kamerun",
+          "aliases": ["Cameroon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Marokko",
+          "aliases": ["Morocco"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Simbabwe",
+          "aliases": ["Zimbabwe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Republik Kongo",
+          "aliases": ["Kongo-Brazzaville"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Elfenbeinküste",
+          "aliases": ["Côte d'Ivoire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Burkina Faso",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Gabun",
+          "aliases": ["Gabon"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "kl-oscar-bester-film",
+      "prompt": "Nenne alle Gewinner des Oscars als „Bester Film“ der Verleihungen 2001 bis 2025 (Filmjahre 2000–2024).",
+      "category": "Film",
+      "description": "25 Preisträger von „Gladiator“ (Verleihung 2001) bis „Anora“ (Verleihung 2025). Deutsche oder englische Titel gelten.",
+      "hints": ["Ein Gewinner ist ein südkoreanischer Film."],
+      "source": "Academy of Motion Picture Arts and Sciences, Oscars Awards Database (oscars.org)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Gladiator",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "A Beautiful Mind – Genie und Wahnsinn",
+          "aliases": ["A Beautiful Mind"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Chicago",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Der Herr der Ringe: Die Rückkehr des Königs",
+          "aliases": ["Die Rückkehr des Königs", "The Return of the King", "Herr der Ringe 3"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Million Dollar Baby",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "L.A. Crash",
+          "aliases": ["Crash"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Departed – Unter Feinden",
+          "aliases": ["The Departed", "Departed"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "No Country for Old Men",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Slumdog Millionär",
+          "aliases": ["Slumdog Millionaire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Tödliches Kommando – The Hurt Locker",
+          "aliases": ["The Hurt Locker", "Hurt Locker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "The King's Speech – Die Rede des Königs",
+          "aliases": ["The King's Speech", "Die Rede des Königs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "The Artist",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Argo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "12 Years a Slave",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Birdman",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Spotlight",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Moonlight",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Shape of Water – Das Flüstern des Wassers",
+          "aliases": ["The Shape of Water", "Shape of Water"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Green Book – Eine besondere Freundschaft",
+          "aliases": ["Green Book"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Parasite",
+          "aliases": ["Gisaengchung"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Nomadland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "CODA",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Everything Everywhere All at Once",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Oppenheimer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Anora",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}
