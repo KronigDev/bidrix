@@ -32,6 +32,10 @@ die Präsentation zusätzlich 1280 × 720 (`stage720`). Themes: hell und dunkel 
 | Präsentation | Lobby, Vorbereitung, Einführung, Überlegen, Bieten, Beweis, **OBS transparent**, Pause, Auflösung, Aufgedeckt, Zwischenstand, Sieger                                                                             | 1920 × 1080 und 1280 × 720 (beide Themes) |
 | Zuschauer    | Lobby, Überlegen, Bieten, Beweis, Auflösung, Spielende                                                                                                                                                           | alle fünf                                 |
 
+Nach Fix-Runde 1 ein dritter vollständiger Lauf (384 Aufnahmen): gesichtet wurden der Schalter „Raum sperren“ in der
+Regie-Lobby, die Haken der privaten Liste (Spieler, 375 px), die Einstellungen (768 px) und die Regie-Lobby bei 768 px
+(Menüzeile im Raum wieder da).
+
 Nicht fotografiert: Verlaufsdetails (der Link wurde vom Skript nicht gefunden; die Ansicht prüft axe), Einzelmodus
 (prüfen `e2e/solo.spec.ts` und der Galerie-Demo-Modus), Dialoge außer dem Bestätigungsdialog im Tastaturdurchlauf.
 
@@ -42,7 +46,8 @@ Nicht fotografiert: Verlaufsdetails (der Link wurde vom Skript nicht gefunden; d
 `impeccable context` lief (kein PRODUCT.md, vorhandenes System gilt als Autorität). Der Detector lief auf dem
 Quelltext (163 Dateien, 0 Funde – reine Regex-Regeln) und gerendert gegen die Entwicklungsseiten (Galerie hell/dunkel,
 Bühne, Spieler 1280 und 390 px, Regiepult). Sub-Agenten des Skills wurden nicht genutzt (Vorgabe: keine Sub-Agenten);
-die Bewertung lief im selben Kontext.
+die Bewertung lief im selben Kontext. `impeccable critique` (UX-Heuristiken mit Bewertung) lief **nicht**; nur `audit`.
+Die Punktzahlen unten sind meine eigene Einschätzung nach dem Audit-Raster, kein Ausgabewert des Werkzeugs.
 
 | #     | Dimension                   | vorher | nachher | wichtigster Befund                                                                   |
 | ----- | --------------------------- | ------ | ------- | ------------------------------------------------------------------------------------ |
@@ -110,27 +115,28 @@ bleibt versteckt).
 
 ## Befunde und Status
 
-| #   | Befund                                                                                                                                            | Schwere | Status                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| 1   | Bühne 1080p: Bei zweizeiliger Frage ragt die Zeile „Nächstes Gebot …“ aus der Bieterkarte und wird vom `clip-path` abgeschnitten (gemessen −9 px) | P1      | behoben `056811d` – Mittelteil als Größencontainer, Zahl ≤ 380/260/196 px nach `cqh`; e2e prüft die Lage |
-| 2   | Kopfzeile bei 768 px: fünf Menüpunkte plus Einstellungen passen nicht, das Logo schrumpft auf 0                                                   | P1      | behoben `784888d` – Menü inline erst ab 1024 px, darunter die zweite Zeile; Logo `shrink-0`              |
-| 3   | Tab-Panels (Listen, Verwaltung, …) sind Tab-Stopps, unterdrückten aber den Fokusring                                                              | P1      | behoben `beb032f`                                                                                        |
-| 4   | Raumcode-Feld und Aliasfeld: `outline-none` plus 25-%-Schatten statt des 2-px-Rings; Rand des Codefelds 1,7:1                                     | P1      | behoben `beb032f` – globaler Ring, Rand `state`                                                          |
-| 5   | Gesteuerte Dialoge ohne Auslöser (z. B. „Abbrechen“ im Regiepult) ließen den Fokus beim Schließen auf `body` fallen                               | P1      | behoben `beb032f` – Fokus zurück auf das öffnende Element; Komponententest                               |
-| 6   | Leerer „verwendet“-Haken (1,77:1) und Schalter im Aus-Zustand (Rand 1,54:1, Daumen weiß auf Hell) unter 3:1 (WCAG 1.4.11)                         | P1      | behoben `e01beb2` – Rand und Daumen in `state` (≥ 3,3:1)                                                 |
-| 7   | Set-Editor am Telefon: Fragestellung/Beschreibung als zweizeilige Felder, Text mitten in der Zeile abgeschnitten                                  | P2      | behoben `40d415a` – `field-sizing: content`, max. `max-h-64` (Firefox: feste Höhe wie bisher)            |
-| 8   | Regiepult: Statuszeile der Lösungen 11 px                                                                                                         | P3      | behoben `40d415a` – 12 px                                                                                |
-| 9   | Doppelter Begriff (Server: `ALREADY_PENDING`): Toast, aber der Text blieb im Feld                                                                 | P2      | behoben `1db0997` – s. Entscheidung unten                                                                |
-| 10  | e2e-Fokusprüfung akzeptierte jeden `box-shadow` als Ring                                                                                          | P2      | behoben `beb032f` – verlangt deckende Kontur ≥ 2 px; Quelltext-Wächter `focus-ring.test.ts`              |
-| 11  | `screens.ts` spielte noch den Listrix-Ablauf, Ausgabeordner nicht ignoriert                                                                       | P2      | behoben `5fb77ad`                                                                                        |
-| 12  | Logo-Schild der Bühne: Wortmarke sitzt optisch etwas höher als der Text der Nachbarschilder                                                       | P3      | angenommen – SVG-Box der Wortmarke, nur bei genauem Hinsehen                                             |
-| 13  | Spielerseite ohne Sprunglink                                                                                                                      | P3      | angenommen – ein einziges Bedienelement vor `main`                                                       |
-| 14  | Datumsfeld im Editor zeigt `mm/dd/yyyy`                                                                                                           | –       | kein Befund der App: Headless-Chromium formatiert native Datumsfelder nach eigener Sprache               |
+| #   | Befund                                                                                                                                            | Schwere | Status                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Bühne 1080p: Bei zweizeiliger Frage ragt die Zeile „Nächstes Gebot …“ aus der Bieterkarte und wird vom `clip-path` abgeschnitten (gemessen −9 px) | P1      | behoben `056811d` – Mittelteil als Größencontainer, Zahl ≤ 380/260/196 px nach `cqh`; e2e prüft die Lage                     |
+| 2   | Kopfzeile bei 768 px: fünf Menüpunkte plus Einstellungen passen nicht, das Logo schrumpft auf 0                                                   | P1      | behoben `784888d` – Menü inline erst ab 1024 px, darunter die zweite Zeile (im Raum ab 768 px, Fix-Runde 1); Logo `shrink-0` |
+| 3   | Tab-Panels (Listen, Verwaltung, …) sind Tab-Stopps, unterdrückten aber den Fokusring                                                              | P1      | behoben `beb032f`                                                                                                            |
+| 4   | Raumcode-Feld und Aliasfeld: `outline-none` plus 25-%-Schatten statt des 2-px-Rings; Rand des Codefelds 1,7:1                                     | P1      | behoben `beb032f` – globaler Ring, Rand `state`                                                                              |
+| 5   | Gesteuerte Dialoge ohne Auslöser (z. B. „Abbrechen“ im Regiepult) ließen den Fokus beim Schließen auf `body` fallen                               | P1      | behoben `beb032f` – Fokus zurück auf das öffnende Element; Komponententest                                                   |
+| 6   | Leerer „verwendet“-Haken (1,77:1) und Schalter im Aus-Zustand (Rand 1,54:1, Daumen weiß auf Hell) unter 3:1 (WCAG 1.4.11)                         | P1      | behoben `e01beb2` – Rand und Daumen in `state` (≥ 3,3:1); im dritten Screenshot-Lauf gesichtet                               |
+| 7   | Set-Editor am Telefon: Fragestellung/Beschreibung als zweizeilige Felder, Text mitten in der Zeile abgeschnitten                                  | P2      | behoben `40d415a` – `field-sizing: content`, max. `max-h-64` (Firefox: feste Höhe wie bisher)                                |
+| 8   | Regiepult: Statuszeile der Lösungen 11 px                                                                                                         | P3      | behoben `40d415a` – 12 px                                                                                                    |
+| 9   | Doppelter Begriff (Server: `ALREADY_PENDING`): Toast, aber der Text blieb im Feld                                                                 | P2      | behoben `1db0997` – s. Entscheidung unten                                                                                    |
+| 10  | e2e-Fokusprüfung akzeptierte jeden `box-shadow` als Ring                                                                                          | P2      | behoben `beb032f` – verlangt deckende Kontur ≥ 2 px; Quelltext-Wächter `focus-ring.test.ts`                                  |
+| 11  | `screens.ts` spielte noch den Listrix-Ablauf, Ausgabeordner nicht ignoriert                                                                       | P2      | behoben `5fb77ad`                                                                                                            |
+| 12  | Logo-Schild der Bühne: Wortmarke sitzt optisch etwas höher als der Text der Nachbarschilder                                                       | P3      | angenommen – SVG-Box der Wortmarke, nur bei genauem Hinsehen                                                                 |
+| 13  | Spielerseite ohne Sprunglink                                                                                                                      | P3      | angenommen – ein einziges Bedienelement vor `main`                                                                           |
+| 14  | Datumsfeld im Editor zeigt `mm/dd/yyyy`                                                                                                           | –       | kein Befund der App: Headless-Chromium formatiert native Datumsfelder nach eigener Sprache                                   |
 
 **Entscheidung `ALREADY_PENDING`:** Feld leeren. Der Begriff steht bereits sichtbar unter „Wartet auf die Regie“ –
 das Ziel des Spielers ist erreicht. Getippt und schon offen: nichts senden, ruhiger Hinweis (Info-Toast statt Fehler),
-Feld leer. Lehnt der Server trotzdem mit `ALREADY_PENDING` ab (Teammitglied war schneller), ebenfalls leeren. Jede
-andere Ablehnung lässt den Text stehen, damit nichts Getipptes verloren geht. Drei Komponententests.
+Feld leer. Verglichen wird wie auf dem Server mit `normalize` (Groß/Klein, Satzzeichen, Leerraum), nicht mit der
+lockereren Faltung `fold`: neben einem offenen „Müller“ wird „Mueller“ gesendet (Fix-Runde 1). Lehnt der Server trotzdem mit `ALREADY_PENDING` ab (Teammitglied war schneller), ebenfalls leeren. Jede
+andere Ablehnung lässt den Text stehen, damit nichts Getipptes verloren geht. Vier Komponententests.
 
 **Zuschauer-Kacheln (offen aus Task 18):** Reihenfolge am Telefon geprüft – Kopfschilder, Frage, Phasenzustand
 (Bieterkarte bzw. Beweisstand), Gebotsleiter bzw. Antworttafel, Seitenschiene, „Ton aktivieren“; ab `md` Szene links,
