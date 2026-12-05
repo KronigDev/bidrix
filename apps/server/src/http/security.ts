@@ -46,7 +46,9 @@ function requestOrigin(req: FastifyRequest): string | null {
  */
 export function csrfGuard(publicOrigin: string) {
   return async (req: FastifyRequest, _reply: FastifyReply): Promise<void> => {
-    if (SAFE.has(req.method) || !req.url.startsWith('/api/')) return;
+    // Maßgeblich ist die gefundene Route, nicht die rohe URL: `/%61pi/…` erreicht dieselbe Route wie `/api/…`.
+    const route = req.routeOptions.url ?? '';
+    if (SAFE.has(req.method) || !(route.startsWith('/api/') || req.url.startsWith('/api/'))) return;
     const auth = req.headers.authorization;
     if (typeof auth === 'string' && auth.startsWith('Bearer ') && req.headers.cookie === undefined) return;
     if (requestOrigin(req) !== publicOrigin)

@@ -205,3 +205,21 @@ describe('single page app', () => {
     expect((await app.inject('/api/missing')).statusCode).toBe(404);
   });
 });
+
+describe('csrf path variants', () => {
+  test('encoded, doubled or dotted api paths cannot reach a route without csrf', async () => {
+    const app = await buildApp({ config: config({ LOG_LEVEL: 'silent' }), db: okDb });
+    app.post('/api/echo', () => ({ ok: true }));
+    for (const url of [
+      '/%61pi/echo',
+      '/api/%65cho',
+      '//api/echo',
+      '/./api/echo',
+      '/x/../api/echo',
+      '/API/echo',
+    ]) {
+      const r = await app.inject({ method: 'POST', url, headers: { cookie: 'bx_sid=x' }, payload: {} });
+      expect([403, 404], url).toContain(r.statusCode);
+    }
+  });
+});
