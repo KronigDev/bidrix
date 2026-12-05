@@ -2,7 +2,7 @@
 
 <!-- Automatisch erzeugt mit `pnpm run licenses` (scripts/licenses/generate.ts). Nicht von Hand bearbeiten. -->
 
-Erzeugt am 2026-12-04 (UTC) mit `pnpm run licenses` aus dem installierten
+Erzeugt am 2026-12-05 (UTC) mit `pnpm run licenses` aus dem installierten
 Abhängigkeitsbaum; neu erzeugen, wenn sich Laufzeitabhängigkeiten ändern.
 
 Bidrix selbst steht unter der MIT-Lizenz (siehe `LICENSE`). Diese Datei listet die Komponenten Dritter, die in
@@ -19,14 +19,14 @@ Docker-Basisimages (Node.js, Alpine Linux, PostgreSQL) bringen eigene Lizenzen m
 
 | Lizenz        | Pakete  |
 | ------------- | ------- |
-| MIT           | 215     |
+| MIT           | 214     |
 | ISC           | 14      |
 | BlueOak-1.0.0 | 6       |
 | BSD-3-Clause  | 4       |
 | OFL-1.1       | 4       |
 | 0BSD          | 1       |
 | Apache-2.0    | 1       |
-| **Gesamt**    | **245** |
+| **Gesamt**    | **244** |
 
 ## Schriften
 
@@ -277,7 +277,6 @@ Alle Schriften werden lokal ausgeliefert; es werden keine externen Schriftdienst
 | `vary`                                     | 1.1.2   | MIT           | <jshttp/vary>                                                                       |
 | `which-module`                             | 2.0.1   | ISC           | <https://github.com/nexdrew/which-module#readme>                                    |
 | `wrap-ansi`                                | 6.2.0   | MIT           | <chalk/wrap-ansi>                                                                   |
-| `ws`                                       | 8.21.3  | MIT           | <https://github.com/websockets/ws>                                                  |
 | `ws`                                       | 8.23.1  | MIT           | <https://github.com/websockets/ws>                                                  |
 | `xmlhttprequest-ssl`                       | 2.1.2   | MIT           | <https://github.com/mjwwit/node-XMLHttpRequest>                                     |
 | `xtend`                                    | 4.0.2   | MIT           | <https://github.com/Raynos/xtend>                                                   |
@@ -5637,7 +5636,7 @@ Repository: https://github.com/sveltejs/zimmerframe
 > SOFTWARE.
 ```
 
-### MIT: `ws@8.21.3`, `ws@8.23.1`
+### MIT: `ws@8.23.1`
 
 ```text
 Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>

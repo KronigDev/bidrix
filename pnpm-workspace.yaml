@@ -12,3 +12,6 @@ allowBuilds:
   protobufjs: false
   ssh2: false
   cpu-features: false
+# Sicherheitsaudit (Task 24): socket.io-client 4.8.4 zieht ws 8.21.3 (GHSA-37g9-w4hg-h9qr, behoben ab 8.23.0).
+overrides:
+  engine.io-client>ws: 8.23.1
