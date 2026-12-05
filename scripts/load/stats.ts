@@ -57,7 +57,7 @@ export interface LoadArgs {
   port: number;
   /** Bedenkzeit des Moderators zwischen zwei Kommandos (ms). */
   thinkMs: number;
-  /** Antwortversuche pro Runde (Standard: einer je Spieler). */
+  /** Zielgebot je Runde: so weit wird geboten, so viele richtige Begriffe braucht der Beweis (Standard: 3). */
   attempts: number | null;
   user: string;
   /** Prozess-ID des Servers bei `--origin` (optional, für CPU/RSS). */

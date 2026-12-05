@@ -176,6 +176,13 @@ export class LiveClient<V extends { version: number }> {
     };
   }
 
+  async teamNotes(op: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
+    return (await this.socket.timeout(ACK_TIMEOUT_MS).emitWithAck('team-notes:op', { op })) as {
+      ok: boolean;
+      error?: string;
+    };
+  }
+
   close(): void {
     this.socket.disconnect();
   }

@@ -1,12 +1,16 @@
 /**
- * Reproduzierbarer Lasttest (§31): N parallele Räume mit je einem Moderator und M Spielern über echte
- * Socket.IO-Verbindungen. Spielt komplette Runden (Intro, Bedenkzeit mit Notizen, Antwortzüge mit
- * Bewertung, Rundenende, Rangliste, nächste Runde) und misst:
+ * Reproduzierbarer Lasttest: N parallele Räume (Teammodus, zwei Teams) mit je einer Regie und M Spielern über echte
+ * Socket.IO-Verbindungen. Spielt komplette Bidrix-Runden mit den echten Protokollkommandos:
+ * Lobby (Teamwahl, bereit) → Spielstart → Rundenintro → Überlegungszeit (private Liste und Teamliste,
+ * `thinking.done`) → Bietphase (Gebote bis zum Zielgebot, dann Pass) → Beweisphase (Begriffe der Beweisseite,
+ * Wertung durch die Regie, ein falscher Begriff je Runde, ein simulierter Doppeltipp) → Auflösung (`reveal.all`)
+ * → Punktestand → nächste Runde. Gemessen werden:
  * - Kommando-Latenz: Senden bis Bestätigung (ack), je Kommandotyp und gesamt
  * - Fan-out: Senden bis alle Spieler des Raums den neuen Stand erhalten haben
+ * - Bestätigung privater Listen (`notes:update`) und Teamlisten-Operationen (`team-notes:op`)
  * - CPU und RSS des Serverprozesses sowie DB-Verbindungen alle 500 ms
  *
- * Aufruf: node scripts/load/load-test.ts --rooms 10 --players 6 --rounds 2
+ * Aufruf: node scripts/load/load-test.ts --rooms 10 --players 8 --rounds 2 [--attempts 3]
  * Ohne --origin startet das Skript einen eigenen Stack (PostgreSQL in Docker + Server) und räumt ihn ab.
  * Mit --origin wird eine laufende Instanz genutzt (Passwort in BIDRIX_LOAD_PASSWORD, optional --pid).
  */
@@ -20,12 +24,20 @@ import { HttpClient, LiveClient, type CommandAck } from './client.ts';
 import { loadPg, startSampler } from './sampler.ts';
 import { parseArgs, summarize, type LoadArgs } from './stats.ts';
 
+interface AttemptLite {
+  id: string;
+  text: string;
+  verdict: string;
+}
 interface HostViewLite {
   version: number;
   phase: string;
+  sides: { id: string }[];
+  players: { id: string; sideId: string | null }[];
   round: {
     questionIndex: number;
-    activePlayerId: string | null;
+    bidding: { turnSideId: string | null; highBid: number | null } | null;
+    proving: { sideId: string; attempts: AttemptLite[] } | null;
     reveals: { answerId: string }[];
   } | null;
   questions: { answers: { id: string; text: string }[] }[];
@@ -35,15 +47,10 @@ interface PlayerViewLite {
   phase: string;
 }
 
-const LIVE = new Set([
-  'round_intro',
-  'thinking',
-  'thinking_done',
-  'player_select',
-  'answering',
-  'answer_submitted',
-  'answer_review',
-]);
+/** Standard-Zielgebot je Runde (`--attempts`). */
+const DEFAULT_TARGET = 3;
+/** Schutz gegen Endlosschleifen, falls sich die Engine anders verhält als erwartet. */
+const MAX_STEPS = 60;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Sammelt Messwerte aller Räume. */
@@ -51,6 +58,7 @@ class Metrics {
   readonly ack = new Map<string, number[]>();
   readonly fanout: number[] = [];
   readonly notesAck: number[] = [];
+  readonly teamNotesAck: number[] = [];
   readonly join: number[] = [];
   readonly connect: number[] = [];
   readonly errors = new Map<string, number>();
@@ -58,6 +66,8 @@ class Metrics {
   readonly errorSamples: string[] = [];
   readonly #sampled = new Map<string, number>();
   commands = 0;
+  /** Simulierte Doppeltipps auf `proof.submit`, die der Server wie erwartet mit ALREADY_PENDING abwies. */
+  duplicatesRejected = 0;
 
   addAck(type: string, ms: number): void {
     const list = this.ack.get(type) ?? [];
@@ -96,6 +106,8 @@ class RoomRun {
   roomId = '';
   completedRounds = 0;
   finished = false;
+  /** Reihum wechselnder Sprecher je Seite. */
+  #turn = 0;
 
   constructor(ctx: Ctx, index: number) {
     this.#ctx = ctx;
@@ -111,16 +123,21 @@ class RoomRun {
     return this.host.view;
   }
 
+  get #round(): NonNullable<HostViewLite['round']> {
+    const r = this.#view.round;
+    if (!r) throw new Error('Keine Runde');
+    return r;
+  }
+
   async setup(): Promise<void> {
     const { args, origin, base, host, questionSetId } = this.#ctx;
     const { room } = await host.request<{ room: { id: string; code: string } }>('POST', '/api/rooms', {
       name: `Lasttest ${String(this.#index + 1)}`,
       questionSetId,
       config: {
+        teamMode: 'teams',
         rounds: args.rounds,
         thinkingSeconds: null,
-        answerSeconds: null,
-        minPlayers: Math.min(2, args.players),
         maxPlayers: args.players,
       },
     });
@@ -192,13 +209,28 @@ class RoomRun {
     await this.#send(this.host, { ...command, expectedVersion: this.#view.version });
   }
 
-  #player(id: string | null | undefined): Player {
-    const p = this.players.find((x) => x.id === id);
-    if (!p) throw new Error(`Spieler ${String(id)} nicht gefunden`);
+  /** Ein Mitglied der Seite, reihum. */
+  #memberOf(sideId: string | null | undefined): Player {
+    const ids = new Set(this.#view.players.filter((p) => p.sideId === sideId).map((p) => p.id));
+    const members = this.players.filter((p) => ids.has(p.id));
+    const p = members[this.#turn++ % Math.max(1, members.length)];
+    if (!p) throw new Error(`Kein Spieler auf Seite ${String(sideId)}`);
     return p;
   }
 
-  /** Bedenkzeit: jeder Spieler schreibt drei Notizen nacheinander und meldet sich fertig. */
+  /** Lobby: Spieler verteilen sich abwechselnd auf die beiden Standardteams und melden sich bereit. */
+  async #lobby(): Promise<void> {
+    const teams = this.#view.sides;
+    if (teams.length < 2) throw new Error('Raum ohne zwei Teams');
+    await Promise.all(
+      this.players.map(async (p, i) => {
+        await this.#send(p.live, { type: 'player.chooseTeam', teamId: teams[i % teams.length]?.id });
+        await this.#send(p.live, { type: 'player.ready', ready: true });
+      }),
+    );
+  }
+
+  /** Überlegungszeit: drei private Notizen und ein Eintrag in der Teamliste je Spieler, dann `thinking.done`. */
   async #think(): Promise<void> {
     await Promise.all(
       this.players.map(async (p, i) => {
@@ -206,62 +238,100 @@ class RoomRun {
         for (let n = 0; n < 3; n++) {
           await sleep(150 + ((i * 37 + n * 53) % 200));
           items.push({ id: randomUUID(), text: `Idee ${String(n + 1)} von ${String(i + 1)}`, used: false });
-          const t0 = performance.now();
-          let r: { ok: boolean; error?: string };
-          try {
-            r = await p.live.notes(items);
-          } catch (e) {
-            this.#m.error('ACK_TIMEOUT', `notes:update: ${String(e)}`);
-            throw e;
-          }
-          this.#m.notesAck.push(performance.now() - t0);
-          if (!r.ok) {
-            this.#m.error(r.error ?? 'NOTES_FAILED', 'notes:update');
-            throw new Error(`notes:update → ${String(r.error)}`);
-          }
+          await this.#timed(this.#m.notesAck, 'notes:update', () => p.live.notes(items));
         }
+        await this.#timed(this.#m.teamNotesAck, 'team-notes:op', () =>
+          p.live.teamNotes({ kind: 'add', id: randomUUID(), text: `Teamidee von ${String(i + 1)}` }),
+        );
         await this.#send(p.live, { type: 'thinking.done', done: true });
       }),
     );
   }
 
-  async #turns(): Promise<void> {
-    const attempts = this.#ctx.args.attempts ?? this.players.length;
-    await this.#hostCommand({ type: 'turns.open' });
-    await this.#hostCommand({ type: 'turn.start', playerId: this.#view.round?.activePlayerId });
-    for (let n = 0; n < attempts && this.#view.phase === 'answering'; n++) {
-      const v = this.#view;
-      const r = v.round;
-      if (!r) break;
-      const q = v.questions[r.questionIndex];
-      const open = q?.answers.find((a) => !r.reveals.some((x) => x.answerId === a.id));
-      if (!open) break;
-      const wrong = n % 3 === 2;
-      const active = this.#player(r.activePlayerId);
-      await sleep(200);
-      await this.#send(active.live, {
-        type: 'answer.submit',
-        text: wrong ? 'Sicher falsch' : open.text,
-        noteItemId: null,
-      });
-      await this.#hostCommand(
-        wrong
-          ? { type: 'answer.judge', verdict: 'wrong', answerId: null }
-          : { type: 'answer.judge', verdict: 'correct', answerId: open.id },
+  async #timed(
+    into: number[],
+    what: string,
+    fn: () => Promise<{ ok: boolean; error?: string }>,
+  ): Promise<void> {
+    const t0 = performance.now();
+    let r: { ok: boolean; error?: string };
+    try {
+      r = await fn();
+    } catch (e) {
+      this.#m.error('ACK_TIMEOUT', `${what}: ${String(e)}`);
+      throw e;
+    }
+    into.push(performance.now() - t0);
+    if (!r.ok) {
+      this.#m.error(r.error ?? 'FAILED', what);
+      throw new Error(`${what} → ${String(r.error)}`);
+    }
+  }
+
+  /** Bietphase: die Seite am Zug erhöht um 1 bis zum Zielgebot, danach passt die Gegenseite. */
+  async #bid(target: number): Promise<void> {
+    for (let n = 0; n < MAX_STEPS && this.#view.phase === 'bidding'; n++) {
+      const b = this.#round.bidding;
+      if (!b?.turnSideId) throw new Error('Bietphase ohne Seite am Zug');
+      const p = this.#memberOf(b.turnSideId);
+      await sleep(100 + (n % 3) * 50);
+      await this.#send(
+        p.live,
+        b.highBid !== null && b.highBid >= target
+          ? { type: 'bid.pass' }
+          : { type: 'bid.place', amount: (b.highBid ?? 0) + 1 },
       );
     }
   }
 
+  /**
+   * Beweisphase: Mitglieder der Beweisseite reichen Begriffe ein, die Regie wertet sie. Der zweite Versuch ist falsch;
+   * der erste wird sofort ein zweites Mal gesendet (Doppeltipp, neue actionId) und muss abgewiesen werden.
+   */
+  async #prove(): Promise<void> {
+    for (let n = 0; n < MAX_STEPS && this.#view.phase === 'proving'; n++) {
+      const r = this.#round;
+      const proving = r.proving;
+      if (!proving) throw new Error('Beweisphase ohne Zustand');
+      const answers = this.#view.questions[r.questionIndex]?.answers ?? [];
+      const open = answers.find((a) => !r.reveals.some((x) => x.answerId === a.id));
+      if (!open) break;
+      const wrong = n === 1;
+      const text = wrong ? `Sicher falsch ${String(n)}` : open.text;
+      const p = this.#memberOf(proving.sideId);
+      await sleep(200);
+      await this.#send(p.live, { type: 'proof.submit', text });
+      if (n === 0) await this.#doubleTap(p, text);
+      const attempt = this.#round.proving?.attempts.find((a) => a.verdict === 'pending' && a.text === text);
+      if (!attempt) throw new Error('Eingereichter Begriff fehlt im Regie-Zustand');
+      await this.#hostCommand(
+        wrong
+          ? { type: 'proof.judge', attemptId: attempt.id, verdict: 'wrong' }
+          : { type: 'proof.judge', attemptId: attempt.id, verdict: 'correct', answerId: open.id },
+      );
+    }
+  }
+
+  async #doubleTap(p: Player, text: string): Promise<void> {
+    const ack = await p.live.command({ type: 'proof.submit', text });
+    if (!ack.ok && ack.error === 'ALREADY_PENDING') this.#m.duplicatesRejected++;
+    else this.#m.error('DUPLICATE_ACCEPTED', `proof.submit „${text}“ → ${JSON.stringify(ack)}`);
+  }
+
   async play(): Promise<void> {
-    await Promise.all(this.players.map((p) => this.#send(p.live, { type: 'player.ready', ready: true })));
+    const target = this.#ctx.args.attempts ?? DEFAULT_TARGET;
+    await this.#lobby();
     await this.#hostCommand({ type: 'game.start' });
     for (let round = 0; round < this.#ctx.args.rounds; round++) {
       await this.#hostCommand({ type: 'round.intro' });
       await this.#hostCommand({ type: 'thinking.start' });
       await this.#think();
-      await this.#hostCommand({ type: 'thinking.end' });
-      await this.#turns();
-      if (LIVE.has(this.#view.phase)) await this.#hostCommand({ type: 'round.end' });
+      if (this.#view.phase === 'thinking') await this.#hostCommand({ type: 'thinking.end' });
+      await this.#bid(target);
+      await this.#prove();
+      if (this.#view.phase !== 'round_resolution')
+        throw new Error(`Unerwartete Phase nach dem Beweis: ${this.#view.phase}`);
+      await this.#hostCommand({ type: 'reveal.all' });
       await this.#hostCommand({ type: 'standings.show' });
       await this.#hostCommand({ type: 'round.next' });
       this.completedRounds++;
@@ -402,7 +472,12 @@ async function main(): Promise<void> {
       args: { ...args },
       serverEnv: args.origin ? null : env,
       environment: { ...environment(), postgres: await postgresVersion(ownerUrl) },
-      rooms: { requested: args.rooms, created: runs.length, finished: runs.filter((r) => r.finished).length },
+      rooms: {
+        requested: args.rooms,
+        created: runs.length,
+        finished: runs.filter((r) => r.finished).length,
+        roundsCompleted: runs.reduce((n, r) => n + r.completedRounds, 0),
+      },
       sockets: { players: runs.reduce((n, r) => n + r.players.length, 0), hosts: runs.length },
       failedRooms: outcomes.flatMap((o, i) =>
         o.status === 'rejected' ? [{ room: i, reason: String(o.reason) }] : [],
@@ -416,6 +491,7 @@ async function main(): Promise<void> {
         commandAck: summarize(allAcks),
         fanout: summarize(metrics.fanout),
         notesAck: summarize(metrics.notesAck),
+        teamNotesAck: summarize(metrics.teamNotesAck),
         joinHttp: summarize(metrics.join),
         socketConnect: summarize(metrics.connect),
         byCommand: Object.fromEntries([...metrics.ack].sort().map(([k, v]) => [k, summarize(v)])),
@@ -440,6 +516,7 @@ async function main(): Promise<void> {
       loadGenerator: {
         cpuPercentOfOneCore: Math.round(((cpuSelf.user + cpuSelf.system) / 1000 / playMs) * 1000) / 10,
       },
+      duplicateSubmitsRejected: metrics.duplicatesRejected,
       errors: Object.fromEntries(metrics.errors),
       errorSamples: metrics.errorSamples,
     };
