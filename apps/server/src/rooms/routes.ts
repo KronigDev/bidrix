@@ -11,6 +11,7 @@ import {
   participantCookie,
   type RoomService,
   UpdateRoomSchema,
+  UUID,
 } from './service.ts';
 import {
   AssignTeamSchema,
@@ -137,6 +138,8 @@ export function registerRooms(
     };
   });
   app.post<RoomParams>('/api/play/:roomId/leave', async (req, reply) => {
+    // Fremde Raum-IDs landen nie im Cookie-Namen (ungültige Zeichen ließen das Setzen scheitern).
+    if (!UUID.test(req.params.roomId)) return reply.status(204).send();
     const cookie = participantCookie(req.params.roomId);
     const p = await rooms.participant(req.params.roomId, req.cookies[cookie]);
     if (p) await rooms.leave(p);

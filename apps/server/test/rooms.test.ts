@@ -1,7 +1,10 @@
+import { Writable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
+import pino from 'pino';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { generateRoomCode, ROOM_CODE_ALPHABET } from '../src/rooms/codes.ts';
-import { Browser, createUser, errorCode, loggedIn, testApp } from './helpers/app.ts';
+import { buildApp } from '../src/app.ts';
+import { Browser, createUser, errorCode, loggedIn, testApp, testConfig } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
 import { sampleFile } from './helpers/fixtures.ts';
 
@@ -182,6 +185,13 @@ describe('creating and joining', () => {
       201,
     );
   });
+  test('leaving with a malformed room id is a clean no-op, never a server error', async () => {
+    for (const id of ['a%3Bb', 'a%20b', 'a%0d%0aSet-Cookie:%20x=1']) {
+      const r = await guest().post(`/api/play/${id}/leave`);
+      expect(r.statusCode, id).toBe(204);
+      expect(r.headers['set-cookie'], id).toBeUndefined();
+    }
+  });
 });
 
 describe('isolation and access', () => {
@@ -220,6 +230,40 @@ describe('isolation and access', () => {
     // Zuschauerlinks können öffentlich geteilt werden: kein Beitrittscode.
     expect(spectate.json()).toEqual({ roomId: room.id, roomName: 'Spieleabend' });
     expect((await guest().get('/api/display/not-a-token')).statusCode).toBe(404);
+  });
+
+  test('spectator and display tokens never appear in the request log', async () => {
+    const room = await createRoom({ spectatorsEnabled: true });
+    const lines: string[] = [];
+    const sink = new Writable({
+      write(chunk: Buffer, _enc, cb) {
+        lines.push(chunk.toString());
+        cb();
+      },
+    });
+    const logged = await buildApp({
+      config: testConfig(),
+      db: t.db,
+      database: t.db,
+      logger: pino({ level: 'info' }, sink),
+    });
+    try {
+      for (const url of [
+        `/api/spectate/${room.spectatorToken}`,
+        `/api/display/${room.displayToken}`,
+        `/api/display/${room.displayToken}/qr.svg`,
+      ])
+        expect((await logged.inject({ url })).statusCode, url).toBe(200);
+      // Seitenaufrufe der Links (Single-Page-App) ebenso.
+      await logged.inject({ url: `/watch/${room.spectatorToken}` });
+      await logged.inject({ url: `/display/${room.displayToken}?transparent=1` });
+    } finally {
+      await logged.close();
+    }
+    const log = lines.join('');
+    expect(log).toContain('/api/display/');
+    expect(log).not.toContain(room.spectatorToken);
+    expect(log).not.toContain(room.displayToken);
   });
 
   test('the QR code is a self-contained svg', async () => {

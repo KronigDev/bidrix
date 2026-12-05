@@ -5,7 +5,12 @@ import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, {
+  type FastifyBaseLogger,
+  type FastifyInstance,
+  type FastifyRequest,
+  type FastifyServerOptions,
+} from 'fastify';
 import type { Config } from './config.ts';
 import type { Database } from './db/pool.ts';
 import { AppError, codeForStatus, type ErrorBody } from './http/errors.ts';
@@ -68,6 +73,24 @@ export const LOG_REDACT = [
   '*.pin',
 ];
 
+/**
+ * Zuschauer- und Präsentationslinks tragen ihr Token im Pfad (`/watch/…`, `/display/…`, `/api/spectate/…`,
+ * `/api/display/…`). Das Request-Log nennt stattdessen `…`, damit wer Logs liest, keine gültigen Links erhält.
+ */
+export function maskLogUrl(url: string): string {
+  return url.replace(/^(\/(?:api\/spectate|api\/display|watch|display)\/)[^/?#]+/u, '$1…');
+}
+
+function requestSerializer(req: FastifyRequest) {
+  return {
+    method: req.method,
+    url: maskLogUrl(req.url),
+    host: req.host,
+    remoteAddress: req.ip,
+    remotePort: req.socket.remotePort,
+  };
+}
+
 function trustProxyOption(config: Config): FastifyServerOptions['trustProxy'] {
   const tp = config.trustProxy;
   if (typeof tp === 'number') return (_addr: string, hop: number) => hop < tp;
@@ -81,6 +104,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     trustProxy: trustProxyOption(config),
     genReqId: () => randomUUID(),
     requestIdHeader: false,
+    childLoggerFactory: (logger, bindings, opts) =>
+      logger.child(bindings, { ...opts, serializers: { ...opts.serializers, req: requestSerializer } }),
   };
   const app: FastifyInstance = deps.logger
     ? Fastify({ ...base, loggerInstance: deps.logger })

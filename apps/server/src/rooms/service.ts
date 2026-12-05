@@ -29,7 +29,7 @@ import {
 import { generateRoomCode, linkToken, normalizeRoomCode } from './codes.ts';
 import { FailureLimiter } from './limiter.ts';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const CONTROL = /[\p{Cc}\p{Cf}]/gu;
 
 export const PinSchema = z.string().regex(/^\d{4,12}$/u, 'PIN: 4–12 Ziffern');
