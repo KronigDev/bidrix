@@ -41,7 +41,8 @@ describe('undo boundaries', () => {
       expect(s.undoStack.length, cmd.type).toBeGreaterThan(0);
       const t = step(s, cmd);
       expect(t.undoStack, cmd.type).toEqual([]);
-      if (t.phase !== 'aborted') expectError(apply(t, { type: 'undo' }, host()), 'NOTHING_TO_UNDO');
+      if (t.phase !== 'aborted' && t.phase !== 'finished')
+        expectError(apply(t, { type: 'undo' }, host()), 'NOTHING_TO_UNDO');
     }
   });
 });
@@ -68,17 +69,25 @@ describe('undo of resolution commands', () => {
     expect(s.round?.bidding).toEqual(b.round?.bidding);
   });
 
-  test('score.adjust is undone with a compensating undo delta, also after the game is finished', () => {
-    const fin = step(resolved(), { type: 'game.end' });
-    const adj = step(fin, { type: 'score.adjust', sideId: 'T2', delta: 7, reason: 'Korrektur' });
+  test('score.adjust is undone with a compensating undo delta', () => {
+    const adj = step(resolved(), { type: 'score.adjust', sideId: 'T2', delta: 7, reason: 'Korrektur' });
     const r = apply(adj, { type: 'undo' }, host());
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.state.phase).toBe('finished');
+    expect(r.state.phase).toBe('round_resolution');
     expect(score(r.state, 'T2')).toBe(0);
     expect(r.scoreDeltas).toEqual([
       { sideId: 'T2', delta: -7, reason: 'undo', roundIndex: 0, attemptId: null },
     ]);
+  });
+
+  test('after the game is finished neither score.adjust nor undo is allowed', () => {
+    const fin = step(resolved(), { type: 'game.end' });
+    expectError(
+      apply(fin, { type: 'score.adjust', sideId: 'T2', delta: 7, reason: 'Korrektur' }, host()),
+      'INVALID_TRANSITION',
+    );
+    expectError(apply(fin, { type: 'undo' }, host()), 'INVALID_TRANSITION');
   });
 
   test('proof.end can be undone from round_resolution (scores reverted)', () => {

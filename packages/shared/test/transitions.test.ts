@@ -68,6 +68,12 @@ describe('isAllowed', () => {
     ] as const)
       expect(TRANSITIONS[c].reversible).toBe(true);
   });
+  test('nothing is allowed in the terminal phases', () => {
+    for (const [type, rule] of Object.entries(TRANSITIONS)) {
+      expect(rule.phases, type).not.toContain('finished');
+      expect(rule.phases, type).not.toContain('aborted');
+    }
+  });
   test('unknown commands are rejected', () => {
     expect(isAllowed('nope', 'lobby', 'host')).toBe(false);
   });

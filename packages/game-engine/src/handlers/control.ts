@@ -3,7 +3,7 @@ import { matchFor } from '../proving.ts';
 import { freeze, unfreeze } from '../timer.ts';
 import type { PlayerState, SideState } from '../types.ts';
 import { addScore, fail, side } from '../util.ts';
-import { finishGame } from './finish.ts';
+import { finishGame, recordRoundScores } from './finish.ts';
 
 /** Länge der Begründung einer Punktekorrektur (nach Trimmen). */
 export const ADJUST_REASON_MAX = 200;
@@ -114,10 +114,14 @@ export const controlHandlers: Handlers = {
 
   /**
    * Eine Runde, deren Stand per `standings.show` festgehalten wurde (`roundScores`), aber noch nicht per `round.next`
-   * gezählt ist, zählt beim Beenden mit (`roundsPlayed`, verbrauchte Frage); eine offene Runde nicht.
+   * gezählt ist, zählt beim Beenden mit (`roundsPlayed`, verbrauchte Frage); eine offene Runde nicht. Endet das Spiel
+   * in der Auflösung (auch pausiert) nach dem Beweis, sind die Punkte der Runde schon gebucht: ihr Stand wird wie bei
+   * `standings.show` festgehalten, damit die Rundenstände den Endstand ergeben.
    */
   'game.end'(s, _cmd, ctx, out) {
     const r = s.round;
+    const phase = s.phase === 'paused' ? s.paused?.resumePhase : s.phase;
+    if (r?.outcome && r.index === s.roundsPlayed && phase === 'round_resolution') recordRoundScores(s);
     if (r && r.index === s.roundsPlayed && s.roundScores.some((x) => x.roundIndex === r.index)) {
       if (!s.usedQuestions.includes(r.questionIndex)) s.usedQuestions.push(r.questionIndex);
       s.roundsPlayed++;

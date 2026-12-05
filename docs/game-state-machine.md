@@ -41,8 +41,7 @@ oder später beitreten (Teammodus, wenn `allowLateJoin`); im Einzelmodus ist ein
 | `paused`           | Pausiert; `paused.resumePhase` und die Timer-Restzeit bleiben erhalten                          |
 | `aborted`          | Abgebrochen                                                                                     |
 
-`finished` und `aborted` sind Endzustände: dort liefert jedes Kommando außer `score.adjust` und `undo` (nur in
-`finished`) `INVALID_TRANSITION`.
+`finished` und `aborted` sind Endzustände: dort liefert jedes Kommando `INVALID_TRANSITION`.
 
 Typischer Ablauf einer Runde:
 
@@ -93,12 +92,12 @@ standings ─round.next─▶ round_prep  (oder finished; bei Gleichstand und ti
 | `standings.show`    | `round_resolution`                                                                                                | host         | ja   |
 | `round.next`        | `standings`                                                                                                       | host         | nein |
 | `round.repeat`      | `round_resolution`, `standings`                                                                                   | host         | nein |
-| `score.adjust`      | alle außer `lobby` und `aborted`                                                                                  | host         | ja   |
+| `score.adjust`      | alle außer `lobby`, `finished` und `aborted`                                                                      | host         | ja   |
 | `game.pause`        | `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`                    | host, system | nein |
 | `game.resume`       | `paused`                                                                                                          | host         | nein |
 | `game.end`          | `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`, `paused`          | host         | nein |
 | `game.abort`        | alle außer `finished` und `aborted`                                                                               | host         | nein |
-| `undo`              | `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`, `finished`        | host         | nein |
+| `undo`              | `round_prep`, `round_intro`, `thinking`, `bidding`, `proving`, `round_resolution`, `standings`                    | host         | nein |
 
 „Undo: ja“ heißt: Das Kommando legt einen Undo-Snapshot an. Jedes Kommando kann `expectedVersion` tragen; passt sie
 nicht zur aktuellen Version, scheitert es mit `STALE_VERSION`. Der Server verlangt `expectedVersion` bei jedem
@@ -233,13 +232,13 @@ die Regie bietet und beweist dann stellvertretend für sie oder legt den Ausgang
 
 ### Steuerung
 
-| Kommando      | Wirkung                                                                                                                                                               |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `game.pause`  | Friert einen laufenden Timer ein, merkt `resumePhase`. `system` pausiert nach einem Serverneustart.                                                                   |
-| `game.resume` | Zurück in `resumePhase`; ein vorher laufender Timer läuft mit der Restzeit weiter.                                                                                    |
-| `game.end`    | Spielende. Eine Runde, deren Stand per `standings.show` festgehalten, aber noch nicht per `round.next` gezählt ist, zählt mit; eine offene Runde wird nicht gewertet. |
-| `game.abort`  | Abbruch ohne Ergebnis.                                                                                                                                                |
-| `undo`        | Stellt den letzten Snapshot wieder her (siehe unten).                                                                                                                 |
+| Kommando      | Wirkung                                                                                                                                                                                                                                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game.pause`  | Friert einen laufenden Timer ein, merkt `resumePhase`. `system` pausiert nach einem Serverneustart.                                                                                                                                                                                                                    |
+| `game.resume` | Zurück in `resumePhase`; ein vorher laufender Timer läuft mit der Restzeit weiter.                                                                                                                                                                                                                                     |
+| `game.end`    | Spielende. Eine Runde, deren Stand per `standings.show` festgehalten, aber noch nicht per `round.next` gezählt ist, zählt mit; ebenso eine Runde, die in `round_resolution` (auch pausiert) nach dem Beweis endet – ihr Stand wird dabei wie bei `standings.show` festgehalten. Eine offene Runde wird nicht gewertet. |
+| `game.abort`  | Abbruch ohne Ergebnis.                                                                                                                                                                                                                                                                                                 |
+| `undo`        | Stellt den letzten Snapshot wieder her (siehe unten).                                                                                                                                                                                                                                                                  |
 
 ## Undo
 
@@ -248,7 +247,7 @@ Reversible Kommandos (Spalte „Undo“) legen vor ihrer Wirkung einen Snapshot 
 
 - **Undo-Grenzen:** `game.start`, `round.intro`, `round.skip`, `thinking.start`, `round.next`, `round.repeat`,
   `game.end` und `game.abort` leeren den Stapel. Phasenfortschritt über diese Grenzen und Rundenwechsel werden also
-  nicht rückgängig gemacht; nach Spielende gibt es nur noch Snapshots späterer `score.adjust`.
+  nicht rückgängig gemacht; nach Spielende gibt es kein Undo mehr.
 - **Nicht Teil von Undo:** Teilnehmerschaft (Seitenzuordnung, Entfernen, Namen, später Beigetretene), Teamnamen und
   -farben. Sie bleiben beim Undo so, wie sie aktuell sind.
 - **Spielereinreichungen** (`proof.submit`) sind nicht reversibel und bleiben erhalten, wenn ein späteres Urteil

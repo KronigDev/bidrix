@@ -744,6 +744,31 @@ describe('failure handling', () => {
     expect(history?.payload.rounds).toHaveLength(1);
   });
 
+  test('ending from round_resolution after the proof counts the scored round in the history', async () => {
+    const tb = await table(w, { rounds: 3 });
+    await toProving(w, tb, 2);
+    await expectOk(tb.host({ type: 'proof.end', result: 'success' }));
+    expect(await tb.host({ type: 'game.end' })).toMatchObject({ ok: true });
+    const s = await tb.state();
+    expect(s.roundsPlayed).toBe(1);
+    const [history] = await rows<{
+      rounds: number;
+      payload: {
+        sides: { name: string; score: number }[];
+        rounds: { result: string | null; bid: number | null; awards: { name: string; points: number }[] }[];
+      };
+    }>('SELECT rounds, payload FROM bidrix.game_history WHERE game_id = $1', [s.id]);
+    expect(history?.rounds).toBe(1);
+    expect(history?.payload.rounds).toHaveLength(1);
+    expect(history?.payload.rounds[0]).toMatchObject({ result: 'success', bid: 2 });
+    // Die Punkte der Runden in der Historie ergeben den Endstand.
+    const total = new Map<string, number>();
+    for (const r of history?.payload.rounds ?? [])
+      for (const a of r.awards) total.set(a.name, (total.get(a.name) ?? 0) + a.points);
+    for (const x of history?.payload.sides ?? []) expect(total.get(x.name) ?? 0, x.name).toBe(x.score);
+    expect(history?.payload.sides.some((x) => x.score > 0)).toBe(true);
+  });
+
   test('the game keeps its snapshot when the set is edited later', async () => {
     const tb = await table(w);
     await w.games.startGame(tb.roomId);

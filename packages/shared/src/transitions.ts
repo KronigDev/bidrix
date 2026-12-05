@@ -70,12 +70,12 @@ export const TRANSITIONS = {
   'standings.show': rule(['round_resolution'], HOST, true),
   'round.next': rule(['standings'], HOST),
   'round.repeat': rule(['round_resolution', 'standings'], HOST),
-  'score.adjust': rule([...RUNNING, 'paused', 'finished'], HOST, true),
+  'score.adjust': rule([...RUNNING, 'paused'], HOST, true),
   'game.pause': rule(RUNNING, [...HOST, 'system']),
   'game.resume': rule(['paused'], HOST),
   'game.end': rule([...RUNNING, 'paused'], HOST),
   'game.abort': rule(NOT_TERMINAL, HOST),
-  undo: rule([...RUNNING, 'finished'], HOST),
+  undo: rule(RUNNING, HOST),
 } satisfies Record<string, TransitionRule>;
 
 export type TransitionCommandType = keyof typeof TRANSITIONS;

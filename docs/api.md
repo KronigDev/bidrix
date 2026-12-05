@@ -250,8 +250,8 @@ für Spiele, die regulär enden (`finished`), nicht für abgebrochene:
 ```
 
 `payload.rounds` enthält nur Runden, deren Stand gezählt wurde (`roundScores`), je Rundenindex mit der letzten
-Zusammenfassung aus `standings.show` – eine wiederholte Runde erscheint also einmal, mit dem Ergebnis des letzten
-Durchgangs. Die Historie enthält keine privaten Listen und keine eingereichten Begriffe.
+Zusammenfassung aus `standings.show` (oder aus `game.end`, wenn das Spiel in der Auflösung nach dem Beweis endet) –
+eine wiederholte Runde erscheint also einmal, mit dem Ergebnis des letzten Durchgangs. Die Historie enthält keine privaten Listen und keine eingereichten Begriffe.
 
 Die Schemas der Anfragen stehen jeweils neben den Routen (`apps/server/src/**/routes.ts`, `…/service.ts`,
 `…/schemas.ts`).

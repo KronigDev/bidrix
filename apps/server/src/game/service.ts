@@ -653,7 +653,9 @@ export class GameService {
     const summaries = await tx
       .select({ result: gameEvents.result })
       .from(gameEvents)
-      .where(and(eq(gameEvents.gameId, game.id), eq(gameEvents.commandType, 'standings.show')))
+      .where(
+        and(eq(gameEvents.gameId, game.id), inArray(gameEvents.commandType, ['standings.show', 'game.end'])),
+      )
       .orderBy(asc(gameEvents.version));
     await tx.insert(gameHistory).values({
       gameId: game.id,
@@ -738,10 +740,19 @@ export class GameService {
   }
 }
 
-/** Beim Wechsel in `standings` die Runde für die Spielhistorie festhalten (Gebot, Bieter, Ergebnis, Punkte). */
+/**
+ * Beim Wechsel in `standings` die Runde für die Spielhistorie festhalten (Gebot, Bieter, Ergebnis, Punkte). Ebenso
+ * beim Spielende aus der Auflösung nach dem Beweis: Dort hält `game.end` den Rundenstand (`roundScores`) erst fest.
+ */
 function roundSummary(before: GameState, after: GameState): { round?: RoundSummary } {
   const r = after.round;
-  if (after.phase !== 'standings' || before.phase === 'standings' || !r) return {};
+  if (!r) return {};
+  const intoStandings = after.phase === 'standings' && before.phase !== 'standings';
+  const recordedOnEnd =
+    after.phase === 'finished' &&
+    !before.roundScores.some((x) => x.roundIndex === r.index) &&
+    after.roundScores.some((x) => x.roundIndex === r.index);
+  if (!intoStandings && !recordedOnEnd) return {};
   const o = r.outcome;
   return {
     round: {

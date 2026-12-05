@@ -300,12 +300,55 @@ describe('game.end / game.abort', () => {
     expect(fin.usedQuestions).toHaveLength(1);
   });
 
-  test('game.end before standings.show does not count the unscored round', () => {
-    const fin = step(resolved(), { type: 'game.end' });
+  test('game.end from round_resolution after the proof counts the scored round', () => {
+    const res = resolved();
+    const qi = res.round?.questionIndex as number;
+    expect(score(res, 'T1')).toBeGreaterThan(0);
+    const fin = step(res, { type: 'game.end' });
+    expect(fin.phase).toBe('finished');
+    expect(fin.roundsPlayed).toBe(1);
+    expect(fin.usedQuestions).toEqual([qi]);
+    expect(fin.roundScores).toEqual([
+      { roundIndex: 0, questionIndex: qi, scores: Object.fromEntries(fin.sides.map((x) => [x.id, x.score])) },
+    ]);
+    // Die Rundenstände der Historie ergeben den Endstand.
+    const last = fin.roundScores.at(-1);
+    for (const x of fin.sides) expect(last?.scores[x.id]).toBe(x.score);
+  });
+
+  test('game.end while paused on round_resolution after the proof counts the round once', () => {
+    const fin = step(step(resolved(), { type: 'game.pause' }), { type: 'game.end' });
+    expect(fin.roundsPlayed).toBe(1);
+    expect(fin.usedQuestions).toHaveLength(1);
+    expect(fin.roundScores).toHaveLength(1);
+  });
+
+  test('game.end without a scored round does not count it', () => {
+    expect(step(teamsProving(), { type: 'game.end' }).roundsPlayed).toBe(0);
+    const ended = step(toBidding(['A', 'B', 'C'], {}), { type: 'round.end' });
+    expect(ended.phase).toBe('round_resolution');
+    expect(ended.round?.outcome).toBeNull();
+    const fin = step(ended, { type: 'game.end' });
     expect(fin.roundsPlayed).toBe(0);
     expect(fin.usedQuestions).toEqual([]);
     expect(fin.roundScores).toEqual([]);
-    expect(step(teamsProving(), { type: 'game.end' }).roundsPlayed).toBe(0);
+  });
+
+  test('game.end from round_resolution after a counted round adds only the new round', () => {
+    const next = step(step(resolved(), { type: 'standings.show' }), { type: 'round.next' });
+    const res = run(
+      next,
+      { type: 'round.intro' },
+      { type: 'thinking.start' },
+      { type: 'thinking.end' },
+      { type: 'bid.award', sideId: 'T2', amount: 1 },
+      { type: 'proof.end', result: 'success' },
+    );
+    expect(res.phase).toBe('round_resolution');
+    const fin = step(res, { type: 'game.end' });
+    expect(fin.roundsPlayed).toBe(2);
+    expect(fin.roundScores.map((x) => x.roundIndex)).toEqual([0, 1]);
+    for (const x of fin.sides) expect(fin.roundScores.at(-1)?.scores[x.id]).toBe(x.score);
   });
 
   test('game.end mid-round after a counted round does not count the new round', () => {
@@ -325,8 +368,12 @@ describe('game.end / game.abort', () => {
     });
     const fin = step(st, { type: 'game.end' });
     expect(fin.roundsPlayed).toBe(1);
-    expectError(apply(fin, { type: 'undo' }, host()), 'NOTHING_TO_UNDO');
+    expect(fin.undoStack).toEqual([]);
+    expectError(apply(fin, { type: 'undo' }, host()), 'INVALID_TRANSITION');
     expect(st.roundsPlayed).toBe(0);
+    const fromResolution = step(step(resolved(), { type: 'reveal.all' }), { type: 'game.end' });
+    expect(fromResolution.undoStack).toEqual([]);
+    expect(fromResolution.roundsPlayed).toBe(1);
   });
 
   test('game.abort marks the game as aborted; nothing is allowed afterwards', () => {
@@ -373,9 +420,9 @@ describe('score.adjust', () => {
     expect(score(step(s, adjust('T1', -1000)), 'T1')).toBe(-996);
   });
 
-  test('allowed after the game is finished and while paused', () => {
+  test('allowed while paused, not after the game is finished', () => {
     const fin = step(resolved(), { type: 'game.end' });
-    expect(score(step(fin, adjust('T2', 5)), 'T2')).toBe(5);
+    expectError(apply(fin, adjust('T2', 5), host()), 'INVALID_TRANSITION');
     const paused = step(resolved(), { type: 'game.pause' });
     expect(score(step(paused, adjust('T2', -3)), 'T2')).toBe(-3);
   });
