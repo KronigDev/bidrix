@@ -1,5 +1,5 @@
 import type { Phase, PlayerView } from '@bidrix/game-engine';
-import { fold } from '@bidrix/shared';
+import { fold, normalize } from '@bidrix/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Pause } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -202,6 +202,9 @@ function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyPro
 
   const pending = view.me.sideId ? (view.pendingProofsBySide[view.me.sideId] ?? []) : [];
   const pendingTexts = new Set(pending.map((a) => norm(a.text)));
+  // Für getippte Begriffe dieselbe Gleichheit wie der Server (`normalize`, nicht `fold`): „Mueller“ neben einem
+  // offenen „Müller“ ist ein eigener Versuch und wird gesendet.
+  const pendingExact = new Set(pending.map((a) => normalize(a.text)));
   const submitProof = (text: string, noteItemId?: string) =>
     cmd.run(
       { type: 'proof.submit', text, ...(noteItemId ? { noteItemId } : {}) },
@@ -213,7 +216,7 @@ function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyPro
    * Feld leeren – der Begriff steht ja in „Wartet auf die Regie“.
    */
   const submitTyped = async (text: string): Promise<boolean> => {
-    if (pendingTexts.has(norm(text))) {
+    if (pendingExact.has(normalize(text))) {
       toast(errorMessage(t, { code: 'ALREADY_PENDING' }), 'info');
       return true;
     }

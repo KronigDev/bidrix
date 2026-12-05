@@ -513,6 +513,17 @@ describe('proving', () => {
     expect(commands().filter((c) => c.type === 'proof.submit')).toEqual([]);
   });
 
+  test('the duplicate check matches the server: a variant of a pending term is still sent', async () => {
+    const user = userEvent.setup();
+    const { connect, commands } = renderPlayer();
+    await connect(state([...PROVING, [{ type: 'proof.submit', text: 'Müller' }, 'p1']]));
+    const input = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Begriff einreichen' });
+    await user.type(input, 'Mueller{Enter}');
+    await waitFor(() => {
+      expect(commands()).toContainEqual({ type: 'proof.submit', text: 'Mueller' });
+    });
+  });
+
   test('server rejects a duplicate as ALREADY_PENDING: the field clears as well', async () => {
     const user = userEvent.setup();
     const { connect, commands } = renderPlayer((event) =>
