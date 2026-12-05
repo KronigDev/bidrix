@@ -398,8 +398,12 @@ Sicherheitslücken bitte vertraulich melden, wie in [SECURITY.md](SECURITY.md) b
 
 ## Bekannte Einschränkungen
 
-- Version 0.1.0 ist unveröffentlicht: Es gibt noch kein Release-Image, und der abschließende Lasttest sowie die
-  Schlussprüfungen stehen aus (Stand: [docs/STATUS.md](docs/STATUS.md)).
+- Version 0.1.0 ist unveröffentlicht: Es gibt noch kein Release-Image. Lasttest, Sicherheits-, Design- und
+  Barrierefreiheitsprüfung sind gelaufen ([docs/FINAL_REPORT.md](docs/FINAL_REPORT.md),
+  [docs/security-review.md](docs/security-review.md), [docs/design-review.md](docs/design-review.md)); offen ist unter
+  anderem die Marken- und Namensprüfung ([docs/publishing.md](docs/publishing.md)).
+- In Firefox wachsen die Textfelder im Fragenset-Editor nicht mit dem Inhalt (`field-sizing: content` fehlt dort); sie
+  behalten ihre feste Höhe.
 - Eine Instanz ist ein Node-Prozess; horizontale Skalierung ist nicht vorgesehen.
 - Präsentation und Zuschauer-Ansicht kündigen in der Auflösung aufgedeckte Lösungen nicht für Screenreader an.
 - `points` je Antwort im Fragenset-Format wird gespeichert und exportiert, vom Spiel aber nicht verwendet.
@@ -454,7 +458,7 @@ Schema-Änderungen: `apps/server/src/db/schema.ts` anpassen, Migration erzeugen 
 | `pnpm lint`                        | ESLint (typgeprüft, strikt).                                                                                                                                                                                                                                                                                            |
 | `pnpm format:check`                | Prettier-Prüfung (`pnpm format` formatiert).                                                                                                                                                                                                                                                                            |
 | `pnpm e2e`                         | Baut das Frontend und startet Playwright gegen einen echten Stack (PostgreSQL-Container, Migrationen, Server): komplettes Spiel, Sicherheit, Neustart, Barrierefreiheit (axe); Spiel und Barrierefreiheit zusätzlich in Firefox und WebKit (einmalig `npx playwright install chromium firefox webkit`). Braucht Docker. |
-| `pnpm load`                        | Lasttest gegen einen echten Stack (`scripts/load/`). Braucht Docker. Die Messung für 0.1.0 steht noch aus.                                                                                                                                                                                                              |
+| `pnpm load`                        | Lasttest gegen einen echten Stack (`scripts/load/`). Braucht Docker. Messwerte für 0.1.0: [docs/security-review.md](docs/security-review.md#lasttest).                                                                                                                                                                  |
 | `pnpm build`                       | Typprüfung und Produktions-Build des Frontends.                                                                                                                                                                                                                                                                         |
 | `pnpm run licenses`                | Erzeugt `THIRD_PARTY_LICENSES.md` aus dem installierten Abhängigkeitsbaum neu.                                                                                                                                                                                                                                          |
 | `pnpm brand`                       | Erzeugt alle Markenassets neu.                                                                                                                                                                                                                                                                                          |
@@ -481,6 +485,9 @@ Beitragsregeln: [CONTRIBUTING.md](CONTRIBUTING.md), verbindliche Projektstandard
 | Architekturentscheidungen            | [docs/decisions/README.md](docs/decisions/README.md)       |
 | Herkunft der Fragensets              | [docs/question-sources.md](docs/question-sources.md)       |
 | Projektstand und Testläufe           | [docs/STATUS.md](docs/STATUS.md)                           |
+| Abschlussbericht                     | [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md)               |
+| Sicherheitsreview und Lasttest       | [docs/security-review.md](docs/security-review.md)         |
+| Design- und Barrierefreiheitsreview  | [docs/design-review.md](docs/design-review.md)             |
 | Veröffentlichung auf GitHub          | [docs/publishing.md](docs/publishing.md)                   |
 | Änderungen                           | [CHANGELOG.md](CHANGELOG.md)                               |
 | Sicherheit                           | [SECURITY.md](SECURITY.md)                                 |

@@ -24,7 +24,7 @@ Diese Punkte sind offen und müssen vom Eigentümer erledigt bzw. bestätigt wer
       `.superpowers/` sind über `.gitignore` ausgeschlossen. Stichprobe:
       `git log --all --name-only --format= | sort -u | grep -Ei '\.env$|secret|\.dump$'` sollte nichts liefern.
 - [ ] **Stand prüfen:** `pnpm typecheck && pnpm lint && pnpm test` und `pnpm format:check` grün; offene Punkte in
-      [STATUS.md](STATUS.md) (Lasttest, Schlussprüfungen) bewusst entscheiden.
+      [STATUS.md](STATUS.md) und [FINAL_REPORT.md](FINAL_REPORT.md) bewusst entscheiden.
 
 ## 2. Repository auf GitHub anlegen
 

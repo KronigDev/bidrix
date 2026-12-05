@@ -31,8 +31,33 @@ hervorgegangen (siehe [NOTICE.md](NOTICE.md)); diese Einträge beschreiben den S
 - Datenbankschema `bidrix` mit Tabellen für Teams, Gebote und Teamlisten (eine Migration `0000_init.sql`).
 - Dokumentation: Regeln, Zustandsmaschine, Rollen, HTTP-API, WebSocket-Protokoll, Datenbank, Betrieb, Veröffentlichung.
 
+### Sicherheit
+
+Ergebnisse des Sicherheitsreviews vor 0.1.0 ([docs/security-review.md](docs/security-review.md)):
+
+- CSRF-Prüfung, Sitzungsauflösung und Neuprüfung der Regie-Sockets richten sich nach der gefundenen Route statt nach
+  der rohen URL (kodierte Pfade wie `/%61pi/…` umgingen die Prüfung).
+- Ein noch offener, gleicher Beweisbegriff derselben Seite wird mit `ALREADY_PENDING` abgewiesen (Doppeltipp erzeugte
+  einen zweiten Versuch).
+- Zuschauer- und Präsentations-Tokens werden im Request-Log maskiert.
+- Ungültige Raum-IDs beim Verlassen und ungültige Query-Parameter antworten mit 204 bzw. 400 statt 500.
+- `ws` in den Node-Werkzeugen (über `socket.io-client`) per Override auf 8.23.1 (GHSA-37g9-w4hg-h9qr);
+  `pnpm audit --prod` ohne Befund.
+
+### Design und Barrierefreiheit
+
+Ergebnisse des Design- und Barrierefreiheitsreviews ([docs/design-review.md](docs/design-review.md)):
+
+- Bühne: Die Bieterkarte passt auch bei zweizeiliger Frage.
+- Kopfzeile: Menü erst ab 1024 px in einer Zeile, darunter in einer zweiten Zeile; das Logo wird nicht mehr gestaucht.
+- Ein einheitlicher Fokusring überall (Tab-Panels, Raumcode, Aliasfeld); Dialoge ohne Auslöser geben den Fokus an das
+  öffnende Element zurück.
+- Ränder von Schalter und Listen-Haken erreichen 3:1 (WCAG 1.4.11).
+- Editor-Textfelder wachsen mit dem Inhalt (nicht in Firefox); Statuszeile der Lösungen im Regiepult 12 px.
+- Ein getippter Beweisbegriff, der schon offen ist, wird nicht erneut gesendet; das Feld leert sich.
+
 ### Bekannt
 
-- Lasttest und Schlussprüfungen für 0.1.0 stehen noch aus ([docs/STATUS.md](docs/STATUS.md)).
+- Marken- und Namensprüfung für „Bidrix“ steht aus ([docs/publishing.md](docs/publishing.md)).
 - Präsentation und Zuschauer-Ansicht kündigen in der Auflösung aufgedeckte Lösungen nicht für Screenreader an.
 - `points` je Antwort wird gespeichert und exportiert, vom Spiel aber nicht verwendet.

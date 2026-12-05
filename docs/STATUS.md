@@ -7,34 +7,45 @@ ausgeführt wurde.
 
 Version 0.1.0, unveröffentlicht. Kein Remote, nichts gepusht, kein Release-Image. Umgesetzt sind Bietformat, Team- und
 Einzelmodus, Teamlisten, neue Oberfläche, 15 Fragensets und die Dokumentation (Tasks 1–23 des Plans
-`docs/superpowers/plans/2026-12-04-bidrix.md`).
+`docs/superpowers/plans/2026-12-04-bidrix.md`). Task 24 (Abschluss): Sicherheitsreview und Lasttest
+([security-review.md](security-review.md)), Design- und Barrierefreiheitsreview ([design-review.md](design-review.md))
+und der Gesamtlauf ([FINAL_REPORT.md](FINAL_REPORT.md)) sind erledigt. Es folgen noch der abschließende
+Gesamt-Review mit frischem Reviewer und der lokale Merge `dev` → `main`.
 
 ### Zuletzt ausgeführte Prüfungen
 
-| Prüfung                                      | Datum         | Ergebnis                                                          |
-| -------------------------------------------- | ------------- | ----------------------------------------------------------------- |
-| `pnpm typecheck`                             | 2026-12-05    | grün                                                              |
-| `pnpm lint`                                  | 2026-12-05    | grün                                                              |
-| `pnpm test` (alle Vitest-Projekte, Docker)   | 2026-12-05    | 72 Testdateien, 963 Tests grün (zuletzt 82 s)                     |
-| `pnpm format:check` (ganzes Repository)      | 2026-12-05    | grün („All matched files use Prettier code style!“)               |
-| `pnpm e2e` Lauf D                            | 2026-12-04/05 | 17 von 17 grün (Chromium 11, Firefox 1, WebKit 5), 10,8 min       |
-| `pnpm e2e` Lauf E                            | 2026-12-04/05 | 17 von 17 grün, 10,7 min, direkt nach Lauf D, ohne Wiederholungen |
-| Ops-Drill (Parallelbetrieb, Backup, Restore) | 2026-12-04    | bestanden, siehe unten                                            |
+Gesamtlauf am 2026-12-05 (Details und Befehle in [FINAL_REPORT.md](FINAL_REPORT.md#verifikation)):
 
-Die E2E-Läufe D und E stammen aus Task 22 (Lauf C davor: 16 grün, 1 WebKit-Flake, danach behoben). Für diese
-Dokumentation wurde E2E nicht erneut ausgeführt.
+| Prüfung                                         | Ergebnis                                                                                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm typecheck`                                | grün                                                                                                                               |
+| `pnpm lint`                                     | grün                                                                                                                               |
+| `pnpm format:check`                             | grün                                                                                                                               |
+| `pnpm test` (alle Vitest-Projekte, Docker)      | 73 Testdateien, 977 Tests grün (91 s)                                                                                              |
+| `pnpm e2e` (Chromium, Firefox, WebKit)          | 17 von 17 grün (Chromium 11, Firefox 1, WebKit 5), 11,2 min, ohne Wiederholungen, kein Flake                                       |
+| Produktionsstack (`docker compose -p bidrix …`) | Image gebaut, `up --wait` healthy, Smoke-Test (Health, Ready, Startseite, Setup, Login, Raum, Regie- und Spieler-Socket) bestanden |
+| `scripts/ops/backup.sh` + `verify-backup.sh`    | Backup 507 873 Bytes, Probe-Restore OK; danach `down -v`, `docker ps -a` unverändert                                               |
+
+Weitere Läufe: Sicherheitsreview und Lasttest (10 × 8 und 30 × 8, 0 Fehler) in
+[security-review.md](security-review.md); Screenshots, axe, Tastatur und Kontraste in
+[design-review.md](design-review.md); Ops-Drill mit Parallelbetrieb und Restore unten. Frühere E2E-Läufe aus Task 22:
+Lauf C 16 grün und 1 WebKit-Flake (danach behoben), Läufe D und E je 17 von 17.
 
 ### Offen
 
-- **Task 24:** Lasttest (`pnpm load`) und Schlussprüfungen (Sicherheit, Barrierefreiheit, Gesamt-Review) stehen aus.
-  Es gibt deshalb noch keine Leistungszahlen für Bidrix.
-- Marken- und Namensprüfung für „Bidrix“ (Eigentümer, siehe [publishing.md](publishing.md)).
-- Bekannte Einschränkungen: Präsentation und Zuschauer-Ansicht kündigen in der Auflösung aufgedeckte Lösungen nicht
-  für Screenreader an; `points` je Antwort ist ohne Wirkung; die Grenzen von `eventsFor`
-  ([ARCHITECTURE.md](../ARCHITECTURE.md#bekannte-grenzen)). Laut Review von Task 18 zurückgestellt und seither nicht
-  erneut geprüft: die Reihenfolge im Raster der Zuschauer-Ansicht.
-- Behoben in Task 23: Die Zeitansage der Bühne („Noch 1 Sekunde/n“) ist jetzt pluralisiert (Test in
-  `apps/web/test/i18n.test.ts`).
+- Abschließender Gesamt-Review (frischer Reviewer) und lokaler Merge `dev` → `main` (Task 24, Schritt 5).
+- Marken- und Namensprüfung für „Bidrix“, Bestätigung von Rechteinhaber und Git-Identität (Eigentümer, siehe
+  [publishing.md](publishing.md)). Veröffentlichen nur mit ausdrücklicher Zustimmung des Eigentümers.
+- Nicht geprüft: Betrieb auf einem Linux-Host (nur Docker Desktop unter Windows), Betrieb hinter einem echten Reverse
+  Proxy mit HTTPS, Offline-Transport des Images; GitHub-Workflows liefen mangels Remote nie (Deploy zusätzlich nur mit
+  `BIDRIX_DEPLOY=true`).
+- Bekannte Einschränkungen: In Firefox wachsen die Textfelder im Fragenset-Editor nicht mit (`field-sizing`);
+  Präsentation und Zuschauer-Ansicht kündigen in der Auflösung aufgedeckte Lösungen nicht für Screenreader an;
+  `points` je Antwort ist ohne Wirkung; die Grenzen von `eventsFor`
+  ([ARCHITECTURE.md](../ARCHITECTURE.md#bekannte-grenzen)). Vollständige Liste:
+  [FINAL_REPORT.md](FINAL_REPORT.md#bekannte-einschränkungen-und-offene-punkte).
+- Erledigt in Task 24: die Reihenfolge im Raster der Zuschauer-Ansicht wurde geprüft und bleibt
+  ([design-review.md](design-review.md)).
 - Die Beobachtung aus dem Ops-Drill (`game_history.rounds` = 0, wenn das Spiel aus dem Zwischenstand der ersten Runde
   beendet wird) ist dokumentiert ([api.md](api.md#spielhistorie)); `rounds` zählt `roundsPlayed`.
 
