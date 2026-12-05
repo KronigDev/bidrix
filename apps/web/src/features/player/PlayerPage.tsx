@@ -207,6 +207,19 @@ function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyPro
       { type: 'proof.submit', text, ...(noteItemId ? { noteItemId } : {}) },
       noteItemId ? `proof:${noteItemId}` : 'proof:text',
     );
+  /**
+   * Getippter Begriff. Wartet er schon auf ein Urteil, ist das Ziel erreicht: nichts senden, Feld leeren, ruhiger
+   * Hinweis statt Fehler. Kommt die Ablehnung trotzdem vom Server (zweites Gerät im Team war schneller), gilt dasselbe:
+   * Feld leeren – der Begriff steht ja in „Wartet auf die Regie“.
+   */
+  const submitTyped = async (text: string): Promise<boolean> => {
+    if (pendingTexts.has(norm(text))) {
+      toast(errorMessage(t, { code: 'ALREADY_PENDING' }), 'info');
+      return true;
+    }
+    const ack = await cmd.runAck({ type: 'proof.submit', text }, 'proof:text');
+    return ack !== null && (ack.ok || ack.error === 'ALREADY_PENDING');
+  };
   const submit: SubmitFromList | null = view.me.canSubmitProof
     ? {
         onSubmit: (item: ListItem) => {
@@ -304,11 +317,7 @@ function GameBody({ roomId, view, send, notesIn, saveNotes, teamNotes }: BodyPro
                 </>
               ) : null}
               {phase === 'proving' ? (
-                <ProofPanel
-                  view={view}
-                  busy={cmd.isBusy('proof:text')}
-                  onSubmit={(text) => submitProof(text)}
-                />
+                <ProofPanel view={view} busy={cmd.isBusy('proof:text')} onSubmit={submitTyped} />
               ) : null}
               {phase === 'round_resolution' ? <Outcome view={view} /> : null}
             </div>

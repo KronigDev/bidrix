@@ -502,6 +502,47 @@ describe('proving', () => {
     ).toEqual([expect.stringContaining('Rot'), expect.stringContaining('Lila')]);
   });
 
+  test('a typed term that is already pending is not sent again and the field clears', async () => {
+    const user = userEvent.setup();
+    const { connect, commands } = renderPlayer();
+    await connect(state([...PROVING, [{ type: 'proof.submit', text: 'Rot' }, 'p1']]));
+    const input = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Begriff einreichen' });
+    await user.type(input, '  rot {Enter}');
+    expect(await screen.findByText('Dieser Begriff wartet bereits auf eine Wertung.')).toBeTruthy();
+    expect(input.value).toBe('');
+    expect(commands().filter((c) => c.type === 'proof.submit')).toEqual([]);
+  });
+
+  test('server rejects a duplicate as ALREADY_PENDING: the field clears as well', async () => {
+    const user = userEvent.setup();
+    const { connect, commands } = renderPlayer((event) =>
+      event === CLIENT_EVENTS.command ? { ok: false, error: 'ALREADY_PENDING' } : undefined,
+    );
+    await connect(state(PROVING));
+    const input = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Begriff einreichen' });
+    await user.type(input, 'Blau{Enter}');
+    await waitFor(() => {
+      expect(commands()).toContainEqual({ type: 'proof.submit', text: 'Blau' });
+    });
+    await waitFor(() => {
+      expect(input.value).toBe('');
+    });
+  });
+
+  test('any other rejection keeps the typed term', async () => {
+    const user = userEvent.setup();
+    const { connect } = renderPlayer((event) =>
+      event === CLIENT_EVENTS.command ? { ok: false, error: 'INVALID_TRANSITION' } : undefined,
+    );
+    await connect(state(PROVING));
+    const input = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Begriff einreichen' });
+    await user.type(input, 'Blau{Enter}');
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).not.toBe('');
+    });
+    expect(input.value).toBe('Blau');
+  });
+
   test('judged: ring and strike slots update; last verdict is shown', async () => {
     const { connect } = renderPlayer();
     const s = state([
