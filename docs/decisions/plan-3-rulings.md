@@ -89,7 +89,8 @@ Alle erledigt, siehe „Nacharbeit“ unten.
 
 ## Nacharbeit (zurückgestellte Punkte aus Plan 3 und Plan 5)
 
-Alle oben und in `docs/FINAL_REPORT.md` („Abschlussprüfung Plan 5“) zurückgestellten Punkte sind erledigt, jeweils mit
+Alle oben und im Abschlussbericht („Abschlussprüfung Plan 5“; Listrix-Abschlussbericht, nicht übernommen)
+zurückgestellten Punkte sind erledigt, jeweils mit
 Test, der vorher fehlschlug (Ausnahme: Grids in Flex-Zeilen – Layout, in jsdom nicht messbar).
 
 - Ruling: Übergangstabelle und Phasen liegen in `@bidrix/shared` (reine Daten), die Engine re-exportiert sie mit

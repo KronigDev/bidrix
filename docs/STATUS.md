@@ -9,8 +9,10 @@ Version 0.1.0, unveröffentlicht. Kein Remote, nichts gepusht, kein Release-Imag
 Einzelmodus, Teamlisten, neue Oberfläche, 15 Fragensets und die Dokumentation (Tasks 1–23 des Plans
 `docs/superpowers/plans/2026-12-04-bidrix.md`). Task 24 (Abschluss): Sicherheitsreview und Lasttest
 ([security-review.md](security-review.md)), Design- und Barrierefreiheitsreview ([design-review.md](design-review.md))
-und der Gesamtlauf ([FINAL_REPORT.md](FINAL_REPORT.md)) sind erledigt. Es folgen noch der abschließende
-Gesamt-Review mit frischem Reviewer und der lokale Merge `dev` → `main`.
+und der Gesamtlauf ([FINAL_REPORT.md](FINAL_REPORT.md)) sind erledigt. Der abschließende Gesamt-Review mit frischem
+Reviewer ergab „Ready with fixes“; die Befunde sind behoben
+([FINAL_REPORT.md](FINAL_REPORT.md#abschluss-review), Code-Fix `f240c07`). Es folgen noch Re-Review und lokaler Merge
+`dev` → `main`.
 
 ### Zuletzt ausgeführte Prüfungen
 
@@ -26,6 +28,10 @@ Gesamtlauf am 2026-12-05 (Details und Befehle in [FINAL_REPORT.md](FINAL_REPORT.
 | Produktionsstack (`docker compose -p bidrix …`) | Image gebaut, `up --wait` healthy, Smoke-Test (Health, Ready, Startseite, Setup, Login, Raum, Regie- und Spieler-Socket) bestanden |
 | `scripts/ops/backup.sh` + `verify-backup.sh`    | Backup 507 873 Bytes, Probe-Restore OK; danach `down -v`, `docker ps -a` unverändert                                               |
 
+Nach den Fixes aus dem Abschluss-Review (2026-12-05): `pnpm typecheck`, `pnpm lint`, `pnpm format:check` grün;
+`pnpm test` 73 Testdateien, 983 Tests grün; E2E Chromium `game.spec.ts` + `solo.spec.ts` 2 von 2 grün (Firefox und
+WebKit nicht erneut).
+
 Weitere Läufe: Sicherheitsreview und Lasttest (10 × 8 und 30 × 8, 0 Fehler) in
 [security-review.md](security-review.md); Screenshots, axe, Tastatur und Kontraste in
 [design-review.md](design-review.md); Ops-Drill mit Parallelbetrieb und Restore unten. Frühere E2E-Läufe aus Task 22:
@@ -33,7 +39,7 @@ Lauf C 16 grün und 1 WebKit-Flake (danach behoben), Läufe D und E je 17 von 17
 
 ### Offen
 
-- Abschließender Gesamt-Review (frischer Reviewer) und lokaler Merge `dev` → `main` (Task 24, Schritt 5).
+- Re-Review nach den Fixes des Abschluss-Reviews und lokaler Merge `dev` → `main` (Task 24, Schritt 5).
 - Marken- und Namensprüfung für „Bidrix“, Bestätigung von Rechteinhaber und Git-Identität (Eigentümer, siehe
   [publishing.md](publishing.md)). Veröffentlichen nur mit ausdrücklicher Zustimmung des Eigentümers.
 - Nicht geprüft: Betrieb auf einem Linux-Host (nur Docker Desktop unter Windows), Betrieb hinter einem echten Reverse
@@ -46,8 +52,9 @@ Lauf C 16 grün und 1 WebKit-Flake (danach behoben), Läufe D und E je 17 von 17
   [FINAL_REPORT.md](FINAL_REPORT.md#bekannte-einschränkungen-und-offene-punkte).
 - Erledigt in Task 24: die Reihenfolge im Raster der Zuschauer-Ansicht wurde geprüft und bleibt
   ([design-review.md](design-review.md)).
-- Die Beobachtung aus dem Ops-Drill (`game_history.rounds` = 0, wenn das Spiel aus dem Zwischenstand der ersten Runde
-  beendet wird) ist dokumentiert ([api.md](api.md#spielhistorie)); `rounds` zählt `roundsPlayed`.
+- Die Beobachtung aus dem Ops-Drill (`game_history.rounds` = 0 beim Ende aus dem Zwischenstand der ersten Runde) ist
+  behoben (`ae575cc`); `rounds` ist nur noch 0, wenn das Spiel vor der ersten gewerteten Runde endet
+  ([api.md](api.md#spielhistorie)).
 
 ## Ops-Drill 2026-12-04
 
@@ -205,8 +212,9 @@ Diesmal ohne Listrix (der Parallelbetrieb ist oben nachgewiesen); `destiny-postg
    API: Login `drilladmin` (admin), 15 Sets, Raum „Ops-Drill“ `finished`, Historie 1 Eintrag.
 6. `docker compose -p bidrix down -v`; Containerliste vorher/nachher identisch, keine Bidrix-Volumes/-Netze übrig.
 
-Beobachtung (nicht Teil dieses Tasks): Die Spalte `game_history.rounds` (in `/api/history` als `rounds`) zeigt `0`,
-obwohl der Payload die gespielte Runde enthält – `roundsPlayed` zählt offenbar erst mit `round.next`. Wird das Spiel
-aus der Rangliste der ersten Runde beendet, steht dort 0.
+Beobachtung (nicht Teil dieses Tasks): Die Spalte `game_history.rounds` (in `/api/history` als `rounds`) zeigte `0`,
+obwohl der Payload die gespielte Runde enthielt – `roundsPlayed` zählte erst mit `round.next`. **Behoben** in
+`ae575cc` (Ende aus dem Zwischenstand zählt die Runde; Test „ending from standings after one played round counts it
+in the history“ in `apps/server/test/game-service.test.ts`).
 
 Tests nach den Änderungen: `vitest run scripts/ops` → 22 Tests grün; `pnpm lint` grün.

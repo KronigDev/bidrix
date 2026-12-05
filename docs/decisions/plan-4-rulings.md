@@ -35,7 +35,8 @@ Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
 
 Nacharbeit: Health- und Ready-Anfragen loggen erst ab `warn` (vorher alle 15 s im Info-Log);
 `compose.dev.yaml` startet die Entwicklungsdatenbank mit demselben Init-Skript; `bidrix_owner` ist kein Superuser
-mehr (`37611b3`). Die Workflows laufen auf GitHub (Ergebnis siehe `docs/FINAL_REPORT.md`).
+mehr (`37611b3`). Die Workflows laufen auf GitHub (Ergebnis siehe Abschlussbericht) – gilt nur für Listrix
+(Listrix-Abschlussbericht, nicht übernommen); die Bidrix-Workflows liefen mangels Remote nie.
 
 - Ruling: Healthchecks per Routen-`logLevel: warn` statt eigenem Filter — Fastify-Bordmittel; ein Ausfall zeigt sich am
   Container-Status (`unhealthy`) — Kosten, falls falsch: Health-/Ready-Antworten (auch 503) fehlen bei

@@ -105,18 +105,18 @@ belegt. Wo etwas nur teilweise oder gar nicht erfüllt ist, steht das ausdrückl
 
 ### Grundlage, Projekt und Spielprinzip
 
-| Anforderung                                                      | Stand     | Wo                                                                                                                                                                             |
-| ---------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Listrix analysieren und als Grundlage nutzen                     | erfüllt   | Fork `9c2770d`, Übernahmen und Entfernungen in Spezifikation §4–5 und [NOTICE.md](../NOTICE.md)                                                                                |
-| Listrix nicht verändern                                          | erfüllt   | Listrix nur gelesen; im Ops-Drill `git status` dort vorher/nachher leer ([STATUS.md](STATUS.md#ops-drill-2026-12-04))                                                          |
-| Eigenes Projekt, eigenes Git-Repository, unabhängig von Listrix  | erfüllt   | `C:\Users\Niklas\Documents\Programmierzeugs\Bidrix`, eigenes Repository (`main`, `dev`)                                                                                        |
-| Parallelbetrieb mit Listrix ohne Konflikte                       | erfüllt   | eigene Namen, Volumes, Netze, Port 8090; beide Stacks gleichzeitig gelaufen (Ops-Drill 2026-12-04)                                                                             |
-| Nicht benötigte Funktionen und altes Branding entfernen          | erfüllt   | Listrix-Spielmodi entfernt; Erwähnungen nur noch in Herkunftshinweisen und Importkompatibilität (`listrix.question-set` v1); Prüfung in Task 23                                |
-| Format am Original orientieren, recherchieren                    | teilweise | Regelwerk nach der Wiki-Beschreibung (Spezifikation §2–3, [rules.md](rules.md)); fandom.com war beim automatisierten Abruf gesperrt, PietSmiet-Videos wurden nicht ausgewertet |
-| Ablauf Frage → Überlegen → Bieten → Beweis → Wertung → Auflösung | erfüllt   | Engine `packages/game-engine` (Tests `bidding`, `proving`, `scoring`, `resolution`, `fuzz`); E2E `game.spec.ts`                                                                |
-| Bluffen und Überbieten möglich                                   | erfüllt   | freies Bieten bis zur Obergrenze, Gebote verraten keine Listen; Lösungsliste nur in der Regie                                                                                  |
-| Einzelspieler und Teams                                          | erfüllt   | E2E `game.spec.ts` (2 Teams × 2) und `solo.spec.ts` (3 Spieler, Halbierung abgerundet)                                                                                         |
-| Regelvarianten bei der Raumerstellung, Standard = Original       | erfüllt   | `packages/shared/src/schemas/game-config.ts`, [rules.md](rules.md)                                                                                                             |
+| Anforderung                                                      | Stand                     | Wo                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Listrix analysieren und als Grundlage nutzen                     | erfüllt                   | Fork `9c2770d`, Übernahmen und Entfernungen in Spezifikation §4–5 und [NOTICE.md](../NOTICE.md)                                                                                                                                                                                                                                       |
+| Listrix nicht verändern                                          | erfüllt                   | Listrix nur gelesen; im Ops-Drill `git status` dort vorher/nachher leer ([STATUS.md](STATUS.md#ops-drill-2026-12-04))                                                                                                                                                                                                                 |
+| Eigenes Projekt, eigenes Git-Repository, unabhängig von Listrix  | erfüllt                   | `C:\Users\Niklas\Documents\Programmierzeugs\Bidrix`, eigenes Repository (`main`, `dev`)                                                                                                                                                                                                                                               |
+| Parallelbetrieb mit Listrix ohne Konflikte                       | erfüllt                   | eigene Namen, Volumes, Netze, Port 8090; beide Stacks gleichzeitig gelaufen (Ops-Drill 2026-12-04)                                                                                                                                                                                                                                    |
+| Nicht benötigte Funktionen und altes Branding entfernen          | erfüllt                   | Listrix-Spielmodi entfernt; Erwähnungen nur noch in Herkunftshinweisen und Importkompatibilität (`listrix.question-set` v1); Prüfung in Task 23                                                                                                                                                                                       |
+| Format am Original orientieren, recherchieren                    | erfüllt mit Einschränkung | Recherchegrundlage war der Text der PietSmiet-Wiki-Seite „Wer bietet mehr?“, den der Auftraggeber im Gespräch bereitgestellt hat; das Standardregelwerk folgt ihm (Spezifikation §2–3, [rules.md](rules.md)). Einschränkung: PietSmiet-Videos wurden nicht ausgewertet, ein eigener automatisierter Abruf von fandom.com war gesperrt |
+| Ablauf Frage → Überlegen → Bieten → Beweis → Wertung → Auflösung | erfüllt                   | Engine `packages/game-engine` (Tests `bidding`, `proving`, `scoring`, `resolution`, `fuzz`); E2E `game.spec.ts`                                                                                                                                                                                                                       |
+| Bluffen und Überbieten möglich                                   | erfüllt                   | freies Bieten bis zur Obergrenze, Gebote verraten keine Listen; Lösungsliste nur in der Regie                                                                                                                                                                                                                                         |
+| Einzelspieler und Teams                                          | erfüllt                   | E2E `game.spec.ts` (2 Teams × 2) und `solo.spec.ts` (3 Spieler, Halbierung abgerundet)                                                                                                                                                                                                                                                |
+| Regelvarianten bei der Raumerstellung, Standard = Original       | erfüllt                   | `packages/shared/src/schemas/game-config.ts`, [rules.md](rules.md)                                                                                                                                                                                                                                                                    |
 
 ### Funktionen
 
@@ -143,12 +143,12 @@ belegt. Wo etwas nur teilweise oder gar nicht erfüllt ist, steht das ausdrückl
 
 ### Fragen und Fragensets
 
-| Anforderung                                           | Stand     | Wo                                                                                                                                                          |
-| ----------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spielbereite Sets aus vielen Themenbereichen          | erfüllt   | 15 Sets, 124 Fragen, 3255 Antworten (alle 14 genannten Bereiche plus „Klassiker“)                                                                           |
-| Antworten geprüft, Quellen und Stand, nichts erfunden | erfüllt   | Autor- und getrennter Prüfdurchgang, Websuche für veränderliche Fakten; Quelle und `asOf` je Frage ([question-sources.md](question-sources.md))             |
-| Originalfragen aus dem Wiki als Grundlage             | teilweise | Wiki-Themen dienten als Ideen; Listen und Formulierungen sind eigene Arbeit, kein Wiki-Text (CC BY-SA). Der Wiki-Abruf war automatisiert gesperrt (Task 20) |
-| Urheberrechte beachten                                | erfüllt   | keine kopierten Fragensammlungen, keine PietSmiet-Assets ([NOTICE.md](../NOTICE.md))                                                                        |
+| Anforderung                                           | Stand     | Wo                                                                                                                                                                                                                              |
+| ----------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spielbereite Sets aus vielen Themenbereichen          | erfüllt   | 15 Sets, 124 Fragen, 3255 Antworten (alle 14 genannten Bereiche plus „Klassiker“)                                                                                                                                               |
+| Antworten geprüft, Quellen und Stand, nichts erfunden | erfüllt   | Autor- und getrennter Prüfdurchgang, Websuche für veränderliche Fakten; Quelle und `asOf` je Frage ([question-sources.md](question-sources.md))                                                                                 |
+| Originalfragen aus dem Wiki als Grundlage             | teilweise | Themen aus der vom Auftraggeber bereitgestellten Wiki-Seite dienten als Ideen; Listen und Formulierungen sind eigene Arbeit, kein Wiki-Text (CC BY-SA). Ein eigener automatisierter Abruf der Wiki-Seite war gesperrt (Task 20) |
+| Urheberrechte beachten                                | erfüllt   | keine kopierten Fragensammlungen, keine PietSmiet-Assets ([NOTICE.md](../NOTICE.md))                                                                                                                                            |
 
 ### Design, Marke, Barrierefreiheit
 
@@ -198,11 +198,15 @@ Der Auftrag verlangt Superpowers, Taste, Emil Kowalski und Impeccable. Alle vier
 aber nicht jedes Werkzeug jedes Skills lief. Belege: Task-Berichte unter `.superpowers/sdd/2026-12-04-bidrix/`
 (nicht im Git) und [design-review.md](design-review.md).
 
-- **Superpowers:** Spezifikation (`docs/superpowers/specs/`) und Plan im Format von `writing-plans`
+- **Superpowers:** `brainstorming` zu Beginn: Der Auftraggeber wählte Ansatz „A“ (Listrix kopieren und anpassen),
+  gab das Design mit „ja passt“ frei und wählte die Umsetzung mit Sub-Agenten („mit subagenten“); Ergebnis ist die
+  Spezifikation [`docs/superpowers/specs/2026-12-04-bidrix-design.md`](superpowers/specs/2026-12-04-bidrix-design.md).
+  Danach Plan im Format von `writing-plans`
   (`docs/superpowers/plans/`, verweist selbst auf `subagent-driven-development`), Umsetzung mit `subagent-driven-development` (je Task ein Implementierer, danach Review mit
   Fix-Runden), `test-driven-development` für Fixes (roter Test vor dem Fix, belegt in den Reviews),
   `verification-before-completion` für die Läufe in diesem Bericht. Der abschließende Gesamt-Review mit frischem
-  Reviewer und der lokale Merge `dev` → `main` folgen nach diesem Bericht (Task 24, Schritt 5).
+  Reviewer ist gelaufen (Ergebnis „Ready with fixes“, siehe [Abschluss-Review](#abschluss-review)); Re-Review und
+  lokaler Merge `dev` → `main` stehen noch aus.
 - **Impeccable:** Markenentwicklung (`shape`, Task 13), Designsystem (`context`, Task 14), im Schlussaudit `audit` mit
   dem Detector auf Quelltext (163 Dateien, 0 Funde) und auf gerenderten Entwicklungsseiten. `impeccable critique` lief
   **nicht**; die Punktzahlen 14/20 → 19/20 im Design-Review sind eine eigene Einschätzung nach dem Audit-Raster, kein
@@ -219,6 +223,30 @@ aber nicht jedes Werkzeug jedes Skills lief. Belege: Task-Berichte unter `.super
 
 Browser-Werkzeuge: Playwright für E2E, Screenshots (`apps/web/scripts/screens.ts`, drei Läufe zu je 384 Aufnahmen)
 und den Tastaturdurchlauf.
+
+## Abschluss-Review
+
+Der abschließende Gesamt-Review des Branches `dev` (frischer Reviewer) lautete „Ready with fixes“. Alle Befunde wurden
+in einer Runde bearbeitet:
+
+- **Doku:** Recherche wahrheitsgemäß beschrieben (Wiki-Text vom Auftraggeber bereitgestellt, Videos nicht ausgewertet,
+  eigener Abruf von fandom.com gesperrt), `brainstorming` im Superpowers-Abschnitt ergänzt, die veraltete
+  Einschränkung „Ende aus dem ersten Zwischenstand speichert `rounds` = 0“ als behoben (`ae575cc`) markiert, aus
+  Listrix übernommene Verweise auf deren Abschlussbericht und GitHub-Läufe in `docs/decisions/plan-3-rulings.md` und
+  `plan-4-rulings.md` als Listrix-only gekennzeichnet.
+- **Spielende in der Auflösung (`f240c07`):** Endete das Spiel in `round_resolution` nach dem Beweis per
+  „Spiel beenden“, waren die Punkte der Runde gebucht, die Runde fehlte aber in `roundScores`, in
+  `game_history.payload.rounds` und in `rounds`. Jetzt hält `game.end` den Rundenstand fest (auch pausiert), zählt die
+  Runde, und der Server speichert die Rundenzusammenfassung am `game.end`-Ereignis. Rote Tests vorher: Engine
+  (`resolution.test.ts`) und Server (`game-service.test.ts`, „ending from round_resolution after the proof counts the
+  scored round in the history“). `game.end` bleibt Undo-Grenze.
+- **Übergangstabelle (`f240c07`):** `score.adjust` und `undo` sind in `finished` nicht mehr erlaubt – der Server führte
+  sie für beendete Spiele nie aus, und die Regie bietet sie dort nicht an. Tests entsprechend angepasst.
+
+Prüfungen nach den Fixes (2026-12-05, Stand `f240c07` plus Doku): `pnpm typecheck` grün, `pnpm lint` grün,
+`pnpm format:check` grün, `pnpm test` 73 Testdateien und 983 Tests grün, `pnpm e2e --project=chromium e2e/game.spec.ts
+e2e/solo.spec.ts` 2 von 2 grün (49,5 s). Firefox und WebKit liefen in dieser Runde nicht erneut. Re-Review und lokaler
+Merge `dev` → `main` stehen noch aus.
 
 ## Bekannte Einschränkungen und offene Punkte
 
@@ -237,8 +265,8 @@ und den Tastaturdurchlauf.
 
 - Docker-Betrieb nur unter Docker Desktop auf Windows, nicht auf einem Linux-Host; kein Test hinter einem echten
   Reverse Proxy mit HTTPS; Offline-Transport des Images nicht durchgespielt.
-- PietSmiet-Videos wurden nicht ausgewertet; fandom.com war für automatisierte Abrufe gesperrt. Das Standardregelwerk
-  folgt der Wiki-Beschreibung in Spezifikation §2.
+- PietSmiet-Videos wurden nicht ausgewertet; fandom.com war für eigene automatisierte Abrufe gesperrt. Das
+  Standardregelwerk folgt dem vom Auftraggeber bereitgestellten Text der Wiki-Seite (Spezifikation §2).
 - Lasttest nur auf einem Rechner (Lastgenerator, Server und Datenbank teilten sich die CPU); bei 30 Räumen × 8
   Spielern stieg die Teamlisten-Latenz unter gleichzeitigem Ansturm auf p95 506 ms ([security-review.md](security-review.md#lasttest)).
 - Kein Penetrationstest einer laufenden Installation; das Sicherheitsreview ist Code-Review plus Tests. Der Skill
@@ -256,8 +284,9 @@ und den Tastaturdurchlauf.
 - `points` je Antwort wird gespeichert und exportiert, vom Spiel aber nicht verwendet.
 - Ein Node-Prozess je Instanz, keine horizontale Skalierung; weitere Grenzen in
   [ARCHITECTURE.md](../ARCHITECTURE.md#bekannte-grenzen) (u. a. `eventsFor`, `bids` behält zurückgenommene Gebote).
-- `game_history.rounds` zählt `roundsPlayed`; wird das Spiel aus dem Zwischenstand der ersten Runde beendet, steht dort
-  0 ([api.md](api.md#spielhistorie)).
+- `game_history.rounds` zählt `roundsPlayed` und ist 0, wenn das Spiel vor der ersten gewerteten Runde endet
+  ([api.md](api.md#spielhistorie)). Behoben sind dagegen: Ende aus dem Zwischenstand der ersten Runde (`ae575cc`) und
+  Ende in der Auflösung nach dem Beweis (`f240c07`, siehe [Abschluss-Review](#abschluss-review)).
 - Angenommene Design-Befunde mit Begründung (11-px-Metadaten, Spielerseite ohne Sprunglink, Breiten-Übergang am
   Beweisbalken der Regie, Grundlinie des Logo-Schilds): [design-review.md](design-review.md#befunde-und-status).
 - `pnpm audit` (vollständig): 5 moderate Hinweise in Entwicklungswerkzeugen (drizzle-kit, testcontainers), akzeptiert;
