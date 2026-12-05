@@ -7,16 +7,20 @@ import { describe, expect, test } from 'vitest';
  * blassen Schatten. Ausnahmen nur, wo ein umgebender Kasten den Ring per `has-[…:focus-visible]` trägt.
  */
 const SRC = resolve(import.meta.dirname, '../src');
-const ALLOWED: Record<string, string> = {
-  // Randloses Alias-Feld im Kasten; der Kasten trägt den Ring.
-  'features/sets/AnswerRows.tsx': 'has-[input:focus-visible]:outline-2',
+/** Erlaubte Unterdrückungen je Datei, genau gezählt, jeweils mit dem Kasten, der den Ring trägt. */
+const ALLOWED: Record<string, { count: number; carrier: string }> = {
+  // Randloses Alias-Feld im Kasten (`outline-none` + `focus-visible:outline-none`); der Kasten trägt den Ring.
+  'features/sets/AnswerRows.tsx': { count: 2, carrier: 'has-[input:focus-visible]:outline-2' },
   // Radio in einer Karte; die Karte trägt den Ring.
-  'features/sets/AiCreateDialog.tsx': 'has-[:focus-visible]:outline-2',
+  'features/sets/AiCreateDialog.tsx': { count: 1, carrier: 'has-[:focus-visible]:outline-2' },
 };
+const SUPPRESS_TSX = /(?:focus-visible:|focus:|(?<=[\s'"`]))outline-(?:none|hidden|0)\b/gu;
+const FAKE_RING = /focus(?:-visible|-within)?:ring-/u;
+const SUPPRESS_CSS = /outline(?:-style)?\s*:\s*(?:none|0)\b|outline-width\s*:\s*0\b/gu;
 
-function files(dir: string): string[] {
+function files(dir: string, ext: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.tsx') ? [join(dir, e.name)] : [],
+    e.isDirectory() ? files(join(dir, e.name), ext) : e.name.endsWith(ext) ? [join(dir, e.name)] : [],
   );
 }
 
@@ -35,17 +39,24 @@ describe('control boundaries (WCAG 1.4.11)', () => {
 describe('focus ring', () => {
   test('no component suppresses the focus outline or fakes it with a faint ring', () => {
     const offenders: string[] = [];
-    for (const f of files(SRC)) {
+    for (const f of files(SRC, '.tsx')) {
       const rel = relative(SRC, f).replaceAll('\\', '/');
       if (rel.startsWith('dev/')) continue;
       const src = readFileSync(f, 'utf8');
-      const suppresses =
-        /(focus-visible:|focus:|\s)outline-(none|hidden|0)\b|focus(-visible|-within)?:ring-/u.test(src);
-      if (!suppresses) continue;
-      const carrier = ALLOWED[rel];
-      if (carrier && src.includes(carrier) && !/focus(-visible|-within)?:ring-/u.test(src)) continue;
-      offenders.push(rel);
+      const count = src.match(SUPPRESS_TSX)?.length ?? 0;
+      const allowed = ALLOWED[rel];
+      if (FAKE_RING.test(src)) offenders.push(`${rel}: focus:ring`);
+      if (count === 0 && !allowed) continue;
+      if (allowed && count === allowed.count && src.includes(allowed.carrier)) continue;
+      offenders.push(`${rel}: ${String(count)} outline suppression(s)`);
     }
+    expect(offenders).toEqual([]);
+  });
+
+  test('no stylesheet removes the outline', () => {
+    const offenders = files(SRC, '.css').flatMap((f) =>
+      (readFileSync(f, 'utf8').match(SUPPRESS_CSS) ?? []).map((m) => `${relative(SRC, f)}: ${m}`),
+    );
     expect(offenders).toEqual([]);
   });
 });

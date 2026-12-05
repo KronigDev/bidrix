@@ -38,7 +38,6 @@ export function SideTag({
   );
 }
 
-/** Zahlgröße der Bieterkarte nach Stellen: zwei Stellen füllen die Karte, mehr Stellen werden kleiner statt breiter. */
 /**
  * Zahlgröße je Stellenzahl. Auf der Leinwand höchstens so groß, dass Ziffernband (1,08 em) und Seitenschild in die
  * Mitte der Karte passen (`cqh` des Mittelteils): Bei einer zweizeiligen Frage ist die Karte niedriger, und die

@@ -25,7 +25,7 @@ function ModePicker({ value, onChange }: { value: PromptMode; onChange: (m: Prom
             key={o.value}
             className={cx(
               'lx-plate flex cursor-pointer items-start gap-3 p-3 transition-[border-color] duration-150 hover:border-line-strong',
-              'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--lx-focus)',
+              'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
               value === o.value && 'border-accent hover:border-accent',
             )}
           >

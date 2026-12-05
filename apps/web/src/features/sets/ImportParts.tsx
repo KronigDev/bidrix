@@ -35,7 +35,7 @@ export function FilePick({
         htmlFor={id}
         className={cx(
           buttonClass('secondary', 'sm'),
-          'cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--lx-focus)',
+          'cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
         )}
       >
         <Upload aria-hidden strokeWidth={1.5} className="size-[1.1em]" />
