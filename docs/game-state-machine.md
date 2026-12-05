@@ -179,6 +179,13 @@ solche Seite mehr übrig ist, wenn ein Gebot die Obergrenze erreicht, mit `biddi
 | `proof.strike` | `delta` (`1` oder `-1`)             | Kreuz manuell setzen oder entfernen (nie unter 0).                                                                                                                                                                                |
 | `proof.end`    | `result` (`success` / `failure`)    | Beendet den Beweis durch die Regie (`reason: 'host'`); ein Erfolg bucht das Gebot auch, wenn noch Begriffe fehlen.                                                                                                                |
 
+Doppelt gesendete Begriffe: `proof.submit` vergleicht mit `normalize` (NFKC, Kleinschreibung, Satz- und Sonderzeichen
+als Leerraum, Leerraum zusammengefasst) gegen die noch offenen Versuche der Beweisseite. Das ist strenger als der
+Abgleich mit der Lösungsliste (`fold`): Texte, die sich nur in Umlautschreibweise („Württemberg“/„Wuerttemberg“) oder
+Leerraum innerhalb eines Worts unterscheiden, gelten als verschieden und ergeben einen zweiten offenen Versuch. Texte
+nur aus Satz- oder Sonderzeichen normalisieren zu „“ und gelten untereinander als gleich (der zweite →
+`ALREADY_PENDING`). Gezielt abgefangen wird der unveränderte zweite Tipp.
+
 Urteile:
 
 - **richtig** (`correct`): Die Lösung wird aufgedeckt (`bySideId` = Beweisseite), Fortschritt +1. Ist die Lösung
