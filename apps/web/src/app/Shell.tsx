@@ -130,7 +130,8 @@ export function Shell() {
           className={cx(
             'relative scroll-px-4 overflow-x-auto border-t border-line lg:hidden',
             '[mask-image:linear-gradient(to_right,#000_85%,transparent)]',
-            inRoom && 'hidden',
+            // Im Raum braucht das Telefon die Fläche fürs Pult; auf dem Tablet (768–1023 px) bleibt das Menü erreichbar.
+            inRoom && 'hidden md:block',
           )}
         >
           <ul className="flex px-2">
