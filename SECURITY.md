@@ -39,8 +39,11 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
 - Private Antwortlisten sind nur für ihre Eigentümer lesbar – auch nicht für Regie, Zuschauer oder Präsentation.
 - Teamlisten sind nur für die aktuellen Mitglieder des Teams lesbar; wer das Team wechselt, verliert den Zugriff sofort.
 - Ungewertete Begriffe im Beweis sehen nur die Regie und die Mitglieder der Beweisseite.
-- Eine verdeckte Länge der Lösungsliste (`showAnswerCount` aus) wird auch über Gebotsgrenzen und Fehlermeldungen nicht
-  verraten.
+- Eine verdeckte Länge der Lösungsliste (`showAnswerCount` aus) erscheint weder in Ansichten noch in Fehlermeldungen
+  (`bidding.maxBid` ist dann `null`, die Meldung zu `BID_TOO_HIGH` nennt keine Zahl). Eine Obergrenze lässt sich aber
+  ableiten: Wird ein Gebot als zu hoch abgelehnt oder endet die Bietphase automatisch, weil ein Gebot die Obergrenze
+  erreicht, wissen die Spieler, dass die Liste höchstens bzw. genau so lang ist. Das ist eine Eigenschaft der Regel
+  `maxBid: 'answer_count'`; wer das vermeiden will, wählt `maxBid: 'unlimited'`.
 - Kein Client kann Aktionen einer anderen Rolle, eines anderen Spielers oder eines anderen Raums auslösen.
 - Doppelt gesendete Aktionen werten nie doppelt; Spielzustände bleiben nach Fehlern und Neustarts konsistent.
 

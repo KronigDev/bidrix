@@ -1,8 +1,10 @@
 # Plan 3 – Entscheidungen (Rulings) und offene Kleinigkeiten
 
-> **Herkunft:** Diese Datei stammt aus Listrix und wurde beim Fork unverändert übernommen. Die Rulings gelten für die
-> gemeinsame Infrastruktur (Konten, Sitzungen, Fragensets, Datenbankrollen, Betrieb) weiter; Aussagen zu Spielmodi,
-> Antwortzeiten, Antwortpunkten oder der Antwortphase sind durch Bidrix überholt – maßgeblich sind
+> **Herkunft:** Diese Datei stammt aus Listrix und wurde beim Fork übernommen; dabei wurden nur Namen ersetzt
+> (Listrix → Bidrix, `@listrix/…` → `@bidrix/…`), der Inhalt ist der von Listrix. Die Rulings gelten für die
+> gemeinsame Infrastruktur (Konten, Sitzungen, Fragensets, Datenbankrollen, Betrieb) weiter. Überholt sind Aussagen zu
+> Spielmodi, Antwortzeiten, Antwortpunkten und der Antwortphase sowie zu Marke und Design (z. B. die Schrift
+> Unbounded, Farben und Wortmarke von Listrix; Bidrix: [BRAND.md](../../BRAND.md), [DESIGN.md](../../DESIGN.md)) – maßgeblich sind
 > [bidrix-rulings.md](bidrix-rulings.md) und die Spezifikation vom 2026-12-04.
 
 Übernommen aus dem Ausführungs-Ledger von Plan 3 (Branding, Design-System, Web-Oberfläche). Format: Entscheidung — Begründung — Kosten, falls falsch. Die Richtung des Designs wurde ohne Rückfrage gewählt (Vorgabe „alles bis zum Ende durch“).

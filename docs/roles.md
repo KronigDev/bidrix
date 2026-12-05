@@ -6,16 +6,16 @@ bei zwei festen Rollen bewusst nicht. Teilnehmerrollen ergeben sich aus der Verb
 
 ## Rollen
 
-| Rolle             | Identität                                            | Zweck                                                                                              |
-| ----------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **Administrator** | Konto, Sitzung im Cookie `bx_sid`                    | Alles, was Moderatoren dürfen, plus Benutzer, Instanzeinstellungen, alle Räume, Sets und Historien |
-| **Moderator**     | Konto, Sitzung im Cookie `bx_sid`                    | Eigene Räume leiten (Regie), eigene Fragensets pflegen, API-Tokens verwalten                       |
-| **Spieler**       | raumgebundenes Token im Cookie `bx_p_<roomId>`       | Einem Raum beitreten, Team wählen, Listen führen, bieten, im Beweis Begriffe einreichen            |
-| **Gastspieler**   | kein Token, keine Verbindung (`kind = host_managed`) | Teilnehmer ohne Gerät im Einzelmodus; handelt nur über die Regie                                   |
-| **Zuschauer**     | Zuschauerlink (`/watch/<token>`)                     | Spiel verfolgen, nur lesend; pro Raum zuschaltbar                                                  |
-| **Präsentation**  | Präsentationslink (`/display/<token>`)               | Bühne für Fernseher/Beamer/OBS, nur lesend; zeigt zusätzlich Code und QR zum Beitritt              |
-| **API-Client**    | persönliches Token `bxp_…` (`Authorization: Bearer`) | Fragensets des Token-Inhabers lesen/schreiben, je nach Scope                                       |
-| **System**        | serverintern                                         | Beitritt nach geprüfter Einladung, Verlassen, Timer-Ablauf, Pause beim Neustart                    |
+| Rolle             | Identität                                            | Zweck                                                                                                             |
+| ----------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Administrator** | Konto, Sitzung im Cookie `bx_sid`                    | Alles, was Moderatoren dürfen, plus Benutzer, Instanzeinstellungen, alle Räume, Sets und Historien                |
+| **Moderator**     | Konto, Sitzung im Cookie `bx_sid`                    | Eigene Räume leiten (Regie), eigene Fragensets pflegen, API-Tokens verwalten                                      |
+| **Spieler**       | raumgebundenes Token im Cookie `bx_p_<roomId>`       | Einem Raum beitreten, Team wählen, Listen führen, bieten, im Beweis Begriffe einreichen                           |
+| **Gastspieler**   | kein Token, keine Verbindung (`kind = host_managed`) | Teilnehmer ohne Gerät, in beiden Modi möglich (vor allem für den Einzelmodus gedacht); handelt nur über die Regie |
+| **Zuschauer**     | Zuschauerlink (`/watch/<token>`)                     | Spiel verfolgen, nur lesend; pro Raum zuschaltbar                                                                 |
+| **Präsentation**  | Präsentationslink (`/display/<token>`)               | Bühne für Fernseher/Beamer/OBS, nur lesend; zeigt zusätzlich Code und QR zum Beitritt                             |
+| **API-Client**    | persönliches Token `bxp_…` (`Authorization: Bearer`) | Fragensets des Token-Inhabers lesen/schreiben, je nach Scope                                                      |
+| **System**        | serverintern                                         | Beitritt nach geprüfter Einladung, Verlassen, Timer-Ablauf, Pause beim Neustart                                   |
 
 In der Game Engine heißen die Akteure `host` (Regie: Moderator oder Administrator des Raums), `player` und `system`.
 Zuschauer und Präsentation sind keine Akteure – sie können keine Kommandos senden.

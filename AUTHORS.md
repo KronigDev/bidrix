@@ -17,5 +17,5 @@ Alle, die Code, Dokumentation, Übersetzungen oder Fragensets beigetragen haben,
 Ein großer Teil des ursprünglichen Codes und der Dokumentation wurde mit KI-Assistenz (Claude Code) erstellt und vom
 Rechteinhaber beauftragt. Commits mit KI-Beteiligung tragen eine `Co-Authored-By`-Zeile.
 
-Bidrix ist ein Fork von Listrix desselben Rechteinhabers; die Git-Historie von Listrix ist in Bidrix nicht enthalten
-(Bidrix beginnt mit dem Commit `chore: fork Listrix as Bidrix`).
+Bidrix ist ein Fork von Listrix desselben Rechteinhabers; die Git-Historie von Listrix ist in Bidrix nicht enthalten.
+Der Fork erfolgte im Commit `chore: fork Listrix as Bidrix`.

@@ -49,7 +49,8 @@ Instanz (nach `pnpm --filter @bidrix/web build`).
 
 - **Teammodus** (Standard; 2–8 Teams mit je bis zu 8 Mitgliedern, Spieler wählen ihr Team oder die Regie ordnet zu)
   oder **jeder für sich**. Teams dürfen leer sein: Die Regie kann ein ganzes Spiel ohne Spielergeräte führen, etwa
-  mündlich auf Discord; im Einzelmodus gibt es dafür Gastspieler ohne Gerät.
+  mündlich auf Discord. Zusätzlich kann die Regie Gastspieler ohne Gerät anlegen (in beiden Modi, vor allem für den
+  Einzelmodus).
 - Ablauf je Runde: Vorbereitung → Einführung (Frage und Länge der Lösungsliste) → Überlegungszeit (Standard 300 s)
   mit privater Liste und gemeinsamer Teamliste → **Bieten** reihum (erhöhen oder passen) → **Beweisen** durch die
   Höchstbietenden → Auflösung → Zwischenstand. Regeln: [docs/rules.md](docs/rules.md).

@@ -15,7 +15,8 @@ Einzelmodus, Teamlisten, neue Oberfläche, 15 Fragensets und die Dokumentation (
 | -------------------------------------------- | ------------- | ----------------------------------------------------------------- |
 | `pnpm typecheck`                             | 2026-12-05    | grün                                                              |
 | `pnpm lint`                                  | 2026-12-05    | grün                                                              |
-| `pnpm test` (alle Vitest-Projekte, Docker)   | 2026-12-05    | 72 Testdateien, 963 Tests grün (85 s)                             |
+| `pnpm test` (alle Vitest-Projekte, Docker)   | 2026-12-05    | 72 Testdateien, 963 Tests grün (zuletzt 82 s)                     |
+| `pnpm format:check` (ganzes Repository)      | 2026-12-05    | grün („All matched files use Prettier code style!“)               |
 | `pnpm e2e` Lauf D                            | 2026-12-04/05 | 17 von 17 grün (Chromium 11, Firefox 1, WebKit 5), 10,8 min       |
 | `pnpm e2e` Lauf E                            | 2026-12-04/05 | 17 von 17 grün, 10,7 min, direkt nach Lauf D, ohne Wiederholungen |
 | Ops-Drill (Parallelbetrieb, Backup, Restore) | 2026-12-04    | bestanden, siehe unten                                            |

@@ -26,7 +26,7 @@ unabhängig, siehe [NOTICE.md](../NOTICE.md).
 - **Einzelmodus:** Jeder Spieler ist eine eigene Seite. Mindestens zwei Spieler.
 
 **Ohne Gerät spielen.** Teams dürfen leer sein: Die Regie kann zwei Teams anlegen und das ganze Spiel stellvertretend
-führen (mündlich vor Ort oder auf Discord). Im Einzelmodus legt die Regie dafür **Gastspieler** an, die kein Gerät
+führen (mündlich vor Ort oder auf Discord). Im Einzelmodus (und auf Wunsch auch im Teammodus) legt die Regie dafür **Gastspieler** an, die kein Gerät
 haben und nur über die Regie handeln.
 
 **Während des Spiels** sind die Seiten ab dem Start festgelegt: keine Teams mehr anlegen oder löschen, Umbenennen und
@@ -67,7 +67,8 @@ dann zurückgebucht und dieselbe Frage beginnt neu.
   direkt einen **Zuschlag** erteilen („Team X zu N“, jedes Gebot bis zur Obergrenze).
 
 Ist die Lösungsliste verdeckt (`showAnswerCount` aus) und die Obergrenze die Listenlänge, sehen Spieler keine
-Obergrenze; ein zu hohes Gebot wird ohne Nennung der Zahl abgelehnt.
+Obergrenze; ein zu hohes Gebot wird ohne Nennung der Zahl abgelehnt. Eine solche Ablehnung (oder das automatische Ende
+der Bietphase bei Erreichen der Obergrenze) verrät allerdings, wie lang die Liste höchstens ist.
 
 ## Beweisen
 
