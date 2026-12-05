@@ -74,7 +74,7 @@ jobs:
         if: steps.fetch.outputs.deploy == 'true'
         run: |
           for _ in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8080/api/ready; then echo; exit 0; fi
+            if curl -fsS http://127.0.0.1:8090/api/ready; then echo; exit 0; fi
             sleep 2
           done
           docker compose --env-file "$ENV_FILE" -f "$APP_DIR/compose.yaml" logs --tail 100 bidrix-app

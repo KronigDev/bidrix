@@ -79,8 +79,8 @@ jobs:
         run: docker compose up -d --wait --wait-timeout 180
       - name: Readiness
         run: |
-          curl --fail --silent --show-error http://localhost:8080/api/ready
-          curl --fail --silent --show-error --output /dev/null http://localhost:8080/
+          curl --fail --silent --show-error http://localhost:8090/api/ready
+          curl --fail --silent --show-error --output /dev/null http://localhost:8090/
       - name: Backup and probe restore
         run: |
           file="$(scripts/ops/backup.sh)"

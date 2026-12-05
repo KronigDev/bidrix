@@ -60,6 +60,7 @@ Ergebnisse des Design- und Barrierefreiheitsreviews ([docs/design-review.md](doc
 
 - Beendet die Regie das Spiel in der Auflösung (nach dem Beweis), zählt die Runde auch in der Spielhistorie.
 - Nach Spielende sind Punktekorrektur und Undo auch serverseitig gesperrt.
+- CI und Deploy-Workflow prüfen die Bereitschaft auf Port 8090 (Bidrix-Standard) statt 8080.
 - Öffentliches Repository https://github.com/KronigDev/bidrix; `REPOSITORY_URL` zeigt standardmäßig dorthin (leer setzen = kein Link).
 
 ### Bekannt
