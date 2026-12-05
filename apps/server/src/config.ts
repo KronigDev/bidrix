@@ -39,7 +39,7 @@ const EnvSchema = z.object({
   MAX_PLAYERS_PER_ROOM: int(12, 2, 64),
   AUTHOR_NAME: z.string().max(200).default(''),
   AUTHOR_URL: z.string().max(500).default(''),
-  REPOSITORY_URL: z.string().max(500).default(''),
+  REPOSITORY_URL: z.string().max(500).default('https://github.com/KronigDev/bidrix'),
   SEED_CONTENT: bool.default(true),
 });
 

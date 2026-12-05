@@ -210,7 +210,7 @@ Ungültige Werte verhindern den Start; die Fehlermeldung nennt nur den Variablen
 | `MAX_PLAYERS_PER_ROOM`   | `12`                                             | Höchstzahl Spieler je Raum (2–64); begrenzt `maxPlayers` der Räume (Spielvorgabe 16).                                                                  |
 | `AUTHOR_NAME`            | leer                                             | Autorangabe im Dialog „Über Bidrix“.                                                                                                                   |
 | `AUTHOR_URL`             | leer                                             | Link der Autorangabe.                                                                                                                                  |
-| `REPOSITORY_URL`         | leer                                             | Link zum Quellcode im Dialog „Über Bidrix“; leer = kein Link.                                                                                          |
+| `REPOSITORY_URL`         | `https://github.com/KronigDev/bidrix`            | Link zum Quellcode im Dialog „Über Bidrix“; leer = kein Link.                                                                                          |
 
 Fristen, Limits und Spielvorgaben lassen sich zur Laufzeit unter **Verwaltung → Instanz** überschreiben; die
 Umgebungsvariablen sind die Standardwerte. Achtung: Das erste Speichern dort schreibt den vollständigen wirksamen Stand

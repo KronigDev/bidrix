@@ -27,7 +27,7 @@ export interface Attribution {
   /** `AUTHOR_NAME` der Instanz, sonst der Rechteinhaber aus der Lizenz. */
   author: string;
   authorUrl: string | null;
-  /** Nur gesetzt, wenn `REPOSITORY_URL` konfiguriert ist – Bidrix erfindet keine Adresse. */
+  /** Aus `REPOSITORY_URL` (Standard: das offizielle Repository); leer = kein Link. */
   repositoryUrl: string | null;
   year: string;
 }

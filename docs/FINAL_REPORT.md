@@ -4,7 +4,7 @@ Stand: 2026-12-05, Branch `dev`. Dieser Bericht fasst zusammen, was gebaut wurde
 gelaufen sind (mit Zahlen, Datum und Befehl) und was offen ist. Er ersetzt nicht die Detailberichte:
 [security-review.md](security-review.md) (Sicherheit und Lasttest), [design-review.md](design-review.md) (Design und
 Barrierefreiheit), [STATUS.md](STATUS.md) (laufender Stand und Ops-Drill). Hier steht nur, was ausgeführt wurde.
-Version 0.1.0 ist **unveröffentlicht**: kein Remote, nichts gepusht, kein Release-Image.
+Version 0.1.0 ist noch nicht als Release erschienen; der Quellcode ist seit 2026-12-05 öffentlich unter https://github.com/KronigDev/bidrix (kein Release-Image).
 
 ## Was Bidrix ist
 
@@ -178,7 +178,7 @@ belegt. Wo etwas nur teilweise oder gar nicht erfüllt ist, steht das ausdrückl
 | Autorenidentität nicht erfinden                                                                                                                          | erfüllt mit Vorbehalt | aus Listrix übernommen („Niklas Kronig“), als vom Rechteinhaber zu bestätigen markiert ([publishing.md](publishing.md))                                                  |
 | Dezente Zuordnung in der App (Autor, Lizenz, Repository-Link)                                                                                            | erfüllt               | Fußzeile und Dialog „Über Bidrix“ (`AUTHOR_NAME`, `AUTHOR_URL`, `REPOSITORY_URL`)                                                                                        |
 | Keine Paywalls, Lizenzserver, Premium-Funktionen                                                                                                         | erfüllt               | nicht vorhanden                                                                                                                                                          |
-| GitHub-Veröffentlichung vorbereiten, aber nicht pushen                                                                                                   | erfüllt               | CI-, CodeQL-, Release- und Deploy-Workflows, [publishing.md](publishing.md); kein Remote, nichts gepusht                                                                 |
+| GitHub-Veröffentlichung vorbereiten, aber nicht pushen                                                                                                   | erfüllt               | CI-, CodeQL-, Release- und Deploy-Workflows, [publishing.md](publishing.md); nach Zustimmung des Eigentümers am 2026-12-05 veröffentlicht                                |
 
 ### Qualitätssicherung
 
@@ -205,7 +205,7 @@ aber nicht jedes Werkzeug jedes Skills lief. Belege: Task-Berichte unter `.super
   (`docs/superpowers/plans/`, verweist selbst auf `subagent-driven-development`), Umsetzung mit `subagent-driven-development` (je Task ein Implementierer, danach Review mit
   Fix-Runden), `test-driven-development` für Fixes (roter Test vor dem Fix, belegt in den Reviews),
   `verification-before-completion` für die Läufe in diesem Bericht. Der abschließende Gesamt-Review mit frischem
-  Reviewer ist gelaufen (Ergebnis „Ready with fixes“, siehe [Abschluss-Review](#abschluss-review)); Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt (nicht gepusht).
+  Reviewer ist gelaufen (Ergebnis „Ready with fixes“, siehe [Abschluss-Review](#abschluss-review)). Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt und beide Branches wurden gepusht.
 - **Impeccable:** Markenentwicklung (`shape`, Task 13), Designsystem (`context`, Task 14), im Schlussaudit `audit` mit
   dem Detector auf Quelltext (163 Dateien, 0 Funde) und auf gerenderten Entwicklungsseiten. `impeccable critique` lief
   **nicht**; die Punktzahlen 14/20 → 19/20 im Design-Review sind eine eigene Einschätzung nach dem Audit-Raster, kein
@@ -244,20 +244,20 @@ in einer Runde bearbeitet:
 
 Prüfungen nach den Fixes (2026-12-05, Stand `f240c07` plus Doku): `pnpm typecheck` grün, `pnpm lint` grün,
 `pnpm format:check` grün, `pnpm test` 73 Testdateien und 983 Tests grün, `pnpm e2e --project=chromium e2e/game.spec.ts
-e2e/solo.spec.ts` 2 von 2 grün (49,5 s). Firefox und WebKit liefen in dieser Runde nicht erneut. Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt (nicht gepusht).
+e2e/solo.spec.ts` 2 von 2 grün (49,5 s). Firefox und WebKit liefen in dieser Runde nicht erneut. Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt und beide Branches wurden gepusht.
 
 ## Bekannte Einschränkungen und offene Punkte
 
 **Vor einer Veröffentlichung (Eigentümer):**
 
-- **Nichts veröffentlicht, nichts gepusht.** Es gibt keinen Remote und kein Release-Image. Veröffentlichen geschieht
-  nur mit ausdrücklicher Zustimmung des Eigentümers und durch ihn selbst ([publishing.md](publishing.md)).
+- **Veröffentlicht am 2026-12-05** mit ausdrücklicher Zustimmung des Eigentümers als öffentliches Repository
+  [https://github.com/KronigDev/bidrix](https://github.com/KronigDev/bidrix); `dev` und `main` sind gepusht. Ein Release-Image gibt es nicht.
 - **Marken- und Namensprüfung „Bidrix“ nicht durchgeführt** (DPMA, EUIPO/TMview, GitHub, npm, Docker Hub, Websuche).
 - Rechteinhaber („Niklas Kronig“, aus Listrix übernommen) und die Git-Identität der Commits sind vom Eigentümer zu
-  bestätigen; `REPOSITORY_URL` ist ein abgeleiteter Platzhalter.
+  bestätigen; `REPOSITORY_URL` zeigt standardmäßig auf https://github.com/KronigDev/bidrix.
 - Der Deploy-Workflow (`.github/workflows/deploy.yml`) läuft nur, wenn die Repository-Variable `BIDRIX_DEPLOY` auf
-  `true` steht und ein selbst gehosteter Runner `bidrix-prod` existiert. Er wurde nie ausgeführt; auch CI, CodeQL
-  und Release-Workflow liefen mangels Remote nie auf GitHub.
+  `true` steht und ein selbst gehosteter Runner `bidrix-prod` existiert. Er wurde nie ausgeführt; CI, CodeQL
+  und Release-Workflow liefen bis zur Veröffentlichung nie auf GitHub.
 
 **Nicht oder nur teilweise geprüft:**
 

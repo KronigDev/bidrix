@@ -5,13 +5,13 @@ ausgeführt wurde.
 
 ## Aktueller Stand (2026-12-05)
 
-Version 0.1.0, unveröffentlicht. Kein Remote, nichts gepusht, kein Release-Image. Umgesetzt sind Bietformat, Team- und
+Version 0.1.0 (noch kein Release). Öffentliches Repository: https://github.com/KronigDev/bidrix (seit 2026-12-05), kein Release-Image. Umgesetzt sind Bietformat, Team- und
 Einzelmodus, Teamlisten, neue Oberfläche, 15 Fragensets und die Dokumentation (Tasks 1–23 des Plans
 `docs/superpowers/plans/2026-12-04-bidrix.md`). Task 24 (Abschluss): Sicherheitsreview und Lasttest
 ([security-review.md](security-review.md)), Design- und Barrierefreiheitsreview ([design-review.md](design-review.md))
 und der Gesamtlauf ([FINAL_REPORT.md](FINAL_REPORT.md)) sind erledigt. Der abschließende Gesamt-Review mit frischem
 Reviewer ergab „Ready with fixes“; die Befunde sind behoben
-([FINAL_REPORT.md](FINAL_REPORT.md#abschluss-review), Code-Fix `f240c07`). Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt (nicht gepusht).
+([FINAL_REPORT.md](FINAL_REPORT.md#abschluss-review), Code-Fix `f240c07`). Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt und beide Branches wurden gepusht.
 
 ### Zuletzt ausgeführte Prüfungen
 
