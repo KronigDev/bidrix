@@ -57,6 +57,10 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
 - Den Akteur bestimmt die Verbindung, nie der Payload. Spieler-Verbindungen dürfen nur `player.ready`,
   `player.chooseTeam`, `thinking.done`, `bid.place`, `bid.pass` und `proof.submit` senden; Payloads mit `sideId` oder
   `playerId` werden abgewiesen, die Seite leitet der Server aus Verbindung und Spielzustand ab.
+- Spielerkommandos tragen keine `expectedVersion`. Ein zweiter Tipp (neue `actionId`) wertet trotzdem nie doppelt:
+  Gebot und Pass scheitern am Zugrecht bzw. am Höchstgebot, `player.ready`/`thinking.done`/`player.chooseTeam` setzen
+  nur einen Wert, und ein Begriff, der für dieselbe Seite noch auf eine Wertung wartet, wird mit `ALREADY_PENDING`
+  abgewiesen.
 - Rollenprojektionen werden aus erlaubten Feldern neu aufgebaut (`projectPublic`, `projectPlayer`), nicht durch
   Weglassen; Spieler erhalten eine Ansicht je Seite, Teamlisten gehen nur an den Socket-Raum des Teams, der vor jedem
   Versand mit dem Spielzustand abgeglichen wird. Antwort-IDs im Spiel sind serverseitig vergebene UUIDs.
@@ -76,7 +80,8 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
   (`SESSION_IDLE_HOURS`, `SESSION_ABSOLUTE_DAYS`); Widerruf einzelner oder aller Sitzungen.
 - CSRF: zustandsändernde `/api/`-Anfragen brauchen die exakte `Origin` (bzw. `Referer`) und den Header
   `X-Bidrix-CSRF`, der dem Cookie `bx_csrf` entsprechen muss. Ausgenommen sind nur Anfragen mit
-  `Authorization: Bearer` **ohne** Cookies (API-Tokens), weil Browser diese nicht automatisch senden.
+  `Authorization: Bearer` **ohne** Cookies (API-Tokens), weil Browser diese nicht automatisch senden. Maßgeblich ist
+  die gefundene Route, nicht die rohe URL (`/%61pi/…` wird genauso geprüft).
 - Spieler: raumgebundenes 256-bit-Token im HttpOnly-Cookie `bx_p_<roomId>`, in der Datenbank nur als Hash. Raum-PINs
   werden mit Argon2id gespeichert.
 - Zuschauer- und Präsentationslinks: 192-bit-Tokens, jederzeit neu erzeugbar (der alte Link wird sofort ungültig).
@@ -97,8 +102,9 @@ Präsentationsansichten gelten als nicht vertrauenswürdig. Rollen und Sichtbark
 - Rate-Limits: Setup 5 je 15 min, Anmeldung 10 je 15 min (pro IP und Benutzername), Beitritt 30 je Minute,
   falsche PIN 10 je 15 min (pro IP und Raum), API v1 60 je Minute (pro Token).
 - Proxy-Header (`X-Forwarded-*`) werden nur mit ausdrücklichem `TRUST_PROXY` ausgewertet.
-- Logs schwärzen Cookies, `Authorization`, CSRF-Header, `Set-Cookie`, Passwörter, Tokens und PINs. Fehlerantworten
-  enthalten bei Serverfehlern nur „Interner Fehler“ und eine Request-ID.
+- Logs schwärzen Cookies, `Authorization`, CSRF-Header, `Set-Cookie`, Passwörter, Tokens und PINs; Zuschauer- und
+  Präsentations-Tokens im Pfad (`/watch/…`, `/display/…`, `/api/spectate/…`, `/api/display/…`) erscheinen im
+  Request-Log als `…`. Fehlerantworten enthalten bei Serverfehlern nur „Interner Fehler“ und eine Request-ID.
 - CSV-Export entschärft Zellen, die mit `=`, `+`, `-`, `@`, Tab oder Wagenrücklauf beginnen (Formel-Injektion).
 - Medien sind nur Text-Referenzen; der Server ruft keine fremden URLs ab.
 
