@@ -108,7 +108,8 @@ export function QuestionEditor({
             onChange={(ev) => {
               set({ prompt: ev.target.value });
             }}
-            className="min-h-16 text-base"
+            // Wächst mit dem Text (Chromium/WebKit); sonst bliebe die Frage am Telefon mitten in der Zeile abgeschnitten.
+            className="max-h-64 min-h-16 text-base [field-sizing:content]"
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -138,7 +139,7 @@ export function QuestionEditor({
             onChange={(ev) => {
               set({ description: orNull(ev.target.value) });
             }}
-            className="min-h-16"
+            className="max-h-64 min-h-16 [field-sizing:content]"
           />
         </Field>
       </div>

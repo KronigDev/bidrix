@@ -132,7 +132,7 @@ export function ControlSolutions({ view, selected, onPick, run }: Props) {
                 <span className={cx('truncate text-sm font-semibold', !revealed && !cand && 'text-muted')}>
                   {a.text}
                 </span>
-                <span className="truncate text-[0.6875rem] text-muted">
+                <span className="truncate text-xs text-muted">
                   {status}
                   {a.aliases.length ? ` · ${a.aliases.join(', ')}` : ''}
                 </span>
