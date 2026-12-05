@@ -83,10 +83,15 @@ export function Shell() {
       <SkipLink />
       <header className="lx-on-board sticky top-0 z-30">
         <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
-          <Link to="/app" className="mr-3 inline-flex h-6 items-center rounded-sm" aria-label={t('app.name')}>
+          <Link
+            to="/app"
+            className="mr-3 inline-flex h-6 shrink-0 items-center rounded-sm"
+            aria-label={t('app.name')}
+          >
             <img src="/brand/logo-on-brand.svg" alt="" className="h-6 w-auto" />
           </Link>
-          <nav aria-label={t('nav.main')} className="-mb-px hidden md:block">
+          {/* Ab 1024 px: bei 768 px passen fünf Einträge und die Einstellungen nicht neben das Logo. */}
+          <nav aria-label={t('nav.main')} className="-mb-px hidden lg:block">
             <ul className="flex">
               {items.map((i) => (
                 <li key={i.to}>
@@ -123,7 +128,7 @@ export function Shell() {
         <nav
           aria-label={t('nav.main')}
           className={cx(
-            'relative scroll-px-4 overflow-x-auto border-t border-line md:hidden',
+            'relative scroll-px-4 overflow-x-auto border-t border-line lg:hidden',
             '[mask-image:linear-gradient(to_right,#000_85%,transparent)]',
             inRoom && 'hidden',
           )}
