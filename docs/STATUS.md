@@ -11,8 +11,7 @@ Einzelmodus, Teamlisten, neue Oberfläche, 15 Fragensets und die Dokumentation (
 ([security-review.md](security-review.md)), Design- und Barrierefreiheitsreview ([design-review.md](design-review.md))
 und der Gesamtlauf ([FINAL_REPORT.md](FINAL_REPORT.md)) sind erledigt. Der abschließende Gesamt-Review mit frischem
 Reviewer ergab „Ready with fixes“; die Befunde sind behoben
-([FINAL_REPORT.md](FINAL_REPORT.md#abschluss-review), Code-Fix `f240c07`). Es folgen noch Re-Review und lokaler Merge
-`dev` → `main`.
+([FINAL_REPORT.md](FINAL_REPORT.md#abschluss-review), Code-Fix `f240c07`). Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt (nicht gepusht).
 
 ### Zuletzt ausgeführte Prüfungen
 
@@ -39,7 +38,6 @@ Lauf C 16 grün und 1 WebKit-Flake (danach behoben), Läufe D und E je 17 von 17
 
 ### Offen
 
-- Re-Review nach den Fixes des Abschluss-Reviews und lokaler Merge `dev` → `main` (Task 24, Schritt 5).
 - Marken- und Namensprüfung für „Bidrix“, Bestätigung von Rechteinhaber und Git-Identität (Eigentümer, siehe
   [publishing.md](publishing.md)). Veröffentlichen nur mit ausdrücklicher Zustimmung des Eigentümers.
 - Nicht geprüft: Betrieb auf einem Linux-Host (nur Docker Desktop unter Windows), Betrieb hinter einem echten Reverse

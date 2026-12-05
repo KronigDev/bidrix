@@ -205,8 +205,7 @@ aber nicht jedes Werkzeug jedes Skills lief. Belege: Task-Berichte unter `.super
   (`docs/superpowers/plans/`, verweist selbst auf `subagent-driven-development`), Umsetzung mit `subagent-driven-development` (je Task ein Implementierer, danach Review mit
   Fix-Runden), `test-driven-development` für Fixes (roter Test vor dem Fix, belegt in den Reviews),
   `verification-before-completion` für die Läufe in diesem Bericht. Der abschließende Gesamt-Review mit frischem
-  Reviewer ist gelaufen (Ergebnis „Ready with fixes“, siehe [Abschluss-Review](#abschluss-review)); Re-Review und
-  lokaler Merge `dev` → `main` stehen noch aus.
+  Reviewer ist gelaufen (Ergebnis „Ready with fixes“, siehe [Abschluss-Review](#abschluss-review)); Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt (nicht gepusht).
 - **Impeccable:** Markenentwicklung (`shape`, Task 13), Designsystem (`context`, Task 14), im Schlussaudit `audit` mit
   dem Detector auf Quelltext (163 Dateien, 0 Funde) und auf gerenderten Entwicklungsseiten. `impeccable critique` lief
   **nicht**; die Punktzahlen 14/20 → 19/20 im Design-Review sind eine eigene Einschätzung nach dem Audit-Raster, kein
@@ -245,8 +244,7 @@ in einer Runde bearbeitet:
 
 Prüfungen nach den Fixes (2026-12-05, Stand `f240c07` plus Doku): `pnpm typecheck` grün, `pnpm lint` grün,
 `pnpm format:check` grün, `pnpm test` 73 Testdateien und 983 Tests grün, `pnpm e2e --project=chromium e2e/game.spec.ts
-e2e/solo.spec.ts` 2 von 2 grün (49,5 s). Firefox und WebKit liefen in dieser Runde nicht erneut. Re-Review und lokaler
-Merge `dev` → `main` stehen noch aus.
+e2e/solo.spec.ts` 2 von 2 grün (49,5 s). Firefox und WebKit liefen in dieser Runde nicht erneut. Der Re-Review der Fixes war ohne Befund; danach wurde `dev` lokal nach `main` gemergt (nicht gepusht).
 
 ## Bekannte Einschränkungen und offene Punkte
 

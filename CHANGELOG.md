@@ -56,6 +56,11 @@ Ergebnisse des Design- und Barrierefreiheitsreviews ([docs/design-review.md](doc
 - Editor-Textfelder wachsen mit dem Inhalt (nicht in Firefox); Statuszeile der Lösungen im Regiepult 12 px.
 - Ein getippter Beweisbegriff, der schon offen ist, wird nicht erneut gesendet; das Feld leert sich.
 
+### Geändert
+
+- Beendet die Regie das Spiel in der Auflösung (nach dem Beweis), zählt die Runde auch in der Spielhistorie.
+- Nach Spielende sind Punktekorrektur und Undo auch serverseitig gesperrt.
+
 ### Bekannt
 
 - Marken- und Namensprüfung für „Bidrix“ steht aus ([docs/publishing.md](docs/publishing.md)).
