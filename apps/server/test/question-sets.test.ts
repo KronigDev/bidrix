@@ -152,6 +152,19 @@ describe('crud and permissions', () => {
       .sets;
     expect(drafts.every((s) => s.status === 'draft')).toBe(true);
   });
+
+  test('invalid list and export query parameters are a 400, not a server error', async () => {
+    const id = await importSet(mia, sampleFile());
+    for (const url of [
+      '/api/question-sets?status=bogus',
+      `/api/question-sets?q=${'x'.repeat(101)}`,
+      `/api/question-sets/${id}/export?format=xml`,
+    ]) {
+      const r = await mia.get(url);
+      expect(r.statusCode, url).toBe(400);
+      expect(errorCode(r), url).toBe('VALIDATION');
+    }
+  });
 });
 
 describe('import and export', () => {

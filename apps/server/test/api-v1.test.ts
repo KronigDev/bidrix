@@ -144,6 +144,7 @@ describe('question-set api for assistants', () => {
   test('a read-only token cannot write', async () => {
     const { token: tk } = await token(mia, ['question-sets:read']);
     expect((await api('GET', '/api/v1/question-sets', tk)).statusCode).toBe(200);
+    expect((await api('GET', '/api/v1/question-sets?status=bogus', tk)).statusCode).toBe(400);
     const r = await api('POST', '/api/v1/question-sets', tk, sampleFile());
     expect(r.statusCode).toBe(403);
     expect(errorCode(r)).toBe('INSUFFICIENT_SCOPE');

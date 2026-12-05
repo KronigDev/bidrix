@@ -55,7 +55,7 @@ export function registerQuestionSets(app: FastifyInstance, db: Db): void {
     s.addHook('preHandler', requireUser);
 
     s.get('/api/question-sets', async (req) => {
-      const filter = ListFilterSchema.parse(req.query);
+      const filter = parseBody(ListFilterSchema, req.query);
       return { sets: await listSets(db, actorOf(req), filter) };
     });
 
@@ -101,7 +101,7 @@ export function registerQuestionSets(app: FastifyInstance, db: Db): void {
     });
 
     s.get<IdParams>('/api/question-sets/:id/export', async (req, reply) => {
-      const { format } = ExportQuery.parse(req.query);
+      const { format } = parseBody(ExportQuery, req.query);
       const file = await exportSet(db, actorOf(req), req.params.id);
       const name = fileSlug(file.title);
       if (format === 'csv') {

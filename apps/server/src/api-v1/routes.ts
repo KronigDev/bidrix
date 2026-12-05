@@ -92,7 +92,7 @@ export function registerApiV1(app: FastifyInstance, deps: ApiV1Deps): void {
     const writeOpts = { config: limited, preHandler: requireScope('question-sets:write') };
 
     s.get('/api/v1/question-sets', readOpts, async (req) => ({
-      sets: await listSets(db, actor(req), ListFilterSchema.parse(req.query)),
+      sets: await listSets(db, actor(req), parseBody(ListFilterSchema, req.query)),
     }));
 
     s.post('/api/v1/question-sets/validate', readOpts, (req) => {
