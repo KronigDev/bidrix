@@ -1,4 +1,5 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 import { ConnectionBar } from '../src/features/system/Reconnect.tsx';
@@ -164,6 +165,50 @@ describe('design system states', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  test('controlled dialogs without a trigger return focus to the opener on Escape', async () => {
+    const user = userEvent.setup();
+    function Harness({ confirm }: { confirm: boolean }) {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button
+            onClick={() => {
+              setOpen(true);
+            }}
+          >
+            Öffnen
+          </Button>
+          {confirm ? (
+            <ConfirmDialog
+              open={open}
+              onOpenChange={setOpen}
+              title="Wirklich?"
+              body="Text"
+              confirmLabel="Ja"
+              cancelLabel="Abbrechen"
+              onConfirm={() => undefined}
+            />
+          ) : (
+            <Dialog open={open} onOpenChange={setOpen} title="Titel" closeLabel="Schließen">
+              <Button>Innen</Button>
+            </Dialog>
+          )}
+        </>
+      );
+    }
+    for (const confirm of [true, false]) {
+      const { unmount } = render(<Harness confirm={confirm} />);
+      const opener = screen.getByRole('button', { name: 'Öffnen' });
+      opener.focus();
+      await user.keyboard('{Enter}');
+      expect(screen.getByRole(confirm ? 'alertdialog' : 'dialog')).toBeTruthy();
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole(confirm ? 'alertdialog' : 'dialog')).toBeNull();
+      expect(document.activeElement, confirm ? 'ConfirmDialog' : 'Dialog').toBe(opener);
+      unmount();
+    }
   });
 
   test('motion durations come from the tokens when motion is allowed', () => {

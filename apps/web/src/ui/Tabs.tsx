@@ -52,12 +52,12 @@ export function Tabs({
             key={t.value}
             value={t.value}
             forceMount
-            className="pt-4 focus-visible:outline-none data-[state=inactive]:hidden"
+            className="pt-4 data-[state=inactive]:hidden"
           >
             <div hidden={value !== t.value}>{t.content}</div>
           </RTabs.Content>
         ) : (
-          <RTabs.Content key={t.value} value={t.value} className="pt-4 focus-visible:outline-none">
+          <RTabs.Content key={t.value} value={t.value} className="pt-4">
             {t.content}
           </RTabs.Content>
         ),

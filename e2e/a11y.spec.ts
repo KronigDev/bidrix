@@ -253,12 +253,17 @@ test('Tastatur: vom Start bis in die Lobby, Fokus immer sichtbar', async ({ brow
   await page.goto('/');
   // Die Startseite kommt als eigener Chunk: erst tabben, wenn sie steht.
   await page.getByRole('textbox', { name: 'Raumcode' }).waitFor();
+  // Fokus heißt hier: der Ring aus dem Designsystem – Kontur ≥ 2 px in einer deckenden Farbe. Ein beliebiger
+  // Schatten zählt nicht (ein 25-%-Schimmer wäre sonst „sichtbar“).
   const focusVisible = () =>
     page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return false;
       const s = getComputedStyle(el);
-      return (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) || s.boxShadow !== 'none';
+      // „rgb(r, g, b)“ oder „rgba(r, g, b, a)“: der vierte Wert ist die Deckkraft.
+      const alpha = s.outlineColor.match(/[\d.]+/gu)?.[3];
+      const opaque = s.outlineColor !== 'transparent' && (alpha === undefined || parseFloat(alpha) >= 0.99);
+      return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 && opaque;
     });
   const focusedIsCode = () =>
     page.evaluate(() => {

@@ -34,8 +34,9 @@ export function CodeInput({
       maxLength={ROOM_CODE_LENGTH + 8}
       placeholder="ABC234"
       className={cx(
-        'h-14 w-full rounded-sm border border-line bg-surface px-4 text-center font-mono text-2xl font-semibold tracking-[0.35em] text-ink uppercase placeholder:text-faint/60',
-        'transition-[border-color,box-shadow] duration-150 hover:border-line-strong focus-visible:border-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/25',
+        'h-14 w-full rounded-sm border border-state bg-surface px-4 text-center font-mono text-2xl font-semibold tracking-[0.35em] text-ink uppercase placeholder:text-faint/60',
+        // Fokus wie überall: der globale 2-px-Ring (kein abgeschwächter Schatten); Rand ≥ 3:1 wie bei Input.
+        'transition-[border-color] duration-150 hover:border-ink/70 focus-visible:border-accent',
         className,
       )}
       {...aria}

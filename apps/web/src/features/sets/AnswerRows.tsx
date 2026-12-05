@@ -46,7 +46,9 @@ export function ChipInput({
     <div
       className={cx(
         inputClass,
-        'flex min-h-10 flex-wrap items-center gap-1 px-1.5 py-1 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/25',
+        'flex min-h-10 flex-wrap items-center gap-1 px-1.5 py-1 focus-within:border-accent',
+        // Das Feld selbst hat keinen Ring (es sitzt randlos im Kasten): der Kasten trägt den Fokusring.
+        'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--lx-focus)',
         invalid && 'border-danger',
       )}
     >

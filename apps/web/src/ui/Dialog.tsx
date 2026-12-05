@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { Dialog as RDialog } from 'radix-ui';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cx } from './cx.ts';
 
 export const overlayClass =
@@ -10,6 +10,26 @@ export const panelClass = cx(
   'rounded-lg border border-line bg-surface p-6 shadow-pop',
   'transition-[opacity,scale] duration-(--lx-dur-base) ease-out data-[state=closed]:scale-[0.97] data-[state=closed]:opacity-0 data-[state=closed]:duration-(--lx-dur-fast) starting:scale-[0.97] starting:opacity-0',
 );
+
+/**
+ * Fokus-Rückgabe für Dialoge ohne eigenen Auslöser (gesteuert über `open`): Radix kennt dann keinen Trigger und
+ * ließe den Fokus beim Schließen auf `body` fallen. Gemerkt wird, was beim Öffnen fokussiert war.
+ */
+export function useReturnFocus(hasTrigger: boolean) {
+  const opener = useRef<HTMLElement | null>(null);
+  return {
+    onOpenAutoFocus: () => {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    },
+    onCloseAutoFocus: (e: Event) => {
+      const el = opener.current;
+      opener.current = null;
+      if (hasTrigger || !el?.isConnected) return;
+      e.preventDefault();
+      el.focus();
+    },
+  };
+}
 
 interface DialogProps {
   open?: boolean;
@@ -34,6 +54,7 @@ export function Dialog({
   footer,
   wide,
 }: DialogProps) {
+  const focus = useReturnFocus(Boolean(trigger));
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger ? <RDialog.Trigger asChild>{trigger}</RDialog.Trigger> : null}
@@ -42,6 +63,7 @@ export function Dialog({
         <RDialog.Content
           className={cx(panelClass, wide && 'w-[min(48rem,calc(100vw-2rem))]')}
           aria-describedby={description ? undefined : undefined}
+          {...focus}
         >
           <div className="flex items-start justify-between gap-4">
             <div className="grid gap-1">
