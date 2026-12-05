@@ -1,5 +1,5 @@
 {
   "extends": "../../../tsconfig.base.json",
-  "compilerOptions": { "rootDir": ".", "outDir": "../../../.tsbuild/web-scripts", "types": ["node"] },
-  "include": ["*.ts"]
+  "compilerOptions": { "rootDir": "../../..", "outDir": "../../../.tsbuild/web-scripts", "types": ["node"] },
+  "include": ["*.ts", "../../../scripts/load/client.ts"]
 }

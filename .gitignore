@@ -13,3 +13,4 @@ backups/
 .tsbuild/
 .claude/worktrees/
 .impeccable/
+apps/web/screens/
