@@ -206,7 +206,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     });
     // Abmelden, Passwortwechsel, Sperren, Rollenwechsel, Sitzungswiderruf: Regie-Sockets sofort neu prüfen.
     app.addHook('onResponse', async (req) => {
-      if (req.method === 'GET' || !/^\/api\/(auth|admin\/users)\b/u.test(req.url)) return;
+      if (req.method === 'GET' || !/^\/api\/(auth|admin\/users)\b/u.test(req.routeOptions.url ?? req.url))
+        return;
       await realtime.revalidateHosts().catch((err: unknown) => {
         app.log.error({ err }, 'host revalidation failed');
       });

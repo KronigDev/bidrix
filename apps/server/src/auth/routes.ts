@@ -46,8 +46,10 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps): void {
 
   app.decorateRequest('auth', null);
   app.addHook('onRequest', async (req) => {
+    // Wie beim CSRF-Schutz zählt die gefundene Route (`/%61pi/…` ist `/api/…`); ohne Route die rohe URL.
+    const path = req.routeOptions.url ?? req.url;
     req.auth =
-      req.url.startsWith('/api/') && !req.url.startsWith('/api/v1/')
+      path.startsWith('/api/') && !path.startsWith('/api/v1/')
         ? await resolveSession(db, policy, req.cookies[SESSION_COOKIE])
         : null;
   });

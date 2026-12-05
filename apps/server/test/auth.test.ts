@@ -133,6 +133,22 @@ describe('login and sessions', () => {
     expect(me.body).not.toMatch(/password_?hash/iu);
   });
 
+  test('an encoded api path resolves the session like the plain one (and still needs csrf)', async () => {
+    const br = new Browser(app, '10.2.0.9');
+    await br.post('/api/auth/login', { username: 'admin', password: 'a-very-long-password' });
+    const me = await br.get('/%61pi/auth/me');
+    expect(me.statusCode).toBe(200);
+    expect(me.json()).toMatchObject({ user: { username: 'Admin' } });
+    // Ohne CSRF-Header: abgewiesen wie unter /api/.
+    const r = await app.inject({
+      method: 'POST',
+      url: '/%61pi/auth/logout',
+      headers: { cookie: br.cookieHeader() },
+    });
+    expect(r.statusCode).toBe(403);
+    expect((await br.get('/api/auth/me')).statusCode).toBe(200);
+  });
+
   test('a session id planted before login is not accepted afterwards', async () => {
     const br = new Browser(app, '10.2.0.4');
     br.cookies.set('bx_sid', 'attacker-chosen-value-attacker-chosen-val');
