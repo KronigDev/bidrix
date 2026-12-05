@@ -39,11 +39,18 @@ export function SideTag({
 }
 
 /** Zahlgröße der Bieterkarte nach Stellen: zwei Stellen füllen die Karte, mehr Stellen werden kleiner statt breiter. */
+/**
+ * Zahlgröße je Stellenzahl. Auf der Leinwand höchstens so groß, dass Ziffernband (1,08 em) und Seitenschild in die
+ * Mitte der Karte passen (`cqh` des Mittelteils): Bei einer zweizeiligen Frage ist die Karte niedriger, und die
+ * Zeile „Nächstes Gebot …“ darf nie unter der Kante verschwinden.
+ */
 function figureSize(value: number): [display: string, watch: string] {
   const digits = String(value).length;
-  if (digits <= 2) return ['text-[380px]', 'text-[7rem] md:text-[10rem]'];
-  if (digits === 3) return ['text-[260px]', 'text-[5rem] md:text-[7rem]'];
-  return ['text-[196px]', 'text-[3.75rem] md:text-[5.25rem]'];
+  if (digits <= 2)
+    return ['text-[length:min(380px,calc((100cqh_-_5.5rem)_/_1.08))]', 'text-[7rem] md:text-[10rem]'];
+  if (digits === 3)
+    return ['text-[length:min(260px,calc((100cqh_-_5.5rem)_/_1.08))]', 'text-[5rem] md:text-[7rem]'];
+  return ['text-[length:min(196px,calc((100cqh_-_5.5rem)_/_1.08))]', 'text-[3.75rem] md:text-[5.25rem]'];
 }
 
 /**
@@ -63,15 +70,24 @@ function Paddle({ view }: { view: PublicView }) {
     <section
       aria-label={t('stage.bidding.high')}
       className={cx(
-        'lx-board relative grid content-between rounded-lg bg-board text-board-ink',
+        'lx-board relative grid rounded-lg bg-board text-board-ink',
         '[clip-path:polygon(0_7%,100%_0,100%_100%,0_100%)]',
-        size('w-[600px] shrink-0 gap-2 px-12 pt-20 pb-10', 'gap-2 px-5 pt-12 pb-5'),
+        size(
+          'w-[600px] shrink-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-2 px-12 pt-20 pb-10',
+          'content-between gap-2 px-5 pt-12 pb-5',
+        ),
       )}
     >
       <p className={cx('font-semibold text-board-muted', size('text-[32px]', 'text-sm md:text-base'))}>
         {b.highBid === null ? t('stage.bidding.noBid') : t('stage.bidding.high')}
       </p>
-      <div className="grid justify-items-start gap-3">
+      <div
+        className={cx(
+          'grid justify-items-start gap-3',
+          // Leinwand: Mittelteil als Größencontainer, die Zahl richtet sich nach seiner Höhe.
+          size('min-h-0 content-center [container-type:size]', ''),
+        )}
+      >
         {b.highBid === null ? (
           // Noch kein Gebot: ein leerer Strich in Zahlhöhe statt einer Ziffer.
           <span
@@ -79,7 +95,10 @@ function Paddle({ view }: { view: PublicView }) {
             data-empty="true"
             data-roll="off"
             aria-hidden
-            className={cx('grid items-center', size('h-[410px]', 'h-[7.5rem] md:h-[10.8rem]'))}
+            className={cx(
+              'grid items-center',
+              size('h-[min(410px,calc(100cqh_-_5.5rem))]', 'h-[7.5rem] md:h-[10.8rem]'),
+            )}
           >
             <span className={cx('block rounded-full bg-board-ink/25', size('h-7 w-44', 'h-3 w-20'))} />
           </span>
@@ -88,7 +107,10 @@ function Paddle({ view }: { view: PublicView }) {
           <span
             data-testid="high-bid-box"
             data-digits={String(b.highBid).length}
-            className={cx('grid items-center', size('h-[410px]', 'h-[7.5rem] md:h-[10.8rem]'))}
+            className={cx(
+              'grid items-center',
+              size('h-[min(410px,calc(100cqh_-_5.5rem))]', 'h-[7.5rem] md:h-[10.8rem]'),
+            )}
           >
             <RollingNumber
               testId="high-bid"

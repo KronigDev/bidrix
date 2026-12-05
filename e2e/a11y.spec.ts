@@ -371,7 +371,18 @@ test('Laufendes Spiel: Überlegen, Bieten, Beweisen, Ergebnis, Verlauf', async (
   await check(browser, [
     control('Bieten', text('Gebot für Füchse')),
     player('Bieten (wartet)', text('Am Zug: Füchse – ihr wartet.')),
-    stage('Bieten', text('Höchstgebot')),
+    stage('Bieten', async (page) => {
+      // Lange (zweizeilige) Frage macht die Bieterkarte niedriger: „Nächstes Gebot …“ bleibt trotzdem ganz in der
+      // Karte (die Karte schneidet per clip-path ab, Überstehendes wäre unsichtbar).
+      const card = page.getByRole('region', { name: 'Höchstgebot' });
+      await expect(card).toBeVisible();
+      await expect(card.getByText(/Nächstes Gebot/u)).toBeVisible();
+      const gap = await card.evaluate((el) => {
+        const last = el.lastElementChild?.getBoundingClientRect();
+        return last ? el.getBoundingClientRect().bottom - last.bottom : -1;
+      });
+      expect(gap, 'Abstand der letzten Zeile zur Kartenunterkante').toBeGreaterThan(0);
+    }),
   ]);
 
   await host.run({ type: 'bid.pass', sideId: await api.sideId('Füchse') });
