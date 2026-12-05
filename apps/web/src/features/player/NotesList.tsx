@@ -408,7 +408,7 @@ function NoteRow({
           className={cx(
             'grid size-5 place-items-center rounded-[4px] border transition-colors duration-150',
             'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
-            item.used ? 'border-ink bg-ink text-bg' : 'border-line-strong bg-surface',
+            item.used ? 'border-ink bg-ink text-bg' : 'border-state bg-surface',
           )}
         >
           {item.used ? <Check strokeWidth={2} className="size-3.5" /> : null}

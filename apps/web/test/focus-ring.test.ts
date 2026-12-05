@@ -20,6 +20,18 @@ function files(dir: string): string[] {
   );
 }
 
+describe('control boundaries (WCAG 1.4.11)', () => {
+  // `line-strong` ist dekorativ (1,5–2:1); Bedienelemente brauchen den Zustandsrand `state` (≥ 3:1).
+  test('switch track and its off thumb, and the notes checkbox use the state colour', () => {
+    const sw = readFileSync(join(SRC, 'ui/Switch.tsx'), 'utf8');
+    expect(sw).not.toMatch(/border-line-strong/u);
+    expect(sw).toMatch(/border border-state/u);
+    expect(sw).toMatch(/bg-state data-\[state=checked\]:bg-white/u);
+    const notes = readFileSync(join(SRC, 'features/player/NotesList.tsx'), 'utf8');
+    expect(notes).toContain("'border-state bg-surface'");
+  });
+});
+
 describe('focus ring', () => {
   test('no component suppresses the focus outline or fakes it with a faint ring', () => {
     const offenders: string[] = [];
