@@ -107,6 +107,7 @@
     "INVALID_PAYLOAD": "Invalid input.",
     "INVALID_TRANSITION": "That's not possible in this game phase.",
     "STALE_VERSION": "The game state changed. The view has been updated.",
+    "ALREADY_PENDING": "This term is already waiting for a verdict.",
     "ALREADY_REVEALED": "This answer has already been revealed.",
     "NOT_REVEALED": "A duplicate needs an answer that has already been revealed.",
     "NOTHING_TO_UNDO": "There is nothing to undo.",

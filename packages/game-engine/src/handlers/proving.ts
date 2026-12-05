@@ -1,3 +1,4 @@
+import { normalize } from '@bidrix/shared';
 import type { Handlers } from './registry.ts';
 import {
   addAttempt,
@@ -18,6 +19,11 @@ export const provingHandlers: Handlers = {
     if (sideOfPlayer(s, pl.id) !== p.sideId) fail('NOT_ON_SIDE', 'Nur die Beweisseite reicht Antworten ein');
     if (pendingCount(p) >= MAX_PENDING_ATTEMPTS)
       fail('INVALID_TRANSITION', `Höchstens ${String(MAX_PENDING_ATTEMPTS)} offene Antworten`);
+    // Ein erneut gesendeter Begriff (zweiter Tipp, neue actionId) darf keinen zweiten offenen Versuch anlegen,
+    // sonst könnte er doppelt gewertet werden (z. B. ein zusätzliches Kreuz).
+    const key = normalize(cmd.text);
+    if (p.attempts.some((x) => x.verdict === 'pending' && normalize(x.text) === key))
+      fail('ALREADY_PENDING', 'Dieser Begriff wartet bereits auf eine Wertung');
     const a = addAttempt(
       s,
       cmd.text,

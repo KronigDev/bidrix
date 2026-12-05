@@ -171,13 +171,13 @@ solche Seite mehr übrig ist, wenn ein Gebot die Obergrenze erreicht, mit `biddi
 
 ### Beweisen
 
-| Kommando       | Felder                              | Wirkung                                                                                                                                                                       |
-| -------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `proof.submit` | `text`, `noteItemId?`               | Mitglied der Beweisseite reicht einen Begriff ein (1–200 Zeichen, höchstens 20 offene je Beweis). Wartet auf Wertung; der Server legt einen Abgleichshinweis (`match`) an.    |
-| `proof.record` | `text`, `answerId?`, `verdict?`     | Regie erfasst einen mündlich genannten Begriff, optional gleich gewertet – ein Kommando, ein Undo-Schritt. Ohne `verdict` mit `answerId` gilt „richtig“, ohne beides „offen“. |
-| `proof.judge`  | `attemptId`, `verdict`, `answerId?` | Wertet einen offenen Versuch: `correct` und `duplicate` brauchen `answerId`, `wrong` darf keine tragen.                                                                       |
-| `proof.strike` | `delta` (`1` oder `-1`)             | Kreuz manuell setzen oder entfernen (nie unter 0).                                                                                                                            |
-| `proof.end`    | `result` (`success` / `failure`)    | Beendet den Beweis durch die Regie (`reason: 'host'`); ein Erfolg bucht das Gebot auch, wenn noch Begriffe fehlen.                                                            |
+| Kommando       | Felder                              | Wirkung                                                                                                                                                                                                                           |
+| -------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `proof.submit` | `text`, `noteItemId?`               | Mitglied der Beweisseite reicht einen Begriff ein (1–200 Zeichen, höchstens 20 offene je Beweis; ein noch offener gleicher Begriff → `ALREADY_PENDING`). Wartet auf Wertung; der Server legt einen Abgleichshinweis (`match`) an. |
+| `proof.record` | `text`, `answerId?`, `verdict?`     | Regie erfasst einen mündlich genannten Begriff, optional gleich gewertet – ein Kommando, ein Undo-Schritt. Ohne `verdict` mit `answerId` gilt „richtig“, ohne beides „offen“.                                                     |
+| `proof.judge`  | `attemptId`, `verdict`, `answerId?` | Wertet einen offenen Versuch: `correct` und `duplicate` brauchen `answerId`, `wrong` darf keine tragen.                                                                                                                           |
+| `proof.strike` | `delta` (`1` oder `-1`)             | Kreuz manuell setzen oder entfernen (nie unter 0).                                                                                                                                                                                |
+| `proof.end`    | `result` (`success` / `failure`)    | Beendet den Beweis durch die Regie (`reason: 'host'`); ein Erfolg bucht das Gebot auch, wenn noch Begriffe fehlen.                                                                                                                |
 
 Urteile:
 
@@ -276,6 +276,7 @@ Reversible Kommandos (Spalte „Undo“) legen vor ihrer Wirkung einen Snapshot 
 | `SIDES_FROZEN`       | Team anlegen/entfernen nach Spielstart                                           |
 | `LATE_JOIN_DISABLED` | Beitritt nach Spielstart nicht möglich (Einzelmodus oder `allowLateJoin: false`) |
 | `ROOM_FULL`          | `maxPlayers` erreicht                                                            |
+| `ALREADY_PENDING`    | Derselbe Begriff der Beweisseite wartet noch auf eine Wertung                    |
 
 ## Ereignisse
 

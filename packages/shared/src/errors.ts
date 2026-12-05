@@ -18,5 +18,6 @@ export const ERROR_CODES = [
   'SIDES_FROZEN',
   'LATE_JOIN_DISABLED',
   'ROOM_FULL',
+  'ALREADY_PENDING',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];

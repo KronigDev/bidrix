@@ -93,6 +93,19 @@ describe('proof.submit', () => {
     expectError(apply(s, { type: 'proof.submit', text: 'Bayern' }, host()), 'FORBIDDEN');
   });
 
+  test('a resent submission (same text, still pending) never creates a second attempt', () => {
+    let s = run(teamsProving(), submit('Bayern'));
+    // Zweiter Tipp nach freigegebener Sperre (neue actionId) – auch vom Teamkollegen, auch anders geschrieben.
+    expectError(apply(s, { type: 'proof.submit', text: 'Bayern' }, as('A')), 'ALREADY_PENDING');
+    expectError(apply(s, { type: 'proof.submit', text: '  BAYERN!' }, as('C')), 'ALREADY_PENDING');
+    expect(proving(s).attempts).toHaveLength(1);
+    // Nach der Wertung ist derselbe Begriff wieder einreichbar (die Regie wertet ihn dann als doppelt).
+    s = step(s, judge(lastAttempt(s).id, 'correct', 'by'));
+    expect(step(s, { type: 'proof.submit', text: 'Bayern' }, as('A')).round?.proving?.attempts).toHaveLength(
+      2,
+    );
+  });
+
   test('at most 20 pending attempts', () => {
     let s = teamsProving();
     for (let i = 0; i < 20; i++) s = run(s, submit(`Versuch ${String(i)}`));
