@@ -22,7 +22,7 @@ services:
     <<: *hardening
     container_name: bidrix-db
     # Offizielles Image, Version und Digest fixiert; Major-Upgrade siehe docs/operations.md.
-    image: postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    image: postgres:19.0-alpine3.24@sha256:49d9f0e13889c07cc04f112a627f3a8804eaf61a01048f646de94e54eca54a04
     environment:
       POSTGRES_DB: bidrix
       # Bootstrap-Superuser des Images: nur für Initialisierung und die Betriebsskripte im Container
